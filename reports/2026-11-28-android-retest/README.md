@@ -6,11 +6,15 @@ Sau phần thử LDPlayer bên dưới, Samsung Galaxy A15 (SM-A155F, Android 16
 
 Khởi chạy lạnh MainActivity trả Status ok, TotalTime khoảng 1232 ms. Tiến trình còn chạy ở lần kiểm tra sau; chưa thấy lỗi AndroidRuntime/flutter mức E trong nhật ký giới hạn theo PID đã đọc. Ảnh màn hình riêng trên máy kiểm tra cho thấy Tailscale trong app báo **Đã kết nối**, IP NAS và thông tin đăng nhập đã lưu vẫn còn, mật khẩu vẫn che. Không đưa ảnh màn hình có thông tin đăng nhập vào repo.
 
-Samsung đang ở cùng LAN router (192.168.1.x). Probe TCP từ chính điện thoại tới 192.168.1.1:445 và :80 đều đạt. Thiết bị app trong tailnet hiện online. Những bằng chứng này xác nhận cài đặt/khởi chạy và đường mạng; **chưa thay thế kết quả người dùng bấm Kết nối NAS và mở được thư mục**. Đã yêu cầu người dùng tự thực hiện bước đó trên điện thoại; đang chờ kết quả. Chưa thử 4G hoặc mạng ngoài trong phần bổ sung này.
+Samsung đang ở cùng LAN router (192.168.1.x). Probe TCP từ chính điện thoại tới 192.168.1.1:445 và :80 đều đạt. Thiết bị app trong tailnet hiện online.
+
+**Sau khi người dùng bấm Kết nối NAS, đã xác nhận đăng nhập và duyệt NAS thành công trên Samsung:** ảnh màn hình riêng cho thấy share DANGKHOA, hai mục ở gốc và dung lượng khoảng 831.4 GiB trống / 831.5 GiB. Router ghi nhận phiên TCP ESTABLISHED từ IP app 100.69.245.103 tới 100.114.53.95:445. Kết hợp với màn hình Từ xa/Tailscale đã kết nối trước đó, đây là bằng chứng app thật đã mở SMB qua Tailscale nhúng, không chỉ trạng thái online/ping. Tiến trình vẫn chạy, chưa thấy lỗi AndroidRuntime/flutter mức E trong lần đọc theo PID. Không đọc nội dung tệp của người dùng hoặc đăng ảnh chứa danh sách tệp cá nhân lên repo.
+
+Điện thoại vẫn ở cùng LAN, nên chưa kiểm chứng NAT/relay hoặc đường Internet từ 4G/mạng ngoài. Chưa thử ghi USB, chuyển share BitLocker, media/codec hoặc sao lưu nền trên Samsung trong phần này.
 
 Các mục Samsung/ADB chưa có trong bảng bên dưới mô tả lượt kiểm tra trước khi điện thoại được cấp quyền; phần bổ sung này là trạng thái mới hơn.
 
-**Các phần đã kiểm tra hoạt động:** mã nguồn 2.3.1 qua phân tích và kiểm thử tự động; lõi SMB của app kết nối router thật và gửi/nhận dữ liệu chính xác trên share thử trong RAM. App đang cài trên LDPlayer mở được và phản hồi thao tác cơ bản. Chưa kiểm chứng trọn luồng đăng nhập Tailscale/SMB trên Samsung hoặc từ 4G.
+**Các phần đã kiểm tra hoạt động:** mã nguồn 2.3.1 qua phân tích và kiểm thử tự động; lõi SMB gửi/nhận dữ liệu chính xác trên share thử trong RAM; Samsung đã chạy APK 2.3.1 và mở được DANGKHOA qua Tailscale nhúng. LDPlayer mở được và phản hồi thao tác cơ bản. Chưa kiểm chứng 4G, media/codec hoặc sao lưu nền trên Samsung.
 
 ## Phạm vi và kết quả
 
@@ -25,7 +29,7 @@ Các mục Samsung/ADB chưa có trong bảng bên dưới mô tả lượt ki�
 | Chuyển Từ xa / Trong nhà | Chuyển sang Trong nhà được, hiển thị biểu mẫu và nút kết nối |
 | Bấm kết nối khi thiếu thông tin | Hiện ngay thông báo yêu cầu địa chỉ/tài khoản/mật khẩu, không vào trạng thái chờ vô hạn |
 | Sao lưu khi chưa cấu hình | Tự sao lưu tắt, Sao lưu ngay vô hiệu hóa, có phần chọn ảnh/video và thư mục |
-| Samsung qua USB | Không có thiết bị trong adb devices; chưa chạy/cài app lên Samsung |
+| Samsung qua USB | Đã cài đè 2.3.1, mở app và xác nhận duyệt DANGKHOA qua Tailscale; xem phần bổ sung phía trên |
 | Tailscale nhúng trên LDPlayer | Hiện chưa kết nối; chưa đăng nhập trong lượt này |
 
 ADB của máy ảo chưa kết nối được. Vì vậy chưa đối chiếu version của **app đang cài trong LDPlayer** với APK 2.3.1 trong repo và không khẳng định ảnh UI là runtime của đúng APK đó. Không cài đè, gỡ app hoặc xóa dữ liệu máy ảo. Kiểm thử mã nguồn và metadata APK ở trên là các bằng chứng riêng.
@@ -68,6 +72,6 @@ Màn hình sao lưu đang tắt, chưa chọn đích. Banner đỏ phía trên l
 
 ## Kết luận cho lần thử
 
-Chưa phát hiện lỗi mới trong những phần đã thử; không đổi phiên bản hoặc phát hành APK mới chỉ từ lượt kiểm tra này. Cần Samsung/thiết bị đã đăng nhập Tailscale trong app để xác minh luồng người dùng hoàn chỉnh, media/codec và sao lưu nền.
+Chưa phát hiện lỗi mới trong những phần đã thử; không đổi phiên bản hoặc phát hành APK mới chỉ từ lượt kiểm tra này. Samsung đã xác nhận đăng nhập Tailscale/SMB và liệt kê DANGKHOA. Các phần còn cần thử là mạng ngoài LAN, media/codec và sao lưu nền.
 
 BitLocker của NAS đang mount chỉ đọc, có NTFS dirty/lỗi I/O theo [kiểm tra router](../2026-11-28-router-retest/README.md). Chưa thử ghi lên ổ USB thật; lỗi quyền ghi vào phân vùng đó cần xử lý ở ổ/router trước, không thể khắc phục chỉ bằng đổi app.
