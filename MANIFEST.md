@@ -183,6 +183,9 @@
 | reports/2026-10-31-windows-startup/README.md | 4698 | f069d5bed58330e7709ea4c7c72a2744b183da023c83d7e2466f082d6367bc87 |
 | reports/2026-10-31-windows-startup/screenshots/01-startup-enabled.png | 26704 | a329e808fff4fe596937eec1568359b9f66115de74d74619c512fbfee20ac8bc |
 | reports/2026-10-31-windows-startup/screenshots/02-startup-disabled.png | 26059 | 1f56f790f02461f69c078651290cfbc2436b9bb648c2764a6d1fdc1ab6bb4ee2 |
+| reports/2026-11-28-android-retest/README.md | 6036 | 6e0b3a7ffd964b064736967324683349f31f5af77ebca9b95bcc2577cbcb0c5f |
+| reports/2026-11-28-android-retest/screenshots/01-connection-validation.jpg | 42636 | 858cfdf52f05cbcc92c761383a5ad64e0fd7d14387cb1aea6f1f376d59f9311a |
+| reports/2026-11-28-android-retest/screenshots/02-backup-default-off.jpg | 41627 | a51962d01b75f2fce4edf0d9fd9d02945d2168f87c6e6e5530b1ca3fac8d6cda |
 | reports/2026-11-28-router-retest/README.md | 4261 | e82ef09d8186b92323d895b8f94a047d2e31a38f5fb891740bf1db14d6305387 |
 | reports/Bao-Cao-Hoan-Tat-Router-NAS.md | 22421 | a772cd3101696e6926ea84e939f94e1dbaf2d1620edd814432a00d33f404593e |
 | reports/README.md | 284 | 989ecdd827d89ca977e088149f38a1a601cd2e84c04dbc512ff45ba455123400 |
@@ -256,7 +259,7 @@
 | scripts/windows/legacy/Unlock-PRIVATE.cmd | 247 | 1e707fd2e731a3ca45b9f84463571e57c943912ad0942636b942892fe308827d |
 | software/android/.gitignore | 746 | 441eaa1de5b3db9fae056e7503567e9f8dd94173e1389c60f76956abf729015a |
 | software/android/.metadata | 1118 | 58722ea30dee29265312c762bace9500d02150420efb3e1c03b668b05d6275c7 |
-| software/android/README.md | 6049 | 4c716348da6c2876037c9f8225acce86d257fa4c7b6ec403ac777ecffa4fcd01 |
+| software/android/README.md | 6453 | b6df297bab11d66426b3bf172e0acf39774f89f0e83e6601be79270eb113dc82 |
 | software/android/analysis_options.yaml | 1491 | 9932af44285f42f569a54f5e35791a927b6a387c513107ccdc26fb0e3c29e0a5 |
 | software/android/android/.gitignore | 253 | b027c9de1011765c015e5819bf857c0d75bfcd0886fb01721c091159012e50f1 |
 | software/android/android/app/build.gradle.kts | 1880 | fac133120c707ff3b9c7980e4e1032162f02014cd059f0f5f27b25a7cfc3bd45 |

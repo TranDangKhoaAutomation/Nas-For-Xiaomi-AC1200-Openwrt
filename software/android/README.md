@@ -65,4 +65,6 @@ Luồng Kết nối NAS có nút Hủy, thông báo bước đang chạy và gi�
 
 ## Kiểm thử và giới hạn
 
+Kiểm tra lại ngày **28/11/2026**: analyze đạt, các kiểm thử tự động đạt và bài SMB tích hợp của lõi app đã gửi/nhận dữ liệu đúng với router thật trên share thử trong RAM. App trong LDPlayer mở được; chưa xác minh đăng nhập từ xa trên Samsung. Xem [báo cáo và ảnh kiểm thử mới](../../reports/2026-11-28-android-retest/README.md).
+
 Xem [báo cáo 2.3](../../reports/2026-10-30-android-2.3/README.md) và [bản sửa 2.3.1](../../reports/2026-10-31-android-connection/README.md). Native: 13 kiểm thử đạt, một SMB tích hợp bỏ qua vì không có fixture. Flutter: 12 kiểm thử chức năng đạt, thêm một test tạo ảnh opt-in. Kiểm tra tiếp tục tệp dùng filesystem fixture, không thay cho kiểm thử mạng SMB thật. Chưa xác minh sao lưu nền, codec và tốc độ với NAS thật/4G trong lần này.
