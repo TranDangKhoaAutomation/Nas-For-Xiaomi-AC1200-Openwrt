@@ -1,5 +1,7 @@
 # Khôi phục kết nối Tailscale trên router
 
+**Cập nhật 28/11/2026:** đã truy cập lại được SSH/LuCI/SMB qua LAN và IP Tailscale khi bắt đầu kiểm tra, không cần chạy công cụ repair. Không chạy restart nếu kết nối đang hoạt động. BitLocker hiện chỉ đọc và có lỗi I/O cần xử lý riêng. Xem [kiểm thử mới nhất](../reports/2026-11-28-router-retest/README.md). Phần sự cố bên dưới là lịch sử ngày 31/10.
+
 **Dùng khi có LAN hoặc console của đúng router. Không chạy qua phiên SSH Tailscale đang cần sửa.**
 
 ## Sự cố hiện tại — 31/10/2026

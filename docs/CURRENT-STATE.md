@@ -1,4 +1,8 @@
-# Trạng thái hệ thống — 31/10/2026
+# Trạng thái hệ thống — 28/11/2026
+
+**Kiểm tra mới nhất:** đã xác nhận SSH, web đăng nhập LuCI và liệt kê hai share SMB qua cả LAN lẫn IP Tailscale. Router đang hoạt động khi bắt đầu kiểm tra; không cần chạy repair/restart. Phân vùng BitLocker đang **chỉ đọc**, có nhật ký NTFS dirty và lỗi I/O; chưa kiểm thử ghi. Máy thử ở cùng LAN nên chưa xác minh truy cập từ mạng Internet khác. Xem [báo cáo 28/11](../reports/2026-11-28-router-retest/README.md).
+
+## Lịch sử sự cố và trạng thái trước đó
 
 Kiểm tra bổ sung **31/10/2026, khoảng 10:08 GMT+7**: TSMP và PeerAPI vẫn trả lời, nhưng SSH/HTTP qua IPv4 vẫn timeout. Đã thử cấp IP tạm qua trang quản trị và hoàn nguyên về **100.114.53.95**, chưa khôi phục dịch vụ. Xem [kết quả thử khôi phục](../reports/2026-10-31-router-recovery/README.md), [công cụ dành cho khi có LAN](RECOVER-TAILSCALE.md) và [bản sửa chờ kết nối Android](../reports/2026-10-31-android-connection/README.md).
 
