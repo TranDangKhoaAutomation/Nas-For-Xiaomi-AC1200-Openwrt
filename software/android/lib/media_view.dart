@@ -90,10 +90,12 @@ class MediaViewer extends StatefulWidget {
     required this.name,
     required this.video,
     required this.download,
+    this.audio = false,
     this.edit,
   });
   final String url, name;
   final bool video;
+  final bool audio;
   final VoidCallback download;
   final Future<void> Function()? edit;
   @override
@@ -123,7 +125,7 @@ class _MediaViewerState extends State<MediaViewer> {
       if (mounted) {
         setState(
           () => error =
-              'Chưa phát được video này. Kiểm tra kết nối hoặc dùng Tải xuống.',
+              'Chưa phát được tệp này. Kiểm tra kết nối hoặc dùng Tải xuống.',
         );
       }
     }
@@ -250,10 +252,16 @@ class _MediaViewerState extends State<MediaViewer> {
           children: [
             Expanded(
               child: Center(
-                child: AspectRatio(
-                  aspectRatio: value.aspectRatio,
-                  child: VideoPlayer(controller),
-                ),
+                child: widget.audio
+                    ? const Icon(
+                        Icons.music_note,
+                        size: 96,
+                        color: Colors.white,
+                      )
+                    : AspectRatio(
+                        aspectRatio: value.aspectRatio,
+                        child: VideoPlayer(controller),
+                      ),
               ),
             ),
             if (value.isBuffering) const LinearProgressIndicator(),

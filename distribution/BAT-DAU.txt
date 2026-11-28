@@ -6,7 +6,9 @@ KHOA NAS - BỘ CÀI SẴN
 3. Android: chép KhoaNAS-Android.apk vào điện thoại và mở để cài/cập nhật.
    Đăng nhập Tailscale trong app, chọn router từ danh sách rồi nhập tài khoản SMB.
    Tab Sao lưu: chọn thư mục ảnh/video, nơi lưu và lịch; mặc định tắt.
-   Ảnh/video mở trực tiếp trong Tệp; ảnh có nút cắt/xoay và lưu bản sao.
+   Trong Tệp: bấm để xem ảnh/video, đọc văn bản/PDF hoặc phát âm thanh.
+   Tải xuống là lựa chọn riêng; định dạng chưa hỗ trợ không tự tải.
+   Ảnh có nút cắt/xoay và lưu bản sao.
 4. Windows: chạy KhoaNAS-Open.exe một lần, nhập IP router được phép.
    Về sau mở Khoa NAS từ Start Menu. Tích Khởi động cùng Windows rồi Lưu
    thiết lập nếu muốn chạy nền ở khay hệ thống; bỏ tích để tắt.

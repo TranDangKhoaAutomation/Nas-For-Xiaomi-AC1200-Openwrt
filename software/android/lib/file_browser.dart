@@ -76,7 +76,8 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
       if (value == 'delete') widget.onRemove(entry);
     },
     itemBuilder: (_) => [
-      if (!entry.isDirectory && (isImage(entry.name) || isVideo(entry.name)))
+      if (!entry.isDirectory &&
+          filePreviewKind(entry.name) != FilePreviewKind.unsupported)
         const PopupMenuItem(value: 'open', child: Text('Xem trực tuyến')),
       if (!entry.isDirectory)
         const PopupMenuItem(value: 'download', child: Text('Tải xuống')),

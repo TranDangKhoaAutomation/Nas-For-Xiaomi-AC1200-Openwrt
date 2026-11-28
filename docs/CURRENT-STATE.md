@@ -1,5 +1,7 @@
 # Trạng thái hệ thống — 28/11/2026
 
+App Samsung hiện là **2.3.2**, đã kiểm chứng đọc TXT, xem/chuyển trang PDF và phát WAV trực tiếp, không tự tải tệp chưa hỗ trợ. Xem [báo cáo xem trước](../reports/2026-11-28-file-preview/README.md).
+
 **Kiểm tra mới nhất:** đã xác nhận SSH, web đăng nhập LuCI và liệt kê hai share SMB qua cả LAN lẫn IP Tailscale. Router đang hoạt động khi bắt đầu kiểm tra; không cần chạy repair/restart. Phân vùng BitLocker đang **chỉ đọc**, có nhật ký NTFS dirty và lỗi I/O; chưa kiểm thử ghi. Máy thử ở cùng LAN nên chưa xác minh truy cập từ mạng Internet khác. Xem [báo cáo 28/11](../reports/2026-11-28-router-retest/README.md).
 
 ## Lịch sử sự cố và trạng thái trước đó

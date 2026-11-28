@@ -1,27 +1,20 @@
-Windows **Khoa NAS 1.1.0**: thêm tùy chọn **Khởi động cùng Windows** và một mục **Khoa NAS** cố định trong Start Menu.
+Android **Khoa NAS 2.3.2**: bấm tệp để xem trong app; tải xuống là thao tác riêng.
 
-- Bật/tắt trong cài đặt rồi lưu; chạy nền ở khay hệ thống khi đăng nhập, không tự mở cửa sổ hoặc ổ NAS.
-- Mở nhiều lần dùng cùng một phiên/cửa sổ. Tệp tải/build chuyển về bản cài cố định; giữ các IP đã lưu khi cập nhật.
-- Mặc định tắt trên máy mới, cập nhật giữ lựa chọn cũ. Không cần quyền quản trị, không tự bật Tailscale.
-- Đã qua 11 kiểm thử Windows, gồm Run/checkbox, giữ cấu hình, IPC/khóa một phiên và kiểm tra liên kết.
+- Đọc TXT, Markdown, CSV/JSON, log và mã nguồn; hỗ trợ UTF-8/UTF-16 có BOM, tối đa 256 KiB đầu.
+- Xem PDF, chuyển trang và phóng to bằng trình dựng PDF của Android. Giới hạn 32 MiB/2000 trang; app dùng cache riêng để dựng trang, xóa khi đóng, không mở hộp lưu Downloads.
+- Phát âm thanh MP3/M4A/AAC/WAV/OGG/FLAC theo codec Android, có phát/tạm dừng/tua.
+- Giữ xem ảnh/video trực tiếp, lưới/danh sách, thumbnail và thời lượng video.
+- Word/Excel/ZIP và định dạng chưa có trình xem hiện thông báo cùng nút Tải xuống; không tự tải khi bấm tệp.
+- Giữ giới hạn chờ/Hủy kết nối, Tailscale nhúng, sao lưu ảnh/video và cắt/xoay ảnh. Không cần cài app Tailscale riêng.
 
-Bộ cài gồm Android **2.3.1**: sửa Kết nối NAS xoay mãi, thêm Hủy và giới hạn chờ, bỏ kết quả trả muộn sau hủy. Cài đè để giữ dữ liệu. [Hướng dẫn Windows](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/software/windows-open-nas/README.md).
+Windows **1.1.0** tiếp tục có Khởi động cùng Windows, một mục Start Menu và một phiên chạy. Cập nhật giữ cấu hình đã lưu.
 
-**Lưu ý kết nối:** ngày 31/10 router vẫn ping Tailscale được nhưng các cổng 22/80/445 không truy cập được từ máy kiểm tra. Bản sửa Android kết thúc chờ đúng hạn; không khôi phục dịch vụ router. Chưa xác minh truy cập NAS thật sau sửa.
+**Tải KhoaNAS-Ready.zip, giải nén rồi đọc BAT-DAU.txt.** Điện thoại Samsung dùng KhoaNAS-Android.apk (ARM64); máy ảo LDPlayer dùng KhoaNAS-Android-x86_64.apk. Cài đè để giữ dữ liệu. Chứng thư APK giữ nguyên so với các bản trước.
 
-**Tải `KhoaNAS-Ready.zip`, giải nén rồi đọc `BAT-DAU.txt`.**
+Gói router dành cho OpenWrt **25.12.6 / ramips/mt7621 / kernel 6.12.112**; không phải firmware Sysupgrade. Cài mới vẫn cần chọn đúng ổ và đăng nhập bằng thông tin riêng. Bản cập nhật xem trước không yêu cầu chạy lại installer router.
 
-- Chạy `Cai-NAS.cmd`, nhập IP router và đăng nhập SSH khi được hỏi. Bộ cài tự kiểm tra phiên bản, checksum, dependency và dm-zero; giữ cấu hình/khóa/tài khoản đang có.
-- Router được hỗ trợ: OpenWrt **25.12.6**, **ramips/mt7621**, kernel **6.12.112**. Gói này không phải firmware để flash bằng Sysupgrade.
-- Android: cài `KhoaNAS-Android.apk`. Lấy thiết bị từ Tailscale trong app; khi chưa có IP, tự hiện danh sách sau đăng nhập. Chọn router rồi nhập tài khoản SMB. Không cần app VPN riêng.
-- Lưới/danh sách, xem ảnh/video trực tiếp, thumbnail và thời lượng. Cắt/xoay ảnh rồi lưu JPEG mới, giữ ảnh gốc.
-- Tab Sao lưu: chọn thư mục, ảnh/video, nơi lưu, lịch, Wi-Fi không tính phí/khi sạc. Mặc định tắt. Gửi tiếp tệp dở; sao lưu một chiều, không xóa ảnh điện thoại. Android có thể lùi lịch.
-- `KhoaNAS-Android-x86_64.apk` dành cho LDPlayer; điện thoại Samsung dùng APK ARM64 mặc định.
-- Windows: `KhoaNAS-Open.exe` cài tiện ích Qt 6 cho nút mở thư mục từ LuCI.
-- Menu NAS có bốn tab: Ổ đĩa, Chia sẻ, Tài khoản SMB, Hướng dẫn kết nối.
+**Trạng thái NAS thật ngày 28/11:** đã xác nhận Samsung 2.3.1 mở DANGKHOA qua Tailscale nhúng, cùng LAN router. Phân vùng BitLocker đang chỉ đọc, có NTFS dirty/lỗi I/O; cần kiểm tra ổ/cáp/nguồn và NTFS trước khi thử ghi. Chưa kiểm chứng 4G, tất cả codec hoặc sao lưu nền theo lịch. Các kết quả lịch sử tháng 10 không được coi là kiểm thử lại đầy đủ installer hiện tại.
 
-SHA-256 của từng tệp nằm trong `SHA256SUMS.txt`. Mật khẩu, khóa BitLocker/SSH và trạng thái Tailscale không được đưa vào bộ cài công khai. Cài mới/reset vẫn cần chọn đúng ổ và đăng nhập bằng thông tin riêng; không cần sửa mã nguồn.
+Đã cài 2.3.2 lên Samsung, thử TXT tiếng Việt, PDF chuyển trang, WAV và tệp chưa hỗ trợ trực tiếp trong giao diện. Kiểm thử xem trước: 7 bài mới đạt; toàn bộ Flutter 20 bài đạt (19 chức năng và một bài ảnh báo cáo opt-in), analyze không có vấn đề. [Báo cáo và ảnh Samsung](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/reports/2026-11-28-file-preview/README.md).
 
-**Kiểm thử:** Windows 11 đạt, Android native 13 đạt + 1 SMB fixture bỏ qua, Flutter 12 chức năng đạt + 1 test minh họa opt-in, đóng gói 4 đạt. Lần thử installer thật ngày 30/10 làm mất truy cập SSH/HTTP khi gọi start Tailscale đang chạy. Mã router đã bổ sung kiểm tra process/status và hồi quy không gọi start lại, nhưng chưa kiểm chứng trọn luồng nâng cấp lại trên router thật vì thiết bị ở xa. Sao lưu nền, codec/streaming NAS thật, 4G và tốc độ sau tối ưu còn cần xác minh. Xem báo cáo trong repo trước khi nâng cấp từ xa.
-
-APK cùng chứng thư thử nghiệm cục bộ với 2.0/2.1/2.3.0; cài đè giữ dữ liệu. Chưa cài 2.3.1 lên Samsung vì điện thoại đã ngắt USB. Bộ công khai không chứa thông tin đăng nhập; cài mới vẫn cần chọn ổ và đăng nhập bằng thông tin riêng.
+SHA-256 của các tệp nằm trong SHA256SUMS.txt. Bộ công khai không chứa mật khẩu, khóa BitLocker/SSH hoặc trạng thái đăng nhập Tailscale.

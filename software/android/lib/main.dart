@@ -13,7 +13,7 @@ import 'package:image_cropper/image_cropper.dart';
 
 import 'smb_service.dart';
 import 'file_browser.dart';
-import 'media_view.dart';
+import 'document_view.dart';
 import 'backup_page.dart';
 
 void main() {
@@ -618,21 +618,20 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
       await openFolder(entry);
       return;
     }
-    if (!isImage(entry.name) && !isVideo(entry.name)) {
-      await download(entry);
-      return;
-    }
+    final kind = filePreviewKind(entry.name);
     String? url;
-    await task(() async {
-      url = await service.mediaUrl(child(entry.name));
-    });
-    if (!mounted || url == null || url!.isEmpty) return;
+    if (kind != FilePreviewKind.unsupported) {
+      await task(() async {
+        url = await service.mediaUrl(child(entry.name));
+      });
+      if (!mounted || url == null || url!.isEmpty) return;
+    }
+    if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => MediaViewer(
-          url: url!,
+        builder: (_) => NasFileViewer(
+          url: url,
           name: entry.name,
-          video: isVideo(entry.name),
           download: () => download(entry),
           edit: isImage(entry.name) ? () => editEntry(entry) : null,
         ),

@@ -245,6 +245,63 @@ bool isImage(String name) => const {
   'heif',
   'avif',
 }.contains(name.toLowerCase().split('.').last);
+
+enum FilePreviewKind { image, video, audio, text, pdf, unsupported }
+
+FilePreviewKind filePreviewKind(String name) {
+  if (isImage(name)) return FilePreviewKind.image;
+  if (isVideo(name)) return FilePreviewKind.video;
+  final extension = name.toLowerCase().split('.').last;
+  if (extension == 'pdf') return FilePreviewKind.pdf;
+  if (const {
+    'mp3',
+    'm4a',
+    'aac',
+    'wav',
+    'ogg',
+    'opus',
+    'flac',
+  }.contains(extension)) {
+    return FilePreviewKind.audio;
+  }
+  if (const {
+    'txt',
+    'md',
+    'csv',
+    'tsv',
+    'json',
+    'log',
+    'yaml',
+    'yml',
+    'ini',
+    'conf',
+    'xml',
+    'html',
+    'htm',
+    'sql',
+    'py',
+    'js',
+    'dart',
+    'c',
+    'cpp',
+    'h',
+    'hpp',
+    'rs',
+    'go',
+    'java',
+    'kt',
+    'sh',
+    'ps1',
+    'css',
+    'toml',
+    'srt',
+    'vtt',
+  }.contains(extension)) {
+    return FilePreviewKind.text;
+  }
+  return FilePreviewKind.unsupported;
+}
+
 String formatDuration(Duration duration) {
   final seconds = duration.inSeconds;
   final minutes = (seconds ~/ 60) % 60;

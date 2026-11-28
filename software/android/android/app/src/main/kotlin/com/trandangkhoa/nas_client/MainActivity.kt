@@ -38,6 +38,7 @@ class MainActivity : FlutterActivity() {
     private var exportPath: String? = null
     private var folderResult: MethodChannel.Result? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    private val pdfs by lazy { PdfPreview(cacheDir) }
 
     private fun interfaces(): String {
         val result = JSONArray()
@@ -113,6 +114,10 @@ class MainActivity : FlutterActivity() {
                         "backupStop" -> { BackupStore.stop(applicationContext); null }
                         "networkDiscover" -> Nasnet.discover()
                         "mediaURL" -> Nasnet.mediaURL(text("path"))
+                        "pdfOpen" -> pdfs.open(text("url"))
+                        "pdfPage" -> pdfs.page(text("id"), (args["page"] as? Number)?.toInt() ?: 0,
+                            (args["width"] as? Number)?.toInt() ?: 1200)
+                        "pdfClose" -> { pdfs.close(text("id")); null }
                         "networkLogin" -> {
                             val url = Nasnet.loginURL()
                             main.post {
@@ -275,6 +280,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onDestroy() {
         previews.shutdownNow()
+        pdfs.closeAll()
         networkCallback?.let { try { (getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager).unregisterNetworkCallback(it) } catch (_: Exception) {} }
         super.onDestroy()
     }

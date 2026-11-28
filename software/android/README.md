@@ -1,4 +1,4 @@
-# Khoa NAS 2.3.1 — Android
+# Khoa NAS 2.3.2 — Android
 
 Ứng dụng Material 3 bằng Flutter, dùng logo GitHub của TranDangKhoaAutomation.
 Tailscale và SMB nằm trong tiến trình ứng dụng qua Go/gomobile; không cần cài ứng dụng
@@ -11,7 +11,7 @@ Tailscale riêng, không tạo Android VPN và không chuyển lưu lượng c�
 2. Chọn router từ danh sách thiết bị Tailscale. Nếu chưa có IP, danh sách tự mở sau khi kết nối; có thể dùng nút tìm thiết bị. Danh sách chỉ gồm các peer app được phép nhìn thấy, không quét dải IP hoặc tự xác nhận thiết bị đó là NAS. Nhập tài khoản/mật khẩu SMB rồi nhấn **Kết nối NAS**.
    Trong mạng nhà có thể chọn **Trong nhà** và dùng IP LAN, không cần Tailscale.
 3. **Tệp** lấy danh sách share thật từ router. Hỗ trợ duyệt, tạo thư mục, đổi tên,
-   xóa tệp/thư mục rỗng, tải lên và tải xuống qua bộ chọn tệp Android. Chuyển lưới/danh sách, xem ảnh/video trực tiếp, thumbnail và thời lượng video. Ảnh có nút cắt/xoay rồi lưu bản JPEG mới, giữ ảnh gốc.
+   xóa tệp/thư mục rỗng, tải lên và tải xuống qua bộ chọn tệp Android. Chuyển lưới/danh sách, xem ảnh/video trực tiếp, thumbnail và thời lượng video. TXT/Markdown/CSV/JSON/log/mã nguồn đọc ngay trong app; PDF có chuyển trang/phóng to; âm thanh có phát/tạm dừng/tua. Ảnh có nút cắt/xoay rồi lưu bản JPEG mới, giữ ảnh gốc.
 4. **Ổ đĩa** dùng tài khoản LuCI riêng để xem phân vùng, gắn/mở khóa hoặc tháo gắn.
    Mật khẩu BitLocker được hỏi khi router chưa có khóa đã lưu. Ổ mới được nhận theo UUID.
 5. **Sao lưu**: chọn thư mục Camera/Screenshots qua trình chọn Android, đặt nơi lưu và điều kiện mạng/sạc/lịch. Mặc định tắt, chỉ chạy sau khi lưu thiết lập và bật hoặc bấm Sao lưu ngay. [Hướng dẫn đầy đủ](../../docs/ANDROID-BACKUP.md).
@@ -28,6 +28,8 @@ thiết bị Tailscale cũ có thể cần xóa riêng trong bảng quản trị
 Sao lưu nền dùng Android WorkManager 2.11.1 và phiên SMB riêng, không làm mất phiên xem tệp. Tệp tạm có thể gửi tiếp sau gián đoạn; hoàn tất mới đổi tên. Cấu hình sao lưu mã hóa AES-GCM bằng Android Keystore. Lịch có thể bị Android lùi; không chạy sau force-stop cho tới khi mở lại app. Sao lưu một chiều, không xóa ảnh điện thoại hoặc đồng bộ xóa. Chỉ mục đã hoàn tất không tự kiểm tra lại nếu người dùng xóa bản sao trên NAS.
 
 Media dùng HTTP 127.0.0.1 có token ngẫu nhiên, hỗ trợ Range/HEAD/seek; đổi share/ngắt kết nối thu hồi URL. Cache thumbnail giới hạn 80 mục; mã hóa không biến URL thành đường dẫn công khai. Video/HEIC phụ thuộc codec Android. Tệp tải lên không ghi đè tệp trùng tên; tải lên thủ công bị hủy có thể còn tệp chưa hoàn tất.
+
+Bấm tệp để xem trước; **Tải xuống** là thao tác riêng trong menu hoặc trang xem. Tệp chưa hỗ trợ (như Word/Excel/ZIP) hiện thông báo và nút tải, không tự tải. Văn bản hiển thị tối đa 256 KiB đầu, hỗ trợ UTF-8 và UTF-16 có BOM; HTML/XML được đọc như văn bản, không chạy nội dung web. PDF tối đa 32 MiB/2000 trang, dùng PdfRenderer của Android: app cần đọc PDF vào cache riêng để dựng trang, không yêu cầu chọn nơi lưu và xóa cache khi đóng. Âm thanh/video dùng codec có trên Android.
 Đăng nhập root chỉ dùng với router có module `nas.disks` trong repo này. Không mở SMB ra WAN.
 
 ## Build từ mã nguồn
@@ -64,6 +66,8 @@ Không nhúng auth key dùng chung hoặc thông tin đăng nhập vào mã ngu�
 Luồng Kết nối NAS có nút Hủy, thông báo bước đang chạy và giới hạn toàn bộ 35 giây; mỗi bước native tối đa 15 giây. Kết quả trả muộn sau hủy không tự khôi phục phiên. Tailscale báo router online không có nghĩa cổng SMB truy cập được. Xem [kiểm thử và probe mạng 31/10](../../reports/2026-10-31-android-connection/README.md).
 
 ## Kiểm thử và giới hạn
+
+**2.3.2:** đã cài đè lên Samsung và thử TXT tiếng Việt, PDF hai trang, WAV và định dạng chưa hỗ trợ trực tiếp trong UI. Flutter có 20 bài đạt; xem [báo cáo xem trước và ảnh Samsung](../../reports/2026-11-28-file-preview/README.md). Bấm tệp được hỗ trợ để xem; chỉ bấm Tải xuống khi muốn lưu ra thiết bị.
 
 Kiểm tra lại ngày **28/11/2026**: analyze và các kiểm thử tự động đạt; lõi app gửi/nhận dữ liệu đúng với router thật trên share thử trong RAM. Đã cài đè 2.3.1 lên Samsung và xác nhận duyệt DANGKHOA qua Tailscale nhúng. Điện thoại ở cùng LAN; chưa kiểm chứng 4G, media/codec và sao lưu nền trên Samsung. Xem [báo cáo và ảnh kiểm thử mới](../../reports/2026-11-28-android-retest/README.md).
 
