@@ -1,5 +1,15 @@
 # Kiểm tra app Android — 28/11/2026
 
+## Bổ sung: Samsung đã kết nối USB
+
+Sau phần thử LDPlayer bên dưới, Samsung Galaxy A15 (SM-A155F, Android 16) đã cấp quyền ADB. Bản đang cài là **2.3.0, versionCode 2005**. Đã cài đè APK ARM64 2.3.1 trong repo bằng adb install -r thành công, xác nhận lại **2.3.1, versionCode 2006**; không gỡ app hoặc xóa dữ liệu.
+
+Khởi chạy lạnh MainActivity trả Status ok, TotalTime khoảng 1232 ms. Tiến trình còn chạy ở lần kiểm tra sau; chưa thấy lỗi AndroidRuntime/flutter mức E trong nhật ký giới hạn theo PID đã đọc. Ảnh màn hình riêng trên máy kiểm tra cho thấy Tailscale trong app báo **Đã kết nối**, IP NAS và thông tin đăng nhập đã lưu vẫn còn, mật khẩu vẫn che. Không đưa ảnh màn hình có thông tin đăng nhập vào repo.
+
+Samsung đang ở cùng LAN router (192.168.1.x). Probe TCP từ chính điện thoại tới 192.168.1.1:445 và :80 đều đạt. Thiết bị app trong tailnet hiện online. Những bằng chứng này xác nhận cài đặt/khởi chạy và đường mạng; **chưa thay thế kết quả người dùng bấm Kết nối NAS và mở được thư mục**. Đã yêu cầu người dùng tự thực hiện bước đó trên điện thoại; đang chờ kết quả. Chưa thử 4G hoặc mạng ngoài trong phần bổ sung này.
+
+Các mục Samsung/ADB chưa có trong bảng bên dưới mô tả lượt kiểm tra trước khi điện thoại được cấp quyền; phần bổ sung này là trạng thái mới hơn.
+
 **Các phần đã kiểm tra hoạt động:** mã nguồn 2.3.1 qua phân tích và kiểm thử tự động; lõi SMB của app kết nối router thật và gửi/nhận dữ liệu chính xác trên share thử trong RAM. App đang cài trên LDPlayer mở được và phản hồi thao tác cơ bản. Chưa kiểm chứng trọn luồng đăng nhập Tailscale/SMB trên Samsung hoặc từ 4G.
 
 ## Phạm vi và kết quả

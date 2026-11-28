@@ -183,7 +183,7 @@
 | reports/2026-10-31-windows-startup/README.md | 4698 | f069d5bed58330e7709ea4c7c72a2744b183da023c83d7e2466f082d6367bc87 |
 | reports/2026-10-31-windows-startup/screenshots/01-startup-enabled.png | 26704 | a329e808fff4fe596937eec1568359b9f66115de74d74619c512fbfee20ac8bc |
 | reports/2026-10-31-windows-startup/screenshots/02-startup-disabled.png | 26059 | 1f56f790f02461f69c078651290cfbc2436b9bb648c2764a6d1fdc1ab6bb4ee2 |
-| reports/2026-11-28-android-retest/README.md | 6036 | 6e0b3a7ffd964b064736967324683349f31f5af77ebca9b95bcc2577cbcb0c5f |
+| reports/2026-11-28-android-retest/README.md | 7630 | c8e8eea16aedcc24b5a0b5d466121bddcfc82b5df33363eade80bd085d08cfcd |
 | reports/2026-11-28-android-retest/screenshots/01-connection-validation.jpg | 42636 | 858cfdf52f05cbcc92c761383a5ad64e0fd7d14387cb1aea6f1f376d59f9311a |
 | reports/2026-11-28-android-retest/screenshots/02-backup-default-off.jpg | 41627 | a51962d01b75f2fce4edf0d9fd9d02945d2168f87c6e6e5530b1ca3fac8d6cda |
 | reports/2026-11-28-router-retest/README.md | 4261 | e82ef09d8186b92323d895b8f94a047d2e31a38f5fb891740bf1db14d6305387 |
