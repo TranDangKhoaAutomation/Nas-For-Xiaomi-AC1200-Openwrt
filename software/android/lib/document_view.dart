@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import 'media_view.dart';
+import 'playback_options.dart';
 import 'smb_service.dart';
 
 const textPreviewLimit = 256 * 1024;
@@ -105,11 +106,13 @@ class NasFileViewer extends StatelessWidget {
     this.url,
     required this.download,
     this.edit,
+    this.options = const PlaybackOptions(),
   });
   final String name;
   final String? url;
   final VoidCallback download;
   final Future<void> Function()? edit;
+  final PlaybackOptions options;
 
   @override
   Widget build(BuildContext context) {
@@ -124,6 +127,7 @@ class NasFileViewer extends StatelessWidget {
         audio: kind == FilePreviewKind.audio,
         download: download,
         edit: edit,
+        options: options,
       );
     }
     return Scaffold(

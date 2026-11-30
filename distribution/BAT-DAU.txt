@@ -7,6 +7,9 @@ KHOA NAS - BỘ CÀI SẴN
    Đăng nhập Tailscale trong app, chọn router từ danh sách rồi nhập tài khoản SMB.
    Tab Sao lưu: chọn thư mục ảnh/video, nơi lưu và lịch; mặc định tắt.
    Trong Tệp: bấm để xem ảnh/video, đọc văn bản/PDF hoặc phát âm thanh.
+   Video: bấm 1.0x để đổi tốc độ, CC để chọn SRT/VTT; nút độ phân giải
+   chọn luồng/bản video có sẵn. Đặt Phim.720p.mp4 cạnh Phim.mp4 để chọn.
+   Có tua 10 giây, lặp, chọn rãnh âm thanh và toàn màn hình ngang.
    Tải xuống là lựa chọn riêng; định dạng chưa hỗ trợ không tự tải.
    Ảnh có nút cắt/xoay và lưu bản sao.
 4. Windows: chạy KhoaNAS-Open.exe một lần, nhập IP router được phép.

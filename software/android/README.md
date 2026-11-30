@@ -1,10 +1,12 @@
-# Khoa NAS 2.3.2 — Android
+# Khoa NAS 2.4.0 — Android
 
 Ứng dụng Material 3 bằng Flutter, dùng logo GitHub của TranDangKhoaAutomation.
 Tailscale và SMB nằm trong tiến trình ứng dụng qua Go/gomobile; không cần cài ứng dụng
 Tailscale riêng, không tạo Android VPN và không chuyển lưu lượng của ứng dụng khác.
 
 ## Sử dụng
+
+**Trình phát 2.4.0:** tốc độ 0.25–2x, tua 10 giây, chọn chất lượng/rãnh âm thanh khả dụng, phụ đề SRT/VTT và đồng bộ, lặp lại, bật/tắt tiếng, vừa/lấp đầy và toàn màn hình ngang. Xem [hướng dẫn video và phụ đề](../../docs/ANDROID-VIDEO.md). Chọn chất lượng cần có luồng hoặc bản video tương ứng; app không tự chuyển mã trên router.
 
 1. Trong **Kết nối**, chọn **Từ xa → Đăng nhập Tailscale** và tự xác thực trên trình duyệt.
    Đây là thiết bị Tailscale riêng của app; quản trị viên tailnet có thể cần duyệt thiết bị.
@@ -66,6 +68,8 @@ Không nhúng auth key dùng chung hoặc thông tin đăng nhập vào mã ngu�
 Luồng Kết nối NAS có nút Hủy, thông báo bước đang chạy và giới hạn toàn bộ 35 giây; mỗi bước native tối đa 15 giây. Kết quả trả muộn sau hủy không tự khôi phục phiên. Tailscale báo router online không có nghĩa cổng SMB truy cập được. Xem [kiểm thử và probe mạng 31/10](../../reports/2026-10-31-android-connection/README.md).
 
 ## Kiểm thử và giới hạn
+
+**2.4.0:** analyze sạch; 28 kiểm thử Flutter đạt (27 chức năng và một bài tạo ảnh báo cáo opt-in). Các bài trình phát dùng giao diện nền tảng giả lập để kiểm tra điều khiển, chuyển bản giữ vị trí/thiết lập, lỗi đổi chất lượng, phụ đề và màn hình hẹp/ngang. Chưa thử bản 2.4.0 trên Samsung hoặc NAS/4G thật vì điện thoại không kết nối USB trong lượt này. Xem [báo cáo 30/11](../../reports/2026-11-30-video-player/README.md).
 
 **2.3.2:** đã cài đè lên Samsung và thử TXT tiếng Việt, PDF hai trang, WAV và định dạng chưa hỗ trợ trực tiếp trong UI. Flutter có 20 bài đạt; xem [báo cáo xem trước và ảnh Samsung](../../reports/2026-11-28-file-preview/README.md). Bấm tệp được hỗ trợ để xem; chỉ bấm Tải xuống khi muốn lưu ra thiết bị.
 

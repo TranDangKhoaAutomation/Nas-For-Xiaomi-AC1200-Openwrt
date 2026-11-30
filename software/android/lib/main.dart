@@ -14,6 +14,7 @@ import 'package:image_cropper/image_cropper.dart';
 import 'smb_service.dart';
 import 'file_browser.dart';
 import 'document_view.dart';
+import 'playback_options.dart';
 import 'backup_page.dart';
 
 void main() {
@@ -634,6 +635,13 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
           name: entry.name,
           download: () => download(entry),
           edit: isImage(entry.name) ? () => editEntry(entry) : null,
+          options: kind == FilePreviewKind.video
+              ? playbackOptions(
+                  entry.name,
+                  entries,
+                  (name) => service.mediaUrl(child(name)),
+                )
+              : const PlaybackOptions(),
         ),
       ),
     );
@@ -1226,7 +1234,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
                   onPressed: () => showLicensePage(
                     context: context,
                     applicationName: 'Khoa NAS',
-                    applicationVersion: '2.3.1',
+                    applicationVersion: '2.4.0',
                   ),
                   child: const Text('Giấy phép'),
                 ),

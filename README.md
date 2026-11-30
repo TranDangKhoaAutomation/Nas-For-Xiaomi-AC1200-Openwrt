@@ -8,7 +8,7 @@ Cập nhật **30/10/2026**: OpenWrt 25.12.6, kernel 6.12.112. Router có trang 
 
 ## Bắt đầu sử dụng
 
-Cập nhật **28/11**: Android 2.3.2 thêm xem văn bản/PDF và phát âm thanh trong app; bấm tệp không tự tải xuống. Windows có **Khởi động cùng Windows**, một mục Start Menu và một phiên chạy ([hướng dẫn](software/windows-open-nas/README.md)). Android vẫn giữ Hủy/giới hạn chờ kết nối của 2.3.1 ([báo cáo](reports/2026-10-31-android-connection/README.md)).
+Cập nhật **30/11**: Android **2.4.0** thêm tốc độ, chọn chất lượng khả dụng, phụ đề SRT/VTT, rãnh âm thanh, tua/lặp và toàn màn hình ngang ([hướng dẫn video](docs/ANDROID-VIDEO.md)). Giữ xem văn bản/PDF và âm thanh trong app; bấm tệp không tự tải xuống. Windows có **Khởi động cùng Windows**, một mục Start Menu và một phiên chạy ([hướng dẫn](software/windows-open-nas/README.md)). Android giữ Hủy/giới hạn chờ kết nối của 2.3.1 ([báo cáo](reports/2026-10-31-android-connection/README.md)).
 
 Giao diện NAS đã gộp thành một mục **Các dịch vụ → NAS** với bốn tab **Ổ đĩa · Chia sẻ · Tài khoản SMB · Hướng dẫn kết nối**. Tab tài khoản có nút thêm user, chọn thư mục được phép và đổi mật khẩu. Đường dẫn cũ vẫn hoạt động qua alias. Xem [kiểm thử bổ sung và ảnh giao diện](reports/2026-10-30-nas-consolidation/README.md).
 

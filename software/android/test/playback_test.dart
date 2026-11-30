@@ -1,0 +1,490 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nas_client/media_player.dart';
+import 'package:nas_client/playback_options.dart';
+import 'package:nas_client/smb_service.dart';
+import 'package:video_player_platform_interface/video_player_platform_interface.dart'
+    as platform;
+
+const srt = '1\n00:00:00,000 --> 00:00:30,000\nXin chào Việt Nam\n\n';
+final visualBoundary = GlobalKey();
+
+// Optional, clearly labeled widget renders. These are not device screenshots.
+Future<void> capture(WidgetTester tester, String name) async {
+  final folder = Platform.environment['KHOANAS_PLAYER_VISUALS'];
+  if (folder == null) return;
+  await tester.pump();
+  await tester.runAsync(() async {
+    final boundary =
+        visualBoundary.currentContext!.findRenderObject()
+            as RenderRepaintBoundary;
+    final image = await boundary.toImage(pixelRatio: 2);
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    await Directory(folder).create(recursive: true);
+    await File('$folder/$name.png').writeAsBytes(data!.buffer.asUint8List());
+    image.dispose();
+  });
+}
+
+NasEntry entry(String name, {bool directory = false}) => NasEntry.fromJson({
+  'name': name,
+  'directory': directory,
+  'size': 100,
+  'modified': 0,
+});
+
+class FakePlayer extends platform.VideoPlayerPlatform {
+  final streams = <int, StreamController<platform.VideoEvent>>{};
+  final positions = <int, Duration>{};
+  final speeds = <int, double>{};
+  final disposed = <int>[];
+  final loops = <int, bool>{};
+  final volumes = <int, double>{};
+  final playing = <int, bool>{};
+  String? videoTrack, audioTrack;
+  bool failNext = false;
+  @override
+  Future<void> init() async {}
+  @override
+  Future<int?> createWithOptions(platform.VideoCreationOptions options) async {
+    final id = streams.length;
+    final stream = streams[id] = StreamController<platform.VideoEvent>();
+    if (failNext) {
+      failNext = false;
+      stream.addError(
+        PlatformException(code: 'VideoError', message: 'fixture unavailable'),
+      );
+    } else {
+      stream.add(
+        platform.VideoEvent(
+          eventType: platform.VideoEventType.initialized,
+          size: const Size(1280, 720),
+          duration: const Duration(minutes: 2),
+        ),
+      );
+    }
+    return id;
+  }
+
+  @override
+  Stream<platform.VideoEvent> videoEventsFor(int playerId) =>
+      streams[playerId]!.stream;
+  @override
+  Future<void> dispose(int playerId) async {
+    disposed.add(playerId);
+    await streams[playerId]?.close();
+  }
+
+  @override
+  Future<void> play(int playerId) async {
+    playing[playerId] = true;
+  }
+
+  @override
+  Future<void> pause(int playerId) async {
+    playing[playerId] = false;
+  }
+
+  @override
+  Future<void> setLooping(int playerId, bool looping) async {
+    loops[playerId] = looping;
+  }
+
+  @override
+  Future<void> setVolume(int playerId, double volume) async {
+    volumes[playerId] = volume;
+  }
+
+  @override
+  Future<void> setPlaybackSpeed(int playerId, double speed) async {
+    speeds[playerId] = speed;
+  }
+
+  @override
+  Future<void> seekTo(int playerId, Duration position) async {
+    positions[playerId] = position;
+  }
+
+  @override
+  Future<Duration> getPosition(int playerId) async =>
+      positions[playerId] ?? Duration.zero;
+  @override
+  Future<void> setMixWithOthers(bool mixWithOthers) async {}
+  @override
+  Future<void> setPreventsDisplaySleepDuringVideoPlayback(
+    int playerId,
+    bool prevents,
+  ) async {}
+  @override
+  Widget buildView(int playerId) => const ColoredBox(
+    color: Color(0xff142b42),
+    child: Center(
+      child: Text(
+        'VIDEO THỬ NGHIỆM\nMinh họa từ widget test',
+        textAlign: TextAlign.center,
+        style: TextStyle(color: Colors.white, fontSize: 28),
+      ),
+    ),
+  );
+  @override
+  bool isVideoTrackSupportAvailable() => true;
+  @override
+  bool isAudioTrackSupportAvailable() => true;
+  @override
+  Future<List<platform.VideoTrack>> getVideoTracks(int playerId) async => [
+    const platform.VideoTrack(id: '720', height: 720, isSelected: true),
+    const platform.VideoTrack(id: '360', height: 360, isSelected: false),
+  ];
+  @override
+  Future<void> selectVideoTrack(
+    int playerId,
+    platform.VideoTrack? track,
+  ) async {
+    videoTrack = track?.id;
+  }
+
+  @override
+  Future<List<platform.VideoAudioTrack>> getAudioTracks(int playerId) async => [
+    platform.VideoAudioTrack(
+      id: 'vi',
+      language: 'vi',
+      label: 'Tiếng Việt',
+      isSelected: audioTrack != 'en',
+    ),
+    platform.VideoAudioTrack(
+      id: 'en',
+      language: 'en',
+      label: 'English',
+      isSelected: audioTrack == 'en',
+    ),
+  ];
+  @override
+  Future<void> selectAudioTrack(int playerId, String trackId) async {
+    audioTrack = trackId;
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('Only matching sibling renditions and sidecar captions are offered; URLs are lazy', () {
+    var calls = 0;
+    final options = playbackOptions(
+      'Phim.1080p.mp4',
+      [
+        entry('Phim.1080p.mp4'),
+        entry('Phim.720p.mp4'),
+        entry('Phim.mp4'),
+        entry('Phim.vi.srt'),
+        entry('Phim.1080p.en.vtt'),
+        entry('Phim2.vi.srt'),
+        entry('other.720p.mp4'),
+        entry('Phim.480p.mp4', directory: true),
+      ],
+      (name) async {
+        calls++;
+        return name;
+      },
+    );
+    expect(options.sources.map((s) => s.label), [
+      'Bản đang mở',
+      '720p',
+      'Bản gốc',
+    ]);
+    expect(options.subtitles.map((s) => s.name), [
+      'Phim.1080p.en.vtt',
+      'Phim.vi.srt',
+    ]);
+    expect(calls, 0);
+  });
+
+  test('Parse SRT/VTT Vietnamese, reject empty and oversized subtitles', () {
+    expect(
+      parseSubtitle(utf8.encode(srt), 'demo.srt').captions.single.text,
+      'Xin chào Việt Nam',
+    );
+    final vtt = 'WEBVTT\n\n00:00.000 --> 00:01.000\nXin chào\n\n';
+    expect(
+      parseSubtitle(utf8.encode(vtt), 'demo.VTT').captions.single.text,
+      'Xin chào',
+    );
+    final utf16 = [
+      255,
+      254,
+      for (final unit in srt.codeUnits) ...[unit & 255, unit >> 8],
+    ];
+    expect(
+      parseSubtitle(utf16, 'demo.srt').captions.single.text,
+      'Xin chào Việt Nam',
+    );
+    expect(() => parseSubtitle([], 'empty.srt'), throwsFormatException);
+    expect(
+      () => parseSubtitle(List.filled(subtitleByteLimit + 1, 65), 'huge.srt'),
+      throwsFormatException,
+    );
+  });
+
+  test(
+    'Subtitle reads are bounded; external URLs and redirects are rejected',
+    () async {
+      var read = 0;
+      Stream<List<int>> large() async* {
+        for (var i = 0; i < 10; i++) {
+          read++;
+          yield List.filled(256 * 1024, 65);
+        }
+      }
+
+      await expectLater(readSubtitleBytes(large()), throwsFormatException);
+      expect(read, 5);
+      await expectLater(
+        loadNasSubtitle('https://example.com/test.srt', 'test.srt'),
+        throwsFormatException,
+      );
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      final sub = server.listen((request) {
+        request.response.statusCode = 302;
+        request.response.headers.set(
+          'location',
+          'https://example.com/test.srt',
+        );
+        request.response.close();
+      });
+      try {
+        await expectLater(
+          loadNasSubtitle(
+            'http://127.0.0.1:${server.port}/token/file',
+            'test.srt',
+          ),
+          throwsFormatException,
+        );
+      } finally {
+        await sub.cancel();
+        await server.close(force: true);
+      }
+    },
+  );
+
+  test('Skip stays within the duration', () {
+    expect(
+      skipPosition(
+        const Duration(seconds: 4),
+        const Duration(seconds: 20),
+        -10,
+      ),
+      Duration.zero,
+    );
+    expect(
+      skipPosition(
+        const Duration(seconds: 18),
+        const Duration(seconds: 20),
+        10,
+      ),
+      const Duration(seconds: 20),
+    );
+  });
+
+  Future<FakePlayer> open(WidgetTester tester) async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (_) async => null);
+    final fake = FakePlayer();
+    platform.VideoPlayerPlatform.instance = fake;
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    if (Platform.environment['KHOANAS_PLAYER_VISUALS'] != null) {
+      await tester.runAsync(() async {
+        for (final item in {
+          'Roboto': 'roboto-regular.ttf',
+          'MaterialIcons': 'MaterialIcons-Regular.otf',
+        }.entries) {
+          await (FontLoader(item.key)..addFont(
+                File(
+                  'C:/flutter/bin/cache/artifacts/material_fonts/${item.value}',
+                ).readAsBytes().then(ByteData.sublistView),
+              ))
+              .load();
+        }
+      });
+    }
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: visualBoundary,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          home: MediaViewer(
+            url: 'http://127.0.0.1:1234/token/file',
+            name: 'Phim.mp4',
+            video: true,
+            download: () {},
+            options: PlaybackOptions(
+              sources: [
+                VideoSource('Phim.mp4', 'Bản đang mở', () async => ''),
+                VideoSource(
+                  'Phim.720p.mp4',
+                  '720p',
+                  () async => 'http://127.0.0.1:1234/token/other',
+                ),
+              ],
+              subtitles: [
+                SubtitleTrack(
+                  'Phim.vi.srt',
+                  () async => parseSubtitle(utf8.encode(srt), 'Phim.vi.srt'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return fake;
+  }
+
+  Future<void> close(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    });
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), null);
+  }
+
+  testWidgets(
+    'Speed, skip, repeat and mute reach the real controller interface',
+    (tester) async {
+      final fake = await open(tester);
+      await tester.tap(find.text('1.0x'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('1.5x'));
+      await tester.pumpAndSettle();
+      expect(fake.speeds[0], 1.5);
+      await tester.tap(find.byTooltip('Tiến 10 giây'));
+      await tester.pumpAndSettle();
+      expect(fake.positions[0], const Duration(seconds: 10));
+      await tester.tap(find.byTooltip('Lùi 10 giây'));
+      await tester.pumpAndSettle();
+      expect(fake.positions[0], Duration.zero);
+      await tester.tap(find.byTooltip('Lặp lại'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Tắt tiếng'));
+      await tester.pumpAndSettle();
+      expect(fake.loops[0], true);
+      expect(fake.volumes[0], 0);
+      await close(tester);
+      expect(fake.disposed, contains(0));
+    },
+  );
+
+  testWidgets(
+    'Sidecar captions display and can be disabled; subtitle settings remain usable',
+    (tester) async {
+      await open(tester);
+      await tester.tap(find.byTooltip('Phụ đề'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Phim.vi.srt'));
+      await tester.pumpAndSettle();
+      expect(find.text('Xin chào Việt Nam'), findsOneWidget);
+      await capture(tester, '01-player-subtitles-illustration');
+      await tester.tap(find.byTooltip('Phụ đề'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cỡ chữ và đồng bộ'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Trễ 0,5 s'));
+      await tester.pumpAndSettle();
+      expect(find.text('Trễ phụ đề: 0.5 giây'), findsOneWidget);
+      await capture(tester, '02-subtitle-settings-illustration');
+      await tester.tap(find.text('Đặt lại'));
+      await tester.pumpAndSettle();
+      Navigator.of(tester.element(find.text('Cỡ chữ phụ đề'))).pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Phụ đề'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tắt'));
+      await tester.pumpAndSettle();
+      expect(find.text('Xin chào Việt Nam'), findsNothing);
+      await close(tester);
+    },
+  );
+
+  testWidgets(
+    'Quality preserves position, speed, loop and captions; failed switch keeps old player',
+    (tester) async {
+      final fake = await open(tester);
+      await tester.tap(find.byTooltip('Tiến 10 giây'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('1.0x'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('2.0x'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Lặp lại'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Phụ đề'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Phim.vi.srt'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('720p'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Phim.720p.mp4'));
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await tester.pumpAndSettle();
+      expect(fake.positions[1], const Duration(seconds: 10));
+      expect(fake.speeds[1], 2);
+      expect(fake.loops[1], true);
+      expect(find.text('Xin chào Việt Nam'), findsOneWidget);
+      expect(fake.disposed, contains(0));
+      fake.failNext = true;
+      await tester.tap(find.text('720p'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Phim.mp4').last);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Chưa đổi được chất lượng. Giữ bản đang phát.'),
+        findsOneWidget,
+      );
+      expect(fake.playing[1], true);
+      expect(fake.disposed, isNot(contains(1)));
+      await close(tester);
+    },
+  );
+
+  testWidgets(
+    'Native video/audio track choices and fullscreen work at small landscape sizes',
+    (tester) async {
+      final fake = await open(tester);
+      await tester.tap(find.text('720p'));
+      await tester.pumpAndSettle();
+      await capture(tester, '03-quality-illustration');
+      await tester.tap(find.text('360p'));
+      await tester.pumpAndSettle();
+      expect(fake.videoTrack, '360');
+      await tester.tap(find.byTooltip('Tùy chọn phát'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Rãnh âm thanh'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('English'));
+      await tester.pumpAndSettle();
+      expect(fake.audioTrack, 'en');
+      tester.view.physicalSize = const Size(640, 360);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Toàn màn hình'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppBar), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(AppBar), findsOneWidget);
+      expect(tester.takeException(), null);
+      await close(tester);
+    },
+  );
+}
