@@ -91,17 +91,9 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
         leading: SizedBox(
           width: 44,
           height: 44,
-          child: Icon(
-            entry.isDirectory
-                ? Icons.folder
-                : isVideo(entry.name)
-                ? Icons.movie_outlined
-                : isImage(entry.name)
-                ? Icons.image_outlined
-                : Icons.insert_drive_file_outlined,
-            color: entry.isDirectory
-                ? const Color(0xffdfa439)
-                : const Color(0xff07898d),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: preview(entry),
           ),
         ),
         title: Text(entry.name, maxLines: 2, overflow: TextOverflow.ellipsis),

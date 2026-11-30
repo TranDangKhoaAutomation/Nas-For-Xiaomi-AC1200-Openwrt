@@ -6,7 +6,7 @@ import 'smb_service.dart';
 
 export 'media_player.dart' show MediaViewer;
 
-class NasPreview extends StatelessWidget {
+class NasPreview extends StatefulWidget {
   const NasPreview({
     super.key,
     required this.service,
@@ -18,6 +18,47 @@ class NasPreview extends StatelessWidget {
   final NasEntry entry;
   final String path;
   final bool large;
+  @override
+  State<NasPreview> createState() => _NasPreviewState();
+}
+
+class _NasPreviewState extends State<NasPreview> {
+  late Future<Map<String, dynamic>> data;
+  NasEntry get entry => widget.entry;
+  bool get large => widget.large;
+
+  @override
+  void initState() {
+    super.initState();
+    data = load();
+  }
+
+  @override
+  void didUpdateWidget(covariant NasPreview oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.path != widget.path ||
+        oldWidget.entry != entry ||
+        oldWidget.service != widget.service) {
+      data = load();
+    }
+  }
+
+  Future<Map<String, dynamic>> load() async {
+    if (entry.isDirectory || (!isImage(entry.name) && !isVideo(entry.name))) {
+      return {};
+    }
+    final current = widget;
+    // Avoid queuing remote work for tiles skipped during a quick scroll.
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    if (!mounted ||
+        current.path != widget.path ||
+        current.entry != entry ||
+        current.service != widget.service) {
+      return {};
+    }
+    return widget.service.preview(widget.path, entry);
+  }
+
   @override
   Widget build(BuildContext context) {
     Widget placeholder() => Center(
@@ -39,9 +80,8 @@ class NasPreview extends StatelessWidget {
       return placeholder();
     }
     return FutureBuilder<Map<String, dynamic>>(
-      future: isVideo(entry.name)
-          ? service.cachedPreview(path, entry)
-          : service.preview(path, entry),
+      key: ObjectKey(data),
+      future: data,
       builder: (context, snapshot) {
         final data = snapshot.data ?? {};
         final file = data['thumbnail'] as String?;
@@ -58,10 +98,10 @@ class NasPreview extends StatelessWidget {
               )
             else
               placeholder(),
-            if (isVideo(entry.name) && large)
+            if (isVideo(entry.name))
               Positioned(
-                right: 6,
-                bottom: 6,
+                right: large ? 6 : 1,
+                bottom: large ? 6 : 1,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 5,
@@ -75,7 +115,10 @@ class NasPreview extends StatelessWidget {
                     duration > 0
                         ? formatDuration(Duration(milliseconds: duration))
                         : 'Video',
-                    style: const TextStyle(color: Colors.white, fontSize: 11),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: large ? 11 : 9,
+                    ),
                   ),
                 ),
               ),

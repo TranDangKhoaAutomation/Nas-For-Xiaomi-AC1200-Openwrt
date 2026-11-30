@@ -295,11 +295,7 @@ void main() {
   });
 
   final orientationCalls = <List<String>>[];
-  Future<FakePlayer> open(
-    WidgetTester tester, {
-    bool portrait = false,
-    bool startPlayback = true,
-  }) async {
+  Future<FakePlayer> open(WidgetTester tester, {bool portrait = false}) async {
     orientationCalls.clear();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, (call) async {
@@ -408,10 +404,6 @@ void main() {
         ).timeout(const Duration(seconds: 2), onTimeout: () {}),
       );
       await tester.pump();
-    }
-    if (startPlayback) {
-      await tester.tap(find.byTooltip('Phát video'));
-      await tester.pumpAndSettle();
     }
     return fake;
   }
@@ -574,18 +566,37 @@ void main() {
       await close(tester);
     },
   );
-  testWidgets(
-    'Opening video shows preview and does not create a player until Play',
-    (tester) async {
-      final fake = await open(tester, startPlayback: false);
-      expect(fake.streams, isEmpty);
-      expect(find.byTooltip('Phát video'), findsOneWidget);
-      await capture(tester, '00-poster-before-play-illustration');
-      await tester.tap(find.byTooltip('Phát video'));
-      await tester.pumpAndSettle();
-      expect(fake.streams.length, 1);
-      expect(fake.playing[0], true);
-      await close(tester);
-    },
-  );
+  testWidgets('Slow thumbnail does not delay opening and autoplaying video', (
+    tester,
+  ) async {
+    final fake = FakePlayer();
+    platform.VideoPlayerPlatform.instance = fake;
+    final thumbnail = Completer<Map<String, dynamic>>();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaViewer(
+          url: 'http://127.0.0.1:1234/token/file',
+          name: 'Phim.mp4',
+          video: true,
+          download: () {},
+          preview: () => thumbnail.future,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(thumbnail.isCompleted, false);
+    expect(fake.playing[0], true);
+    thumbnail.complete({});
+    await tester.pumpAndSettle();
+    await close(tester);
+  });
+  testWidgets('Opening video starts playback without a second Play tap', (
+    tester,
+  ) async {
+    final fake = await open(tester);
+    expect(fake.streams.length, 1);
+    expect(fake.playing[0], true);
+    expect(find.byTooltip('Phát video'), findsNothing);
+    await close(tester);
+  });
 }

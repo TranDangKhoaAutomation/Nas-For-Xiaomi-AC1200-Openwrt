@@ -50,8 +50,8 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    if (widget.video && widget.audio) openSource(0);
     poster = loadPoster();
+    if (widget.video) openSource(0);
   }
 
   Future<Map<String, dynamic>> loadPoster() async {
@@ -674,7 +674,7 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
     }
     final controller = player;
     if (controller == null) {
-      if (switching || widget.audio) {
+      if (widget.audio) {
         return const Center(child: CircularProgressIndicator());
       }
       return FutureBuilder<Map<String, dynamic>>(
@@ -704,17 +704,12 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    IconButton.filled(
-                      tooltip: 'Phát video',
-                      iconSize: 52,
-                      onPressed: () => openSource(selectedSource),
-                      icon: const Icon(Icons.play_arrow),
-                    ),
+                    const CircularProgressIndicator(color: Colors.white),
                     const SizedBox(height: 10),
                     Text(
                       duration > 0
-                          ? 'Phát video · ${formatDuration(Duration(milliseconds: duration))}'
-                          : 'Phát video',
+                          ? 'Đang mở video · ${formatDuration(Duration(milliseconds: duration))}'
+                          : 'Đang mở video…',
                       style: const TextStyle(color: Colors.white),
                     ),
                   ],

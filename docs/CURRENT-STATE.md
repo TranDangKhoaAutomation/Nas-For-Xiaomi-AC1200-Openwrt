@@ -1,6 +1,6 @@
 # Trạng thái hệ thống — 30/11/2026
 
-Android **2.4.1** bổ sung màn hình khôi phục Tailscale, vào app ngay khi đã đăng xuất/LAN, poster trước Phát, xoay theo chiều video và menu ☰. Đã build, kiểm thử tự động và cài đè lên Samsung Galaxy A15, giữ dữ liệu. Khởi chạy thành công; kết nối ADB sau đó ngắt nên chưa xác minh reconnect 4G hoặc phát video thật trên bản này. [Hướng dẫn](ANDROID-VIDEO.md) · [Báo cáo mới](../reports/2026-11-30-startup-and-streaming/README.md).
+Android **2.4.2** đổi sang thumbnail/thời lượng trong lưới và danh sách, chạm mở là phát ngay; ảnh chậm không chặn video. Đã build hai ABI, xác minh cùng chữ ký cũ và thử decoder/thumbnail trên LDPlayer: ảnh 320×180, thời lượng đọc đúng, 192 KiB payload cho video mẫu 2,43 MB. Giữ màn hình khôi phục Tailscale, xoay theo chiều video và menu ☰. Samsung Galaxy A15 đã cài **2.4.1** trước lượt này; hiện chưa nhận qua ADB để cài hoặc thử 2.4.2. Chưa xác minh reconnect 4G trên bản mới. [Hướng dẫn](ANDROID-VIDEO.md) · [Kiểm thử thumbnail](../reports/2026-11-30-video-thumbnails/README.md) · [Lịch sử startup 2.4.1](../reports/2026-11-30-startup-and-streaming/README.md).
 
 SSH qua Tailscale ngày 30/11 đạt. Phép thử FFmpeg cô lập trên RAM xác nhận H.264 phần cứng không có thiết bị, MPEG-4/scale 1080p → 360p một luồng ưu tiên thấp khoảng 1,2 fps. Chưa có chuyển mã HLS thời gian thực trên router; cây thử đã dọn, không ghi ổ USB.
 

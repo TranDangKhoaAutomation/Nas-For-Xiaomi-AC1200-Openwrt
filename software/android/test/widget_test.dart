@@ -66,16 +66,25 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pumpAndSettle();
     expect(find.byType(GridView), findsOneWidget);
     expect(find.text('2:00'), findsOneWidget);
     await tester.tap(find.text('Danh sách'));
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pumpAndSettle();
     expect(find.byType(GridView), findsNothing);
+    expect(find.text('2:00'), findsOneWidget);
     await tester.tap(find.text('photo.jpg'));
     await tester.pumpAndSettle();
     expect(opens, 1);
     expect(downloads, 0);
-    expect(decodedVideo, false);
+    expect(decodedVideo, true);
+    await tester.tap(find.text('clip.mp4'));
+    await tester.pumpAndSettle();
+    expect(opens, 2);
+    expect(downloads, 0);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });

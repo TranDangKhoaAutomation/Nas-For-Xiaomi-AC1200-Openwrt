@@ -1,6 +1,6 @@
-# Xem video trong Khoa NAS 2.4.1
+# Xem video trong Khoa NAS 2.4.2
 
-Trong tab **Tệp**, bấm video để mở ảnh xem trước, rồi bấm **Phát video** để bắt đầu phát từ NAS. Nút tải ở góc trên chỉ dùng khi muốn lưu ra điện thoại.
+Trong tab **Tệp**, xem ảnh nhỏ và thời lượng ngay ở lưới hoặc danh sách. **Chạm video để mở và phát ngay**, không cần bấm Phát lần nữa. Nút tải ở góc trên dùng khi muốn lưu ra điện thoại.
 
 | Nút | Chức năng |
 |---|---|
@@ -19,9 +19,11 @@ App tạm dừng khi chuyển sang ứng dụng khác. Đổi bản chất lư�
 
 ## Ảnh xem trước và dữ liệu mạng
 
-Mở video chưa khởi tạo decoder hoặc tự phát. App ưu tiên thumbnail đã có trong cache; nếu chưa có, nhận poster cùng tên trong thư mục NAS, ví dụ Phim.jpg, Phim.png, Phim.webp (tối đa 2 MiB). Khi chưa có ảnh, hiện nút Phát thay vì tự tải video để dựng ảnh. Lưới cũng chỉ đọc cache video; video mới chưa có metadata có thể chưa hiện thời lượng/thumbnail.
+Lưới và danh sách ưu tiên cache thumbnail. Với video chưa có ảnh, app đọc các đoạn nhỏ theo HTTP Range để lấy thời lượng và dựng một khung hình bằng codec Android. Mỗi ảnh giới hạn 4 MiB payload HTTP, cache block 64 KiB, thời gian đọc mạng khoảng 8 giây; chỉ xử lý một tác vụ thumbnail mỗi lúc. Bộ đệm SMB có thể đọc thêm dữ liệu ngoài payload HTTP. Tác vụ chưa chạy quá 10 giây bị bỏ qua; mục lướt qua trong 150 ms chưa được yêu cầu dựng ảnh.
 
-Sau khi bấm Phát, app đọc video qua HTTP Range và SMB theo phần, hỗ trợ tua; không cần xuất toàn bộ tệp ra Downloads trước. Cửa sổ đệm do trình phát quản lý. Đây chưa phải máy chủ HLS chuyển mã thành các đoạn 2–4 giây. Chia đoạn không tự làm giảm bitrate bản gốc.
+Nếu codec, metadata hoặc mạng không đáp ứng giới hạn, mục vẫn có biểu tượng Video và mở được trình phát bằng một chạm. Có thể làm mới/quay lại thư mục để thử lại; lỗi tạo ảnh được cache tối đa một phút. Thời lượng chỉ hiện khi đọc được. Thumbnail thành công được cache tối đa 80 mục. Đổi share/ngắt phiên hủy công việc thumbnail cũ.
+
+Sau khi chạm video, app bắt đầu phát qua HTTP Range và SMB theo phần, hỗ trợ tua. Ảnh cache hoặc poster cùng tên như Phim.jpg/png/webp (tối đa 2 MiB) có thể hiện trong lúc mở; không chờ ảnh mới phát. Không cần xuất toàn bộ tệp ra Downloads trước. Cửa sổ đệm do trình phát quản lý. Đây chưa phải máy chủ HLS chuyển mã thành các đoạn 2–4 giây; chia đoạn không tự làm giảm bitrate bản gốc.
 
 ## Chất lượng video
 
@@ -54,4 +56,4 @@ Trong **☰ → Phụ đề → Cỡ chữ và đồng bộ**, chỉnh cỡ ch�
 
 Codec phụ thuộc thiết bị Android. Nếu bản chất lượng khác có mốc thời gian hoặc bản dựng khác, phụ đề có thể cần chỉnh lại. Không cần cài lại phần router cho bản cập nhật này.
 
-[Kiểm thử, ảnh minh họa và phép thử chuyển mã trên router](../reports/2026-11-30-startup-and-streaming/README.md) · [Hướng dẫn Android](../software/android/README.md).
+[Kiểm thử thumbnail và mở một chạm](../reports/2026-11-30-video-thumbnails/README.md) · [Phép thử chuyển mã trên router và lịch sử 2.4.1](../reports/2026-11-30-startup-and-streaming/README.md) · [Hướng dẫn Android](../software/android/README.md).

@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parent
 MOBILE = 'v0.0.0-20261011034528-197770444867'
 
 def run(*args):
+    print('Running:', *args, flush=True)
     subprocess.run(args, cwd=ROOT, check=True)
 
 if __name__ == '__main__':
@@ -24,7 +25,14 @@ if __name__ == '__main__':
     os.environ['GOTOOLCHAIN'] = 'local'
     for tool in ('gomobile', 'gobind'):
         run('go', 'install', f'golang.org/x/mobile/cmd/{tool}@{MOBILE}')
-    run(shutil.which('gomobile'), 'init')
+    # This gomobile's init reinstalls gobind@latest, overriding the pin above.
+    # Android bind only needs this directory; no OpenAL bootstrap is used here.
+    (tools_dir.parent / 'pkg/gomobile').mkdir(parents=True, exist_ok=True)
+    for tool in ('gomobile', 'gobind'):
+        executable = tools_dir / (tool + ('.exe' if os.name == 'nt' else ''))
+        build_info = subprocess.check_output(['go', 'version', '-m', str(executable)], text=True)
+        if f'\tmod\tgolang.org/x/mobile\t{MOBILE}\t' not in build_info:
+            raise SystemExit(f'{tool} does not match pinned x/mobile version')
     output = ROOT.parent / 'android/app/libs/nasnet.aar'
     output.parent.mkdir(parents=True, exist_ok=True)
     run(shutil.which('gomobile'), 'bind', '-target=android/arm64,android/amd64',

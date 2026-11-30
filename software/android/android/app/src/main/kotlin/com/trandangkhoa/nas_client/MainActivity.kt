@@ -22,9 +22,11 @@ import java.util.concurrent.Executors
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
+import android.media.MediaDataSource
 import android.os.Build
 import java.net.HttpURLConnection
 import java.net.URL
@@ -34,6 +36,8 @@ import java.io.ByteArrayOutputStream
 class MainActivity : FlutterActivity() {
     private val workers = Executors.newCachedThreadPool()
     private val previews = ThreadPoolExecutor(1, 1, 0L, TimeUnit.SECONDS, ArrayBlockingQueue<Runnable>(12))
+    private val previewGeneration = AtomicInteger()
+    @Volatile private var previewReader: PreviewRangeReader? = null
     private val main = Handler(Looper.getMainLooper())
     private var channel: MethodChannel? = null
     private var exportResult: MethodChannel.Result? = null
@@ -78,10 +82,13 @@ class MainActivity : FlutterActivity() {
                 return@setMethodCallHandler
             }
             if (call.method == "mediaPreview") {
+                val queued = System.nanoTime()
+                val generation = previewGeneration.get()
                 try {
                     previews.execute {
                         try {
-                            val value = preview(text("path"), text("kind"), text("cacheKey"))
+                            val value = if (generation == previewGeneration.get() && System.nanoTime() - queued < 10_000_000_000L)
+                                preview(text("path"), text("kind"), text("cacheKey"), generation) else emptyMap()
                             main.post { result.success(value) }
                         } catch (_: Exception) {
                             main.post { result.success(emptyMap<String, Any>()) }
@@ -105,6 +112,10 @@ class MainActivity : FlutterActivity() {
                 return@setMethodCallHandler
             }
             if (call.method == "initialLink") { result.success(intent?.dataString); return@setMethodCallHandler }
+            if (call.method in setOf("connect", "mount", "disconnect", "cancelConnection", "networkLogout")) {
+                previewGeneration.incrementAndGet()
+                previewReader?.close()
+            }
             workers.execute {
                 try {
                     val value: Any? = when (call.method) {
@@ -195,7 +206,7 @@ class MainActivity : FlutterActivity() {
         } catch (_: Exception) { emptyMap() }
     }
 
-    private fun preview(path: String, kind: String, cacheKey: String): Map<String, Any> {
+    private fun preview(path: String, kind: String, cacheKey: String, generation: Int): Map<String, Any> {
         val folder = File(cacheDir, "media-previews").apply { mkdirs() }
         val key = MessageDigest.getInstance("SHA-256").digest(cacheKey.toByteArray()).joinToString("") { "%02x".format(it) }
         val output = File(folder, "$key.jpg")
@@ -203,7 +214,8 @@ class MainActivity : FlutterActivity() {
         if (metadata.isFile) {
             try {
                 val saved = JSONObject(metadata.readText())
-                if (!saved.optBoolean("hasThumbnail") || output.isFile) {
+                if ((saved.optBoolean("hasThumbnail") && output.isFile) ||
+                    saved.optLong("retryAfter") > System.currentTimeMillis()) {
                     metadata.setLastModified(System.currentTimeMillis())
                     return mutableMapOf<String, Any>("durationMs" to saved.optLong("durationMs")).apply {
                         if (output.isFile) put("thumbnail", output.path)
@@ -212,17 +224,25 @@ class MainActivity : FlutterActivity() {
             } catch (_: Exception) { /* Rebuild damaged cache metadata. */ }
         }
         val url = Nasnet.mediaURL(path)
+        if (generation != previewGeneration.get()) return emptyMap()
         var bitmap: Bitmap? = null
         var duration = 0L
         if (kind == "video") {
             val retriever = MediaMetadataRetriever()
+            val reader = PreviewRangeReader(url)
+            previewReader = reader
+            val source = object : MediaDataSource() {
+                override fun getSize() = reader.size()
+                override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int) = reader.readAt(position, buffer, offset, size)
+                override fun close() = reader.close()
+            }
             try {
-                retriever.setDataSource(url, mapOf("X-KhoaNAS-Preview" to "1"))
+                retriever.setDataSource(source)
                 duration = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
                 bitmap = if (Build.VERSION.SDK_INT >= 27) retriever.getScaledFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 320, 240)
                     else retriever.getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
             } catch (_: Exception) { /* Keep duration even when this codec cannot produce a frame. */ }
-            finally { retriever.release() }
+            finally { try { retriever.release() } finally { reader.close(); previewReader = null } }
         } else {
             val connection = URL(url).openConnection() as HttpURLConnection
             connection.connectTimeout = 3000; connection.readTimeout = 6000
@@ -253,6 +273,7 @@ class MainActivity : FlutterActivity() {
             } finally { connection.disconnect() }
         }
         val result = mutableMapOf<String, Any>("durationMs" to duration)
+        if (generation != previewGeneration.get()) { bitmap?.recycle(); return emptyMap() }
         bitmap?.let { frame ->
             try {
                 val scale = minOf(1f, 320f / maxOf(frame.width, frame.height))
@@ -262,7 +283,8 @@ class MainActivity : FlutterActivity() {
                 result["thumbnail"] = output.path
             } finally { frame.recycle() }
         }
-        metadata.writeText(JSONObject().put("durationMs", duration).put("hasThumbnail", output.isFile).toString())
+        metadata.writeText(JSONObject().put("durationMs", duration).put("hasThumbnail", output.isFile)
+            .put("retryAfter", if (output.isFile) 0L else System.currentTimeMillis() + 60_000).toString())
         folder.listFiles()?.filter { it.isFile && it.extension == "json" }?.sortedByDescending { it.lastModified() }?.drop(80)?.forEach {
             File(folder, it.nameWithoutExtension + ".jpg").delete(); it.delete()
         }

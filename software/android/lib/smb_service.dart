@@ -169,8 +169,12 @@ class NasService {
               'cacheKey': key,
             })
             .timeout(const Duration(seconds: 20));
+        if (result == null || result['thumbnail'] == null) {
+          _previews.remove(key);
+        }
         return result ?? {};
       } catch (_) {
+        _previews.remove(key);
         return {};
       }
     });

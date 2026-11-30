@@ -1,4 +1,4 @@
-# Khoa NAS 2.4.1 — Android
+# Khoa NAS 2.4.2 — Android
 
 Ứng dụng Material 3 bằng Flutter, dùng logo GitHub của TranDangKhoaAutomation.
 Tailscale và SMB nằm trong tiến trình ứng dụng qua Go/gomobile; không cần cài ứng dụng
@@ -6,7 +6,7 @@ Tailscale riêng, không tạo Android VPN và không chuyển lưu lượng c�
 
 ## Sử dụng
 
-**2.4.1:** mở video bằng ảnh xem trước, bấm Phát mới stream; toàn màn hình theo chiều video và có nút xoay. Tốc độ, chất lượng/phụ đề, lặp, âm thanh và lấp đầy nằm trong **☰**. Xem [hướng dẫn video](../../docs/ANDROID-VIDEO.md).
+**2.4.2:** thumbnail và thời lượng video ở cả lưới/danh sách; tự tạo ảnh mới bằng các đoạn Range có giới hạn rồi cache. Chạm video là mở và phát ngay, không có bước bấm Phát thứ hai. Toàn màn hình theo chiều video và có nút xoay; tốc độ, chất lượng/phụ đề, lặp, âm thanh và lấp đầy nằm trong **☰**. Xem [hướng dẫn video](../../docs/ANDROID-VIDEO.md).
 
 **Mở ứng dụng:** phiên Tailscale đã lưu được khôi phục qua màn hình chờ trước khi vào app; khi đã đăng xuất, chưa có phiên hoặc dùng trong nhà thì mở giao diện chính ngay. Backend báo NeedsLogin cũng thoát màn hình chờ để đăng nhập. Quá 20 giây chưa sẵn sàng có Thử lại/Vào ứng dụng. Khôi phục Tailscale độc lập với cấu hình SMB; các yêu cầu start/status đang chờ được gộp, không xếp thêm nhiều yêu cầu. Native cập nhật giao diện mạng khi đổi IP/capabilities hoặc trở lại app.
 
@@ -53,10 +53,12 @@ cd ..
 flutter pub get
 flutter analyze
 flutter test
+.\android\gradlew.bat -p android :app:testDebugUnitTest
 flutter build apk --release --split-per-abi --target-platform android-arm64,android-x64
 ```
 
 `native/build.py` biên dịch AAR cho arm64-v8a và x86_64. AAR/cache không được commit.
+Script xác minh phiên bản gomobile/gobind đã ghim; không gọi `gomobile init` vì bước đó cài lại gobind@latest và có thể thay bản ghim.
 APK được tạo trong `build/app/outputs/flutter-apk/`. Bản arm64 dành cho điện thoại phổ biến;
 x86_64 dùng cho LDPlayer. Android tối thiểu 8.0/API 26. Cấu hình hiện dùng khóa ký thử nghiệm
 cục bộ của Android; muốn phát hành lâu dài cần thiết lập khóa ký riêng ngoài Git.
@@ -71,7 +73,7 @@ Luồng Kết nối NAS có nút Hủy, thông báo bước đang chạy và gi�
 
 ## Kiểm thử và giới hạn
 
-**2.4.1:** 36 bài Flutter đạt, gồm một bài ảnh báo cáo cũ opt-in; hai bài Go kiểm tra Range/tua và thu hồi URL đạt. Các bài mới xác minh cổng chờ Tailscale, đăng xuất/máy mới/LAN, hết hạn đăng nhập, lỗi chờ, gộp yêu cầu, xoay dọc/ngang và không tạo player trước Phát. [Báo cáo mới](../../reports/2026-11-30-startup-and-streaming/README.md). Chuyển mã HLS thời gian thực trên router MT7621 chưa được triển khai; phép thử bộ mã hóa và hiệu năng thực tế được ghi trong báo cáo.
+**2.4.2:** kiểm thử Flutter xác minh thumbnail/thời lượng trong cả lưới và danh sách, chạm mở không tải xuống, tự phát khi vào player. Test JVM dùng HTTP server thật kiểm tra đọc đầu/cuối, tái sử dụng block cache, byte budget, máy chủ bỏ qua Range, deadline, đóng reader và URL ngoài loopback. [Báo cáo mới](../../reports/2026-11-30-video-thumbnails/README.md). Các kiểm thử/lịch sử Tailscale và phép thử chuyển mã MT7621 nằm trong [báo cáo 2.4.1](../../reports/2026-11-30-startup-and-streaming/README.md); HLS/chuyển mã theo yêu cầu chưa được triển khai.
 
 
 **2.4.0:** analyze sạch; 28 kiểm thử Flutter đạt (27 chức năng và một bài tạo ảnh báo cáo opt-in). Các bài trình phát dùng giao diện nền tảng giả lập để kiểm tra điều khiển, chuyển bản giữ vị trí/thiết lập, lỗi đổi chất lượng, phụ đề và màn hình hẹp/ngang. Chưa thử bản 2.4.0 trên Samsung hoặc NAS/4G thật vì điện thoại không kết nối USB trong lượt này. Xem [báo cáo 30/11](../../reports/2026-11-30-video-player/README.md).

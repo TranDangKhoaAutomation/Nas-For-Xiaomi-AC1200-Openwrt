@@ -1290,7 +1290,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
                         onPressed: () => showLicensePage(
                           context: context,
                           applicationName: 'Khoa NAS',
-                          applicationVersion: '2.4.1',
+                          applicationVersion: '2.4.2',
                         ),
                         child: const Text('Giấy phép'),
                       ),
