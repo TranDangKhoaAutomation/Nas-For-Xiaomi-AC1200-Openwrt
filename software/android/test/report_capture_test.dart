@@ -11,6 +11,9 @@ import 'package:nas_client/smb_service.dart';
 
 class FixtureService extends NasService {
   @override
+  Future<Map<String, dynamic>> cachedPreview(String path, NasEntry entry) =>
+      preview(path, entry);
+  @override
   Future<Map<String, dynamic>> preview(String path, NasEntry entry) async => {
     'thumbnail':
         '${Platform.environment['KHOANAS_VISUAL_OUTPUT']}/fixture-${entry.name.contains('Bien') ? 'sea' : 'mountain'}.png',

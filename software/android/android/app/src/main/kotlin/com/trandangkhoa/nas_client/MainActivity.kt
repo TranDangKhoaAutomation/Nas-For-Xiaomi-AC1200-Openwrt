@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.Network
+import android.net.LinkProperties
+import android.net.NetworkCapabilities
 import android.os.Handler
 import android.os.Looper
 import com.trandangkhoa.bridge.nasnet.Nasnet
@@ -108,12 +110,14 @@ class MainActivity : FlutterActivity() {
                     val value: Any? = when (call.method) {
                         "networkStart" -> { Nasnet.updateInterfaces(interfaces()); Nasnet.start(File(filesDir, "tailnet").path); null }
                         "networkState" -> Nasnet.state()
+                        "networkHasSession" -> File(filesDir, "tailnet/tailscaled.state").isFile
                         "backupGet" -> BackupStore.publicState(applicationContext)
                         "backupSave" -> { BackupStore.save(applicationContext, text("profile")); null }
                         "backupRun" -> { BackupStore.run(applicationContext); null }
                         "backupStop" -> { BackupStore.stop(applicationContext); null }
                         "networkDiscover" -> Nasnet.discover()
                         "mediaURL" -> Nasnet.mediaURL(text("path"))
+                        "mediaCachedPreview" -> cachedPreview(text("cacheKey"))
                         "pdfOpen" -> pdfs.open(text("url"))
                         "pdfPage" -> pdfs.page(text("id"), (args["page"] as? Number)?.toInt() ?: 0,
                             (args["width"] as? Number)?.toInt() ?: 1200)
@@ -165,9 +169,30 @@ class MainActivity : FlutterActivity() {
             private fun update() { workers.execute { try { Nasnet.updateInterfaces(interfaces()) } catch (_: Exception) {} } }
             override fun onAvailable(network: Network) = update()
             override fun onLost(network: Network) = update()
+            override fun onLinkPropertiesChanged(network: Network, properties: LinkProperties) = update()
+            override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) = update()
         }
         networkCallback = callback
         (getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager).registerDefaultNetworkCallback(callback)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        workers.execute { try { Nasnet.updateInterfaces(interfaces()) } catch (_: Exception) {} }
+    }
+
+    private fun cachedPreview(cacheKey: String): Map<String, Any> {
+        val folder = File(cacheDir, "media-previews")
+        val key = MessageDigest.getInstance("SHA-256").digest(cacheKey.toByteArray()).joinToString("") { "%02x".format(it) }
+        val output = File(folder, "$key.jpg")
+        val metadata = File(folder, "$key.json")
+        if (!metadata.isFile) return emptyMap()
+        return try {
+            val saved = JSONObject(metadata.readText())
+            mutableMapOf<String, Any>("durationMs" to saved.optLong("durationMs")).apply {
+                if (output.isFile) put("thumbnail", output.path)
+            }
+        } catch (_: Exception) { emptyMap() }
     }
 
     private fun preview(path: String, kind: String, cacheKey: String): Map<String, Any> {

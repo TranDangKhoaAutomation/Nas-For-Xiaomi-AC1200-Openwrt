@@ -1,10 +1,12 @@
 # Trạng thái hệ thống — 30/11/2026
 
-Android **2.4.0** bổ sung tốc độ, phụ đề SRT/VTT, chất lượng/rãnh khả dụng, tua/lặp và toàn màn hình. Đã kiểm thử tự động; chưa cài hoặc thử bản mới trên Samsung trong lượt 30/11 do USB chưa kết nối. [Hướng dẫn](ANDROID-VIDEO.md) · [Báo cáo](../reports/2026-11-30-video-player/README.md).
+Android **2.4.1** bổ sung màn hình khôi phục Tailscale, vào app ngay khi đã đăng xuất/LAN, poster trước Phát, xoay theo chiều video và menu ☰. Đã build, kiểm thử tự động và cài đè lên Samsung Galaxy A15, giữ dữ liệu. Khởi chạy thành công; kết nối ADB sau đó ngắt nên chưa xác minh reconnect 4G hoặc phát video thật trên bản này. [Hướng dẫn](ANDROID-VIDEO.md) · [Báo cáo mới](../reports/2026-11-30-startup-and-streaming/README.md).
 
-App Samsung được xác nhận lần cuối là **2.3.2**, đã kiểm chứng đọc TXT, xem/chuyển trang PDF và phát WAV trực tiếp, không tự tải tệp chưa hỗ trợ. Xem [báo cáo xem trước](../reports/2026-11-28-file-preview/README.md).
+SSH qua Tailscale ngày 30/11 đạt. Phép thử FFmpeg cô lập trên RAM xác nhận H.264 phần cứng không có thiết bị, MPEG-4/scale 1080p → 360p một luồng ưu tiên thấp khoảng 1,2 fps. Chưa có chuyển mã HLS thời gian thực trên router; cây thử đã dọn, không ghi ổ USB.
 
-**Kiểm tra mới nhất:** đã xác nhận SSH, web đăng nhập LuCI và liệt kê hai share SMB qua cả LAN lẫn IP Tailscale. Router đang hoạt động khi bắt đầu kiểm tra; không cần chạy repair/restart. Phân vùng BitLocker đang **chỉ đọc**, có nhật ký NTFS dirty và lỗi I/O; chưa kiểm thử ghi. Máy thử ở cùng LAN nên chưa xác minh truy cập từ mạng Internet khác. Xem [báo cáo 28/11](../reports/2026-11-28-router-retest/README.md).
+Kết quả đọc TXT/PDF/WAV trên Samsung 2.3.2 ngày 28/11 là lịch sử, xem [báo cáo xem trước](../reports/2026-11-28-file-preview/README.md).
+
+**BitLocker ngày 30/11:** đã sửa mapper còn trỏ thiết bị USB cũ sau khi tên đổi từ sda sang sdb. Mapper hiện trỏ đúng sdb3, thư mục đọc được, SMB đang chạy và tự kiểm tra vẫn bật. Bản sửa kiểm tra UUID, dependency thực tế và diskseq; mapper khỏe không bị mở lại. NTFS bên trong còn cờ dirty **0x81**, vì vậy giữ **chỉ đọc**. Router ở xa; cần chuyển ổ sang Windows chạy CHKDSK khi có thể để hoàn tất sửa filesystem và kiểm thử ghi. Mã hóa BitLocker và khóa tự mở vẫn giữ nguyên. [Báo cáo nguyên nhân, bản sửa và bước còn lại](../reports/2026-11-30-bitlocker-recovery/README.md).
 
 ## Lịch sử sự cố và trạng thái trước đó
 

@@ -30,6 +30,41 @@ source_device() {
 }
 is_mounted() { awk -v p="$target" '$2==p { found=1 } END { exit !found }' /proc/mounts; }
 mount_source() { awk -v p="$target" '$2==p { print $1; exit }' /proc/mounts; }
+source_signature() {
+    source_name="$(readlink -f "$src")" || return 1
+    source_name="${source_name##*/}"
+    source_number="$(cat "/sys/class/block/$source_name/dev" 2>/dev/null)" || return 1
+    source_sys="$(readlink -f "/sys/class/block/$source_name")" || return 1
+    source_seq="$(cat "$source_sys/diskseq" 2>/dev/null || cat "${source_sys%/*}/diskseq" 2>/dev/null)"
+    printf '%s:%s\n' "$source_number" "$source_seq"
+}
+mapper_matches_source() {
+    source_name="$(readlink -f "$src")" || return 1
+    source_number="$(cat "/sys/class/block/${source_name##*/}/dev" 2>/dev/null)" || return 1
+    # OpenWrt can create /dev/mapper/name as a block node, not a dm-N symlink.
+    mapped_name=
+    for dm_directory in /sys/class/block/dm-*; do
+        [ "$(cat "$dm_directory/dm/name" 2>/dev/null)" = "$mapper" ] || continue
+        mapped_name="${dm_directory##*/}"
+        break
+    done
+    [ -n "$mapped_name" ] || return 1
+    found_dependency=0
+    for dependency in /sys/class/block/"$mapped_name"/slaves/*; do
+        # A removed USB disk leaves a dangling slave symlink while the map lives.
+        [ -r "$dependency/dev" ] || return 1
+        [ "$(cat "$dependency/dev")" = "$source_number" ] || return 1
+        found_dependency=1
+    done
+    [ "$found_dependency" = 1 ] || return 1
+    if [ -s "$STATE/$id.source" ]; then
+        [ "$(cat "$STATE/$id.source")" = "$(source_signature)" ] || return 1
+    fi
+}
+record_source() {
+    source_signature > "$STATE/$id.source.new" || { rm -f "$STATE/$id.source.new"; return 1; }
+    mv "$STATE/$id.source.new" "$STATE/$id.source"
+}
 refresh_shares() {
     cfg="$1"
     config_get sharepath "$cfg" path
@@ -42,9 +77,27 @@ mount_volume() {
     load_volume "$1" || return 1
     [ "$kind" != BitLocker ] || [ -s "$key" ] || return 1
     source_device || return 1
+    recovered=0
+    if [ "$kind" = BitLocker ]; then
+        dmsetup targets | grep -q '^zero[[:space:]]' || return 1
+        if cryptsetup status "$mapper" >/dev/null 2>&1 && ! mapper_matches_source; then
+            if is_mounted; then
+                [ "$(mount_source)" = "/dev/mapper/$mapper" ] || return 1
+                if ! umount "$target"; then
+                    logger -t nas-disks "stale BitLocker map $id is busy; close clients before retrying"
+                    return 1
+                fi
+            fi
+            cryptsetup close "$mapper" || return 1
+            rm -f "$STATE/$id.source"
+            recovered=1
+            logger -t nas-disks "removed stale BitLocker map $id; recovering read-only by UUID"
+        fi
+    fi
     if is_mounted; then
         current="$(mount_source)"
         [ "$current" = "$src" ] || [ "$current" = "/dev/mapper/$mapper" ] || return 1
+        [ "$kind" != BitLocker ] || record_source || return 1
         return 0
     fi
     if [ -e "$target" ]; then
@@ -57,7 +110,7 @@ mount_volume() {
     fi
     mode=ro
     openopt=--readonly
-    [ "$ro" = 0 ] && { mode=rw; openopt=; }
+    [ "$ro" = 0 ] && [ "$recovered" = 0 ] && { mode=rw; openopt=; }
     mountdev="$src"
     opened=0
     if [ "$kind" = BitLocker ]; then
@@ -67,6 +120,7 @@ mount_volume() {
             opened=1
         fi
         mountdev="/dev/mapper/$mapper"
+        record_source || { [ "$opened" = 0 ] || cryptsetup close "$mapper"; return 1; }
     fi
     filesystem="$(blkid -s TYPE -o value "$mountdev" 2>/dev/null)"
     case "$filesystem" in
@@ -85,8 +139,10 @@ mount_volume() {
     shares_changed=0
     config_load ksmbd
     config_foreach refresh_shares share
-    [ "$shares_changed" = 0 ] || uci commit ksmbd
-    if /etc/init.d/ksmbd status >/dev/null 2>&1; then /etc/init.d/ksmbd restart >/dev/null 2>&1; fi
+    if [ "$shares_changed" != 0 ]; then
+        uci commit ksmbd
+        if /etc/init.d/ksmbd status >/dev/null 2>&1; then /etc/init.d/ksmbd restart >/dev/null 2>&1; fi
+    fi
     logger -t nas-disks "mounted $id $mounted_mode"
 }
 unmount_volume() {
@@ -97,10 +153,10 @@ unmount_volume() {
             source_device || return 1
             [ "$current" = "$src" ] || return 1
         esac
-        sync
         umount "$target" || return 1
     fi
     if cryptsetup status "$mapper" >/dev/null 2>&1; then cryptsetup close "$mapper" || return 1; fi
+    rm -f "$STATE/$id.source"
     logger -t nas-disks "unmounted $id"
 }
 auto_volume() {
@@ -110,8 +166,7 @@ auto_volume() {
     [ ! -e "$STATE/$section.paused" ] || return 0
     config_get candidate_kind "$section" fstype
     if [ "$candidate_kind" = BitLocker ] && [ ! -s "$BASE/$section" ]; then return 0; fi
-    config_get candidate_path "$section" path
-    awk -v p="$candidate_path" '$2==p { found=1 } END { exit !found }' /proc/mounts && return 0
+    # mount checks the map's actual dependency even when a mount still exists.
     /usr/sbin/nas-disks-manager mount "$section" >/dev/null 2>&1 || true
 }
 stop_volume() { /usr/sbin/nas-disks-manager unmount "$1" >/dev/null 2>&1 || true; }

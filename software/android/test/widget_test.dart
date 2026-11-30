@@ -10,6 +10,7 @@ void main() {
   testWidgets('Media browser switches grid/list and shows video duration', (
     tester,
   ) async {
+    var decodedVideo = false;
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -20,11 +21,16 @@ void main() {
           (_) async => null,
         );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          NasService.channel,
-          (call) async =>
-              call.method == 'mediaPreview' ? {'durationMs': 120000} : null,
-        );
+        .setMockMethodCallHandler(NasService.channel, (call) async {
+          if (call.method == 'mediaPreview' &&
+              (call.arguments as Map?)?['kind'] == 'video') {
+            decodedVideo = true;
+          }
+          return call.method == 'mediaPreview' ||
+                  call.method == 'mediaCachedPreview'
+              ? {'durationMs': 120000}
+              : null;
+        });
     final entries = ['Folder', 'photo.jpg', 'clip.mp4']
         .map(
           (name) => NasEntry.fromJson({
@@ -69,6 +75,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(opens, 1);
     expect(downloads, 0);
+    expect(decodedVideo, false);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });

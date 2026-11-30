@@ -15,6 +15,7 @@ import 'smb_service.dart';
 import 'file_browser.dart';
 import 'document_view.dart';
 import 'playback_options.dart';
+import 'network_startup.dart';
 import 'backup_page.dart';
 
 void main() {
@@ -57,6 +58,9 @@ class NasHome extends StatefulWidget {
 
 class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
   final service = NasService();
+  late final NetworkStartup startup;
+  bool restoringPreferences = true;
+  static const signedOutKey = 'tailscale-signed-out-v1';
   static const storage = FlutterSecureStorage();
   final host = TextEditingController(),
       user = TextEditingController(),
@@ -83,7 +87,8 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    restore().then((_) => receiveInitialLink());
+    startup = NetworkStartup(service)..addListener(startupChanged);
+    unawaited(restore());
     NasService.channel.setMethodCallHandler((call) async {
       if (call.method == 'incomingLink') receiveLink(call.arguments as String?);
     });
@@ -102,6 +107,8 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     networkTimer?.cancel();
+    startup.removeListener(startupChanged);
+    startup.dispose();
     transferTimer?.cancel();
     NasService.channel.setMethodCallHandler(null);
     for (final c in [host, user, password, adminUser, adminPassword]) {
@@ -111,30 +118,56 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
   }
 
   Future<void> restore() async {
+    var signedOut = false;
+    var readable = true;
     try {
-      final value = await storage.read(key: 'connection-v2');
-      if (!mounted || value == null) return;
-      final data = jsonDecode(value) as Map<String, dynamic>;
-      setState(() {
-        host.text = data['host'] ?? '';
-        user.text = data['user'] ?? '';
-        password.text = data['password'] ?? '';
-        remote = data['remote'] != false;
-        share = data['share'] ?? '';
-        remember = password.text.isNotEmpty;
-      });
-      if (remote) {
-        await service.startNetwork();
-        await refreshNetwork();
+      final values = await Future.wait([
+        storage.read(key: 'connection-v2'),
+        storage.read(key: signedOutKey),
+      ]).timeout(const Duration(seconds: 3));
+      if (!mounted) return;
+      signedOut = values[1] == '1';
+      final value = values[0];
+      final hint = await service
+          .hasNetworkSession()
+          .timeout(const Duration(seconds: 1), onTimeout: () => null)
+          .catchError((_) => null);
+      if (!mounted) return;
+      signedOut = signedOut || hint == false || (hint == null && value == null);
+      if (value != null) {
+        final data = jsonDecode(value) as Map<String, dynamic>;
+        setState(() {
+          host.text = data['host'] ?? '';
+          user.text = data['user'] ?? '';
+          password.text = data['password'] ?? '';
+          remote = data['remote'] != false;
+          share = data['share'] ?? '';
+          remember = password.text.isNotEmpty;
+        });
       }
     } catch (_) {
       /* A corrupt saved connection does not block setup. */
+      readable = false;
     }
+    if (!mounted) return;
+    await receiveInitialLink();
+    if (!mounted) return;
+    setState(() => restoringPreferences = false);
+    startup.begin(remote: remote && readable, signedOut: signedOut);
+  }
+
+  void startupChanged() {
+    if (!mounted) return;
+    setState(() => network = startup.state);
   }
 
   Future<void> receiveInitialLink() async {
     try {
-      receiveLink(await NasService.channel.invokeMethod<String>('initialLink'));
+      receiveLink(
+        await NasService.channel
+            .invokeMethod<String>('initialLink')
+            .timeout(const Duration(seconds: 1)),
+      );
     } catch (_) {
       /* No link when launched from the app icon. */
     }
@@ -177,11 +210,15 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
       tab = 2;
       message = 'Đã nhận địa chỉ NAS. Kiểm tra rồi nhấn Kết nối.';
     });
+    if (!tail && !restoringPreferences) startup.enterApp();
   }
 
   Future<void> refreshNetwork() async {
+    if (restoringPreferences || startup.blocking) return;
     try {
-      final state = await service.networkState();
+      final state = await service.networkState().timeout(
+        const Duration(seconds: 4),
+      );
       if (!mounted) return;
       setState(() {
         network = state['state'] ?? 'Stopped';
@@ -369,6 +406,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
   }
 
   Future<void> loginNetwork() => task(() async {
+    await storage.delete(key: signedOutKey);
     await service.startNetwork();
     await service.loginNetwork();
     await refreshNetwork();
@@ -642,6 +680,9 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
                   (name) => service.mediaUrl(child(name)),
                 )
               : const PlaybackOptions(),
+          preview: kind == FilePreviewKind.video
+              ? () => service.cachedPreview(child(entry.name), entry)
+              : null,
         ),
       ),
     );
@@ -837,7 +878,13 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   Text(
-                    network == 'Running' ? 'Đã kết nối' : 'Chưa kết nối',
+                    switch (network) {
+                      'Running' => 'Đã kết nối',
+                      'Starting' || 'NoState' => 'Đang kết nối lại…',
+                      'NeedsLogin' => 'Cần đăng nhập',
+                      'NeedsMachineAuth' => 'Thiết bị đang chờ duyệt',
+                      _ => 'Chưa kết nối',
+                    },
                     style: TextStyle(
                       color: network == 'Running' ? brand : Colors.blueGrey,
                       fontSize: 12,
@@ -860,6 +907,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
                       ? null
                       : () => task(() async {
                           await service.logoutNetwork();
+                          await storage.write(key: signedOutKey, value: '1');
                           rootSession = '';
                           disks = null;
                           files = null;
@@ -1210,132 +1258,143 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Row(
-        children: [
-          Image.asset('assets/github-avatar.png', width: 34, height: 34),
-          const SizedBox(width: 10),
-          const Text('Khoa NAS'),
-        ],
-      ),
-      actions: [
-        IconButton(
-          tooltip: 'Trợ giúp',
-          onPressed: () => showDialog<void>(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: const Text('Khoa NAS'),
-              content: const Text(
-                'Dùng tài khoản SMB để mở tệp. Tài khoản router chỉ dùng trong mục Ổ đĩa.\n\nKết nối từ xa qua Tailscale tích hợp, không cần app VPN riêng.',
+  Widget build(BuildContext context) => restoringPreferences || startup.blocking
+      ? NetworkStartupView(
+          delayed:
+              !restoringPreferences &&
+              startup.phase == NetworkStartupPhase.delayed,
+          retry: () => startup.begin(remote: remote, signedOut: false),
+          enterApp: startup.enterApp,
+        )
+      : Scaffold(
+          appBar: AppBar(
+            title: Row(
+              children: [
+                Image.asset('assets/github-avatar.png', width: 34, height: 34),
+                const SizedBox(width: 10),
+                const Text('Khoa NAS'),
+              ],
+            ),
+            actions: [
+              IconButton(
+                tooltip: 'Trợ giúp',
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: const Text('Khoa NAS'),
+                    content: const Text(
+                      'Dùng tài khoản SMB để mở tệp. Tài khoản router chỉ dùng trong mục Ổ đĩa.\n\nKết nối từ xa qua Tailscale tích hợp, không cần app VPN riêng.',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => showLicensePage(
+                          context: context,
+                          applicationName: 'Khoa NAS',
+                          applicationVersion: '2.4.1',
+                        ),
+                        child: const Text('Giấy phép'),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Đóng'),
+                      ),
+                    ],
+                  ),
+                ),
+                icon: const Icon(Icons.help_outline),
               ),
-              actions: [
-                TextButton(
-                  onPressed: () => showLicensePage(
-                    context: context,
-                    applicationName: 'Khoa NAS',
-                    applicationVersion: '2.4.0',
-                  ),
-                  child: const Text('Giấy phép'),
-                ),
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Đóng'),
-                ),
-              ],
-            ),
+            ],
           ),
-          icon: const Icon(Icons.help_outline),
-        ),
-      ],
-    ),
-    body: Column(
-      children: [
-        if (busy) LinearProgressIndicator(value: progress),
-        if (connecting)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Expanded(
+          body: Column(
+            children: [
+              if (busy) LinearProgressIndicator(value: progress),
+              if (connecting)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          connectionStage,
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: cancelConnect,
+                        child: const Text('Hủy kết nối'),
+                      ),
+                    ],
+                  ),
+                ),
+              if (busy && transferRate != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Text(
-                    connectionStage,
-                    style: const TextStyle(fontSize: 12),
+                    transferRate!,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Colors.blueGrey,
+                    ),
                   ),
                 ),
+              if (message != null)
+                Container(
+                  width: double.infinity,
+                  color: Theme.of(context).colorScheme.errorContainer,
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      Expanded(child: Text(message!)),
+                      IconButton(
+                        onPressed: () => setState(() => message = null),
+                        icon: const Icon(Icons.close),
+                      ),
+                    ],
+                  ),
+                ),
+              if (transferTimer?.isActive == true)
                 TextButton(
-                  onPressed: cancelConnect,
-                  child: const Text('Hủy kết nối'),
+                  onPressed: service.cancelTransfer,
+                  child: const Text('Hủy truyền tệp'),
                 ),
-              ],
-            ),
+              Expanded(
+                child: switch (tab) {
+                  0 => fileBrowser(),
+                  1 => diskManager(),
+                  3 => BackupPage(
+                    host: host.text.trim(),
+                    user: user.text.trim(),
+                    share: share,
+                    remote: remote,
+                  ),
+                  _ => connections(),
+                },
+              ),
+            ],
           ),
-        if (busy && transferRate != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Text(
-              transferRate!,
-              style: const TextStyle(fontSize: 12, color: Colors.blueGrey),
-            ),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: tab,
+            onDestinationSelected: (value) => setState(() => tab = value),
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.folder_outlined),
+                selectedIcon: Icon(Icons.folder),
+                label: 'Tệp',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.storage_outlined),
+                selectedIcon: Icon(Icons.storage),
+                label: 'Ổ đĩa',
+              ),
+              NavigationDestination(icon: Icon(Icons.link), label: 'Kết nối'),
+              NavigationDestination(
+                icon: Icon(Icons.backup_outlined),
+                selectedIcon: Icon(Icons.backup),
+                label: 'Sao lưu',
+              ),
+            ],
           ),
-        if (message != null)
-          Container(
-            width: double.infinity,
-            color: Theme.of(context).colorScheme.errorContainer,
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                Expanded(child: Text(message!)),
-                IconButton(
-                  onPressed: () => setState(() => message = null),
-                  icon: const Icon(Icons.close),
-                ),
-              ],
-            ),
-          ),
-        if (transferTimer?.isActive == true)
-          TextButton(
-            onPressed: service.cancelTransfer,
-            child: const Text('Hủy truyền tệp'),
-          ),
-        Expanded(
-          child: switch (tab) {
-            0 => fileBrowser(),
-            1 => diskManager(),
-            3 => BackupPage(
-              host: host.text.trim(),
-              user: user.text.trim(),
-              share: share,
-              remote: remote,
-            ),
-            _ => connections(),
-          },
-        ),
-      ],
-    ),
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: tab,
-      onDestinationSelected: (value) => setState(() => tab = value),
-      destinations: const [
-        NavigationDestination(
-          icon: Icon(Icons.folder_outlined),
-          selectedIcon: Icon(Icons.folder),
-          label: 'Tệp',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.storage_outlined),
-          selectedIcon: Icon(Icons.storage),
-          label: 'Ổ đĩa',
-        ),
-        NavigationDestination(icon: Icon(Icons.link), label: 'Kết nối'),
-        NavigationDestination(
-          icon: Icon(Icons.backup_outlined),
-          selectedIcon: Icon(Icons.backup),
-          label: 'Sao lưu',
-        ),
-      ],
-    ),
-  );
+        );
 }
 
 class NameDialog extends StatefulWidget {

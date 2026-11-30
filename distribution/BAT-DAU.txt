@@ -6,10 +6,10 @@ KHOA NAS - BỘ CÀI SẴN
 3. Android: chép KhoaNAS-Android.apk vào điện thoại và mở để cài/cập nhật.
    Đăng nhập Tailscale trong app, chọn router từ danh sách rồi nhập tài khoản SMB.
    Tab Sao lưu: chọn thư mục ảnh/video, nơi lưu và lịch; mặc định tắt.
-   Trong Tệp: bấm để xem ảnh/video, đọc văn bản/PDF hoặc phát âm thanh.
-   Video: bấm 1.0x để đổi tốc độ, CC để chọn SRT/VTT; nút độ phân giải
-   chọn luồng/bản video có sẵn. Đặt Phim.720p.mp4 cạnh Phim.mp4 để chọn.
-   Có tua 10 giây, lặp, chọn rãnh âm thanh và toàn màn hình ngang.
+   Trong Tệp: video mở ảnh xem trước, bấm Phát mới stream; văn bản/PDF và âm thanh mở trong app.
+   Video: mở menu ☰ để chỉnh tốc độ, phụ đề và chất lượng có sẵn.
+   Toàn màn hình theo chiều video; có nút xoay ngang/dọc thủ công.
+   Phiên Tailscale đã lưu có màn hình khôi phục; đã đăng xuất mở app ngay.
    Tải xuống là lựa chọn riêng; định dạng chưa hỗ trợ không tự tải.
    Ảnh có nút cắt/xoay và lưu bản sao.
 4. Windows: chạy KhoaNAS-Open.exe một lần, nhập IP router được phép.
@@ -30,6 +30,12 @@ Cài máy mới/reset: mở Các dịch vụ -> NAS. Chọn phân vùng trong �
 thêm thư mục tại Chia sẻ, sau đó thêm tài khoản SMB và chọn thư mục được phép.
 Nhập mật khẩu BitLocker nếu cần tự mở. Đăng nhập Tailscale của bạn.
 Đây là các thông tin riêng, không được đóng gói vào Git/bộ cài công khai.
+
+Bản 2026.11.30.2 sửa BitLocker giữ mapper cũ khi USB đổi tên thiết bị.
+Manager kiểm tra UUID/dependency/diskseq và khôi phục chỉ đọc nếu mapper cũ.
+Nếu NTFS dirty hoặc có I/O, cần kiểm tra ổ/cáp/nguồn và CHKDSK trên Windows;
+không ép ghi. Tháo gắn các phân vùng an toàn trong trang Ổ đĩa trước khi rút USB.
+Router hiện tại đã được cập nhật riêng manager; không cần chạy lại toàn bộ installer.
 
 Chọn thiết bị Tailscale chỉ lấy các thiết bị được app nhìn thấy trong tailnet.
 Bạn cần chọn đúng router/NAS; việc thiết bị xuất hiện không tự cấp quyền SMB.

@@ -1,12 +1,24 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
+
 import 'package:video_player/video_player.dart';
 
 import 'smb_service.dart';
 
 const playbackSpeeds = <double>[0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 const subtitleByteLimit = 1024 * 1024;
+
+List<DeviceOrientation> playbackOrientations({
+  required bool fullscreen,
+  required double aspectRatio,
+  bool? portrait,
+}) => !fullscreen
+    ? []
+    : (portrait ?? aspectRatio < 1)
+    ? [DeviceOrientation.portraitUp]
+    : [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight];
 
 class VideoSource {
   const VideoSource(this.name, this.label, this.url);
@@ -21,9 +33,14 @@ class SubtitleTrack {
 }
 
 class PlaybackOptions {
-  const PlaybackOptions({this.sources = const [], this.subtitles = const []});
+  const PlaybackOptions({
+    this.sources = const [],
+    this.subtitles = const [],
+    this.posterUrl,
+  });
   final List<VideoSource> sources;
   final List<SubtitleTrack> subtitles;
+  final Future<String> Function()? posterUrl;
 }
 
 String _stem(String name) => name.substring(0, name.lastIndexOf('.'));
@@ -46,6 +63,7 @@ PlaybackOptions playbackOptions(
     VideoSource(name, 'Bản đang mở', () => urlFor(name)),
   ];
   final subtitles = <SubtitleTrack>[];
+  String? poster;
   final sorted = siblings.where((entry) => !entry.isDirectory).toList()
     ..sort((a, b) => a.name.compareTo(b.name));
   for (final entry in sorted) {
@@ -67,6 +85,12 @@ PlaybackOptions playbackOptions(
       );
     }
     final extension = candidate.split('.').last.toLowerCase();
+    if (poster == null &&
+        entry.size <= 2 * 1024 * 1024 &&
+        const ['jpg', 'jpeg', 'png', 'webp'].contains(extension) &&
+        (stem == family || stem == exactStem)) {
+      poster = candidate;
+    }
     final matches =
         stem == family ||
         stem == exactStem ||
@@ -83,7 +107,12 @@ PlaybackOptions playbackOptions(
       );
     }
   }
-  return PlaybackOptions(sources: sources, subtitles: subtitles);
+  final posterName = poster;
+  return PlaybackOptions(
+    sources: sources,
+    subtitles: subtitles,
+    posterUrl: posterName == null ? null : () => urlFor(posterName),
+  );
 }
 
 Duration skipPosition(Duration position, Duration duration, int seconds) =>

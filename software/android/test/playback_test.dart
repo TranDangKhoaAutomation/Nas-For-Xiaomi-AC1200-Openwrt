@@ -41,6 +41,7 @@ NasEntry entry(String name, {bool directory = false}) => NasEntry.fromJson({
 });
 
 class FakePlayer extends platform.VideoPlayerPlatform {
+  Size videoSize = const Size(1280, 720);
   final streams = <int, StreamController<platform.VideoEvent>>{};
   final positions = <int, Duration>{};
   final speeds = <int, double>{};
@@ -65,7 +66,7 @@ class FakePlayer extends platform.VideoPlayerPlatform {
       stream.add(
         platform.VideoEvent(
           eventType: platform.VideoEventType.initialized,
-          size: const Size(1280, 720),
+          size: videoSize,
           duration: const Duration(minutes: 2),
         ),
       );
@@ -180,6 +181,7 @@ void main() {
       'Phim.1080p.mp4',
       [
         entry('Phim.1080p.mp4'),
+        entry('Phim.jpg'),
         entry('Phim.720p.mp4'),
         entry('Phim.mp4'),
         entry('Phim.vi.srt'),
@@ -203,6 +205,7 @@ void main() {
       'Phim.vi.srt',
     ]);
     expect(calls, 0);
+    expect(options.posterUrl, isNotNull);
   });
 
   test('Parse SRT/VTT Vietnamese, reject empty and oversized subtitles', () {
@@ -291,10 +294,22 @@ void main() {
     );
   });
 
-  Future<FakePlayer> open(WidgetTester tester) async {
+  final orientationCalls = <List<String>>[];
+  Future<FakePlayer> open(
+    WidgetTester tester, {
+    bool portrait = false,
+    bool startPlayback = true,
+  }) async {
+    orientationCalls.clear();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(SystemChannels.platform, (_) async => null);
-    final fake = FakePlayer();
+        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+          if (call.method == 'SystemChrome.setPreferredOrientations') {
+            orientationCalls.add(List<String>.from(call.arguments as List));
+          }
+          return null;
+        });
+    final fake = FakePlayer()
+      ..videoSize = portrait ? const Size(720, 1280) : const Size(1280, 720);
     platform.VideoPlayerPlatform.instance = fake;
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -313,6 +328,37 @@ void main() {
               ))
               .load();
         }
+        final folder = Platform.environment['KHOANAS_PLAYER_VISUALS']!;
+        await Directory(folder).create(recursive: true);
+        final file = File('$folder/fixture-poster.png');
+        if (!file.existsSync()) {
+          final recorder = ui.PictureRecorder();
+          final canvas = Canvas(recorder);
+          canvas.drawRect(
+            const Rect.fromLTWH(0, 0, 640, 360),
+            Paint()..color = const Color(0xff123d50),
+          );
+          final label = TextPainter(
+            text: const TextSpan(
+              text: 'VIDEO THỬ NGHIỆM\nẢnh xem trước · dữ liệu mẫu',
+              style: TextStyle(
+                fontFamily: 'Roboto',
+                color: Colors.white,
+                fontSize: 26,
+              ),
+            ),
+            textDirection: TextDirection.ltr,
+            textAlign: TextAlign.center,
+          )..layout(maxWidth: 600);
+          label.paint(
+            canvas,
+            Offset((640 - label.width) / 2, (360 - label.height) / 2),
+          );
+          final image = await recorder.endRecording().toImage(640, 360);
+          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+          await file.writeAsBytes(bytes!.buffer.asUint8List());
+          image.dispose();
+        }
       });
     }
     await tester.pumpWidget(
@@ -325,6 +371,13 @@ void main() {
             name: 'Phim.mp4',
             video: true,
             download: () {},
+            preview: Platform.environment['KHOANAS_PLAYER_VISUALS'] == null
+                ? null
+                : () async => {
+                    'thumbnail':
+                        '${Platform.environment['KHOANAS_PLAYER_VISUALS']}/fixture-poster.png',
+                    'durationMs': 120000,
+                  },
             options: PlaybackOptions(
               sources: [
                 VideoSource('Phim.mp4', 'Bản đang mở', () async => ''),
@@ -346,7 +399,29 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    final visualFolder = Platform.environment['KHOANAS_PLAYER_VISUALS'];
+    if (visualFolder != null) {
+      await tester.runAsync(
+        () => precacheImage(
+          FileImage(File('$visualFolder/fixture-poster.png')),
+          tester.element(find.byType(MediaViewer)),
+        ).timeout(const Duration(seconds: 2), onTimeout: () {}),
+      );
+      await tester.pump();
+    }
+    if (startPlayback) {
+      await tester.tap(find.byTooltip('Phát video'));
+      await tester.pumpAndSettle();
+    }
     return fake;
+  }
+
+  Future<void> option(WidgetTester tester, String title) async {
+    await tester.tap(find.byTooltip('Tùy chọn phát'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(title));
+    await tester.tap(find.text(title));
+    await tester.pumpAndSettle();
   }
 
   Future<void> close(WidgetTester tester) async {
@@ -362,8 +437,7 @@ void main() {
     'Speed, skip, repeat and mute reach the real controller interface',
     (tester) async {
       final fake = await open(tester);
-      await tester.tap(find.text('1.0x'));
-      await tester.pumpAndSettle();
+      await option(tester, 'Tốc độ phát');
       await tester.tap(find.text('1.5x'));
       await tester.pumpAndSettle();
       expect(fake.speeds[0], 1.5);
@@ -373,10 +447,8 @@ void main() {
       await tester.tap(find.byTooltip('Lùi 10 giây'));
       await tester.pumpAndSettle();
       expect(fake.positions[0], Duration.zero);
-      await tester.tap(find.byTooltip('Lặp lại'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Tắt tiếng'));
-      await tester.pumpAndSettle();
+      await option(tester, 'Lặp lại');
+      await option(tester, 'Tắt tiếng');
       expect(fake.loops[0], true);
       expect(fake.volumes[0], 0);
       await close(tester);
@@ -388,14 +460,12 @@ void main() {
     'Sidecar captions display and can be disabled; subtitle settings remain usable',
     (tester) async {
       await open(tester);
-      await tester.tap(find.byTooltip('Phụ đề'));
-      await tester.pumpAndSettle();
+      await option(tester, 'Phụ đề');
       await tester.tap(find.text('Phim.vi.srt'));
       await tester.pumpAndSettle();
       expect(find.text('Xin chào Việt Nam'), findsOneWidget);
       await capture(tester, '01-player-subtitles-illustration');
-      await tester.tap(find.byTooltip('Phụ đề'));
-      await tester.pumpAndSettle();
+      await option(tester, 'Phụ đề');
       await tester.tap(find.text('Cỡ chữ và đồng bộ'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Trễ 0,5 s'));
@@ -406,8 +476,7 @@ void main() {
       await tester.pumpAndSettle();
       Navigator.of(tester.element(find.text('Cỡ chữ phụ đề'))).pop();
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Phụ đề'));
-      await tester.pumpAndSettle();
+      await option(tester, 'Phụ đề');
       await tester.tap(find.text('Tắt'));
       await tester.pumpAndSettle();
       expect(find.text('Xin chào Việt Nam'), findsNothing);
@@ -421,18 +490,14 @@ void main() {
       final fake = await open(tester);
       await tester.tap(find.byTooltip('Tiến 10 giây'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('1.0x'));
-      await tester.pumpAndSettle();
+      await option(tester, 'Tốc độ phát');
       await tester.tap(find.text('2.0x'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Lặp lại'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Phụ đề'));
-      await tester.pumpAndSettle();
+      await option(tester, 'Lặp lại');
+      await option(tester, 'Phụ đề');
       await tester.tap(find.text('Phim.vi.srt'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('720p'));
-      await tester.pumpAndSettle();
+      await option(tester, 'Chất lượng');
       await tester.tap(find.text('Phim.720p.mp4'));
       await tester.runAsync(() async {
         await Future<void>.delayed(const Duration(milliseconds: 20));
@@ -444,8 +509,7 @@ void main() {
       expect(find.text('Xin chào Việt Nam'), findsOneWidget);
       expect(fake.disposed, contains(0));
       fake.failNext = true;
-      await tester.tap(find.text('720p'));
-      await tester.pumpAndSettle();
+      await option(tester, 'Chất lượng');
       await tester.tap(find.text('Phim.mp4').last);
       await tester.pumpAndSettle();
       expect(
@@ -462,16 +526,12 @@ void main() {
     'Native video/audio track choices and fullscreen work at small landscape sizes',
     (tester) async {
       final fake = await open(tester);
-      await tester.tap(find.text('720p'));
-      await tester.pumpAndSettle();
+      await option(tester, 'Chất lượng');
       await capture(tester, '03-quality-illustration');
       await tester.tap(find.text('360p'));
       await tester.pumpAndSettle();
       expect(fake.videoTrack, '360');
-      await tester.tap(find.byTooltip('Tùy chọn phát'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Rãnh âm thanh'));
-      await tester.pumpAndSettle();
+      await option(tester, 'Rãnh âm thanh');
       await tester.tap(find.text('English'));
       await tester.pumpAndSettle();
       expect(fake.audioTrack, 'en');
@@ -484,6 +544,47 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(AppBar), findsOneWidget);
       expect(tester.takeException(), null);
+      await close(tester);
+    },
+  );
+
+  testWidgets(
+    'Portrait video stays portrait in fullscreen; rotate toggles both ways and exit restores OS rotation',
+    (tester) async {
+      await open(tester, portrait: true);
+      expect(find.text('1.0x'), findsNothing);
+      expect(find.byTooltip('Phụ đề'), findsNothing);
+      await tester.tap(find.byTooltip('Toàn màn hình'));
+      await tester.pumpAndSettle();
+      expect(orientationCalls.last, ['DeviceOrientation.portraitUp']);
+      await capture(tester, '04-portrait-fullscreen-illustration');
+      await tester.tap(find.byTooltip('Xoay ngang'));
+      await tester.pumpAndSettle();
+      expect(orientationCalls.last, [
+        'DeviceOrientation.landscapeLeft',
+        'DeviceOrientation.landscapeRight',
+      ]);
+      await tester.tap(find.byTooltip('Xoay dọc'));
+      await tester.pumpAndSettle();
+      expect(orientationCalls.last, ['DeviceOrientation.portraitUp']);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(orientationCalls.last, isEmpty);
+      expect(find.byType(AppBar), findsOneWidget);
+      await close(tester);
+    },
+  );
+  testWidgets(
+    'Opening video shows preview and does not create a player until Play',
+    (tester) async {
+      final fake = await open(tester, startPlayback: false);
+      expect(fake.streams, isEmpty);
+      expect(find.byTooltip('Phát video'), findsOneWidget);
+      await capture(tester, '00-poster-before-play-illustration');
+      await tester.tap(find.byTooltip('Phát video'));
+      await tester.pumpAndSettle();
+      expect(fake.streams.length, 1);
+      expect(fake.playing[0], true);
       await close(tester);
     },
   );

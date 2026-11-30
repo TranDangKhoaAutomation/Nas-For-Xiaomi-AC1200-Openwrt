@@ -1,27 +1,25 @@
-Android **Khoa NAS 2.4.0**: nâng cấp trình phát video với tốc độ, chất lượng khả dụng và phụ đề.
+**Khoa NAS 2026.11.30.2 — sửa khôi phục BitLocker, Android 2.4.1.**
 
-- Tốc độ 0.25–2x, lùi/tiến 10 giây, lặp toàn bộ và bật/tắt tiếng.
-- Chọn luồng hình/âm thanh thực sự có trong video hoặc bản cùng thư mục như Phim.720p.mp4. Đổi bản giữ vị trí và thiết lập; nếu bản mới lỗi thì giữ bản cũ. Không tự chuyển mã trên router.
-- Phụ đề SRT/VTT cạnh video hoặc chọn trên điện thoại; cỡ chữ, chỉnh sớm/trễ và tắt phụ đề. Tối đa 1 MiB; UTF-8/UTF-16 có BOM. Phụ đề nhúng/ASS chưa hỗ trợ.
-- Toàn màn hình ngang, nút Quay lại thoát toàn màn hình; vừa/lấp đầy và chọn rãnh âm thanh trong nút ⋯.
+Router: sửa mapper BitLocker còn trỏ USB cũ khi thiết bị đổi từ sda sang sdb. Kiểm tra UUID, dependency thực tế và diskseq cả khi mount vẫn tồn tại; giữ nguyên mapper khỏe, từ chối mount bận/nguồn khác, khôi phục mapper cũ ở chế độ chỉ đọc. Chỉ restart SMB khi quyền chia sẻ thay đổi.
 
-- Đọc TXT, Markdown, CSV/JSON, log và mã nguồn; hỗ trợ UTF-8/UTF-16 có BOM, tối đa 256 KiB đầu.
-- Xem PDF, chuyển trang và phóng to bằng trình dựng PDF của Android. Giới hạn 32 MiB/2000 trang; app dùng cache riêng để dựng trang, xóa khi đóng, không mở hộp lưu Downloads.
-- Phát âm thanh MP3/M4A/AAC/WAV/OGG/FLAC theo codec Android, có phát/tạm dừng/tua.
-- Giữ xem ảnh/video trực tiếp, lưới/danh sách, thumbnail và thời lượng video.
-- Word/Excel/ZIP và định dạng chưa có trình xem hiện thông báo cùng nút Tải xuống; không tự tải khi bấm tệp.
-- Giữ giới hạn chờ/Hủy kết nối, Tailscale nhúng, sao lưu ảnh/video và cắt/xoay ảnh. Không cần cài app Tailscale riêng.
+Đã triển khai manager trên router thật: mapper trỏ đúng thiết bị, thư mục đọc được, SMB và cron hoạt động. **NTFS vẫn dirty (flags 0x81), còn giữ chỉ đọc.** Router ở xa nên chưa thể CHKDSK trên Windows hoặc kiểm thử ghi. BitLocker vẫn mã hóa; khóa tự mở không thay đổi. Không ép ghi hoặc xóa cờ dirty. Bản vá phần mềm không thay thế việc sửa filesystem và kiểm tra cáp/nguồn khi có lỗi I/O.
 
-Windows **1.1.0** tiếp tục có Khởi động cùng Windows, một mục Start Menu và một phiên chạy. Cập nhật giữ cấu hình đã lưu.
+Android **2.4.1**:
 
-**Tải KhoaNAS-Ready.zip, giải nén rồi đọc BAT-DAU.txt.** Điện thoại Samsung dùng KhoaNAS-Android.apk (ARM64); máy ảo LDPlayer dùng KhoaNAS-Android-x86_64.apk. Cài đè để giữ dữ liệu. Chứng thư APK giữ nguyên so với các bản trước.
+- Phiên Tailscale đã lưu có màn hình khôi phục trước khi vào app; đã đăng xuất/máy mới/LAN vào giao diện ngay. Sau 20 giây có Thử lại/Vào ứng dụng. Gộp yêu cầu đang chờ, cập nhật thông tin mạng khi IP thay đổi hoặc trở lại app.
+- Video mở màn hình ảnh trước, bấm Phát mới stream. Dùng ảnh cache hoặc poster cùng tên trên NAS tối đa 2 MiB; thiếu ảnh thì hiện nút Phát. Lưới chỉ lấy cache video, không tự đọc video từ xa để dựng thumbnail. Metadata chưa có có thể chưa hiện thời lượng.
+- Toàn màn hình theo chiều video; có nút xoay ngang/dọc. Tốc độ, chất lượng, phụ đề, âm thanh và lặp được gom trong ☰.
+- Giữ tốc độ 0.25–2x, tua ±10 giây, chọn rãnh âm thanh/hình và bản cùng thư mục như Phim.720p.mp4. SRT/VTT có chỉnh cỡ chữ và sớm/trễ. Chất lượng chỉ chọn các nguồn thực sự có.
+- Giữ xem TXT/PDF/ảnh, nghe âm thanh, sao lưu ảnh/video, cắt/xoay và lưu bản sao. Định dạng chưa hỗ trợ có nút Tải xuống riêng.
 
-Gói router dành cho OpenWrt **25.12.6 / ramips/mt7621 / kernel 6.12.112**; không phải firmware Sysupgrade. Cài mới vẫn cần chọn đúng ổ và đăng nhập bằng thông tin riêng. Bản cập nhật trình phát không yêu cầu chạy lại installer router.
+Đã cài đè **2.4.1 lên Samsung Galaxy A15**, giữ dữ liệu và khởi chạy thành công. Chưa xác minh reconnect 4G hoặc phát video thật trên bản này vì ADB sau đó ngắt. Analyze sạch; 36 bài Flutter và 2 bài Go Range/bảo vệ URL đạt. Ảnh báo cáo là widget render với player giả lập. Kiểm thử mapper bằng fixture trên OpenWrt ash đạt; CI Linux chạy 8 bài đóng gói/hồi quy.
 
-**Trạng thái NAS thật ngày 28/11:** đã xác nhận Samsung 2.3.1 mở DANGKHOA qua Tailscale nhúng, cùng LAN router. Phân vùng BitLocker đang chỉ đọc, có NTFS dirty/lỗi I/O; cần kiểm tra ổ/cáp/nguồn và NTFS trước khi thử ghi. Chưa kiểm chứng 4G, tất cả codec hoặc sao lưu nền theo lịch. Các kết quả lịch sử tháng 10 không được coi là kiểm thử lại đầy đủ installer hiện tại.
+**Giới hạn chuyển mã:** chưa có HLS/chuyển mã theo yêu cầu. Thử FFmpeg cô lập trên RAM của router MT7621: H.264 không có thiết bị encoder, raw 1080p → MPEG-4 360p một luồng/nice 19 khoảng 1,2 fps. Đã dọn cây thử; bản gốc giữ nguyên. HTTP Range hỗ trợ phát dần/tua nhưng không tự giảm bitrate.
 
-**Kiểm thử 2.4.0:** analyze sạch; 28 bài Flutter đạt (27 chức năng và một bài ảnh cũ opt-in), gồm 8 bài trình phát. Đã kiểm tra ảnh dựng widget trên màn hình hẹp/ngang. Các bài video dùng giao diện nền tảng giả lập, chưa thay thế thử codec/NAS thật. Samsung chưa kết nối USB trong lượt này nên chưa cài hoặc kiểm thử 2.4.0 trên điện thoại/4G. Kết quả Samsung 2.3.2 ngày 28/11 vẫn nằm trong báo cáo lịch sử.
+Windows **1.1.0** giữ Khởi động cùng Windows, một mục Start Menu và một phiên chạy. Cập nhật giữ cấu hình.
 
-[Hướng dẫn video/phụ đề](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/docs/ANDROID-VIDEO.md) · [Báo cáo và ảnh minh họa](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/reports/2026-11-30-video-player/README.md).
+**Tải KhoaNAS-Ready.zip, giải nén và đọc BAT-DAU.txt.** Samsung dùng KhoaNAS-Android.apk (ARM64), LDPlayer dùng KhoaNAS-Android-x86_64.apk. Cài đè để giữ dữ liệu; chữ ký APK giữ nguyên. Gói router dành riêng OpenWrt **25.12.6 / ramips/mt7621 / kernel 6.12.112**, không phải firmware Sysupgrade. Cài mới vẫn cần chọn ổ và nhập thông tin riêng. Router hiện tại đã cập nhật riêng manager, không cần chạy lại toàn bộ installer từ xa.
 
-SHA-256 của các tệp nằm trong SHA256SUMS.txt. Bộ công khai không chứa mật khẩu, khóa BitLocker/SSH hoặc trạng thái đăng nhập Tailscale.
+[Báo cáo BitLocker và bước hoàn tất trên Windows](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/reports/2026-11-30-bitlocker-recovery/README.md) · [Video/phụ đề](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/docs/ANDROID-VIDEO.md) · [Kiểm thử app và ảnh minh họa](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/reports/2026-11-30-startup-and-streaming/README.md).
+
+SHA-256 nằm trong SHA256SUMS.txt. Bộ công khai không chứa mật khẩu, khóa BitLocker/SSH hoặc trạng thái Tailscale.

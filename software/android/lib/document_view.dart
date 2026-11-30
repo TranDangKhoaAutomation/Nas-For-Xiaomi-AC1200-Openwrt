@@ -107,12 +107,14 @@ class NasFileViewer extends StatelessWidget {
     required this.download,
     this.edit,
     this.options = const PlaybackOptions(),
+    this.preview,
   });
   final String name;
   final String? url;
   final VoidCallback download;
   final Future<void> Function()? edit;
   final PlaybackOptions options;
+  final Future<Map<String, dynamic>> Function()? preview;
 
   @override
   Widget build(BuildContext context) {
@@ -128,6 +130,7 @@ class NasFileViewer extends StatelessWidget {
         download: download,
         edit: edit,
         options: options,
+        preview: preview,
       );
     }
     return Scaffold(

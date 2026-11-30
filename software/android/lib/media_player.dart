@@ -19,12 +19,14 @@ class MediaViewer extends StatefulWidget {
     this.audio = false,
     this.edit,
     this.options = const PlaybackOptions(),
+    this.preview,
   });
   final String url, name;
   final bool video, audio;
   final VoidCallback download;
   final Future<void> Function()? edit;
   final PlaybackOptions options;
+  final Future<Map<String, dynamic>> Function()? preview;
   @override
   State<MediaViewer> createState() => _MediaViewerState();
 }
@@ -35,18 +37,38 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
   ClosedCaptionFile? captions;
   bool editing = false, switching = false, fullscreen = false, fill = false;
   bool looping = false, muted = false, loadingSubtitle = false;
+  bool? portraitOverride;
   double speed = 1, captionSize = 20;
   int selectedSource = 0, generation = 0, subtitleGeneration = 0;
   Duration subtitleDelay = Duration.zero;
   List<VideoTrack> videoTracks = [];
   List<VideoAudioTrack> audioTracks = [];
   String? videoTrackId;
+  late final Future<Map<String, dynamic>> poster;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    if (widget.video) openSource(0);
+    if (widget.video && widget.audio) openSource(0);
+    poster = loadPoster();
+  }
+
+  Future<Map<String, dynamic>> loadPoster() async {
+    if (!widget.video || widget.audio) return {};
+    final data = <String, dynamic>{};
+    try {
+      data.addAll(await widget.preview?.call() ?? {});
+    } catch (_) {}
+    try {
+      final url = data['thumbnail'] == null
+          ? await widget.options.posterUrl?.call().timeout(
+              const Duration(seconds: 3),
+            )
+          : null;
+      if (url != null) data['posterUrl'] = url;
+    } catch (_) {}
+    return data;
   }
 
   @override
@@ -208,17 +230,105 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
 
   Future<void> setFullscreen(bool enabled) async {
     if (!mounted) return;
-    setState(() => fullscreen = enabled);
+    setState(() {
+      fullscreen = enabled;
+      if (!enabled) portraitOverride = null;
+    });
     await SystemChrome.setPreferredOrientations(
-      enabled
-          ? [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]
-          : [],
+      playbackOrientations(
+        fullscreen: enabled,
+        aspectRatio: player?.value.aspectRatio ?? 1,
+        portrait: portraitOverride,
+      ),
     );
     if (!mounted) return;
     await SystemChrome.setEnabledSystemUIMode(
       enabled ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge,
     );
   }
+
+  bool get videoPortrait =>
+      portraitOverride ?? (player?.value.aspectRatio ?? 1) < 1;
+
+  Future<void> rotateVideo() async {
+    setState(() => portraitOverride = !videoPortrait);
+    await setFullscreen(true);
+  }
+
+  Future<void> playbackMenu() => select<int>(
+    'Tùy chọn phát',
+    (done) => [
+      ListTile(
+        leading: const Icon(Icons.speed),
+        title: const Text('Tốc độ phát'),
+        trailing: Text('${speed}x'),
+        onTap: () => done(0),
+      ),
+      if (!widget.audio)
+        ListTile(
+          leading: const Icon(Icons.high_quality_outlined),
+          title: const Text('Chất lượng'),
+          onTap: () => done(1),
+        ),
+      if (!widget.audio)
+        ListTile(
+          leading: const Icon(Icons.closed_caption_outlined),
+          title: const Text('Phụ đề'),
+          subtitle: Text(loadingSubtitle ? 'Đang đọc…' : subtitleName ?? 'Tắt'),
+          onTap: loadingSubtitle ? null : () => done(2),
+        ),
+      ListTile(
+        leading: Icon(looping ? Icons.repeat_one_on : Icons.repeat),
+        title: Text(looping ? 'Tắt lặp lại' : 'Lặp lại'),
+        onTap: () => done(3),
+      ),
+      ListTile(
+        leading: Icon(muted ? Icons.volume_off : Icons.volume_up),
+        title: Text(muted ? 'Bật tiếng' : 'Tắt tiếng'),
+        onTap: () => done(4),
+      ),
+      if (!widget.audio)
+        ListTile(
+          leading: const Icon(Icons.fit_screen),
+          title: Text(fill ? 'Vừa màn hình' : 'Lấp đầy màn hình'),
+          onTap: () => done(5),
+        ),
+      if (audioTracks.length > 1)
+        ListTile(
+          leading: const Icon(Icons.audiotrack),
+          title: const Text('Rãnh âm thanh'),
+          onTap: () => done(6),
+        ),
+      if (!widget.audio)
+        ListTile(
+          leading: const Icon(Icons.screen_rotation),
+          title: Text(videoPortrait ? 'Xoay ngang' : 'Xoay dọc'),
+          onTap: () => done(7),
+        ),
+    ],
+    (option) async {
+      switch (option) {
+        case 0:
+          await speedMenu();
+        case 1:
+          await qualityMenu();
+        case 2:
+          await subtitleMenu();
+        case 3:
+          await player?.setLooping(!looping);
+          if (mounted) setState(() => looping = !looping);
+        case 4:
+          await player?.setVolume(muted ? 1 : 0);
+          if (mounted) setState(() => muted = !muted);
+        case 5:
+          setState(() => fill = !fill);
+        case 6:
+          await audioMenu();
+        case 7:
+          await rotateVideo();
+      }
+    },
+  );
 
   @override
   void dispose() {
@@ -326,7 +436,7 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
         const Padding(
           padding: EdgeInsets.all(16),
           child: Text(
-            'Đang phát chất lượng gốc. Thêm bản cùng tên .720p.mp4, .1080p.mp4… vào cùng thư mục để chọn.',
+            'NAS hiện chỉ cung cấp bản gốc, chưa có luồng chất lượng thấp hơn. Các bản cùng tên .720p.mp4, .1080p.mp4… sẽ xuất hiện ở đây nếu có.',
           ),
         ),
     ],
@@ -564,7 +674,56 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
     }
     final controller = player;
     if (controller == null) {
-      return const Center(child: CircularProgressIndicator());
+      if (switching || widget.audio) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      return FutureBuilder<Map<String, dynamic>>(
+        future: poster,
+        builder: (context, snapshot) {
+          final data = snapshot.data ?? {};
+          final file = data['thumbnail'] as String?;
+          final url = data['posterUrl'] as String?;
+          final duration = (data['durationMs'] as num?)?.toInt() ?? 0;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              if (url != null)
+                Image.network(
+                  url,
+                  fit: BoxFit.contain,
+                  cacheWidth: 1280,
+                  errorBuilder: (_, _, _) => const SizedBox(),
+                )
+              else if (file != null)
+                Image.file(
+                  File(file),
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => const SizedBox(),
+                ),
+              Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton.filled(
+                      tooltip: 'Phát video',
+                      iconSize: 52,
+                      onPressed: () => openSource(selectedSource),
+                      icon: const Icon(Icons.play_arrow),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      duration > 0
+                          ? 'Phát video · ${formatDuration(Duration(milliseconds: duration))}'
+                          : 'Phát video',
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      );
     }
     return ValueListenableBuilder<VideoPlayerValue>(
       valueListenable: controller,
@@ -634,6 +793,16 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
                               ),
                             ),
                           ),
+                        ),
+                      ),
+                    if (fullscreen && !widget.audio)
+                      Positioned(
+                        top: 4,
+                        right: 4,
+                        child: control(
+                          videoPortrait ? 'Xoay ngang' : 'Xoay dọc',
+                          Icons.screen_rotation,
+                          () => action(rotateVideo),
                         ),
                       ),
                     if (switching || value.isBuffering)
@@ -708,6 +877,11 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
                               ),
                             ),
                           ),
+                          control(
+                            'Tùy chọn phát',
+                            Icons.menu,
+                            ready ? playbackMenu : null,
+                          ),
                           if (!widget.audio)
                             control(
                               fullscreen
@@ -717,91 +891,6 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
                                   ? Icons.fullscreen_exit
                                   : Icons.fullscreen,
                               () => action(() => setFullscreen(!fullscreen)),
-                            ),
-                        ],
-                      ),
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        spacing: 2,
-                        children: [
-                          TextButton(
-                            onPressed: ready ? speedMenu : null,
-                            child: Text(
-                              '${speed}x',
-                              style: const TextStyle(color: Colors.white),
-                            ),
-                          ),
-                          if (!widget.audio)
-                            TextButton(
-                              onPressed: ready ? qualityMenu : null,
-                              child: Text(
-                                value.size.height > 0
-                                    ? '${value.size.height.round()}p'
-                                    : 'Chất lượng',
-                                style: const TextStyle(color: Colors.white),
-                              ),
-                            ),
-                          if (!widget.audio)
-                            control(
-                              loadingSubtitle ? 'Đang đọc phụ đề' : 'Phụ đề',
-                              captions == null
-                                  ? Icons.closed_caption_off_outlined
-                                  : Icons.closed_caption,
-                              ready && !loadingSubtitle ? subtitleMenu : null,
-                            ),
-                          control(
-                            looping ? 'Tắt lặp lại' : 'Lặp lại',
-                            looping ? Icons.repeat_one_on : Icons.repeat,
-                            ready
-                                ? () => action(() async {
-                                    await controller.setLooping(!looping);
-                                    if (mounted) {
-                                      setState(() => looping = !looping);
-                                    }
-                                  })
-                                : null,
-                          ),
-                          control(
-                            muted ? 'Bật tiếng' : 'Tắt tiếng',
-                            muted ? Icons.volume_off : Icons.volume_up,
-                            ready
-                                ? () => action(() async {
-                                    await controller.setVolume(muted ? 1 : 0);
-                                    if (mounted) setState(() => muted = !muted);
-                                  })
-                                : null,
-                          ),
-                          if (!widget.audio || audioTracks.length > 1)
-                            PopupMenuButton<int>(
-                              tooltip: 'Tùy chọn phát',
-                              enabled: ready,
-                              icon: const Icon(
-                                Icons.more_horiz,
-                                color: Colors.white,
-                              ),
-                              itemBuilder: (_) => [
-                                if (!widget.audio)
-                                  PopupMenuItem(
-                                    value: 0,
-                                    child: Text(
-                                      fill
-                                          ? 'Vừa màn hình'
-                                          : 'Lấp đầy màn hình',
-                                    ),
-                                  ),
-                                if (audioTracks.length > 1)
-                                  const PopupMenuItem(
-                                    value: 1,
-                                    child: Text('Rãnh âm thanh'),
-                                  ),
-                              ],
-                              onSelected: (option) {
-                                if (option == 0) {
-                                  setState(() => fill = !fill);
-                                } else {
-                                  unawaited(audioMenu());
-                                }
-                              },
                             ),
                         ],
                       ),

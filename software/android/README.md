@@ -1,4 +1,4 @@
-# Khoa NAS 2.4.0 — Android
+# Khoa NAS 2.4.1 — Android
 
 Ứng dụng Material 3 bằng Flutter, dùng logo GitHub của TranDangKhoaAutomation.
 Tailscale và SMB nằm trong tiến trình ứng dụng qua Go/gomobile; không cần cài ứng dụng
@@ -6,7 +6,9 @@ Tailscale riêng, không tạo Android VPN và không chuyển lưu lượng c�
 
 ## Sử dụng
 
-**Trình phát 2.4.0:** tốc độ 0.25–2x, tua 10 giây, chọn chất lượng/rãnh âm thanh khả dụng, phụ đề SRT/VTT và đồng bộ, lặp lại, bật/tắt tiếng, vừa/lấp đầy và toàn màn hình ngang. Xem [hướng dẫn video và phụ đề](../../docs/ANDROID-VIDEO.md). Chọn chất lượng cần có luồng hoặc bản video tương ứng; app không tự chuyển mã trên router.
+**2.4.1:** mở video bằng ảnh xem trước, bấm Phát mới stream; toàn màn hình theo chiều video và có nút xoay. Tốc độ, chất lượng/phụ đề, lặp, âm thanh và lấp đầy nằm trong **☰**. Xem [hướng dẫn video](../../docs/ANDROID-VIDEO.md).
+
+**Mở ứng dụng:** phiên Tailscale đã lưu được khôi phục qua màn hình chờ trước khi vào app; khi đã đăng xuất, chưa có phiên hoặc dùng trong nhà thì mở giao diện chính ngay. Backend báo NeedsLogin cũng thoát màn hình chờ để đăng nhập. Quá 20 giây chưa sẵn sàng có Thử lại/Vào ứng dụng. Khôi phục Tailscale độc lập với cấu hình SMB; các yêu cầu start/status đang chờ được gộp, không xếp thêm nhiều yêu cầu. Native cập nhật giao diện mạng khi đổi IP/capabilities hoặc trở lại app.
 
 1. Trong **Kết nối**, chọn **Từ xa → Đăng nhập Tailscale** và tự xác thực trên trình duyệt.
    Đây là thiết bị Tailscale riêng của app; quản trị viên tailnet có thể cần duyệt thiết bị.
@@ -68,6 +70,9 @@ Không nhúng auth key dùng chung hoặc thông tin đăng nhập vào mã ngu�
 Luồng Kết nối NAS có nút Hủy, thông báo bước đang chạy và giới hạn toàn bộ 35 giây; mỗi bước native tối đa 15 giây. Kết quả trả muộn sau hủy không tự khôi phục phiên. Tailscale báo router online không có nghĩa cổng SMB truy cập được. Xem [kiểm thử và probe mạng 31/10](../../reports/2026-10-31-android-connection/README.md).
 
 ## Kiểm thử và giới hạn
+
+**2.4.1:** 36 bài Flutter đạt, gồm một bài ảnh báo cáo cũ opt-in; hai bài Go kiểm tra Range/tua và thu hồi URL đạt. Các bài mới xác minh cổng chờ Tailscale, đăng xuất/máy mới/LAN, hết hạn đăng nhập, lỗi chờ, gộp yêu cầu, xoay dọc/ngang và không tạo player trước Phát. [Báo cáo mới](../../reports/2026-11-30-startup-and-streaming/README.md). Chuyển mã HLS thời gian thực trên router MT7621 chưa được triển khai; phép thử bộ mã hóa và hiệu năng thực tế được ghi trong báo cáo.
+
 
 **2.4.0:** analyze sạch; 28 kiểm thử Flutter đạt (27 chức năng và một bài tạo ảnh báo cáo opt-in). Các bài trình phát dùng giao diện nền tảng giả lập để kiểm tra điều khiển, chuyển bản giữ vị trí/thiết lập, lỗi đổi chất lượng, phụ đề và màn hình hẹp/ngang. Chưa thử bản 2.4.0 trên Samsung hoặc NAS/4G thật vì điện thoại không kết nối USB trong lượt này. Xem [báo cáo 30/11](../../reports/2026-11-30-video-player/README.md).
 

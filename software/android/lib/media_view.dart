@@ -39,7 +39,9 @@ class NasPreview extends StatelessWidget {
       return placeholder();
     }
     return FutureBuilder<Map<String, dynamic>>(
-      future: service.preview(path, entry),
+      future: isVideo(entry.name)
+          ? service.cachedPreview(path, entry)
+          : service.preview(path, entry),
       builder: (context, snapshot) {
         final data = snapshot.data ?? {};
         final file = data['thumbnail'] as String?;

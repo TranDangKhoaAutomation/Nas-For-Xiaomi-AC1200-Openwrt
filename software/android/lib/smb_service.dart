@@ -35,6 +35,8 @@ class NasService {
   String _mountedShare = '';
   int _connectionEpoch = 0;
   final Map<String, Future<Map<String, dynamic>>> _previews = {};
+  Future<void>? _startingNetwork;
+  Future<Map<String, dynamic>>? _readingNetwork;
   bool get isConnected => connection != null;
 
   Future<Map<String, dynamic>> _json(
@@ -45,8 +47,12 @@ class NasService {
     return jsonDecode(value ?? '{}') as Map<String, dynamic>;
   }
 
-  Future<void> startNetwork() => channel.invokeMethod<void>('networkStart');
+  Future<void> startNetwork() => _startingNetwork ??= channel
+      .invokeMethod<void>('networkStart')
+      .whenComplete(() => _startingNetwork = null);
   Future<void> loginNetwork() => channel.invokeMethod<void>('networkLogin');
+  Future<bool?> hasNetworkSession() =>
+      channel.invokeMethod<bool>('networkHasSession');
   Future<void> logoutNetwork() async {
     _previews.clear();
     try {
@@ -56,7 +62,9 @@ class NasService {
     }
   }
 
-  Future<Map<String, dynamic>> networkState() => _json('networkState');
+  Future<Map<String, dynamic>> networkState() =>
+      _readingNetwork ??= _json('networkState')
+          .whenComplete(() => _readingNetwork = null);
   Future<List<TailnetDevice>> discoverDevices() async {
     final result = await _json('networkDiscover');
     return (result['devices'] as List? ?? [])
@@ -130,9 +138,27 @@ class NasService {
     return value;
   }
 
+  String _previewKey(String path, NasEntry entry) =>
+      '${connection?.host}:${connection?.username}:${connection?.remote}:$_mountedShare:$path:${entry.size}:${entry.modified.millisecondsSinceEpoch}';
+
+  Future<Map<String, dynamic>> cachedPreview(
+    String path,
+    NasEntry entry,
+  ) async {
+    try {
+      return await channel
+              .invokeMapMethod<String, dynamic>('mediaCachedPreview', {
+                'cacheKey': _previewKey(path, entry),
+              })
+              .timeout(const Duration(seconds: 2)) ??
+          {};
+    } catch (_) {
+      return {};
+    }
+  }
+
   Future<Map<String, dynamic>> preview(String path, NasEntry entry) {
-    final key =
-        '${connection?.host}:${connection?.username}:${connection?.remote}:$_mountedShare:$path:${entry.size}:${entry.modified.millisecondsSinceEpoch}';
+    final key = _previewKey(path, entry);
     if (_previews.length > 160) _previews.remove(_previews.keys.first);
     return _previews.putIfAbsent(key, () async {
       try {
