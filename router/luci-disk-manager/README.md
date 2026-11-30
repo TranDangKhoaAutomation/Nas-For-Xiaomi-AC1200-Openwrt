@@ -14,7 +14,7 @@ Khi thêm, quản trị viên nhập tên 1–31 ký tự chữ thường/số/g
 
 ## Chức năng
 
-Cập nhật 30/11: manager kiểm tra dependency mapper và diskseq ngay cả khi volume đang gắn. Nếu USB đổi tên, mapper của thiết bị cũ được tháo bình thường và mở lại chỉ đọc theo UUID; mount bận thì dừng. Mapper khỏe được giữ nguyên, SMB chỉ restart khi quyền chia sẻ đổi. NTFS dirty vẫn cần sửa trên Windows trước khi ghi. [Nguyên nhân, kiểm thử và hướng dẫn hoàn tất](../../reports/2026-11-30-bitlocker-recovery/README.md).
+Cập nhật 30/11: manager kiểm tra dependency mapper và diskseq ngay cả khi volume đang gắn. Nếu USB đổi tên, mapper của thiết bị cũ được tháo bình thường và mở lại chỉ đọc theo UUID; mount bận thì dừng. Mapper khỏe được giữ nguyên, SMB chỉ restart khi quyền chia sẻ đổi. NTFS dirty cần sửa riêng trước khi ghi; trên ổ tham chiếu đã sửa giới hạn từ xa bằng ntfsfix sau xác nhận có bản sao dữ liệu, kiểm tra và thử ghi đạt. Không tự động chạy ntfsfix trong manager. [Nguyên nhân, sửa từ xa và kiểm thử](../../reports/2026-11-30-bitlocker-recovery/README.md).
 
 - Xem dung lượng, filesystem, trạng thái gắn/mở khóa, dung lượng trống và share SMB hiện có.
 - Thiết lập tên hiển thị, đường dẫn dưới `/mnt`, chỉ đọc/đọc ghi, tự gắn/mở khóa cho từng UUID.

@@ -6,7 +6,7 @@ SSH qua Tailscale ngày 30/11 đạt. Phép thử FFmpeg cô lập trên RAM xá
 
 Kết quả đọc TXT/PDF/WAV trên Samsung 2.3.2 ngày 28/11 là lịch sử, xem [báo cáo xem trước](../reports/2026-11-28-file-preview/README.md).
 
-**BitLocker ngày 30/11:** đã sửa mapper còn trỏ thiết bị USB cũ sau khi tên đổi từ sda sang sdb. Mapper hiện trỏ đúng sdb3, thư mục đọc được, SMB đang chạy và tự kiểm tra vẫn bật. Bản sửa kiểm tra UUID, dependency thực tế và diskseq; mapper khỏe không bị mở lại. NTFS bên trong còn cờ dirty **0x81**, vì vậy giữ **chỉ đọc**. Router ở xa; cần chuyển ổ sang Windows chạy CHKDSK khi có thể để hoàn tất sửa filesystem và kiểm thử ghi. Mã hóa BitLocker và khóa tự mở vẫn giữ nguyên. [Báo cáo nguyên nhân, bản sửa và bước còn lại](../reports/2026-11-30-bitlocker-recovery/README.md).
+**BitLocker ngày 30/11, sau lượt sửa bổ sung từ xa:** đã sửa mapper còn trỏ USB cũ khi tên đổi sda → sdb; kiểm tra UUID/dependency/diskseq ngăn giữ nhầm mapper. Sau khi người dùng xác nhận có bản sao dữ liệu độc lập, đã sửa lỗi MFT/MFTMirr bằng ntfsfix trên volume tháo mount. Hai lượt kiểm tra chỉ đọc và thử tạo/đọc/xóa tệp riêng đạt; flags MFT/mirror đều **0x0000**, mount **rw**, SMB đang chạy và share cho phép ghi. BitLocker vẫn mã hóa, UUID và khóa tự mở giữ nguyên; cron vẫn bật. Không cần chờ chuyển sang Windows để dùng ghi hiện tại; CHKDSK khi thuận tiện vẫn giúp kiểm tra sâu hơn vì ntfsfix có phạm vi giới hạn. [Báo cáo nguyên nhân, sửa từ xa và kiểm thử](../reports/2026-11-30-bitlocker-recovery/README.md).
 
 ## Lịch sử sự cố và trạng thái trước đó
 

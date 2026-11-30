@@ -4,7 +4,7 @@ Cập nhật **30/11/2026**: OpenWrt 25.12.6, kernel 6.12.112. Router có trang 
 
 **Tải bản đóng gói:** [KhoaNAS-Ready.zip](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/KhoaNAS-Ready.zip) · [Hướng dẫn cài](docs/INSTALL.md) · [Sao lưu ảnh Android](docs/ANDROID-BACKUP.md).
 
-**Trạng thái 30/11:** SSH qua Tailscale truy cập được. Đã sửa BitLocker giữ mapper của USB cũ khi tên thiết bị đổi; thư mục đọc được và SMB hoạt động. NTFS bên trong còn dirty nên giữ chỉ đọc, chờ CHKDSK trên Windows khi tiếp cận ổ được. [Nguyên nhân và bản sửa](reports/2026-11-30-bitlocker-recovery/README.md) · [Trạng thái đầy đủ và lịch sử](docs/CURRENT-STATE.md).
+**Trạng thái 30/11 sau sửa từ xa:** SSH qua Tailscale truy cập được. Đã sửa mapper BitLocker giữ USB cũ khi tên thiết bị đổi, rồi sửa lỗi NTFS giới hạn bằng ntfsfix sau khi người dùng xác nhận có bản sao dữ liệu. MFT/mirror khớp, không còn dirty; mount và SMB cho phép đọc/ghi, thử tạo/đọc/xóa tệp riêng đạt. BitLocker vẫn mã hóa. [Nguyên nhân, phạm vi và kiểm thử](reports/2026-11-30-bitlocker-recovery/README.md) · [Trạng thái đầy đủ và lịch sử](docs/CURRENT-STATE.md).
 
 ## Bắt đầu sử dụng
 

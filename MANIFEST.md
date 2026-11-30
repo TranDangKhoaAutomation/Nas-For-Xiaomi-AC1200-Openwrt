@@ -12,7 +12,7 @@
 | CHANGELOG.md | 3022 | 14a879b7205de8c9050cc8fa4acce9d29d04b9f37be53ff57aba384a13d9fb65 |
 | MANIFEST.json | 24382 | 6d53b542806fa2ce0a897e2d3ef03ba72ad2724ec7a5bd95a1c4b0b61532db03 |
 | NOTICE.md | 927 | 5e2d675add1a8df7a1b7bd481d3d245fd508c2a5fe1aeb5f8355077fbb808c98 |
-| README.md | 7142 | f43ebf3fd34d4168ef7d277316e9d387a72fb79b21610fff36aecbbb8549b757 |
+| README.md | 7263 | 51407aab7dbf40b39f552b3ee40e53954dcd92b47fecd475a7fb2903e913a929 |
 | SECURITY.md | 869 | eb864497d40971e7297b06c414fe835eb1fbe1043b05b0782d1cdf99e59859e8 |
 | SHA256SUMS.txt | 15850 | 4f361ab56eec30fd2249bbad29c75dc982707e88708dc24c7cb6275512cd477e |
 | apps/android/.gitignore | 746 | 441eaa1de5b3db9fae056e7503567e9f8dd94173e1389c60f76956abf729015a |
@@ -69,7 +69,7 @@
 | docs/BACKUP-RESTORE.md | 2121 | 72d39895c5ea555737d85319546738103ac081271ed14885333a51309196d9c6 |
 | docs/CLIENT-APPS.md | 1460 | 8671051b1b47e0e60bff81edaa790a22e38b0fc9d0ef1286d0e6dfb09e6438d5 |
 | docs/CURRENT-DEPLOYMENT.md | 1247 | b209866958500bff2275b0584303fc2b4446632787b6ec69d2867fbbbcd98809 |
-| docs/CURRENT-STATE.md | 4992 | 86cf53735300e38c5a7a5e6547a4ca3e13df96210ab73cceaa6d99e0f9217110 |
+| docs/CURRENT-STATE.md | 5158 | ef1f491083f4c988513bd6f07dbf02b5ae83fdcfa41fdef7e6f00f2e237fecd1 |
 | docs/INSTALL.md | 5059 | 5c5612625a077f0da9f2bbf8f6adf4475a6ef3f45255aac4a11ce035b03b249a |
 | docs/OPERATIONS.md | 764 | 03cb074619013cca87815b98e9c33d32ed831dc25172f45b23c9c45c4f8fe005 |
 | docs/QUICK-START.md | 1911 | ec8489b539eb5bb05ee0c0f2111c8ba125a267027077af35951c8b5cdb07c0e5 |
@@ -201,7 +201,7 @@
 | reports/2026-11-28-file-preview/screenshots/04-audio.png | 48308 | b19a798a846b0de6177658a8c3f2ca49bcee438be5cf960a83813f1ddaa2ca8a |
 | reports/2026-11-28-file-preview/screenshots/05-unsupported.png | 65271 | 9601934672f083bade12605d56854f681aa9eb3f6df6426298dd9d5879b716b6 |
 | reports/2026-11-28-router-retest/README.md | 4261 | e82ef09d8186b92323d895b8f94a047d2e31a38f5fb891740bf1db14d6305387 |
-| reports/2026-11-30-bitlocker-recovery/README.md | 6767 | d69f5fc5be5a0a1dc02eb77fa8145ffb36fb670a2dd38fc94237fcac404c612c |
+| reports/2026-11-30-bitlocker-recovery/README.md | 10261 | f81a12617c10ae06bf7dcf6ef46e94cc1669938140a46402c803bbfade188949 |
 | reports/2026-11-30-startup-and-streaming/README.md | 7338 | 5beaadd90f338cbdfcbfa8c8792ea5307a4aa6db13366ad195bcf7b0eec4dac5 |
 | reports/2026-11-30-startup-and-streaming/screenshots/00-poster-before-play-illustration.png | 17359 | 7f8458071632fd38b9abdb950ec7f7dd38fd2ea662e6d817992b2cca7252ec0e |
 | reports/2026-11-30-startup-and-streaming/screenshots/01-player-subtitles-illustration.png | 23256 | b6a849ebd714d816fda88d71745b7597d8dc1c1a4f405a75ba8367f01797e47e |
@@ -236,7 +236,7 @@
 | router/helpers/windows/Status-NAS.ps1 | 152 | f361dc7d62fdf5f1ea8f692aaec39c9c8f7f8a95854ae5bae78ddebffd1071bc |
 | router/helpers/windows/Unlock-PRIVATE.ps1 | 163 | 20b68e49328ae1b5356a7d9ee671bee0703fa31b7b84e68d5119a2970a48b8de |
 | router/luci-disk-manager/96-nas-disks | 208 | e4fc87b779a52514232a8d853b2764ee054456d7077840b67ace5f1a2062976b |
-| router/luci-disk-manager/README.md | 9372 | 57f002bcdcae8a9a8b282e6cbd69ef2d4fbd9885c88cf289af98cda616663bf1 |
+| router/luci-disk-manager/README.md | 9542 | beb8717e0feacdb1ce521b91f3de537b3e3b1794ae64eba605d6a6352ea346c8 |
 | router/luci-disk-manager/acl.json | 281 | c446ea3ee0e0b48b5f943a2f8153575ddf58487d00c9a3fb38d2d05f89f5b32e |
 | router/luci-disk-manager/compile_catalog.py | 2815 | 7b570942632504508898d66d213ad91720d6d8a827ff347fede1c276dea32095 |
 | router/luci-disk-manager/disks.uc | 8842 | e57977abcdc2c52eae1dc223d43d53b604a1501746fd504408aa53472a1794ec |
