@@ -232,6 +232,7 @@ class _BackupPageState extends State<BackupPage> {
                             'Sao lưu ảnh và video',
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
+                          const Text('Điện thoại → NAS · Giữ bản gốc'),
                           Text(
                             enabled && saved
                                 ? 'Tự động • ${wifi ? 'Wi-Fi không tính phí' : 'Wi-Fi và dữ liệu di động'}'

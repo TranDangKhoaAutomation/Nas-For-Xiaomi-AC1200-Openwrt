@@ -150,6 +150,7 @@ class NasFileViewer extends StatelessWidget {
       body: switch (kind) {
         FilePreviewKind.text => TextFilePreview(url: url!),
         FilePreviewKind.pdf => PdfFilePreview(url: url!),
+        FilePreviewKind.office => OfficeFilePreview(url: url!, name: name),
         _ => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -178,6 +179,65 @@ class NasFileViewer extends StatelessWidget {
       },
     );
   }
+}
+
+class OfficeFilePreview extends StatefulWidget {
+  const OfficeFilePreview({super.key, required this.url, required this.name});
+  final String url, name;
+  @override
+  State<OfficeFilePreview> createState() => _OfficeFilePreviewState();
+}
+
+class _OfficeFilePreviewState extends State<OfficeFilePreview> {
+  late final contents = NasService.channel
+      .invokeMapMethod<String, dynamic>('officePreview', {
+        'url': widget.url,
+        'name': widget.name,
+      })
+      .timeout(const Duration(seconds: 40));
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<Map<String, dynamic>?>(
+    future: contents,
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        return const _PreviewError(
+          'Chưa xem được tài liệu. Tệp có thể bị khóa, hỏng, quá lớn hoặc mất kết nối.',
+        );
+      }
+      if (!snapshot.hasData) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      final data = snapshot.data!;
+      final text = data['text'] as String? ?? '';
+      return Column(
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            child: Text(
+              data['truncated'] == true
+                  ? 'Xem nội dung · Đã rút gọn tài liệu dài'
+                  : 'Xem nội dung · Bố cục giản lược',
+            ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: SizedBox(
+                width: double.infinity,
+                child: SelectableText(
+                  text.isEmpty ? 'Không có nội dung chữ để xem trước.' : text,
+                  style: const TextStyle(fontSize: 16, height: 1.5),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
 }
 
 class TextFilePreview extends StatefulWidget {

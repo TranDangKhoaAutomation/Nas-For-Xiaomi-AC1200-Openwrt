@@ -1,4 +1,4 @@
-# Ảnh, video và sao lưu trong Khoa NAS 2.3
+# Ảnh, video và sao lưu trong Khoa NAS 2.4.5
 
 ## Xem ảnh và video
 
@@ -15,6 +15,8 @@ Mở **Tệp**, chọn chia sẻ và thư mục trên NAS. Chọn **Lưới** đ
 Bản chỉnh sửa là JPEG chất lượng 95; ảnh có thể mất độ trong suốt/ảnh động và một số metadata. Nếu hủy, không gửi bản sửa lên NAS. Cần quyền ghi SMB. Không sửa video trong phiên bản này.
 
 ## Bật tự sao lưu
+
+Tab **Sao lưu** hiển thị **Điện thoại → NAS · Giữ bản gốc**. Đây là sao lưu một chiều, không phải đồng bộ xóa hai chiều. Chỉ thư mục bạn chọn mới được đọc và sao lưu.
 
 1. Mở tab **Sao lưu**, bấm biểu tượng thêm thư mục. Trong trình chọn Android, chọn **Camera**, **Screenshots** hoặc thư mục mong muốn và tự cấp quyền đọc. Có thể thêm tối đa 16 thư mục, gồm các thư mục con. App không xin quyền đọc toàn bộ bộ nhớ.
 2. Chọn **Ảnh**, **Video** hoặc cả hai.

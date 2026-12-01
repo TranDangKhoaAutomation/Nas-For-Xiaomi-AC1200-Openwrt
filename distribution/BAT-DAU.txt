@@ -8,6 +8,9 @@ KHOA NAS - BỘ CÀI SẴN
    Tab Sao lưu: chọn thư mục ảnh/video, nơi lưu và lịch; mặc định tắt.
    Trong Tệp: video có ảnh nhỏ/thời lượng trong lưới và danh sách; chạm là mở và phát ngay.
    Văn bản/PDF và âm thanh mở trong app. Ảnh nhỏ mới được đọc theo phần có giới hạn và cache.
+   2.4.5 đệm trước khi phát, tạm dừng tạo thumbnail mới trong khi xem video.
+   Đệm thích ứng theo mạng; video đọc theo phần, không xuất ra Downloads.
+   Menu ☰ có Phát nền. DOCX/XLSX/PPTX/ODT/ODS/ODP xem nội dung trong app.
    Video: mở menu ☰ để chỉnh tốc độ, phụ đề và chất lượng có sẵn.
    Toàn màn hình theo chiều video; có nút xoay ngang/dọc thủ công.
    Phiên Tailscale đã lưu có màn hình khôi phục; đã đăng xuất mở app ngay.
@@ -32,7 +35,7 @@ thêm thư mục tại Chia sẻ, sau đó thêm tài khoản SMB và chọn th�
 Nhập mật khẩu BitLocker nếu cần tự mở. Đăng nhập Tailscale của bạn.
 Đây là các thông tin riêng, không được đóng gói vào Git/bộ cài công khai.
 
-Bản 2026.11.30.3 giữ bản sửa BitLocker mapper cũ khi USB đổi tên thiết bị.
+Bản 2026.12.01.1 giữ bản sửa BitLocker mapper cũ khi USB đổi tên thiết bị.
 Manager kiểm tra UUID/dependency/diskseq và khôi phục chỉ đọc nếu mapper cũ.
 Nếu NTFS dirty hoặc có I/O, cần kiểm tra ổ/cáp/nguồn và CHKDSK trên Windows;
 không ép ghi. Tháo gắn các phân vùng an toàn trong trang Ổ đĩa trước khi rút USB.

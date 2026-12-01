@@ -72,3 +72,65 @@ func TestMediaURLsRequireSessionAndAreRevoked(t *testing.T) {
 		t.Fatal("old capability still worked")
 	}
 }
+
+type measuredReader struct {
+	*bytes.Reader
+	reads []int
+}
+
+func (r *measuredReader) ReadAt(p []byte, offset int64) (int, error) {
+	r.reads = append(r.reads, len(p))
+	return r.Reader.ReadAt(p, offset)
+}
+
+func TestKnownMediaHEADAndSmallRangeDoNotReadMegabytesToSniffType(t *testing.T) {
+	data := bytes.Repeat([]byte("test-video-data"), 300000)
+	for _, method := range []string{"HEAD", "GET"} {
+		source := &measuredReader{Reader: bytes.NewReader(data)}
+		request := httptest.NewRequest(method, "http://127.0.0.1/test", nil)
+		if method == "GET" {
+			request.Header.Set("Range", "bytes=0-4095")
+		}
+		response := httptest.NewRecorder()
+		serveMediaContent(response, request, "clip.mp4", time.Unix(1, 0), source, int64(len(data)))
+		if response.Header().Get("Content-Type") != "video/mp4" {
+			t.Fatal("missing video MIME type")
+		}
+		if method == "HEAD" && len(source.reads) != 0 {
+			t.Fatal("HEAD read file payload", source.reads)
+		}
+		if method == "GET" && (len(source.reads) != 1 || source.reads[0] > 64*1024) {
+			t.Fatal("startup read amplified", source.reads)
+		}
+	}
+}
+
+func TestMediaReadGrowsOnlyAfterInitialDataAndResetsOnSeek(t *testing.T) {
+	data := bytes.Repeat([]byte("video"), 600000)
+	source := &measuredReader{Reader: bytes.NewReader(data)}
+	reader := newBufferedSeeker(source, int64(len(data)))
+	got, err := io.ReadAll(reader)
+	if err != nil || !bytes.Equal(got, data) {
+		t.Fatal("sequential stream differs")
+	}
+	if source.reads[0] != 64*1024 {
+		t.Fatal("initial read too large", source.reads[0])
+	}
+	grew := false
+	for _, size := range source.reads {
+		if size > 256*1024 {
+			t.Fatal("read budget exceeded", size)
+		}
+		if size == 256*1024 {
+			grew = true
+		}
+	}
+	if !grew {
+		t.Fatal("sequential throughput buffer never grew")
+	}
+	reader.Seek(1024, io.SeekStart)
+	reader.Read(make([]byte, 16))
+	if source.reads[len(source.reads)-1] != 64*1024 {
+		t.Fatal("seek did not reset startup read size")
+	}
+}

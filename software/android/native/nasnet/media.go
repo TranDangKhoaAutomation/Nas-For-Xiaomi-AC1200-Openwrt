@@ -8,6 +8,7 @@ import (
 	"errors"
 	"io"
 	"log"
+	"mime"
 	"net"
 	"net/http"
 	"path"
@@ -135,38 +136,56 @@ func serveMedia(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(404)
 		return
 	}
-	// ServeContent supplies HEAD, length and byte-range seeking. Buffering turns
-	// tiny player reads into bounded 1 MiB SMB requests without reading past EOF.
+	// ServeContent supplies HEAD, length and byte-range seeking. Start with a
+	// small SMB read so metadata and first frames do not wait for a large block.
 	serveMediaContent(w, r, path.Base(p), info.ModTime(), file, info.Size())
 }
 
 func serveMediaContent(w http.ResponseWriter, r *http.Request, name string, modified time.Time, source io.ReaderAt, size int64) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
+	if contentType := mime.TypeByExtension(path.Ext(name)); contentType != "" {
+		// Avoid ServeContent reading then rewinding an entire SMB block to sniff
+		// a known format, including HEAD requests which need no file payload.
+		w.Header().Set("Content-Type", contentType)
+	}
 	reader := newBufferedSeeker(source, size)
 	if r.Header.Get("X-KhoaNAS-Preview") == "1" {
-		reader.buffer = bufio.NewReaderSize(reader.section, 64*1024)
+		reader.grow = false
 	}
 	http.ServeContent(w, r, name, modified, reader)
 }
 
 type bufferedSeeker struct {
-	section *io.SectionReader
-	buffer  *bufio.Reader
+	section   *io.SectionReader
+	buffer    *bufio.Reader
+	delivered int
+	grow      bool
 }
 
 func newBufferedSeeker(source io.ReaderAt, size int64) *bufferedSeeker {
 	section := io.NewSectionReader(source, 0, size)
-	return &bufferedSeeker{section, bufio.NewReaderSize(section, 1024*1024)}
+	return &bufferedSeeker{section: section, buffer: bufio.NewReaderSize(section, 64*1024), grow: true}
 }
-func (b *bufferedSeeker) Read(p []byte) (int, error) { return b.buffer.Read(p) }
+func (b *bufferedSeeker) Read(p []byte) (int, error) {
+	if len(p) > b.buffer.Size() {
+		p = p[:b.buffer.Size()]
+	}
+	n, err := b.buffer.Read(p)
+	b.delivered += n
+	if b.grow && b.delivered >= 256*1024 && b.buffer.Buffered() == 0 && b.buffer.Size() < 256*1024 {
+		b.buffer = bufio.NewReaderSize(b.section, 256*1024)
+	}
+	return n, err
+}
 func (b *bufferedSeeker) Seek(offset int64, whence int) (int64, error) {
 	if whence == io.SeekCurrent {
 		offset -= int64(b.buffer.Buffered())
 	}
 	position, err := b.section.Seek(offset, whence)
 	if err == nil {
-		b.buffer.Reset(b.section)
+		b.buffer = bufio.NewReaderSize(b.section, 64*1024)
+		b.delivered = 0
 	}
 	return position, err
 }

@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
 import 'playback_options.dart';
+import 'playback_buffer.dart';
+import 'background_playback.dart';
 import 'smb_service.dart';
 
 class MediaViewer extends StatefulWidget {
@@ -37,6 +39,10 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
   ClosedCaptionFile? captions;
   bool editing = false, switching = false, fullscreen = false, fill = false;
   bool looping = false, muted = false, loadingSubtitle = false;
+  bool warming = false, foreground = true;
+  bool background = false;
+  bool playRequested = true;
+  Timer? backgroundTimer;
   bool? portraitOverride;
   double speed = 1, captionSize = 20;
   int selectedSource = 0, generation = 0, subtitleGeneration = 0;
@@ -50,6 +56,30 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (widget.video) {
+      backgroundPlaybackChannel.setMethodCallHandler((call) async {
+        if (!mounted || call.method != 'command') return;
+        switch (call.arguments) {
+          case 'play':
+            if (background || foreground) await changePlayback(true);
+          case 'pause':
+            await changePlayback(false);
+          case 'stop':
+            await changePlayback(false);
+            await setBackground(false);
+          case 'serviceStopped':
+            if (background) await setBackground(false);
+        }
+        await updateBackground();
+      });
+    }
+    if (widget.video) {
+      unawaited(
+        NasService.channel
+            .invokeMethod<void>('mediaPlayback', {'active': true})
+            .catchError((Object _) {}),
+      );
+    }
     poster = loadPoster();
     if (widget.video) openSource(0);
   }
@@ -73,9 +103,62 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.inactive) {
-      player?.pause();
+    foreground = state == AppLifecycleState.resumed;
+    if (!background &&
+        (state == AppLifecycleState.paused ||
+            state == AppLifecycleState.inactive)) {
+      unawaited(changePlayback(false));
+    }
+  }
+
+  Map<String, Object> backgroundState() => {
+    'name': widget.name,
+    'playing': playRequested && !(player?.value.isCompleted ?? true),
+    'buffering': player?.value.isBuffering ?? false,
+    'position': player?.value.position.inMilliseconds ?? 0,
+    'duration': player?.value.duration.inMilliseconds ?? 0,
+    'speed': speed,
+  };
+
+  Future<void> updateBackground() async {
+    if (!background || !mounted) return;
+    if (player?.value.isCompleted == true || player?.value.hasError == true) {
+      await setBackground(false);
+      return;
+    }
+    try {
+      await backgroundPlaybackChannel.invokeMethod<void>(
+        'update',
+        backgroundState(),
+      );
+    } catch (_) {}
+  }
+
+  Future<void> setBackground(bool enabled) async {
+    if (enabled == background) return;
+    try {
+      if (enabled) {
+        await backgroundPlaybackChannel.invokeMethod<void>(
+          'enable',
+          backgroundState(),
+        );
+        if (!mounted) {
+          await backgroundPlaybackChannel.invokeMethod<void>('disable');
+          return;
+        }
+        setState(() => background = true);
+        backgroundTimer = Timer.periodic(
+          const Duration(seconds: 1),
+          (_) => unawaited(updateBackground()),
+        );
+      } else {
+        backgroundTimer?.cancel();
+        if (mounted) setState(() => background = false);
+        if (!foreground) await changePlayback(false);
+        await backgroundPlaybackChannel.invokeMethod<void>('disable');
+      }
+    } catch (_) {
+      message('Chưa bật được phát nền. Hãy thử lại.');
     }
   }
 
@@ -93,17 +176,32 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> changePlayback(bool playing) async {
+    if (!mounted) return;
+    setState(() => playRequested = playing);
+    await action(() async {
+      if (playing) {
+        await player?.play();
+      } else {
+        await player?.pause();
+      }
+    });
+    await updateBackground();
+  }
+
   Future<void> openSource(int index) async {
     if (switching) return;
     final token = ++generation;
     final old = player;
-    final wasPlaying = old?.value.isPlaying ?? true;
+    final wasPlaying = old == null ? true : playRequested;
     final position = old?.value.position ?? Duration.zero;
     VideoPlayerController? next;
+    final openingTime = Stopwatch()..start();
     var committed = false;
     setState(() {
       switching = true;
       error = null;
+      playRequested = wasPlaying;
     });
     try {
       await old?.pause();
@@ -113,7 +211,10 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
               const Duration(seconds: 8),
             );
       if (!mounted || token != generation) return;
-      next = VideoPlayerController.networkUrl(Uri.parse(url));
+      next = VideoPlayerController.networkUrl(
+        Uri.parse(url),
+        videoPlayerOptions: VideoPlayerOptions(allowBackgroundPlayback: true),
+      );
       pending = next;
       await next.initialize().timeout(const Duration(seconds: 20));
       if (!mounted || token != generation) return;
@@ -124,45 +225,64 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
         captions == null ? null : Future.value(captions),
       );
       next.setCaptionOffset(-subtitleDelay);
-      await next.seekTo(skipPosition(position, next.value.duration, 0));
-      List<VideoTrack> videos = [];
-      List<VideoAudioTrack> audios = [];
-      try {
-        if (next.isVideoTrackSupportAvailable()) {
-          videos = await next.getVideoTracks().timeout(
-            const Duration(seconds: 3),
-          );
+      if (position > Duration.zero) {
+        await next.seekTo(skipPosition(position, next.value.duration, 0));
+      }
+      if (!mounted || token != generation) return;
+      if (!widget.audio) {
+        setState(() => warming = true);
+        for (
+          var attempt = 0;
+          !hasPlaybackBuffer(next.value, speed, elapsed: openingTime.elapsed);
+          attempt++
+        ) {
+          if (!mounted || token != generation) return;
+          if (next.value.hasError || attempt >= 150) {
+            throw StateError('Insufficient playback buffer');
+          }
+          await Future<void>.delayed(const Duration(milliseconds: 200));
         }
-        if (next.isAudioTrackSupportAvailable()) {
-          audios = await next.getAudioTracks().timeout(
-            const Duration(seconds: 3),
-          );
-        }
-      } catch (_) {
-        /* Optional track metadata must not prevent playback. */
+        if (!mounted || token != generation) return;
       }
       if (!mounted || token != generation) return;
       setState(() {
         player = next;
         selectedSource = index;
         pending = null;
-        videoTracks = videos;
-        audioTracks = audios;
+        videoTracks = [];
+        audioTracks = [];
         videoTrackId = null;
       });
+      final opened = next;
+      opened.addListener(() {
+        if (mounted &&
+            generation == token &&
+            player == opened &&
+            opened.value.isCompleted &&
+            !opened.value.isLooping &&
+            playRequested) {
+          setState(() => playRequested = false);
+        }
+      });
       committed = true;
-      if (wasPlaying) await action(next.play);
+      if (playRequested && (foreground || background)) {
+        await changePlayback(true);
+      }
+      unawaited(readTracks(next, token));
       if (old != null) unawaited(old.dispose().catchError((_) {}));
     } catch (_) {
       if (mounted && token == generation) {
         if (old == null) {
           setState(
-            () => error =
-                'Chưa phát được tệp. Kiểm tra kết nối hoặc dùng Tải xuống.',
+            () => error = warming
+                ? 'Chưa đủ dữ liệu để phát ổn định. Thử lại hoặc chọn bản video nhẹ hơn.'
+                : 'Chưa phát được tệp. Kiểm tra kết nối hoặc dùng Tải xuống.',
           );
         } else {
           message('Chưa đổi được chất lượng. Giữ bản đang phát.');
-          if (wasPlaying) await action(old.play);
+          if (playRequested && (foreground || background)) {
+            await action(old.play);
+          }
         }
       }
     } finally {
@@ -172,9 +292,31 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
       if (mounted && token == generation) {
         setState(() {
           switching = false;
+          warming = false;
           pending = null;
         });
       }
+    }
+  }
+
+  Future<void> readTracks(VideoPlayerController current, int token) async {
+    try {
+      final tracks = await Future.wait([
+        current.isVideoTrackSupportAvailable()
+            ? current.getVideoTracks()
+            : Future.value(<VideoTrack>[]),
+        current.isAudioTrackSupportAvailable()
+            ? current.getAudioTracks()
+            : Future.value(<VideoAudioTrack>[]),
+      ]).timeout(const Duration(seconds: 3));
+      if (mounted && generation == token && player == current) {
+        setState(() {
+          videoTracks = List<VideoTrack>.from(tracks[0]);
+          audioTracks = List<VideoAudioTrack>.from(tracks[1]);
+        });
+      }
+    } catch (_) {
+      /* Track metadata must not delay or stop playback. */
     }
   }
 
@@ -283,6 +425,14 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
         onTap: () => done(3),
       ),
       ListTile(
+        leading: Icon(
+          background ? Icons.headphones : Icons.headphones_outlined,
+        ),
+        title: Text(background ? 'Tắt phát nền' : 'Phát nền'),
+        subtitle: const Text('Nghe tiếp khi tắt màn hình hoặc chuyển app'),
+        onTap: () => done(8),
+      ),
+      ListTile(
         leading: Icon(muted ? Icons.volume_off : Icons.volume_up),
         title: Text(muted ? 'Bật tiếng' : 'Tắt tiếng'),
         onTap: () => done(4),
@@ -326,6 +476,8 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
           await audioMenu();
         case 7:
           await rotateVideo();
+        case 8:
+          await setBackground(!background);
       }
     },
   );
@@ -335,6 +487,22 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
     generation++;
     subtitleGeneration++;
     WidgetsBinding.instance.removeObserver(this);
+    backgroundTimer?.cancel();
+    if (widget.video) {
+      backgroundPlaybackChannel.setMethodCallHandler(null);
+      unawaited(
+        backgroundPlaybackChannel
+            .invokeMethod<void>('disable')
+            .catchError((Object _) {}),
+      );
+    }
+    if (widget.video) {
+      unawaited(
+        NasService.channel
+            .invokeMethod<void>('mediaPlayback', {'active': false})
+            .catchError((Object _) {}),
+      );
+    }
     final current = player;
     final opening = pending;
     if (current != null) unawaited(current.dispose().catchError((_) {}));
@@ -708,7 +876,9 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
                     const SizedBox(height: 10),
                     Text(
                       duration > 0
-                          ? 'Đang mở video · ${formatDuration(Duration(milliseconds: duration))}'
+                          ? '${warming ? 'Đang đệm video' : 'Đang mở video'} · ${formatDuration(Duration(milliseconds: duration))}'
+                          : warming
+                          ? 'Đang đệm video…'
                           : 'Đang mở video…',
                       style: const TextStyle(color: Colors.white),
                     ),
@@ -732,6 +902,10 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
           );
         }
         final ready = value.isInitialized && !switching;
+        final requested =
+            playRequested &&
+            !value.isCompleted &&
+            value.position < value.duration;
         return SafeArea(
           top: fullscreen,
           bottom: false,
@@ -800,7 +974,7 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
                           () => action(rotateVideo),
                         ),
                       ),
-                    if (switching || value.isBuffering)
+                    if (switching || (value.isBuffering && requested))
                       const Center(child: CircularProgressIndicator()),
                   ],
                 ),
@@ -837,15 +1011,9 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
                                 : null,
                           ),
                           control(
-                            value.isPlaying ? 'Tạm dừng' : 'Phát',
-                            value.isPlaying ? Icons.pause : Icons.play_arrow,
-                            ready
-                                ? () => action(
-                                    value.isPlaying
-                                        ? controller.pause
-                                        : controller.play,
-                                  )
-                                : null,
+                            requested ? 'Tạm dừng' : 'Phát',
+                            requested ? Icons.pause : Icons.play_arrow,
+                            ready ? () => changePlayback(!requested) : null,
                           ),
                           control(
                             'Tiến 10 giây',

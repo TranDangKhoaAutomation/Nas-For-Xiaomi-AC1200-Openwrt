@@ -8,6 +8,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nas_client/media_player.dart';
+import 'package:nas_client/background_playback.dart';
+import 'package:nas_client/playback_buffer.dart';
+import 'package:video_player/video_player.dart';
 import 'package:nas_client/playback_options.dart';
 import 'package:nas_client/smb_service.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart'
@@ -41,6 +44,8 @@ NasEntry entry(String name, {bool directory = false}) => NasEntry.fromJson({
 });
 
 class FakePlayer extends platform.VideoPlayerPlatform {
+  bool autoBuffer = true;
+  Duration videoDuration = const Duration(minutes: 2);
   Size videoSize = const Size(1280, 720);
   final streams = <int, StreamController<platform.VideoEvent>>{};
   final positions = <int, Duration>{};
@@ -67,7 +72,17 @@ class FakePlayer extends platform.VideoPlayerPlatform {
         platform.VideoEvent(
           eventType: platform.VideoEventType.initialized,
           size: videoSize,
-          duration: const Duration(minutes: 2),
+          duration: videoDuration,
+        ),
+      );
+    }
+    if (autoBuffer && !failNext) {
+      stream.add(
+        platform.VideoEvent(
+          eventType: platform.VideoEventType.bufferingUpdate,
+          buffered: [
+            platform.DurationRange(Duration.zero, const Duration(minutes: 2)),
+          ],
         ),
       );
     }
@@ -566,6 +581,191 @@ void main() {
       await close(tester);
     },
   );
+  testWidgets(
+    'Short video with no measured fast connection waits for full buffer',
+    (tester) async {
+      final fake = FakePlayer()
+        ..autoBuffer = false
+        ..videoDuration = const Duration(seconds: 7);
+      platform.VideoPlayerPlatform.instance = fake;
+      final activity = <bool>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(NasService.channel, (call) async {
+            if (call.method == 'mediaPlayback') {
+              activity.add((call.arguments as Map)['active'] as bool);
+            }
+            return null;
+          });
+      addTearDown(
+        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(NasService.channel, null),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaViewer(
+            url: 'http://127.0.0.1:1234/token/file',
+            name: 'sample.mp4',
+            video: true,
+            download: () {},
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(fake.playing[0], isNot(true));
+      fake.streams[0]!.add(
+        platform.VideoEvent(
+          eventType: platform.VideoEventType.bufferingUpdate,
+          buffered: [
+            platform.DurationRange(Duration.zero, const Duration(seconds: 3)),
+          ],
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(fake.playing[0], isNot(true));
+      fake.streams[0]!.add(
+        platform.VideoEvent(
+          eventType: platform.VideoEventType.bufferingUpdate,
+          buffered: [
+            platform.DurationRange(Duration.zero, const Duration(seconds: 7)),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(fake.playing[0], true);
+      await close(tester);
+      expect(activity, [true, false]);
+    },
+  );
+  test(
+    'Fast measured buffering opens early; slow network keeps safety margin',
+    () {
+      final value = VideoPlayerValue(
+        duration: const Duration(minutes: 1),
+        buffered: [DurationRange(Duration.zero, const Duration(seconds: 3))],
+      );
+      expect(
+        hasPlaybackBuffer(value, 1, elapsed: const Duration(seconds: 1)),
+        true,
+      );
+      expect(
+        hasPlaybackBuffer(value, 1, elapsed: const Duration(seconds: 4)),
+        false,
+      );
+      expect(
+        hasPlaybackBuffer(value, 2, elapsed: const Duration(seconds: 1)),
+        false,
+      );
+      final short = value.copyWith(duration: const Duration(seconds: 7));
+      expect(
+        hasPlaybackBuffer(short, 1, elapsed: const Duration(seconds: 3)),
+        true,
+      );
+      expect(
+        hasPlaybackBuffer(short, 1, elapsed: const Duration(seconds: 5)),
+        false,
+      );
+      expect(
+        hasPlaybackBuffer(
+          value.copyWith(
+            buffered: [
+              DurationRange(
+                const Duration(seconds: 1),
+                const Duration(seconds: 30),
+              ),
+            ],
+          ),
+          1,
+          elapsed: const Duration(seconds: 1),
+        ),
+        false,
+      );
+    },
+  );
+
+  testWidgets(
+    'Background playback is opt in, has media controls, and cleans up',
+    (tester) async {
+      final calls = <String>[];
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(backgroundPlaybackChannel, (
+        call,
+      ) async {
+        calls.add(call.method);
+        return null;
+      });
+      addTearDown(
+        () =>
+            messenger.setMockMethodCallHandler(backgroundPlaybackChannel, null),
+      );
+      final fake = await open(tester);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      expect(fake.playing[0], false);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      await option(tester, 'Phát nền');
+      expect(calls, contains('enable'));
+      await tester.tap(find.byTooltip('Phát'));
+      await tester.pump();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump(const Duration(seconds: 1));
+      expect(fake.playing[0], true);
+      await messenger.handlePlatformMessage(
+        backgroundPlaybackChannel.name,
+        const StandardMethodCodec().encodeMethodCall(
+          const MethodCall('command', 'pause'),
+        ),
+        (_) {},
+      );
+      await tester.pump();
+      expect(fake.playing[0], false);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await close(tester);
+      expect(calls.last, 'disable');
+    },
+  );
+
+  testWidgets('Buffering remains pausable and spinner clears on pause or end', (
+    tester,
+  ) async {
+    final fake = await open(tester);
+    fake.streams[0]!.add(
+      platform.VideoEvent(eventType: platform.VideoEventType.bufferingStart),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(
+      tester
+          .widget<VideoPlayer>(find.byType(VideoPlayer))
+          .controller
+          .value
+          .isBuffering,
+      true,
+    );
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byTooltip('Tạm dừng'), findsOneWidget);
+    await tester.tap(find.byTooltip('Tạm dừng'));
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(fake.playing[0], false);
+    await tester.tap(find.byTooltip('Phát'));
+    await tester.pump();
+    fake.streams[0]!.add(
+      platform.VideoEvent(eventType: platform.VideoEventType.completed),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byTooltip('Phát'), findsOneWidget);
+    await tester.tap(find.byTooltip('Lùi 10 giây'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byTooltip('Phát'), findsOneWidget);
+    await close(tester);
+  });
+
   testWidgets('Slow thumbnail does not delay opening and autoplaying video', (
     tester,
   ) async {

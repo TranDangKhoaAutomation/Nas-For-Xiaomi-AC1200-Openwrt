@@ -276,13 +276,16 @@ bool isImage(String name) => const {
   'avif',
 }.contains(name.toLowerCase().split('.').last);
 
-enum FilePreviewKind { image, video, audio, text, pdf, unsupported }
+enum FilePreviewKind { image, video, audio, text, pdf, office, unsupported }
 
 FilePreviewKind filePreviewKind(String name) {
   if (isImage(name)) return FilePreviewKind.image;
   if (isVideo(name)) return FilePreviewKind.video;
   final extension = name.toLowerCase().split('.').last;
   if (extension == 'pdf') return FilePreviewKind.pdf;
+  if (const {'docx', 'xlsx', 'pptx', 'odt', 'ods', 'odp'}.contains(extension)) {
+    return FilePreviewKind.office;
+  }
   if (const {
     'mp3',
     'm4a',

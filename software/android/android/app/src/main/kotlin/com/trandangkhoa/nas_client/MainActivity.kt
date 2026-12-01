@@ -38,8 +38,10 @@ class MainActivity : FlutterActivity() {
     private val previews = ThreadPoolExecutor(1, 1, 0L, TimeUnit.SECONDS, ArrayBlockingQueue<Runnable>(12))
     private val previewGeneration = AtomicInteger()
     @Volatile private var previewReader: PreviewRangeReader? = null
+    @Volatile private var mediaPlaying = false
     private val main = Handler(Looper.getMainLooper())
     private var channel: MethodChannel? = null
+    private var playbackChannel: MethodChannel? = null
     private var exportResult: MethodChannel.Result? = null
     private var exportPath: String? = null
     private var folderResult: MethodChannel.Result? = null
@@ -66,11 +68,41 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
         Seq.setContext(applicationContext)
+        playbackChannel = MethodChannel(engine.dartExecutor.binaryMessenger, "com.trandangkhoa.nas/playback")
+        PlaybackService.command = { action -> main.post { playbackChannel?.invokeMethod("command", action) } }
+        playbackChannel!!.setMethodCallHandler { call, result ->
+            val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any>()
+            try {
+                when (call.method) {
+                    "enable" -> startForegroundService(Intent(this, PlaybackService::class.java)
+                        .putExtra("name", args["name"] as? String ?: "Khoa NAS")
+                        .putExtra("playing", args["playing"] as? Boolean ?: false)
+                        .putExtra("buffering", args["buffering"] as? Boolean ?: false)
+                        .putExtra("position", (args["position"] as? Number)?.toLong() ?: 0)
+                        .putExtra("duration", (args["duration"] as? Number)?.toLong() ?: 0)
+                        .putExtra("speed", (args["speed"] as? Number)?.toFloat() ?: 1f))
+                    "update" -> PlaybackService.instance?.update(args)
+                    "disable" -> stopService(Intent(this, PlaybackService::class.java))
+                    else -> { result.notImplemented(); return@setMethodCallHandler }
+                }
+                result.success(null)
+            } catch (_: Exception) { result.error("PLAYBACK", "Chưa bật được phát nền", null) }
+        }
         channel = MethodChannel(engine.dartExecutor.binaryMessenger, "com.trandangkhoa.nas/native")
         channel!!.setMethodCallHandler { call, result ->
             val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any>()
             fun text(name: String) = args[name] as? String ?: ""
             fun remote() = args["remote"] as? Boolean ?: true
+            if (call.method == "mediaPlayback") {
+                mediaPlaying = args["active"] as? Boolean ?: false
+                if (mediaPlaying) {
+                    previewGeneration.incrementAndGet()
+                    val reader = previewReader
+                    workers.execute { reader?.close() }
+                }
+                result.success(null)
+                return@setMethodCallHandler
+            }
             if (call.method == "backupPickFolder") {
                 if (folderResult != null) { result.error("BUSY", "Đang chọn thư mục", null); return@setMethodCallHandler }
                 folderResult = result
@@ -82,12 +114,13 @@ class MainActivity : FlutterActivity() {
                 return@setMethodCallHandler
             }
             if (call.method == "mediaPreview") {
+                if (mediaPlaying) { result.success(cachedPreview(text("cacheKey"))); return@setMethodCallHandler }
                 val queued = System.nanoTime()
                 val generation = previewGeneration.get()
                 try {
                     previews.execute {
                         try {
-                            val value = if (generation == previewGeneration.get() && System.nanoTime() - queued < 10_000_000_000L)
+                            val value = if (!mediaPlaying && generation == previewGeneration.get() && System.nanoTime() - queued < 10_000_000_000L)
                                 preview(text("path"), text("kind"), text("cacheKey"), generation) else emptyMap()
                             main.post { result.success(value) }
                         } catch (_: Exception) {
@@ -114,7 +147,8 @@ class MainActivity : FlutterActivity() {
             if (call.method == "initialLink") { result.success(intent?.dataString); return@setMethodCallHandler }
             if (call.method in setOf("connect", "mount", "disconnect", "cancelConnection", "networkLogout")) {
                 previewGeneration.incrementAndGet()
-                previewReader?.close()
+                val reader = previewReader
+                workers.execute { reader?.close() }
             }
             workers.execute {
                 try {
@@ -130,6 +164,7 @@ class MainActivity : FlutterActivity() {
                         "mediaURL" -> Nasnet.mediaURL(text("path"))
                         "mediaCachedPreview" -> cachedPreview(text("cacheKey"))
                         "pdfOpen" -> pdfs.open(text("url"))
+                        "officePreview" -> OfficePreview.open(text("url"), text("name"), cacheDir)
                         "pdfPage" -> pdfs.page(text("id"), (args["page"] as? Number)?.toInt() ?: 0,
                             (args["width"] as? Number)?.toInt() ?: 1200)
                         "pdfClose" -> { pdfs.close(text("id")); null }
@@ -326,6 +361,9 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        PlaybackService.command = null
+        playbackChannel = null
+        stopService(Intent(this, PlaybackService::class.java))
         previews.shutdownNow()
         pdfs.closeAll()
         networkCallback?.let { try { (getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager).unregisterNetworkCallback(it) } catch (_: Exception) {} }

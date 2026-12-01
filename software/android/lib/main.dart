@@ -686,6 +686,11 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
         ),
       ),
     );
+    if (mounted &&
+        service.isConnected &&
+        (kind == FilePreviewKind.video || kind == FilePreviewKind.audio)) {
+      await task(reloadFiles);
+    }
   }
 
   Future<void> editEntry(NasEntry entry) async {
@@ -1290,7 +1295,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
                         onPressed: () => showLicensePage(
                           context: context,
                           applicationName: 'Khoa NAS',
-                          applicationVersion: '2.4.2',
+                          applicationVersion: '2.4.5',
                         ),
                         child: const Text('Giấy phép'),
                       ),

@@ -11,7 +11,7 @@ import 'package:nas_client/smb_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('Text, PDF and audio are previewable while office/archive are explicit downloads', () {
+  test('Text, PDF, Office and audio are previewable; legacy files keep downloads explicit', () {
     expect(filePreviewKind('readme.TXT'), FilePreviewKind.text);
     expect(filePreviewKind('table.csv'), FilePreviewKind.text);
     expect(filePreviewKind('document.PDF'), FilePreviewKind.pdf);
@@ -19,7 +19,10 @@ void main() {
     expect(filePreviewKind('photo.jpg'), FilePreviewKind.image);
     expect(filePreviewKind('clip.mp4'), FilePreviewKind.video);
     expect(filePreviewKind('archive.zip'), FilePreviewKind.unsupported);
-    expect(filePreviewKind('sheet.xlsx'), FilePreviewKind.unsupported);
+    for (final extension in ['docx', 'xlsx', 'pptx', 'odt', 'ods', 'odp']) {
+      expect(filePreviewKind('sample.$extension'), FilePreviewKind.office);
+    }
+    expect(filePreviewKind('old.doc'), FilePreviewKind.unsupported);
   });
 
   test(
@@ -159,6 +162,45 @@ void main() {
       expect(methods, containsAll(['pdfOpen', 'pdfPage', 'pdfClose']));
       expect(methods, isNot(contains('exportFile')));
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Office opens inside app without exporting and labels text-only layout',
+    (tester) async {
+      final methods = <String>[];
+      var downloads = 0;
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(NasService.channel, (call) async {
+        methods.add(call.method);
+        if (call.method == 'officePreview') {
+          expect((call.arguments as Map)['name'], 'demo.docx');
+          return {
+            'text': 'Xin chào Việt Nam\nBảng số liệu',
+            'truncated': false,
+          };
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(NasService.channel, null),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: NasFileViewer(
+            name: 'demo.docx',
+            url: 'http://127.0.0.1:1234/token/file',
+            download: () => downloads++,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Xin chào Việt Nam\nBảng số liệu'), findsOneWidget);
+      expect(find.text('Xem nội dung · Bố cục giản lược'), findsOneWidget);
+      expect(methods, ['officePreview']);
+      expect(downloads, 0);
+      await tester.pumpWidget(const SizedBox());
     },
   );
 
