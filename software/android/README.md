@@ -1,6 +1,6 @@
-# Khoa NAS 2.4.10 — Android
+# Khoa NAS 2.4.11 — Android
 
-**2.4.10:** giữ bộ đệm SMB thích ứng từ 64 KiB lên tối đa 1 MiB; đặt timeout đọc HTTP Media3 thành 60 giây để chờ phản hồi Range chậm qua NAS/Tailscale thay vì lỗi sau timeout mặc định khoảng 8 giây. Flutter vẫn giới hạn khởi tạo và tích đủ đệm trong 60 giây; hiển thị tiến trình trong lúc chờ. Giữ thao tác toàn màn hình 2.4.7: ẩn điều khiển sau 3 giây, chạm phát/tạm dừng, chạm đúp tua ±10 giây. [Hướng dẫn video](../../docs/ANDROID-VIDEO.md).
+**2.4.11:** giữ bộ đệm SMB thích ứng từ 64 KiB lên tối đa 1 MiB; đặt timeout đọc HTTP Media3 thành 60 giây để chờ phản hồi Range chậm qua NAS/Tailscale thay vì lỗi sau timeout mặc định khoảng 8 giây. Flutter vẫn giới hạn khởi tạo và tích đủ đệm trong 60 giây; hiển thị tiến trình trong lúc chờ. Toàn màn hình ẩn điều khiển sau 3 giây không thao tác khi đang phát hoặc tạm dừng, chạm phát/tạm dừng, chạm đúp tua ±10 giây. [Hướng dẫn video](../../docs/ANDROID-VIDEO.md).
 
 Ứng dụng Material 3 bằng Flutter, dùng logo GitHub của TranDangKhoaAutomation.
 Tailscale và SMB nằm trong tiến trình ứng dụng qua Go/gomobile; không cần cài ứng dụng

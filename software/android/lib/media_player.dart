@@ -199,8 +199,7 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
       !widget.audio &&
       popupDepth == 0 &&
       !touchingControls &&
-      playRequested &&
-      player?.value.isPlaying == true &&
+      player?.value.isInitialized == true &&
       player?.value.isBuffering != true &&
       player?.value.isCompleted != true;
 
@@ -1133,7 +1132,10 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
             !value.isCompleted &&
             value.position < value.duration;
         final visible =
-            !fullscreen || controlsVisible || !requested || value.isBuffering;
+            !fullscreen ||
+            controlsVisible ||
+            value.isBuffering ||
+            value.isCompleted;
         Widget fadeControls(Widget child) => IgnorePointer(
           ignoring: !visible,
           child: ExcludeSemantics(

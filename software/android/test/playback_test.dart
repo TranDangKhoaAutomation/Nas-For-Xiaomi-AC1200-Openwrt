@@ -633,7 +633,7 @@ void main() {
       .opacity;
 
   testWidgets(
-    'Fullscreen hides controls after three seconds; single tap pauses and resumes without resizing video',
+    'Fullscreen hides controls after three seconds while playing or paused; single tap resumes without resizing video',
     (tester) async {
       final fake = await open(tester);
       await tester.tap(find.byTooltip('Toàn màn hình'));
@@ -649,12 +649,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(fake.playing[0], false);
       expect(controlsOpacity(tester), 1);
-      await tester.pump(const Duration(seconds: 5));
-      expect(controlsOpacity(tester), 1);
+      await tester.pump(const Duration(milliseconds: 3100));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(controlsOpacity(tester), 0);
       await tester.tapAt(tester.getCenter(surface));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
       expect(fake.playing[0], true);
+      expect(controlsOpacity(tester), 1);
       await tester.pump(const Duration(milliseconds: 3100));
       await tester.pump(const Duration(milliseconds: 200));
       expect(controlsOpacity(tester), 0);

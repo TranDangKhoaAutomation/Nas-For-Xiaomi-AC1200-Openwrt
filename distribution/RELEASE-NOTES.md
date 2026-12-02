@@ -1,3 +1,9 @@
+**Khoa NAS 2026.12.02.6 — Android 2.4.11: tự ẩn điều khiển cả khi tạm dừng.**
+
+- Ở toàn màn hình, bộ đếm 3 giây tiếp tục chạy sau khi tạm dừng. Khi hết giờ, thanh điều khiển và nút xoay ẩn; chạm video để hiện lại.
+- Menu đang mở, thao tác kéo thanh tua và trạng thái đệm vẫn giữ điều khiển hiện. Kết thúc video cũng giữ nút Phát hiện để dễ phát lại.
+- Kiểm tra Flutter tập trung: ca phát/tạm dừng/toàn màn hình đạt; analyzer không báo lỗi.
+
 **Khoa NAS 2026.12.02.5 — Android 2.4.10: tăng thời gian chờ phản hồi HTTP khi phát video NAS.**
 
 - Bản 2.4.9 đã tăng thời gian chờ của Flutter, nhưng Media3 vẫn dùng timeout đọc HTTP mặc định khoảng 8 giây; khi NAS trả Range chậm qua SMB/Tailscale, player nhận `SocketTimeoutException`. Bản 2.4.10 đặt timeout đọc HTTP Media3 thành 60 giây.
