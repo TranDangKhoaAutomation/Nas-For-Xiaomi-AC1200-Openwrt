@@ -33,3 +33,4 @@ software/android/assets/native-licenses.txt -whitespace
 *.gz binary
 releases/router/Cai-NAS.cmd -text
 releases/router/Cai-NAS.cmd whitespace=cr-at-eol
+scripts/experimental/nas-hls-480p text eol=lf

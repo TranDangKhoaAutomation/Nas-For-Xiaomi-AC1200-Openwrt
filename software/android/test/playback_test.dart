@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nas_client/media_player.dart';
+import 'package:nas_client/file_information.dart';
 import 'package:nas_client/background_playback.dart';
 import 'package:nas_client/playback_buffer.dart';
 import 'package:video_player/video_player.dart';
@@ -190,38 +191,36 @@ class FakePlayer extends platform.VideoPlayerPlatform {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('Only matching sibling renditions and sidecar captions are offered; URLs are lazy', () {
-    var calls = 0;
-    final options = playbackOptions(
-      'Phim.1080p.mp4',
-      [
-        entry('Phim.1080p.mp4'),
-        entry('Phim.jpg'),
-        entry('Phim.720p.mp4'),
-        entry('Phim.mp4'),
-        entry('Phim.vi.srt'),
-        entry('Phim.1080p.en.vtt'),
-        entry('Phim2.vi.srt'),
-        entry('other.720p.mp4'),
-        entry('Phim.480p.mp4', directory: true),
-      ],
-      (name) async {
-        calls++;
-        return name;
-      },
-    );
-    expect(options.sources.map((s) => s.label), [
-      'Bản đang mở',
-      '720p',
-      'Bản gốc',
-    ]);
-    expect(options.subtitles.map((s) => s.name), [
-      'Phim.1080p.en.vtt',
-      'Phim.vi.srt',
-    ]);
-    expect(calls, 0);
-    expect(options.posterUrl, isNotNull);
-  });
+  test(
+    'Only matching sidecar captions and poster are offered; URLs are lazy',
+    () {
+      var calls = 0;
+      final options = playbackOptions(
+        'Phim.1080p.mp4',
+        [
+          entry('Phim.1080p.mp4'),
+          entry('Phim.jpg'),
+          entry('Phim.720p.mp4'),
+          entry('Phim.mp4'),
+          entry('Phim.vi.srt'),
+          entry('Phim.1080p.en.vtt'),
+          entry('Phim2.vi.srt'),
+          entry('other.720p.mp4'),
+          entry('Phim.480p.mp4', directory: true),
+        ],
+        (name) async {
+          calls++;
+          return name;
+        },
+      );
+      expect(options.subtitles.map((s) => s.name), [
+        'Phim.1080p.en.vtt',
+        'Phim.vi.srt',
+      ]);
+      expect(calls, 0);
+      expect(options.posterUrl, isNotNull);
+    },
+  );
 
   test('Parse SRT/VTT Vietnamese, reject empty and oversized subtitles', () {
     expect(
@@ -330,6 +329,7 @@ void main() {
       await tester.runAsync(() async {
         for (final item in {
           'Roboto': 'roboto-regular.ttf',
+          'Ahem': 'roboto-regular.ttf',
           'MaterialIcons': 'MaterialIcons-Regular.otf',
         }.entries) {
           await (FontLoader(item.key)..addFont(
@@ -380,6 +380,8 @@ void main() {
           home: MediaViewer(
             url: 'http://127.0.0.1:1234/token/file',
             name: 'Phim.mp4',
+            entry: entry('Phim.mp4'),
+            filePath: 'DANGKHOA/Album/Phim.mp4',
             video: true,
             download: () {},
             preview: Platform.environment['KHOANAS_PLAYER_VISUALS'] == null
@@ -390,14 +392,6 @@ void main() {
                     'durationMs': 120000,
                   },
             options: PlaybackOptions(
-              sources: [
-                VideoSource('Phim.mp4', 'Bản đang mở', () async => ''),
-                VideoSource(
-                  'Phim.720p.mp4',
-                  '720p',
-                  () async => 'http://127.0.0.1:1234/token/other',
-                ),
-              ],
               subtitles: [
                 SubtitleTrack(
                   'Phim.vi.srt',
@@ -424,8 +418,20 @@ void main() {
   }
 
   Future<void> option(WidgetTester tester, String title) async {
-    await tester.tap(find.byTooltip('Tùy chọn phát'));
+    await tester.tap(find.byTooltip('Cài đặt video'));
     await tester.pumpAndSettle();
+    if ([
+      'Lặp lại',
+      'Tắt lặp lại',
+      'Tắt tiếng',
+      'Bật tiếng',
+      'Rãnh âm thanh',
+      'Lấp đầy màn hình',
+      'Vừa màn hình',
+    ].contains(title)) {
+      await tester.tap(find.text('Cài đặt khác'));
+      await tester.pumpAndSettle();
+    }
     await tester.ensureVisible(find.text(title));
     await tester.tap(find.text(title));
     await tester.pumpAndSettle();
@@ -475,6 +481,9 @@ void main() {
       await option(tester, 'Phụ đề');
       await tester.tap(find.text('Cỡ chữ và đồng bộ'));
       await tester.pumpAndSettle();
+      tester.view.physicalSize = const Size(640, 360);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), null);
       await tester.tap(find.text('Trễ 0,5 s'));
       await tester.pumpAndSettle();
       expect(find.text('Trễ phụ đề: 0.5 giây'), findsOneWidget);
@@ -482,6 +491,8 @@ void main() {
       await tester.tap(find.text('Đặt lại'));
       await tester.pumpAndSettle();
       Navigator.of(tester.element(find.text('Cỡ chữ phụ đề'))).pop();
+      await tester.pumpAndSettle();
+      tester.view.physicalSize = const Size(390, 844);
       await tester.pumpAndSettle();
       await option(tester, 'Phụ đề');
       await tester.tap(find.text('Tắt'));
@@ -492,52 +503,81 @@ void main() {
   );
 
   testWidgets(
-    'Quality preserves position, speed, loop and captions; failed switch keeps old player',
+    'Compact overflow replaces quality with file info without restarting playback',
     (tester) async {
       final fake = await open(tester);
       await tester.tap(find.byTooltip('Tiến 10 giây'));
       await tester.pumpAndSettle();
-      await option(tester, 'Tốc độ phát');
-      await tester.tap(find.text('2.0x'));
+      await tester.tap(find.byTooltip('Cài đặt video'));
       await tester.pumpAndSettle();
-      await option(tester, 'Lặp lại');
-      await option(tester, 'Phụ đề');
-      await tester.tap(find.text('Phim.vi.srt'));
-      await tester.pumpAndSettle();
-      await option(tester, 'Chất lượng');
-      await tester.tap(find.text('Phim.720p.mp4'));
-      await tester.runAsync(() async {
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-      });
-      await tester.pumpAndSettle();
-      expect(fake.positions[1], const Duration(seconds: 10));
-      expect(fake.speeds[1], 2);
-      expect(fake.loops[1], true);
-      expect(find.text('Xin chào Việt Nam'), findsOneWidget);
-      expect(fake.disposed, contains(0));
-      fake.failNext = true;
-      await option(tester, 'Chất lượng');
-      await tester.tap(find.text('Phim.mp4').last);
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Chưa đổi được chất lượng. Giữ bản đang phát.'),
-        findsOneWidget,
+      expect(find.byType(BottomSheet), findsNothing);
+      final popup = tester.getRect(
+        find.byKey(const ValueKey('player-settings-popup')),
       );
-      expect(fake.playing[1], true);
-      expect(fake.disposed, isNot(contains(1)));
+      final anchor = tester.getRect(find.byTooltip('Cài đặt video'));
+      expect(popup.bottom, lessThanOrEqualTo(anchor.top));
+      expect(find.text('Chất lượng'), findsNothing);
+      expect(find.text('Tùy chọn phát'), findsNothing);
+      expect(
+        find.text('Nghe tiếp khi tắt màn hình hoặc chuyển app'),
+        findsNothing,
+      );
+      expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
+      await capture(tester, '06-compact-menu-illustration');
+      await tester.tap(find.text('Thông tin tệp'));
+      await tester.pumpAndSettle();
+      expect(find.text('DANGKHOA/Album/Phim.mp4'), findsOneWidget);
+      expect(find.text('100 B'), findsOneWidget);
+      expect(find.text('1280 × 720'), findsOneWidget);
+      expect(find.text('2:00'), findsOneWidget);
+      expect(find.textContaining('http://'), findsNothing);
+      expect(fake.streams.length, 1);
+      expect(fake.positions[0], const Duration(seconds: 10));
+      expect(fake.playing[0], true);
+      await capture(tester, '07-file-info-illustration');
+      await tester.tap(find.byTooltip('Quay lại menu'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tốc độ phát'), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+      tester.view.physicalSize = const Size(640, 360);
+      await tester.pumpAndSettle();
+      final landscapePopup = tester.getRect(
+        find.byKey(const ValueKey('player-settings-popup')),
+      );
+      expect(landscapePopup.left, greaterThanOrEqualTo(0));
+      expect(landscapePopup.top, greaterThanOrEqualTo(0));
+      expect(landscapePopup.right, lessThanOrEqualTo(640));
+      expect(landscapePopup.bottom, lessThanOrEqualTo(360));
+      expect(tester.takeException(), null);
       await close(tester);
     },
   );
 
+  test('Unknown metadata is omitted rather than invented', () {
+    final info = mediaFileInformation(
+      name: 'Phim.mp4',
+      playback: VideoPlayerValue.uninitialized(),
+    );
+    expect(info, {'Tên tệp': 'Phim.mp4', 'Loại tệp': 'MP4'});
+    final details = mediaFileInformation(
+      name: 'Phim.mp4',
+      track: const VideoTrack(
+        id: 'v',
+        isSelected: true,
+        codec: 'video/avc',
+        frameRate: 29.97,
+        bitrate: 2500000,
+      ),
+    );
+    expect(details['Codec hình'], 'video/avc');
+    expect(details['Tốc độ khung hình'], '29.97 fps');
+    expect(details['Bitrate hình'], '2.50 Mb/s');
+  });
+
   testWidgets(
-    'Native video/audio track choices and fullscreen work at small landscape sizes',
+    'Audio track choices and fullscreen work at small landscape sizes',
     (tester) async {
       final fake = await open(tester);
-      await option(tester, 'Chất lượng');
-      await capture(tester, '03-quality-illustration');
-      await tester.tap(find.text('360p'));
-      await tester.pumpAndSettle();
-      expect(fake.videoTrack, '360');
       await option(tester, 'Rãnh âm thanh');
       await tester.tap(find.text('English'));
       await tester.pumpAndSettle();

@@ -1,0 +1,11 @@
+{
+  "version": "2.4.6",
+  "installed_apk_sha256": "f7ff8082d54660e85811db44a3819f8dfcf254e69ca6c09fbc491573ed8a311f",
+  "popup_menu": true,
+  "quality_removed": true,
+  "file_info_correct": true,
+  "submenu_back": true,
+  "speed_change": true,
+  "landscape_menu_and_info": true,
+  "flutter_errors": 0
+}

@@ -1,0 +1,86 @@
+#!/bin/sh
+# Bounded, manual experiment. No service, boot hook, public listener or USB writes.
+set -eu
+umask 077
+
+fail() { printf '%s\n' "$*" >&2; exit 2; }
+[ "$#" -ge 3 ] && [ "$#" -le 6 ] || fail 'Usage: nas-hls-480p FFMPEG INPUT OUTPUT [480|360] [h264_v4l2m2m|mpeg4] [15..90 seconds]'
+ffmpeg=$1
+input=$2
+out=$3
+height=${4:-480}
+codec=${5:-h264_v4l2m2m}
+limit=${6:-90}
+case "$height" in 480|360) ;; *) fail 'Unsupported height' ;; esac
+case "$codec" in h264_v4l2m2m|mpeg4) ;; *) fail 'Unsupported encoder' ;; esac
+case "$limit" in ''|*[!0-9]*) fail 'Invalid deadline' ;; esac
+[ "$limit" -ge 15 ] && [ "$limit" -le 90 ] || fail 'Deadline must be 15..90 seconds'
+[ -x "$ffmpeg" ] && [ -f "$input" ] || fail 'Missing executable/input'
+parent=$(readlink -f "$(dirname "$out")")
+leaf=$(basename "$out")
+case "$parent" in /tmp/khoanas-hls-lab-????????????/public) ;; *) fail 'Output must be in the owned RAM lab/public directory' ;; esac
+case "$leaf" in session-[a-zA-Z0-9]*) ;; *) fail 'Invalid session name' ;; esac
+case "$leaf" in *[!a-zA-Z0-9-]*) fail 'Invalid session name' ;; esac
+out="$parent/$leaf"
+[ ! -e "$out" ] || fail 'Session already exists; refusing to overwrite'
+mkdir "$out"
+lock="$parent/../encoder.lock"
+mkdir "$lock" || fail 'Another experiment is running'
+pid=''
+watcher=''
+cleanup() {
+    trap - EXIT HUP INT TERM
+    if [ -n "$watcher" ]; then kill "$watcher" 2>/dev/null || :; wait "$watcher" 2>/dev/null || :; fi
+    if [ -n "$pid" ]; then kill "$pid" 2>/dev/null || :; wait "$pid" 2>/dev/null || :; fi
+    rmdir "$lock" 2>/dev/null || :
+}
+trap cleanup EXIT
+trap 'exit 130' HUP INT TERM
+
+# MPEG-4/fMP4 is a capacity probe, not a claim of Android HLS compatibility.
+# AVC hardware encoder is tried separately, with the same real input.
+(
+    ulimit -t 60
+    ulimit -f 16384
+    exec nice -n 19 "$ffmpeg" -nostdin -hide_banner -loglevel warning \
+        -threads 1 -filter_threads 1 -stream_loop -1 -i "$input" \
+        -map 0:v:0 -map '0:a:0?' -t 24 \
+        -vf "scale=-2:$height:flags=fast_bilinear" \
+        -c:v "$codec" -threads 1 -b:v 650k -maxrate 800k -bufsize 1300k \
+        -pix_fmt yuv420p -g 60 -flags +global_header -sc_threshold 0 \
+        -c:a copy -f hls -hls_segment_type fmp4 -hls_time 2 \
+        -hls_list_size 3 -hls_delete_threshold 1 \
+        -hls_flags delete_segments+temp_file \
+        -hls_fmp4_init_filename init.mp4 \
+        -hls_segment_filename "$out/segment-%03d.m4s" \
+        -progress "$out/progress.txt" "$out/index.m3u8"
+) >"$out/encoder.log" 2>&1 &
+pid=$!
+started=$(awk '{print $22}' "/proc/$pid/stat")
+(
+    seconds=0
+    while kill -0 "$pid" 2>/dev/null; do
+        available=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
+        rss=$(awk '/^VmRSS:/ {print $2}' "/proc/$pid/status" 2>/dev/null || :)
+        printf '%s\t%s\t%s\n' "$seconds" "$available" "${rss:-0}" >>"$out/resources.tsv"
+        reason=''
+        [ "$seconds" -lt "$limit" ] || reason=deadline
+        [ "$available" -ge 32768 ] || reason=low-memory
+        if [ -n "$reason" ]; then
+            printf '%s\n' "$reason" >"$out/stopped-by-watchdog"
+            kill -TERM "$pid" 2>/dev/null || :
+            sleep 2
+            current=$(awk '{print $22}' "/proc/$pid/stat" 2>/dev/null || :)
+            if [ "$current" = "$started" ]; then kill -KILL "$pid" 2>/dev/null || :; fi
+            exit
+        fi
+        sleep 1
+        seconds=$((seconds + 1))
+    done
+) &
+watcher=$!
+status=0
+wait "$pid" || status=$?
+pid=''
+printf '%s\n' "$status" >"$out/exit-code"
+exit "$status"

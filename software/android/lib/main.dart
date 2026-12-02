@@ -671,6 +671,8 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
         builder: (_) => NasFileViewer(
           url: url,
           name: entry.name,
+          entry: entry,
+          filePath: '$share/${child(entry.name)}',
           download: () => download(entry),
           edit: isImage(entry.name) ? () => editEntry(entry) : null,
           options: kind == FilePreviewKind.video

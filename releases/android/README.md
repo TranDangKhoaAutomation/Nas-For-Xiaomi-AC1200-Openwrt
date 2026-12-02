@@ -1,18 +1,14 @@
-# Khoa NAS 2.3.1 — Android
+# Khoa NAS 2.4.6 — Android
 
-App Material 3 có Tailscale tích hợp, chọn router từ danh sách tailnet, lưới/danh sách, ảnh/video trực tiếp, thumbnail/thời lượng, cắt/xoay ảnh lưu bản sao và sao lưu nền có thiết lập.
-2.3.1 thêm **Hủy kết nối**, giới hạn chờ và bỏ kết quả trả muộn sau hủy. [Báo cáo lỗi kết nối 31/10](../../reports/2026-10-31-android-connection/README.md). Router ping Tailscale được nhưng cổng SMB chưa truy cập được từ máy kiểm tra; bản sửa app không khôi phục dịch vụ trên router.
-Android tối thiểu 8.0/API 26. Chọn **arm64-v8a** cho điện thoại phổ biến;
-**x86_64** dành cho LDPlayer và máy ảo tương ứng. Không cần cài app Tailscale riêng.
+Menu cài đặt nổi cạnh nút bánh răng trên video; không trượt từ dưới lên. Bỏ Chất lượng, thêm Thông tin tệp. NAS hoạt động độc lập, không dùng Windows để chuyển mã. Giữ Tailscale tích hợp, xem/tải tệp, video theo Range, phát nền, tài liệu và sao lưu một chiều điện thoại → NAS.
 
-Đây là bản thử nghiệm ký bằng khóa Android debug cục bộ. Mã nguồn/build ở
-[software/android](../../software/android/README.md), kết quả kiểm thử ở
-[báo cáo 2.3](../../reports/2026-10-30-android-2.3/README.md).
-Đã kiểm thử SMB nội bộ bản 2.0 trên máy ảo; sao lưu nền/codec/streaming NAS thật bản 2.3 và 4G còn cần xác minh. Chủ máy chọn cài 2.3 sau; bản này chưa cài lên Samsung. Sao lưu mặc định tắt. [Hướng dẫn cài](../../docs/INSTALL.md) · [Hướng dẫn ảnh và sao lưu](../../docs/ANDROID-BACKUP.md).
+Android tối thiểu 8.0/API 26. Samsung dùng **arm64-v8a**; LDPlayer x86_64 dùng **x86_64**. APK cùng chứng thư debug cục bộ với bản cũ để cài đè và giữ dữ liệu. Không chứa mật khẩu/khóa hoặc tài khoản Tailscale đã đăng nhập. Sao lưu tự động mặc định tắt.
+
+[Tải APK Samsung mới nhất](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/KhoaNAS-Android.apk) · [Hướng dẫn](../../software/android/README.md) · [Thử nghiệm router và giao diện](../../reports/2026-12-02-hls-transcoding/README.md).
 
 | APK | Bytes | SHA-256 |
 |---|---:|---|
-| [KhoaNAS-v2.3.1-arm64-v8a.apk](KhoaNAS-v2.3.1-arm64-v8a.apk) | 42947642 | `c32126ef25dce12ec3da178b4fd75402794745b21fdbcfe5be8e26d1f28361de` |
-| [KhoaNAS-v2.3.1-x86_64.apk](KhoaNAS-v2.3.1-x86_64.apk) | 46075410 | `a5debfb259b51390f41610f859f0a5b1a498a7085ba2c0fc3a1c3c1ca340c8a2` |
+| [KhoaNAS-v2.4.6-arm64-v8a.apk](KhoaNAS-v2.4.6-arm64-v8a.apk) | 43687790 | `f7ff8082d54660e85811db44a3819f8dfcf254e69ca6c09fbc491573ed8a311f` |
+| [KhoaNAS-v2.4.6-x86_64.apk](KhoaNAS-v2.4.6-x86_64.apk) | 46881186 | `304b039a839e5fee21d05cbbdcfc3090ce8a655b3d25a497c6296bc20d99f2da` |
 
-APK 2.0 được giữ cho các báo cáo lịch sử. [Tải bản ARM64 mới nhất](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/KhoaNAS-Android.apk).
+Các APK số phiên bản cũ trong repo là hiện vật của báo cáo lịch sử. Dùng liên kết latest ở trên để lấy bản hiện tại.

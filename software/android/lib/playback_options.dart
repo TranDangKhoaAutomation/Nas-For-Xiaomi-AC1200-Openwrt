@@ -20,12 +20,6 @@ List<DeviceOrientation> playbackOrientations({
     ? [DeviceOrientation.portraitUp]
     : [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight];
 
-class VideoSource {
-  const VideoSource(this.name, this.label, this.url);
-  final String name, label;
-  final Future<String> Function() url;
-}
-
 class SubtitleTrack {
   const SubtitleTrack(this.name, this.load);
   final String name;
@@ -33,12 +27,7 @@ class SubtitleTrack {
 }
 
 class PlaybackOptions {
-  const PlaybackOptions({
-    this.sources = const [],
-    this.subtitles = const [],
-    this.posterUrl,
-  });
-  final List<VideoSource> sources;
+  const PlaybackOptions({this.subtitles = const [], this.posterUrl});
   final List<SubtitleTrack> subtitles;
   final Future<String> Function()? posterUrl;
 }
@@ -59,9 +48,6 @@ PlaybackOptions playbackOptions(
 ) {
   final family = _family(name);
   final exactStem = _stem(name).toLowerCase();
-  final sources = <VideoSource>[
-    VideoSource(name, 'Bản đang mở', () => urlFor(name)),
-  ];
   final subtitles = <SubtitleTrack>[];
   String? poster;
   final sorted = siblings.where((entry) => !entry.isDirectory).toList()
@@ -70,20 +56,6 @@ PlaybackOptions playbackOptions(
     final candidate = entry.name;
     if (!candidate.contains('.')) continue;
     final stem = _stem(candidate).toLowerCase();
-    final quality = _quality.firstMatch(stem);
-    if (candidate != name &&
-        isVideo(candidate) &&
-        _family(candidate) == family &&
-        (quality != null || stem == family) &&
-        sources.length < 20) {
-      sources.add(
-        VideoSource(
-          candidate,
-          quality == null ? 'Bản gốc' : '${quality[1]}p',
-          () => urlFor(candidate),
-        ),
-      );
-    }
     final extension = candidate.split('.').last.toLowerCase();
     if (poster == null &&
         entry.size <= 2 * 1024 * 1024 &&
@@ -109,7 +81,6 @@ PlaybackOptions playbackOptions(
   }
   final posterName = poster;
   return PlaybackOptions(
-    sources: sources,
     subtitles: subtitles,
     posterUrl: posterName == null ? null : () => urlFor(posterName),
   );

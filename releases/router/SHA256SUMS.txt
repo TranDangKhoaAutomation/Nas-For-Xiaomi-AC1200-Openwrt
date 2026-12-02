@@ -1,2 +1,2 @@
-0728f4b5e96f9b130679dc249f6ccc336d9ef906175f77883c3b8dd26df1e664  KhoaNAS-Router.tar.gz
-2ec00bd46d0346eaa5a8d2671191b6f86cab1fd4e72f9d89a0b5ca1f8eef8109  Cai-NAS.cmd
+ab7128da29f3ae0c39d2d62a93f71dc6394bce8d9d178a612c126a48cbc57ba4  KhoaNAS-Router.tar.gz
+35511d9a866daab5fbb9c9665baea7d1134b4fd98048a21ef07fd621fe4a2336  Cai-NAS.cmd

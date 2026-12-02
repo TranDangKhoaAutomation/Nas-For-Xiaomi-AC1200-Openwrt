@@ -1,0 +1,160 @@
+{
+  "date": "2026-12-02",
+  "timezone": "Asia/Bangkok",
+  "decision": "Router on-demand transcoding failed trial. No Windows dependency. Remove Android quality selector and add file information; keep original progressive playback.",
+  "original_input": {
+    "width": 1280,
+    "height": 720,
+    "fps": "30000/1001",
+    "seconds": 7.54,
+    "bytes": 2429896,
+    "sha256": "c78f3f9d3e4834a91e83a0fb0fd005348354329ea58443f4156407b5f6d80413",
+    "video": "h264",
+    "audio": "aac"
+  },
+  "native_h264_trials": [
+    {
+      "profile": "hardware-480p",
+      "height": 480,
+      "codec": "h264_v4l2m2m",
+      "elapsed_seconds": 1.579,
+      "ssh_exit_code": 234,
+      "first_segment_seconds": null,
+      "delivered_media_seconds": 0.0,
+      "generation_ratio": 0.0,
+      "peak_rss_kib": 2132,
+      "segments": [],
+      "watchdog": null
+    },
+    {
+      "profile": "software-480p",
+      "height": 480,
+      "codec": "mpeg4",
+      "elapsed_seconds": 1.547,
+      "ssh_exit_code": 234,
+      "first_segment_seconds": null,
+      "delivered_media_seconds": 0.0,
+      "generation_ratio": 0.0,
+      "peak_rss_kib": 2208,
+      "segments": [],
+      "watchdog": null
+    },
+    {
+      "profile": "software-360p",
+      "height": 360,
+      "codec": "mpeg4",
+      "elapsed_seconds": 1.562,
+      "ssh_exit_code": 234,
+      "first_segment_seconds": null,
+      "delivered_media_seconds": 0.0,
+      "generation_ratio": 0.0,
+      "peak_rss_kib": 2152,
+      "segments": [],
+      "watchdog": null
+    }
+  ],
+  "capacity_control": [
+    {
+      "profile": "capacity-480p",
+      "height": 480,
+      "codec": "mpeg4",
+      "elapsed_seconds": 48.015,
+      "ssh_exit_code": 255,
+      "first_segment_seconds": 30.672,
+      "delivered_media_seconds": 3.337,
+      "generation_ratio": 0.0695,
+      "peak_rss_kib": 22136,
+      "segments": [
+        {
+          "wall_seconds": 30.672,
+          "media_seconds": 2.002,
+          "total_media_seconds": 2.002,
+          "bytes": 286931
+        },
+        {
+          "wall_seconds": 48.015,
+          "media_seconds": 1.334667,
+          "total_media_seconds": 3.337,
+          "bytes": 134087
+        }
+      ],
+      "watchdog": "deadline",
+      "output": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mpeg4",
+            "width": 854,
+            "height": 480,
+            "r_frame_rate": "30000/1001"
+          },
+          {
+            "codec_name": "aac",
+            "r_frame_rate": "0/0"
+          }
+        ]
+      },
+      "decode_exit_code": 0,
+      "encoder_exit_code": 255,
+      "scope": "MPEG-4 Part 2 720p input prepared on Windows; router performs MPEG-4 software decode, scale, MPEG-4/fMP4 HLS encode; segments fetched via loopback uhttpd and SSH tunnel; not Android playback"
+    },
+    {
+      "profile": "capacity-360p",
+      "height": 360,
+      "codec": "mpeg4",
+      "elapsed_seconds": 37.594,
+      "ssh_exit_code": 255,
+      "first_segment_seconds": 22.156,
+      "delivered_media_seconds": 3.637,
+      "generation_ratio": 0.0967,
+      "peak_rss_kib": 19968,
+      "segments": [
+        {
+          "wall_seconds": 22.156,
+          "media_seconds": 2.002,
+          "total_media_seconds": 2.002,
+          "bytes": 266089
+        },
+        {
+          "wall_seconds": 37.594,
+          "media_seconds": 1.634967,
+          "total_media_seconds": 3.637,
+          "bytes": 172459
+        }
+      ],
+      "watchdog": "deadline",
+      "output": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mpeg4",
+            "width": 640,
+            "height": 360,
+            "r_frame_rate": "30000/1001"
+          },
+          {
+            "codec_name": "aac",
+            "r_frame_rate": "0/0"
+          }
+        ]
+      },
+      "decode_exit_code": 0,
+      "encoder_exit_code": 255,
+      "scope": "MPEG-4 Part 2 720p input prepared on Windows; router performs MPEG-4 software decode, scale, MPEG-4/fMP4 HLS encode; segments fetched via loopback uhttpd and SSH tunnel; not Android playback"
+    }
+  ],
+  "safety": {
+    "invalid_requests_rejected": 4,
+    "watchdog_seconds": 16.25,
+    "watchdog_exit_code": 143,
+    "lock_released": true
+  },
+  "cleanup": {
+    "ram_lab_removed": true,
+    "source_unchanged": true,
+    "package_smb_config_pids_mounts_unchanged": true,
+    "tmp_kib_used_after": 548
+  }
+}

@@ -108,8 +108,12 @@ class NasFileViewer extends StatelessWidget {
     this.edit,
     this.options = const PlaybackOptions(),
     this.preview,
+    this.entry,
+    this.filePath,
   });
   final String name;
+  final NasEntry? entry;
+  final String? filePath;
   final String? url;
   final VoidCallback download;
   final Future<void> Function()? edit;
@@ -131,6 +135,8 @@ class NasFileViewer extends StatelessWidget {
         edit: edit,
         options: options,
         preview: preview,
+        entry: entry,
+        filePath: filePath,
       );
     }
     return Scaffold(
