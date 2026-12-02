@@ -69,6 +69,17 @@ def validate_tar(blob, payload):
 def make_cmd(blob):
     return text(HERE / 'Cai-NAS.cmd.in').replace(b'@@ROUTER_SHA@@',digest(blob).encode()).replace(b'\n',b'\r\n')
 
+def make_zip(payload):
+    ready=io.BytesIO()
+    with zipfile.ZipFile(ready,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as archive:
+        for name,data in sorted(payload.items()):
+            info=zipfile.ZipInfo('KhoaNAS-Ready/'+name,date_time=(1980,1,1,0,0,0))
+            info.compress_type=zipfile.ZIP_DEFLATED
+            info.create_system=3  # Canonical Unix ZIP metadata on every build host.
+            info.external_attr=0o100644 << 16
+            archive.writestr(info,data)
+    return ready.getvalue()
+
 def build(output, write_router=False, use_tracked=False):
     config = json.loads(text(HERE / 'release.json'))
     payload = router_payload(config)
@@ -92,14 +103,7 @@ def build(output, write_router=False, use_tracked=False):
     inner['THIRD-PARTY-Android.txt']=text(ROOT/'software/android/assets/native-licenses.txt')
     inner['THIRD-PARTY-Windows.md']=text(ROOT/'software/windows-open-nas/assets/THIRD-PARTY-NOTICES.md')
     inner['SHA256SUMS.txt']=''.join(f'{digest(data)}  {name}\n' for name,data in sorted(inner.items())).encode()
-    ready=io.BytesIO()
-    with zipfile.ZipFile(ready,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as archive:
-        for name,data in sorted(inner.items()):
-            info=zipfile.ZipInfo('KhoaNAS-Ready/'+name,date_time=(1980,1,1,0,0,0))
-            info.compress_type=zipfile.ZIP_DEFLATED
-            info.external_attr=0o100644 << 16
-            archive.writestr(info,data)
-    assets['KhoaNAS-Ready.zip']=ready.getvalue()
+    assets['KhoaNAS-Ready.zip']=make_zip(inner)
     sums=''.join(f'{digest(data)}  {name}\n' for name,data in sorted(assets.items()))
     for name,data in assets.items(): (output/name).write_bytes(data)
     (output/'SHA256SUMS.txt').write_text(sums,encoding='utf8',newline='\n')

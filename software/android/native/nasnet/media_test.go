@@ -113,15 +113,15 @@ func TestMediaReadGrowsOnlyAfterInitialDataAndResetsOnSeek(t *testing.T) {
 	if err != nil || !bytes.Equal(got, data) {
 		t.Fatal("sequential stream differs")
 	}
-	if source.reads[0] != 64*1024 {
+	if source.reads[0] != mediaInitialReadAhead {
 		t.Fatal("initial read too large", source.reads[0])
 	}
 	grew := false
 	for _, size := range source.reads {
-		if size > 256*1024 {
+		if size > mediaMaxReadAhead {
 			t.Fatal("read budget exceeded", size)
 		}
-		if size == 256*1024 {
+		if size == mediaMaxReadAhead {
 			grew = true
 		}
 	}
@@ -130,7 +130,7 @@ func TestMediaReadGrowsOnlyAfterInitialDataAndResetsOnSeek(t *testing.T) {
 	}
 	reader.Seek(1024, io.SeekStart)
 	reader.Read(make([]byte, 16))
-	if source.reads[len(source.reads)-1] != 64*1024 {
+	if source.reads[len(source.reads)-1] != mediaInitialReadAhead {
 		t.Fatal("seek did not reset startup read size")
 	}
 }

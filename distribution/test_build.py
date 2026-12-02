@@ -1,14 +1,32 @@
 import io
 import tarfile
 import unittest
+import zipfile
+from unittest.mock import patch
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
-from build import make_tar, validate_tar, router_payload
+from build import make_tar, make_zip, validate_tar, router_payload
 
 class PackageTests(unittest.TestCase):
+    def test_zip_matches_with_windows_and_unix_host_defaults(self):
+        original = zipfile.ZipInfo
+        payload = {'BAT-DAU.txt': 'Tiếng Việt'.encode(), 'sample.apk': bytes(range(256))}
+        archives = []
+        for host in [0, 3]:
+            class HostZipInfo(original):
+                def __init__(self, *args, **kwargs):
+                    super().__init__(*args, **kwargs)
+                    self.create_system = host
+            with patch('zipfile.ZipInfo', HostZipInfo):
+                archives.append(make_zip(payload))
+        self.assertEqual(archives[0], archives[1])
+        with zipfile.ZipFile(io.BytesIO(archives[0])) as archive:
+            self.assertEqual({name.removeprefix('KhoaNAS-Ready/'): archive.read(name)
+                              for name in archive.namelist()}, payload)
+
     def test_running_tailnet_is_not_started_again(self):
         shell = shutil.which('bash') or ('C:/Program Files/Git/bin/bash.exe' if os.name == 'nt' else None)
         if not shell: self.skipTest('bash unavailable')

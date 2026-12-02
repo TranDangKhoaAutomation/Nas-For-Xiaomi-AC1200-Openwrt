@@ -621,6 +621,144 @@ void main() {
       await close(tester);
     },
   );
+  double controlsOpacity(WidgetTester tester) => tester
+      .widget<AnimatedOpacity>(
+        find
+            .ancestor(
+              of: find.byKey(const ValueKey('video-controls')),
+              matching: find.byType(AnimatedOpacity),
+            )
+            .first,
+      )
+      .opacity;
+
+  testWidgets(
+    'Fullscreen hides controls after three seconds; single tap pauses and resumes without resizing video',
+    (tester) async {
+      final fake = await open(tester);
+      await tester.tap(find.byTooltip('Toàn màn hình'));
+      await tester.pumpAndSettle();
+      final surface = find.byKey(const ValueKey('video-gesture-surface'));
+      final before = tester.getRect(surface);
+      await tester.pump(const Duration(milliseconds: 3100));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(controlsOpacity(tester), 0);
+      expect(tester.getRect(surface), before);
+      await tester.tapAt(tester.getCenter(surface));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(fake.playing[0], false);
+      expect(controlsOpacity(tester), 1);
+      await tester.pump(const Duration(seconds: 5));
+      expect(controlsOpacity(tester), 1);
+      await tester.tapAt(tester.getCenter(surface));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(fake.playing[0], true);
+      await tester.pump(const Duration(milliseconds: 3100));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(controlsOpacity(tester), 0);
+      await close(tester);
+    },
+  );
+
+  testWidgets(
+    'Double taps seek left/right without an accidental single-tap pause',
+    (tester) async {
+      final fake = await open(tester);
+      for (var i = 0; i < 3; i++) {
+        await tester.tap(find.byTooltip('Tiến 10 giây'));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.byTooltip('Tạm dừng'));
+      await tester.pumpAndSettle();
+      expect(fake.playing[0], false);
+      await tester.tap(find.byTooltip('Toàn màn hình'));
+      await tester.pumpAndSettle();
+      final rect = tester.getRect(
+        find.byKey(const ValueKey('video-gesture-surface')),
+      );
+      Future<void> doubleTap(Offset point) async {
+        await tester.tapAt(point);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tapAt(point);
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+
+      await doubleTap(Offset(rect.right - rect.width * .1, rect.center.dy));
+      expect(fake.positions[0], const Duration(seconds: 40));
+      expect(fake.playing[0], false);
+      expect(find.text('+10 giây'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 800));
+      await doubleTap(Offset(rect.left + rect.width * .1, rect.center.dy));
+      expect(fake.positions[0], const Duration(seconds: 30));
+      expect(fake.playing[0], false);
+      expect(find.text('−10 giây'), findsOneWidget);
+      await tester.tapAt(
+        tester.getCenter(find.byKey(const ValueKey('video-gesture-surface'))),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(fake.playing[0], true);
+      await doubleTap(Offset(rect.right - rect.width * .1, rect.center.dy));
+      expect(fake.positions[0], const Duration(seconds: 40));
+      expect(fake.playing[0], true);
+      await close(tester);
+    },
+  );
+
+  testWidgets(
+    'Open settings prevents auto-hide and outside dismissal restarts the timer',
+    (tester) async {
+      await open(tester);
+      await tester.tap(find.byTooltip('Toàn màn hình'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Cài đặt video'));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 4));
+      expect(controlsOpacity(tester), 1);
+      expect(find.text('Thông tin tệp'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 3100));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(controlsOpacity(tester), 0);
+      await close(tester);
+    },
+  );
+
+  testWidgets(
+    'Buffering and completion reveal fullscreen controls and keep them visible',
+    (tester) async {
+      final fake = await open(tester);
+      await tester.tap(find.byTooltip('Toàn màn hình'));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 3300));
+      await tester.pumpAndSettle();
+      expect(controlsOpacity(tester), 0);
+      fake.streams[0]!.add(
+        platform.VideoEvent(eventType: platform.VideoEventType.bufferingStart),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 4));
+      expect(controlsOpacity(tester), 1);
+      fake.streams[0]!.add(
+        platform.VideoEvent(eventType: platform.VideoEventType.bufferingEnd),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 3300));
+      await tester.pumpAndSettle();
+      expect(controlsOpacity(tester), 0);
+      fake.streams[0]!.add(
+        platform.VideoEvent(eventType: platform.VideoEventType.completed),
+      );
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 4));
+      expect(controlsOpacity(tester), 1);
+      expect(find.byTooltip('Phát'), findsOneWidget);
+      await close(tester);
+    },
+  );
+
   testWidgets(
     'Short video with no measured fast connection waits for full buffer',
     (tester) async {

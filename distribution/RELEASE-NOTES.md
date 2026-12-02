@@ -1,11 +1,29 @@
-**Khoa NAS 2026.12.02.1 — Android 2.4.6: menu nổi trên video và Thông tin tệp.**
+**Khoa NAS 2026.12.02.5 — Android 2.4.10: tăng thời gian chờ phản hồi HTTP khi phát video NAS.**
+
+- Bản 2.4.9 đã tăng thời gian chờ của Flutter, nhưng Media3 vẫn dùng timeout đọc HTTP mặc định khoảng 8 giây; khi NAS trả Range chậm qua SMB/Tailscale, player nhận `SocketTimeoutException`. Bản 2.4.10 đặt timeout đọc HTTP Media3 thành 60 giây.
+- Đã cài đè trên Samsung A15 và phát clip kiểm tra 30 giây từ NAS đến hết. Ảnh chụp giữa lượt phát ghi nhận 0:23/0:30 ở mốc 10 giây và clip đã hết ở mốc 20 giây; logcat không ghi `SocketTimeoutException` hoặc lỗi phát.
+- Phép thử xác nhận clip kiểm tra, không bảo đảm mọi video/mạng đều hết đệm. Nếu tốc độ mạng thấp hơn bitrate video, app vẫn có thể phải đệm; timeout dài hơn cũng có thể khiến lỗi mạng chậm hiện hơn. Không chuyển mã hay tạo bản chất lượng thấp trên MT7621.
+
+**Khoa NAS 2026.12.02.4 — Android 2.4.9: giảm khựng khi phát video.**
+
+- SMB bắt đầu đọc 64 KiB để giữ thời gian mở thấp; sau 256 KiB dữ liệu đã gửi, bộ đệm tăng dần tối đa 1 MiB để giảm số lượt đọc nhỏ qua mạng. Khi tua, bộ đệm trở lại 64 KiB. Tối đa ba yêu cầu media hoạt động đồng thời, giới hạn khoảng 3 MiB bộ đệm.
+- Video từ xa được tối đa 60 giây khởi tạo metadata và tối đa 60 giây nạp đủ đệm trước khi báo lỗi; màn hình vẫn hiện tiến trình mở/đệm.
+- Giữ các điều khiển video 2.4.7: toàn màn hình tự ẩn sau 3 giây, chạm phát/tạm dừng, chạm đúp tua ±10 giây và bảng cài đặt trên video.
+
+Kiểm thử: Go `go test ./nasnet` đã đạt ở lượt xây dựng bộ đệm 2.4.9; Flutter 47 bài, analyze và kiểm thử đóng gói đạt ở bản 2.4.10. Kiểm thử clip NAS trên Samsung xem báo cáo 2.4.10 bên trên.
+
+**Khoa NAS 2026.12.02.2 — Android 2.4.7: tự ẩn điều khiển và cử chỉ video.**
+
+- Toàn màn hình tự ẩn nút sau 3 giây không thao tác khi đang phát; hình không đổi kích thước. Tạm dừng, đệm, mở cài đặt hoặc kéo thanh tua giữ nút hiện.
+- Chạm một lần vào video để phát/tạm dừng và hiện nút. Chạm đúp vùng trái/phải để lùi/tiến 10 giây, có phản hồi và không pause nhầm.
+
 
 - Nút bánh răng mở bảng nổi ngay trên video, neo cạnh nút như cách bố trí YouTube; không còn BottomSheet/hiệu ứng trượt từ dưới lên. Menu tối, giá trị bên phải, menu con có nút quay lại; các mục ít dùng gom trong Cài đặt khác.
 - Bỏ chọn Chất lượng. Thử chuyển mã 480p/360p thật trên MT7621 không tạo video kịp tốc độ xem; không đưa chế độ không đáp ứng vào app, không dùng Windows làm máy chuyển mã.
 - Thêm Thông tin tệp: tên, vị trí trên NAS, loại, dung lượng, ngày sửa, thời lượng, độ phân giải; codec/fps/bitrate chỉ hiện khi đọc được. Mở thông tin không tạo lại player hoặc tải toàn bộ video, không hiện URL token/mật khẩu.
 - Giữ xem trực tiếp theo Range, thumbnail/thời lượng, phát nền, tốc độ, phụ đề SRT/VTT, xoay, xem tài liệu và sao lưu một chiều điện thoại → NAS.
 
-43 ca Flutter, analyze và 8 kiểm thử đóng gói/mapper đạt. Samsung đã cài đè 2.4.6, APK khớp SHA-256 bản phát hành; menu nổi/thông tin dọc-ngang, quay lại và đổi tốc độ đã thử trên máy thật. Phép thử router: đoạn 480p đầu 2 giây cần khoảng 31 giây; 360p cần khoảng 22 giây. H.264 phần mềm thiếu trong build chính thức, phần cứng không có thiết bị. Đã dọn môi trường RAM, giữ nguyên gói hệ thống, SMB, Tailscale và mount. [Báo cáo, số đo và ảnh](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/reports/2026-12-02-hls-transcoding/README.md).
+47 ca Flutter, analyze và 9 kiểm thử đóng gói/mapper đạt. Menu nổi/thông tin của 2.4.6 đã thử trên Samsung thật. [Kiểm thử cử chỉ 2.4.7](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/reports/2026-12-02-player-gestures/README.md). Phép thử router: đoạn 480p đầu 2 giây cần khoảng 31 giây; 360p cần khoảng 22 giây. H.264 phần mềm thiếu trong build chính thức, phần cứng không có thiết bị. Đã dọn môi trường RAM, giữ nguyên gói hệ thống, SMB, Tailscale và mount. [Báo cáo, số đo và ảnh](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/reports/2026-12-02-hls-transcoding/README.md).
 
 Phát bản gốc vẫn có thể đệm khi mạng không đủ bitrate. Không có chuyển mã HLS theo yêu cầu trong app đang dùng. Không phụ thuộc vào máy tính đang bật. Bộ thử nghiệm thủ công được giữ riêng trong mã nguồn, không được installer cài.
 

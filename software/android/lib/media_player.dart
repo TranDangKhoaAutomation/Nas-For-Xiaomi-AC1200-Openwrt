@@ -45,6 +45,13 @@ class _PlaybackBack {
 
 class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
   final menuAnchor = GlobalKey();
+  Timer? controlsTimer, seekFeedbackTimer, pendingVideoTapTimer;
+  bool controlsVisible = true,
+      touchingControls = false,
+      observedPlaying = false;
+  int popupDepth = 0;
+  double doubleTapX = 0;
+  int? seekFeedback;
   VideoPlayerController? player, pending;
   String? error, subtitleName;
   ClosedCaptionFile? captions;
@@ -186,6 +193,74 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
     }
   }
 
+  bool get canHideControls =>
+      mounted &&
+      fullscreen &&
+      !widget.audio &&
+      popupDepth == 0 &&
+      !touchingControls &&
+      playRequested &&
+      player?.value.isPlaying == true &&
+      player?.value.isBuffering != true &&
+      player?.value.isCompleted != true;
+
+  void resetControls({bool show = true}) {
+    controlsTimer?.cancel();
+    if (!mounted) return;
+    if (show && !controlsVisible) setState(() => controlsVisible = true);
+    if (canHideControls) {
+      controlsTimer = Timer(const Duration(seconds: 3), () {
+        if (canHideControls) setState(() => controlsVisible = false);
+      });
+    }
+  }
+
+  Future<void> tapVideo() async {
+    resetControls();
+    await changePlayback(!(playRequested && player?.value.isCompleted != true));
+  }
+
+  void handleVideoTap(double width) {
+    resetControls();
+    if (pendingVideoTapTimer != null) {
+      pendingVideoTapTimer!.cancel();
+      pendingVideoTapTimer = null;
+      unawaited(doubleTapVideo(width));
+      return;
+    }
+    scheduleSingleVideoTap();
+  }
+
+  void scheduleSingleVideoTap() {
+    pendingVideoTapTimer?.cancel();
+    pendingVideoTapTimer = Timer(const Duration(milliseconds: 300), () {
+      pendingVideoTapTimer = null;
+      unawaited(tapVideo());
+    });
+  }
+
+  Future<void> doubleTapVideo(double width) async {
+    resetControls();
+    final seconds = doubleTapX < width * .4
+        ? -10
+        : doubleTapX > width * .6
+        ? 10
+        : 0;
+    if (seconds == 0 || player == null) return;
+    await action(
+      () => player!.seekTo(
+        skipPosition(player!.value.position, player!.value.duration, seconds),
+      ),
+    );
+    if (!mounted) return;
+    setState(() => seekFeedback = seconds);
+    seekFeedbackTimer?.cancel();
+    seekFeedbackTimer = Timer(const Duration(milliseconds: 700), () {
+      if (mounted) setState(() => seekFeedback = null);
+    });
+    resetControls();
+  }
+
   Future<void> changePlayback(bool playing) async {
     if (!mounted) return;
     setState(() => playRequested = playing);
@@ -197,6 +272,7 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
       }
     });
     await updateBackground();
+    resetControls();
   }
 
   Future<void> openMedia() async {
@@ -222,7 +298,9 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
         videoPlayerOptions: VideoPlayerOptions(allowBackgroundPlayback: true),
       );
       pending = next;
-      await next.initialize().timeout(const Duration(seconds: 20));
+      // Remote MP4s may keep metadata at the end of the file. Give slow WAN
+      // links time to satisfy the first range request before aborting startup.
+      await next.initialize().timeout(const Duration(seconds: 60));
       if (!mounted || token != generation) return;
       await next.setPlaybackSpeed(speed);
       await next.setLooping(looping);
@@ -243,7 +321,7 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
           attempt++
         ) {
           if (!mounted || token != generation) return;
-          if (next.value.hasError || attempt >= 150) {
+          if (next.value.hasError || attempt >= 300) {
             throw StateError('Insufficient playback buffer');
           }
           await Future<void>.delayed(const Duration(milliseconds: 200));
@@ -259,6 +337,16 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
       });
       final opened = next;
       opened.addListener(() {
+        if (mounted && generation == token && player == opened) {
+          final active =
+              opened.value.isPlaying &&
+              !opened.value.isBuffering &&
+              !opened.value.isCompleted;
+          if (active != observedPlaying) {
+            observedPlaying = active;
+            resetControls(show: !active);
+          }
+        }
         if (mounted &&
             generation == token &&
             player == opened &&
@@ -378,6 +466,7 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
     if (!mounted) return;
     setState(() {
       fullscreen = enabled;
+      controlsVisible = true;
       if (!enabled) portraitOverride = null;
     });
     await SystemChrome.setPreferredOrientations(
@@ -391,6 +480,7 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
     await SystemChrome.setEnabledSystemUIMode(
       enabled ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge,
     );
+    resetControls();
   }
 
   bool get videoPortrait =>
@@ -526,6 +616,9 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
     subtitleGeneration++;
     WidgetsBinding.instance.removeObserver(this);
     backgroundTimer?.cancel();
+    controlsTimer?.cancel();
+    seekFeedbackTimer?.cancel();
+    pendingVideoTapTimer?.cancel();
     if (widget.video) {
       backgroundPlaybackChannel.setMethodCallHandler(null);
       unawaited(
@@ -554,94 +647,107 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
     super.dispose();
   }
 
-  Future<T?> playerPopup<T>(WidgetBuilder builder) => showGeneralDialog<T>(
-    context: context,
-    barrierDismissible: true,
-    barrierLabel: 'Đóng menu',
-    barrierColor: Colors.transparent,
-    transitionDuration: const Duration(milliseconds: 100),
-    transitionBuilder: (_, animation, _, child) =>
-        FadeTransition(opacity: animation, child: child),
-    pageBuilder: (popup, _, _) => LayoutBuilder(
-      builder: (_, bounds) {
-        final insets = MediaQuery.paddingOf(popup);
-        final overlay =
-            Navigator.of(context).overlay!.context.findRenderObject()
-                as RenderBox;
-        final anchor =
-            menuAnchor.currentContext?.findRenderObject() as RenderBox?;
-        final point =
-            anchor?.localToGlobal(Offset.zero, ancestor: overlay) ??
-            Offset(bounds.maxWidth - 24, bounds.maxHeight - 56);
-        final right = point.dx + (anchor?.size.width ?? 0);
-        final width = math.min(280.0, bounds.maxWidth - 16);
-        final left = (right - width).clamp(8.0, bounds.maxWidth - width - 8);
-        var bottom = math.max(
-          insets.bottom + 8,
-          bounds.maxHeight - point.dy + 8,
-        );
-        var height = bounds.maxHeight - bottom - insets.top - 8;
-        if (height < 120) {
-          bottom = insets.bottom + 8;
-          height = bounds.maxHeight - bottom - insets.top - 8;
-        }
-        return Stack(
-          children: [
-            Positioned(
-              left: left,
-              bottom: bottom,
-              width: width,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: math.max(0, height)),
-                child: Theme(
-                  data: ThemeData.dark(useMaterial3: true).copyWith(
-                    colorScheme: const ColorScheme.dark(
-                      surface: Color(0xff212121),
-                      primary: Colors.white,
-                      onPrimary: Colors.black,
-                    ),
-                    listTileTheme: const ListTileThemeData(
-                      iconColor: Colors.white,
-                      textColor: Colors.white,
-                      minTileHeight: 44,
-                      minLeadingWidth: 24,
-                      horizontalTitleGap: 12,
-                      contentPadding: EdgeInsets.symmetric(horizontal: 14),
-                      titleTextStyle: TextStyle(
-                        fontFamily: 'Roboto',
-                        fontSize: 14,
-                        color: Colors.white,
+  Future<T?> playerPopup<T>(WidgetBuilder builder) async {
+    popupDepth++;
+    controlsTimer?.cancel();
+    if (mounted && !controlsVisible) setState(() => controlsVisible = true);
+    try {
+      return await showGeneralDialog<T>(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel: 'Đóng menu',
+        barrierColor: Colors.transparent,
+        transitionDuration: const Duration(milliseconds: 100),
+        transitionBuilder: (_, animation, _, child) =>
+            FadeTransition(opacity: animation, child: child),
+        pageBuilder: (popup, _, _) => LayoutBuilder(
+          builder: (_, bounds) {
+            final insets = MediaQuery.paddingOf(popup);
+            final overlay =
+                Navigator.of(context).overlay!.context.findRenderObject()
+                    as RenderBox;
+            final anchor =
+                menuAnchor.currentContext?.findRenderObject() as RenderBox?;
+            final point =
+                anchor?.localToGlobal(Offset.zero, ancestor: overlay) ??
+                Offset(bounds.maxWidth - 24, bounds.maxHeight - 56);
+            final right = point.dx + (anchor?.size.width ?? 0);
+            final width = math.min(280.0, bounds.maxWidth - 16);
+            final left = (right - width).clamp(
+              8.0,
+              bounds.maxWidth - width - 8,
+            );
+            var bottom = math.max(
+              insets.bottom + 8,
+              bounds.maxHeight - point.dy + 8,
+            );
+            var height = bounds.maxHeight - bottom - insets.top - 8;
+            if (height < 120) {
+              bottom = insets.bottom + 8;
+              height = bounds.maxHeight - bottom - insets.top - 8;
+            }
+            return Stack(
+              children: [
+                Positioned(
+                  left: left,
+                  bottom: bottom,
+                  width: width,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: math.max(0, height)),
+                    child: Theme(
+                      data: ThemeData.dark(useMaterial3: true).copyWith(
+                        colorScheme: const ColorScheme.dark(
+                          surface: Color(0xff212121),
+                          primary: Colors.white,
+                          onPrimary: Colors.black,
+                        ),
+                        listTileTheme: const ListTileThemeData(
+                          iconColor: Colors.white,
+                          textColor: Colors.white,
+                          minTileHeight: 44,
+                          minLeadingWidth: 24,
+                          horizontalTitleGap: 12,
+                          contentPadding: EdgeInsets.symmetric(horizontal: 14),
+                          titleTextStyle: TextStyle(
+                            fontFamily: 'Roboto',
+                            fontSize: 14,
+                            color: Colors.white,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  child: Builder(
-                    builder: (dark) => Material(
-                      key: const ValueKey('player-settings-popup'),
-                      color: const Color(0xed181818),
-                      elevation: 4,
-                      borderRadius: BorderRadius.circular(12),
-                      clipBehavior: Clip.antiAlias,
-                      child: DefaultTextStyle(
-                        style: Theme.of(dark).textTheme.bodyMedium!
-                            .copyWith(color: Colors.white),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: Builder(builder: builder),
+                      child: Builder(
+                        builder: (dark) => Material(
+                          key: const ValueKey('player-settings-popup'),
+                          color: const Color(0xed181818),
+                          elevation: 4,
+                          borderRadius: BorderRadius.circular(12),
+                          clipBehavior: Clip.antiAlias,
+                          child: DefaultTextStyle(
+                            style: Theme.of(dark).textTheme.bodyMedium!
+                                .copyWith(color: Colors.white),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 6),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: Builder(builder: builder),
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ),
-          ],
-        );
-      },
-    ),
-  );
+              ],
+            );
+          },
+        ),
+      );
+    } finally {
+      popupDepth--;
+      resetControls();
+    }
+  }
 
   Widget popupHeading(BuildContext popup, String title) => Row(
     children: [
@@ -1026,177 +1132,264 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
             playRequested &&
             !value.isCompleted &&
             value.position < value.duration;
-        return SafeArea(
-          top: fullscreen,
-          bottom: false,
-          child: Column(
-            children: [
-              Expanded(
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (widget.audio)
-                      const Center(
-                        child: Icon(
-                          Icons.music_note,
-                          size: 96,
-                          color: Colors.white,
-                        ),
-                      )
-                    else
-                      Center(
-                        child: ClipRect(
-                          child: SizedBox.expand(
-                            child: FittedBox(
-                              fit: fill ? BoxFit.cover : BoxFit.contain,
-                              child: SizedBox(
-                                width: value.size.width,
-                                height: value.size.height,
-                                child: VideoPlayer(controller),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    if (value.caption.text.isNotEmpty)
-                      Positioned(
-                        left: 12,
-                        right: 12,
-                        bottom: 20,
-                        child: IgnorePointer(
-                          child: Center(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              color: Colors.black.withValues(alpha: .7),
-                              child: Text(
-                                value.caption.text,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: captionSize,
-                                  height: 1.35,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    if (fullscreen && !widget.audio)
-                      Positioned(
-                        top: 4,
-                        right: 4,
-                        child: control(
-                          videoPortrait ? 'Xoay ngang' : 'Xoay dọc',
-                          Icons.screen_rotation,
-                          () => action(rotateVideo),
-                        ),
-                      ),
-                    if (switching || (value.isBuffering && requested))
-                      const Center(child: CircularProgressIndicator()),
-                  ],
-                ),
-              ),
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  child: Column(
-                    children: [
-                      VideoProgressIndicator(
-                        controller,
-                        allowScrubbing: ready,
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                      ),
-                      Row(
-                        children: [
-                          control(
-                            'Lùi 10 giây',
-                            Icons.replay_10,
-                            ready
-                                ? () => action(
-                                    () => controller.seekTo(
-                                      skipPosition(
-                                        value.position,
-                                        value.duration,
-                                        -10,
-                                      ),
-                                    ),
-                                  )
-                                : null,
-                          ),
-                          control(
-                            requested ? 'Tạm dừng' : 'Phát',
-                            requested ? Icons.pause : Icons.play_arrow,
-                            ready ? () => changePlayback(!requested) : null,
-                          ),
-                          control(
-                            'Tiến 10 giây',
-                            Icons.forward_10,
-                            ready
-                                ? () => action(
-                                    () => controller.seekTo(
-                                      skipPosition(
-                                        value.position,
-                                        value.duration,
-                                        10,
-                                      ),
-                                    ),
-                                  )
-                                : null,
-                          ),
-                          Expanded(
-                            child: Text(
-                              '${formatDuration(value.position)} / ${formatDuration(value.duration)}',
-                              maxLines: 1,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                          SizedBox(
-                            key: menuAnchor,
-                            child: control(
-                              'Cài đặt video',
-                              Icons.settings_outlined,
-                              ready ? playbackMenu : null,
-                            ),
-                          ),
-                          if (!widget.audio)
-                            control(
-                              fullscreen
-                                  ? 'Thoát toàn màn hình'
-                                  : 'Toàn màn hình',
-                              fullscreen
-                                  ? Icons.fullscreen_exit
-                                  : Icons.fullscreen,
-                              () => action(() => setFullscreen(!fullscreen)),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+        final visible =
+            !fullscreen || controlsVisible || !requested || value.isBuffering;
+        Widget fadeControls(Widget child) => IgnorePointer(
+          ignoring: !visible,
+          child: ExcludeSemantics(
+            excluding: !visible,
+            child: AnimatedOpacity(
+              opacity: visible ? 1 : 0,
+              duration: const Duration(milliseconds: 150),
+              child: child,
+            ),
           ),
+        );
+        final picture = LayoutBuilder(
+          builder: (_, bounds) => GestureDetector(
+            key: const ValueKey('video-gesture-surface'),
+            behavior: HitTestBehavior.opaque,
+            onTapDown: ready && !widget.audio
+                ? (details) => doubleTapX = details.localPosition.dx
+                : null,
+            onTap: ready && !widget.audio
+                ? () => handleVideoTap(bounds.maxWidth)
+                : null,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (widget.audio)
+                  const Center(
+                    child: Icon(
+                      Icons.music_note,
+                      size: 96,
+                      color: Colors.white,
+                    ),
+                  )
+                else
+                  Center(
+                    child: ClipRect(
+                      child: SizedBox.expand(
+                        child: FittedBox(
+                          fit: fill ? BoxFit.cover : BoxFit.contain,
+                          child: SizedBox(
+                            width: value.size.width,
+                            height: value.size.height,
+                            child: VideoPlayer(controller),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (value.caption.text.isNotEmpty)
+                  Positioned(
+                    left: 12,
+                    right: 12,
+                    bottom: fullscreen && visible ? 100 : 20,
+                    child: IgnorePointer(
+                      child: Center(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          color: Colors.black.withValues(alpha: .7),
+                          child: Text(
+                            value.caption.text,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: captionSize,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (switching || (value.isBuffering && requested))
+                  const Center(child: CircularProgressIndicator()),
+                if (seekFeedback != null)
+                  Align(
+                    alignment: seekFeedback! < 0
+                        ? const Alignment(-.65, 0)
+                        : const Alignment(.65, 0),
+                    child: IgnorePointer(
+                      child: Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: const BoxDecoration(
+                          color: Colors.black54,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Column(
+                          key: const ValueKey('seek-feedback'),
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              seekFeedback! < 0
+                                  ? Icons.replay_10
+                                  : Icons.forward_10,
+                              color: Colors.white,
+                            ),
+                            Text(
+                              '${seekFeedback! > 0 ? '+' : '−'}10 giây',
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+        final bar = playbackControls(controller, value, ready, requested);
+        if (!fullscreen) {
+          return Column(
+            children: [
+              Expanded(child: picture),
+              bar,
+            ],
+          );
+        }
+        // Controls overlay the video so hiding them does not resize the image.
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            picture,
+            Positioned(left: 0, right: 0, bottom: 0, child: fadeControls(bar)),
+            if (!widget.audio)
+              Positioned(
+                top: MediaQuery.paddingOf(context).top + 4,
+                right: 4,
+                child: fadeControls(
+                  control(
+                    videoPortrait ? 'Xoay ngang' : 'Xoay dọc',
+                    Icons.screen_rotation,
+                    () => action(rotateVideo),
+                  ),
+                ),
+              ),
+          ],
         );
       },
     );
   }
+
+  Widget playbackControls(
+    VideoPlayerController controller,
+    VideoPlayerValue value,
+    bool ready,
+    bool requested,
+  ) => Listener(
+    key: const ValueKey('video-controls'),
+    onPointerDown: (_) {
+      touchingControls = true;
+      pendingVideoTapTimer?.cancel();
+      pendingVideoTapTimer = null;
+      resetControls();
+    },
+    onPointerUp: (_) {
+      touchingControls = false;
+      resetControls();
+    },
+    onPointerCancel: (_) {
+      touchingControls = false;
+      resetControls();
+    },
+    child: Container(
+      decoration: fullscreen
+          ? const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.transparent, Colors.black87],
+              ),
+            )
+          : null,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              VideoProgressIndicator(
+                controller,
+                allowScrubbing: ready,
+                padding: const EdgeInsets.symmetric(vertical: 10),
+              ),
+              Row(
+                children: [
+                  control(
+                    'Lùi 10 giây',
+                    Icons.replay_10,
+                    ready
+                        ? () => action(
+                            () => controller.seekTo(
+                              skipPosition(value.position, value.duration, -10),
+                            ),
+                          )
+                        : null,
+                  ),
+                  control(
+                    requested ? 'Tạm dừng' : 'Phát',
+                    requested ? Icons.pause : Icons.play_arrow,
+                    ready ? () => unawaited(changePlayback(!requested)) : null,
+                  ),
+                  control(
+                    'Tiến 10 giây',
+                    Icons.forward_10,
+                    ready
+                        ? () => action(
+                            () => controller.seekTo(
+                              skipPosition(value.position, value.duration, 10),
+                            ),
+                          )
+                        : null,
+                  ),
+                  Expanded(
+                    child: Text(
+                      '${formatDuration(value.position)} / ${formatDuration(value.duration)}',
+                      maxLines: 1,
+                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                    ),
+                  ),
+                  SizedBox(
+                    key: menuAnchor,
+                    child: control(
+                      'Cài đặt video',
+                      Icons.settings_outlined,
+                      ready ? playbackMenu : null,
+                    ),
+                  ),
+                  if (!widget.audio)
+                    control(
+                      fullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình',
+                      fullscreen ? Icons.fullscreen_exit : Icons.fullscreen,
+                      () => action(() => setFullscreen(!fullscreen)),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 
   Widget control(String tooltip, IconData icon, VoidCallback? onPressed) =>
       IconButton(
         tooltip: tooltip,
         color: Colors.white,
         disabledColor: Colors.white38,
-        onPressed: onPressed,
+        onPressed: onPressed == null
+            ? null
+            : () {
+                resetControls();
+                onPressed();
+              },
         icon: Icon(icon),
       );
 }

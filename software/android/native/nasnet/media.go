@@ -24,6 +24,12 @@ var mediaPaths = map[string]string{}
 var mediaOrder []string
 var mediaSlots = make(chan struct{}, 3)
 
+const (
+	mediaInitialReadAhead = 64 * 1024
+	mediaGrowAfter        = 256 * 1024
+	mediaMaxReadAhead     = 1 * 1024 * 1024
+)
+
 func randomToken() (string, error) {
 	var value [24]byte
 	if _, err := rand.Read(value[:]); err != nil {
@@ -165,7 +171,7 @@ type bufferedSeeker struct {
 
 func newBufferedSeeker(source io.ReaderAt, size int64) *bufferedSeeker {
 	section := io.NewSectionReader(source, 0, size)
-	return &bufferedSeeker{section: section, buffer: bufio.NewReaderSize(section, 64*1024), grow: true}
+	return &bufferedSeeker{section: section, buffer: bufio.NewReaderSize(section, mediaInitialReadAhead), grow: true}
 }
 func (b *bufferedSeeker) Read(p []byte) (int, error) {
 	if len(p) > b.buffer.Size() {
@@ -173,8 +179,8 @@ func (b *bufferedSeeker) Read(p []byte) (int, error) {
 	}
 	n, err := b.buffer.Read(p)
 	b.delivered += n
-	if b.grow && b.delivered >= 256*1024 && b.buffer.Buffered() == 0 && b.buffer.Size() < 256*1024 {
-		b.buffer = bufio.NewReaderSize(b.section, 256*1024)
+	if b.grow && b.delivered >= mediaGrowAfter && b.buffer.Buffered() == 0 && b.buffer.Size() < mediaMaxReadAhead {
+		b.buffer = bufio.NewReaderSize(b.section, mediaMaxReadAhead)
 	}
 	return n, err
 }
@@ -184,7 +190,7 @@ func (b *bufferedSeeker) Seek(offset int64, whence int) (int64, error) {
 	}
 	position, err := b.section.Seek(offset, whence)
 	if err == nil {
-		b.buffer = bufio.NewReaderSize(b.section, 64*1024)
+		b.buffer = bufio.NewReaderSize(b.section, mediaInitialReadAhead)
 		b.delivered = 0
 	}
 	return position, err
