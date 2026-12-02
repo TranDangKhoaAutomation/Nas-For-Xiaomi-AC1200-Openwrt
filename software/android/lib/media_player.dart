@@ -200,8 +200,7 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
       popupDepth == 0 &&
       !touchingControls &&
       player?.value.isInitialized == true &&
-      player?.value.isBuffering != true &&
-      player?.value.isCompleted != true;
+      player?.value.isBuffering != true;
 
   void resetControls({bool show = true}) {
     controlsTimer?.cancel();
@@ -1131,11 +1130,7 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
             playRequested &&
             !value.isCompleted &&
             value.position < value.duration;
-        final visible =
-            !fullscreen ||
-            controlsVisible ||
-            value.isBuffering ||
-            value.isCompleted;
+        final visible = !fullscreen || controlsVisible || value.isBuffering;
         Widget fadeControls(Widget child) => IgnorePointer(
           ignoring: !visible,
           child: ExcludeSemantics(

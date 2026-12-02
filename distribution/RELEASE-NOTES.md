@@ -1,3 +1,9 @@
+**Khoa NAS 2026.12.02.7 — Android 2.4.12: tự ẩn cả khi video đã kết thúc.**
+
+- Sửa trường hợp người dùng đang thấy: video đã ở cuối (0:36/0:36) vẫn giữ thanh điều khiển và nút xoay hiện do điều kiện `isCompleted`. Bỏ điều kiện này khỏi bộ đếm và điều kiện hiển thị toàn màn hình.
+- Sau 3 giây không thao tác, điều khiển tự ẩn khi phát, tạm dừng và đã hết video; chạm để hiện lại. Menu mở, kéo thanh tua hoặc đang đệm giữ điều khiển hiện.
+- 21 kiểm thử player đạt; analyzer không có lỗi. Đã cài 2.4.12 lên Samsung A15 và xác minh bằng ảnh trước/sau ở ba trạng thái: tạm dừng, phát đến hết, vào toàn màn hình khi clip đã hết. [Kết quả và ảnh](../reports/2026-12-02-fullscreen-autohide/README.md).
+
 **Khoa NAS 2026.12.02.6 — Android 2.4.11: tự ẩn điều khiển cả khi tạm dừng.**
 
 - Ở toàn màn hình, bộ đếm 3 giây tiếp tục chạy sau khi tạm dừng. Khi hết giờ, thanh điều khiển và nút xoay ẩn; chạm video để hiện lại.

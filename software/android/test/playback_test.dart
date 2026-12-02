@@ -729,7 +729,7 @@ void main() {
   );
 
   testWidgets(
-    'Buffering and completion reveal fullscreen controls and keep them visible',
+    'Buffering keeps controls visible; completion reveals them then hides after inactivity',
     (tester) async {
       final fake = await open(tester);
       await tester.tap(find.byTooltip('Toàn màn hình'));
@@ -754,9 +754,42 @@ void main() {
         platform.VideoEvent(eventType: platform.VideoEventType.completed),
       );
       await tester.pumpAndSettle();
-      await tester.pump(const Duration(seconds: 4));
       expect(controlsOpacity(tester), 1);
       expect(find.byTooltip('Phát'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(controlsOpacity(tester), 0);
+      await close(tester);
+    },
+  );
+
+  testWidgets(
+    'Entering fullscreen after completion hides controls and the rotate button after three seconds',
+    (tester) async {
+      final fake = await open(tester);
+      fake.streams[0]!.add(
+        platform.VideoEvent(eventType: platform.VideoEventType.completed),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Toàn màn hình'));
+      await tester.pumpAndSettle();
+      expect(controlsOpacity(tester), 1);
+      await tester.pump(const Duration(milliseconds: 3300));
+      await tester.pumpAndSettle();
+      expect(controlsOpacity(tester), 0);
+      expect(
+        tester
+            .widget<AnimatedOpacity>(
+              find
+                  .ancestor(
+                    of: find.byTooltip('Xoay dọc'),
+                    matching: find.byType(AnimatedOpacity),
+                  )
+                  .first,
+            )
+            .opacity,
+        0,
+      );
       await close(tester);
     },
   );

@@ -8,7 +8,7 @@ KHOA NAS - BỘ CÀI SẴN
    Tab Sao lưu: chọn thư mục ảnh/video, nơi lưu và lịch; mặc định tắt.
    Trong Tệp: video có ảnh nhỏ/thời lượng trong lưới và danh sách; chạm là mở và phát ngay.
    Văn bản/PDF và âm thanh mở trong app. Ảnh nhỏ mới được đọc theo phần có giới hạn và cache.
-   2.4.11 giữ khối SMB thích ứng và chờ HTTP Range Media3 tối đa 60 giây khi NAS phản hồi chậm; nút điều khiển tự ẩn sau 3 giây kể cả khi đã tạm dừng.
+   2.4.12 giữ khối SMB thích ứng và chờ HTTP Range Media3 tối đa 60 giây khi NAS phản hồi chậm; nút điều khiển tự ẩn sau 3 giây kể cả khi tạm dừng hoặc đã hết video.
    Đệm thích ứng theo mạng; video đọc theo phần, không xuất ra Downloads.
    Menu ⚙ có Phát nền. DOCX/XLSX/PPTX/ODT/ODS/ODP xem nội dung trong app.
    Video: mở menu ⚙ để chỉnh tốc độ, phụ đề và xem Thông tin tệp.
