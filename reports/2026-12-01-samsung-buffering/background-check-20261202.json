@@ -1,0 +1,31 @@
+{
+  "before_home": {
+    "state": "PLAYING",
+    "position": 9414
+  },
+  "after_home": {
+    "state": "PLAYING",
+    "position": 15414
+  },
+  "pause": {
+    "state": "PAUSED",
+    "position": 17417
+  },
+  "pause_later": {
+    "state": "PAUSED",
+    "position": 17417
+  },
+  "before_screen_off": {
+    "state": "PLAYING",
+    "position": 18630
+  },
+  "after_screen_off": {
+    "state": "PLAYING",
+    "position": 25630
+  },
+  "physical_display_before": "OFF",
+  "physical_display_after": "OFF",
+  "screen_off": true,
+  "media_resume": true,
+  "stop_cleanup": true
+}

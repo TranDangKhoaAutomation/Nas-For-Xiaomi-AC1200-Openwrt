@@ -55,7 +55,7 @@
 | config/templates/ksmbd.example | 429 | acc953ef6ad606064560a02dbf4bd6b29a54fe651e5adbbc6077ee56aabb6656 |
 | distribution/BAT-DAU.txt | 3737 | a51632097a5e661e6428c2fc1682dc007088471c870fab0f3a78223d40a5d27b |
 | distribution/Cai-NAS.cmd.in | 1986 | 07241b911df5e16a1ba3f5dc6734314ef4706450fcd0af090ed84e2d2b098b3e |
-| distribution/RELEASE-NOTES.md | 3294 | e26e171231720e352defa39771d16232df8e5bab087337848af3cb830796d214 |
+| distribution/RELEASE-NOTES.md | 3317 | 4a19fecc8a40dc95eb27a6381f0da06627ce8b2bc478bf7a813df9ac74574919 |
 | distribution/build.py | 5733 | a1891a5efb448afc3396e6b7eef39264945757a47ab5d687e9aabd017d9b2023 |
 | distribution/install.sh | 4498 | 47c373c44fcb643bdb166993f426cec579f88bd90f3ab82f94e7f22e70b9d577 |
 | distribution/release.json | 565 | f7feee888fde91866dcbe27baa02f34feeb659868634eb1d2c9054456a45d081 |
@@ -70,7 +70,7 @@
 | docs/BACKUP-RESTORE.md | 2121 | 72d39895c5ea555737d85319546738103ac081271ed14885333a51309196d9c6 |
 | docs/CLIENT-APPS.md | 1460 | 8671051b1b47e0e60bff81edaa790a22e38b0fc9d0ef1286d0e6dfb09e6438d5 |
 | docs/CURRENT-DEPLOYMENT.md | 1247 | b209866958500bff2275b0584303fc2b4446632787b6ec69d2867fbbbcd98809 |
-| docs/CURRENT-STATE.md | 5611 | b94f05b48b03ef4bbec65bc9db34a48a0ae42645a742f035aafe816445b74c6e |
+| docs/CURRENT-STATE.md | 5870 | d66008c6ebf61fac065d84e0e3f371002537d114e1dc574754169ef8173a39fd |
 | docs/INSTALL.md | 5059 | 5c5612625a077f0da9f2bbf8f6adf4475a6ef3f45255aac4a11ce035b03b249a |
 | docs/OPERATIONS.md | 764 | 03cb074619013cca87815b98e9c33d32ed831dc25172f45b23c9c45c4f8fe005 |
 | docs/QUICK-START.md | 1911 | ec8489b539eb5bb05ee0c0f2111c8ba125a267027077af35951c8b5cdb07c0e5 |
@@ -224,13 +224,15 @@
 | reports/2026-11-30-video-thumbnails/screenshots/05-media-grid-illustration.png | 33912 | f7366ca2a89e9cd5baaadf1728c4df5121eef963c3c63adb887fcad6eefb8588 |
 | reports/2026-11-30-video-thumbnails/screenshots/fixture-mountain.png | 7942 | b4ec7520b78b420912cf2f0814f1049c6fd8b415ec6d46435aacb51c9f069ef0 |
 | reports/2026-11-30-video-thumbnails/screenshots/fixture-sea.png | 4321 | 47c14e722398fb5f1d80962db1e97b7103194cf64e58ca0f5d97c195a227f052 |
-| reports/2026-12-01-samsung-buffering/README.md | 9898 | 1cd6536a3f7bb48946ecb033556a592e325972207481f852cfb71727545d8474 |
+| reports/2026-12-01-samsung-buffering/README.md | 11626 | 7d9da0cd97df88f9a75ed3951bba8b8d5b521487e7b05bec429539d6a80c6680 |
+| reports/2026-12-01-samsung-buffering/background-check-20261202.json | 565 | 3e31a01d17a5bcd886ef1c5074a8346b82a00bd28a8f364366e3469612672e91 |
 | reports/2026-12-01-samsung-buffering/screenshots/01-buffering-245.png | 209585 | 12b08ee1a37792dfabc271180d6867ef3e2d8595bafdac37a9e8636b9f40e720 |
 | reports/2026-12-01-samsung-buffering/screenshots/02-playing-245.png | 215874 | d7b9c78409dcda4dcf9b627f00282b793d3b26ffa6e179871b73b561a3d68a99 |
 | reports/2026-12-01-samsung-buffering/screenshots/03-ended-245.png | 180845 | f087049421d017aac4a5c438ff37632596c8188cd679b4f40aca9a5e6d7a85c3 |
 | reports/2026-12-01-samsung-buffering/screenshots/04-docx-245.png | 82823 | 152bdb51aec2455fb93016f4165027848fff3bf7e8a4ddc756267bbe64870e49 |
 | reports/2026-12-01-samsung-buffering/screenshots/05-pdf-245.png | 88271 | 8c541cee0de0de0afb6476e62fa68c1d6989ff47dda1e9de44a30eb929b66c74 |
-| reports/2026-12-01-samsung-buffering/screenshots/06-background-menu-245.png | 127319 | 7a1cb577455ea61ad00739899677f7f2dd1a166dc755d9b63d6eaf2d10bccce2 |
+| reports/2026-12-01-samsung-buffering/screenshots/06-background-menu-245.png | 128128 | 28958e2fc99f7b4d36b59fa60b5552b5a585003495f4d4586ba24d027e509d7a |
+| reports/2026-12-01-samsung-buffering/screenshots/07-rewind-final-245.png | 688038 | c843d582be1b8a7b3b7916ba9b7e1ff19069b26fa8bad69186d6c5c809bd9677 |
 | reports/Bao-Cao-Hoan-Tat-Router-NAS.md | 22421 | a772cd3101696e6926ea84e939f94e1dbaf2d1620edd814432a00d33f404593e |
 | reports/README.md | 284 | 989ecdd827d89ca977e088149f38a1a601cd2e84c04dbc512ff45ba455123400 |
 | router/current/STATUS-SNAPSHOT.txt | 1483 | 8c9d899bed9420b1dfa36db1afa97c45be271439dfc2956c54f1363e0edf9138 |

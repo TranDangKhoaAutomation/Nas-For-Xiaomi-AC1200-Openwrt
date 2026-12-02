@@ -1,6 +1,6 @@
 # Kiểm thử Samsung và hướng dẫn — Khoa NAS 2.4.5
 
-Ngày 01/12/2026, GMT+7. Thiết bị: Samsung Galaxy A15 (SM-A155F), NAS Xiaomi MT7621, kết nối SMB qua Tailscale nhúng trong app. APK được cài đè, giữ cấu hình và thông tin đăng nhập đã lưu. Tất cả ảnh bên dưới dùng tệp mẫu riêng; không đưa ảnh/video/tài liệu cá nhân, mật khẩu hoặc mã ghép đôi vào báo cáo.
+Kiểm thử ngày 01/12/2026; hoàn tất lượt phát nền/tắt màn hình ngày 02/12/2026, GMT+7. Thiết bị: Samsung Galaxy A15 (SM-A155F), NAS Xiaomi MT7621, kết nối SMB qua Tailscale nhúng trong app. APK được cài đè, giữ cấu hình và thông tin đăng nhập đã lưu. Tất cả ảnh bên dưới dùng tệp mẫu riêng; không đưa ảnh/video/tài liệu cá nhân, mật khẩu hoặc mã ghép đôi vào báo cáo.
 
 ## Kết quả kiểm thử
 
@@ -14,9 +14,9 @@ Ngày 01/12/2026, GMT+7. Thiết bị: Samsung Galaxy A15 (SM-A155F), NAS Xiaomi
 | Samsung: cài đè | ARM64 cùng chữ ký cũ; APK đã cài được đối chiếu byte với APK release trong lượt 2.4.5 |
 | Video mẫu 7,54 giây | Ba lượt ghi màn hình 24 giây đều đến 0:07/0:07; kiểm tra các khung hình không thấy vòng xoay trở lại giữa lượt phát |
 | Thời gian mở mẫu | Khoảng 4 giây trong các lượt ghi; là số đo của đường truyền/lượt thử này, không cam kết cho mọi video/mạng |
-| Sau khi hết/tạm dừng | Vòng xoay được ẩn; giữ đúng nút Phát/Tạm dừng. Có ca hồi quy tua lại sau khi hết video |
-| Phát nền | Đã xác minh Home và Phát/Tạm dừng/Phát tiếp; chờ lượt dừng/tắt màn hình cuối |
-| Tắt màn hình | Đang chờ kiểm thử khi người dùng để điện thoại yên |
+| Sau khi hết/tạm dừng | Vòng xoay được ẩn; giữ đúng nút Phát/Tạm dừng. Có ca hồi quy tự động; Samsung bản cuối đã thử hết clip → tua về 0:00, giữ tạm dừng và nút Phát |
+| Phát nền | Đạt: Home, Phát/Tạm dừng/Dừng, giữ vị trí khi pause, service/wakelock được dọn |
+| Tắt màn hình | Đạt ngày 02/12: màn hình vật lý OFF ở cả hai lần đo; video tiến thêm 7 giây |
 | Office | DOCX, XLSX, PPTX, ODT, ODS, ODP đều hiển thị nội dung trên Samsung ở 2.4.4; class đọc Office giữ nguyên trong 2.4.5. Đã thử lại DOCX tiếng Việt trên 2.4.5 |
 | PDF/TXT | PDF dựng trang và chuyển 1/2 → 2/2; TXT tiếng Việt đọc trong app. PDF được thử lại trên 2.4.5 |
 | Backup qua NAS thật | Gửi bằng phiên SMB sao lưu riêng, đọc lại và đối chiếu byte, bỏ qua bản trùng, giữ nguồn; phiên duyệt tệp vẫn hoạt động |
@@ -24,6 +24,18 @@ Ngày 01/12/2026, GMT+7. Thiết bị: Samsung Galaxy A15 (SM-A155F), NAS Xiaomi
 | Ổ đĩa/NAS | Kiểm tra đọc: DANGKHOA và BitLocker đang rw, SMB chạy; lượt này không chạy lại installer hay sửa metadata NTFS |
 
 Kiểm thử backup trên NAS là kiểm thử lõi gửi dữ liệu thật, không phải chứng minh lịch WorkManager đã tự sao lưu Camera cá nhân qua 4G. Lịch và thư mục ảnh cá nhân chưa được bật thay người dùng. Lượt này chưa kiểm tra 4G độc lập, video dài hàng giờ hoặc mọi codec/thiết bị. APK x86_64 đã build/xác minh chữ ký; kiểm thử runtime 2.4.5 tập trung vào Samsung, kết quả LDPlayer 2.4.2 là lịch sử.
+
+## Lượt kiểm thử cuối ngày 02/12
+
+Giữ nguyên APK 2.4.5 đã phát hành, không thay APK cùng số phiên bản. Trên Samsung thật, clip 7,54 giây phát hết rồi tua về 0:00/0:07; app giữ trạng thái tạm dừng và nút Phát, không còn vòng xoay.
+
+Ở clip mẫu nền 30 giây bật lặp, sau khi về Home, vị trí tăng từ 9.414 lên 15.414 ms. Tạm dừng giữ nguyên 17.417 ms ở hai lần đo cách nhau 2 giây. Phát tiếp rồi tắt màn hình bằng nút nguồn: màn hình vật lý đều OFF ở lần đo sau 1 giây và sau thêm 5 giây; vị trí phát tăng từ 18.630 lên 25.630 ms. Dừng bằng điều khiển media xóa service và giải phóng wakelock. Đây là phép thử ngắn trên máy thật, chưa phải phép thử Doze nhiều giờ.
+
+Các lượt trước bị gián đoạn bởi sự kiện đánh thức màn hình (nút nguồn/gesture/biometric trong nhật ký hệ thống), nên không được tính là đạt. Lượt cuối giữ máy yên và đạt. Không tắt hay thay đổi ứng dụng khác trên điện thoại. [Số đo đã loại thông tin riêng](background-check-20261202.json).
+
+Đã trả thời gian tự tắt màn hình về 30 giây, đóng player thử và xóa đúng các tệp/thư mục mẫu do lượt này tạo trên NAS. Thông tin đăng nhập và dữ liệu cá nhân được giữ nguyên.
+
+![Samsung bản cuối: tua về đầu sau khi hết clip, giữ nút Phát](screenshots/07-rewind-final-245.png)
 
 ## Vì sao phải sửa thêm phần truyền dữ liệu
 
