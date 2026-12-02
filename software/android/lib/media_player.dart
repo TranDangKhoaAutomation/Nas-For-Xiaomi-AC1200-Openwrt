@@ -62,6 +62,8 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
   bool playRequested = true;
   Timer? backgroundTimer;
   bool? portraitOverride;
+  bool orientationChanged = false;
+  List<DeviceOrientation> orientationsBeforeFullscreen = const [];
   double speed = 1, captionSize = 20;
   int generation = 0, subtitleGeneration = 0;
   Duration subtitleDelay = Duration.zero;
@@ -219,6 +221,7 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
   }
 
   void handleVideoTap(double width) {
+    final revealOnly = fullscreen && !controlsVisible;
     resetControls();
     if (pendingVideoTapTimer != null) {
       pendingVideoTapTimer!.cancel();
@@ -226,14 +229,14 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
       unawaited(doubleTapVideo(width));
       return;
     }
-    scheduleSingleVideoTap();
+    scheduleSingleVideoTap(revealOnly: revealOnly);
   }
 
-  void scheduleSingleVideoTap() {
+  void scheduleSingleVideoTap({required bool revealOnly}) {
     pendingVideoTapTimer?.cancel();
     pendingVideoTapTimer = Timer(const Duration(milliseconds: 300), () {
       pendingVideoTapTimer = null;
-      unawaited(tapVideo());
+      if (!revealOnly) unawaited(tapVideo());
     });
   }
 
@@ -462,17 +465,26 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
 
   Future<void> setFullscreen(bool enabled) async {
     if (!mounted) return;
+    if (enabled && !fullscreen) {
+      orientationsBeforeFullscreen =
+          MediaQuery.orientationOf(context) == Orientation.portrait
+          ? [DeviceOrientation.portraitUp]
+          : [DeviceOrientation.landscapeLeft];
+    }
+    orientationChanged = true;
     setState(() {
       fullscreen = enabled;
       controlsVisible = true;
       if (!enabled) portraitOverride = null;
     });
     await SystemChrome.setPreferredOrientations(
-      playbackOrientations(
-        fullscreen: enabled,
-        aspectRatio: player?.value.aspectRatio ?? 1,
-        portrait: portraitOverride,
-      ),
+      enabled
+          ? playbackOrientations(
+              fullscreen: true,
+              aspectRatio: player?.value.aspectRatio ?? 1,
+              portrait: portraitOverride,
+            )
+          : orientationsBeforeFullscreen,
     );
     if (!mounted) return;
     await SystemChrome.setEnabledSystemUIMode(
@@ -638,11 +650,28 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
     if (opening != null && opening != current) {
       unawaited(opening.dispose().catchError((_) {}));
     }
-    if (fullscreen) {
+    if (orientationChanged) {
       unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
-      unawaited(SystemChrome.setPreferredOrientations([]));
+      unawaited(restoreBrowsingOrientation());
     }
     super.dispose();
+  }
+
+  Future<void> restoreBrowsingOrientation() async {
+    try {
+      final restored = await NasService.channel.invokeMethod<bool>(
+        'restoreBrowsingOrientation',
+        {
+          'portrait': orientationsBeforeFullscreen.contains(
+            DeviceOrientation.portraitUp,
+          ),
+        },
+      );
+      if (restored == true) return;
+    } catch (_) {
+      // Older platforms can still release the video orientation override.
+    }
+    await SystemChrome.setPreferredOrientations([]);
   }
 
   Future<T?> playerPopup<T>(WidgetBuilder builder) async {

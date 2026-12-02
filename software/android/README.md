@@ -1,12 +1,14 @@
-# Khoa NAS 2.4.12 — Android
+# Khoa NAS 2.4.13 — Android
 
-**2.4.12:** giữ bộ đệm SMB thích ứng từ 64 KiB lên tối đa 1 MiB; đặt timeout đọc HTTP Media3 thành 60 giây để chờ phản hồi Range chậm qua NAS/Tailscale thay vì lỗi sau timeout mặc định khoảng 8 giây. Flutter vẫn giới hạn khởi tạo và tích đủ đệm trong 60 giây; hiển thị tiến trình trong lúc chờ. Toàn màn hình ẩn điều khiển sau 3 giây không thao tác khi đang phát, tạm dừng hoặc đã kết thúc, chạm phát/tạm dừng, chạm đúp tua ±10 giây. [Hướng dẫn video](../../docs/ANDROID-VIDEO.md).
+**2.4.13:** giữ bộ đệm SMB thích ứng từ 64 KiB lên tối đa 1 MiB; đặt timeout đọc HTTP Media3 thành 60 giây để chờ phản hồi Range chậm qua NAS/Tailscale thay vì lỗi sau timeout mặc định khoảng 8 giây. Flutter vẫn giới hạn khởi tạo và tích đủ đệm trong 60 giây; hiển thị tiến trình trong lúc chờ. Toàn màn hình ẩn điều khiển sau 3 giây không thao tác khi đang phát, tạm dừng hoặc đã kết thúc, chạm một lần hiện nút, chạm lần sau phát/tạm dừng; chạm đúp tua ±10 giây. Khi thoát toàn màn hình trả về hướng của trang trước đó; đóng video khôi phục hướng duyệt tệp theo chế độ khóa/tự xoay của Android. [Hướng dẫn video](../../docs/ANDROID-VIDEO.md).
 
 Ứng dụng Material 3 bằng Flutter, dùng logo GitHub của TranDangKhoaAutomation.
 Tailscale và SMB nằm trong tiến trình ứng dụng qua Go/gomobile; không cần cài ứng dụng
 Tailscale riêng, không tạo Android VPN và không chuyển lưu lượng của ứng dụng khác.
 
 ## Sử dụng
+
+**Kết nối:** chỉ có một nút: Kết nối NAS khi chưa nối, Ngắt kết nối khi đã nối. Ngắt NAS không đăng xuất Tailscale.
 
 **Video:** thumbnail và thời lượng video ở cả lưới/danh sách; tự tạo ảnh mới bằng các đoạn Range có giới hạn rồi cache. Chạm video là mở và phát ngay, không có bước bấm Phát thứ hai. Toàn màn hình theo chiều video và có nút xoay; tốc độ, phụ đề, thông tin tệp, lặp, âm thanh và lấp đầy nằm trong **⚙**. Xem [hướng dẫn video](../../docs/ANDROID-VIDEO.md).
 

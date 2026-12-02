@@ -1,4 +1,4 @@
-# Xem video trong Khoa NAS 2.4.12
+# Xem video trong Khoa NAS 2.4.13
 
 Trong tab **Tệp**, xem ảnh nhỏ và thời lượng ngay ở lưới hoặc danh sách. **Chạm video để mở và tự phát sau khi đủ đệm**, không cần bấm Phát lần nữa. Nút tải ở góc trên dùng khi muốn lưu ra điện thoại.
 
@@ -21,8 +21,9 @@ Mặc định app tạm dừng khi chuyển sang ứng dụng khác. Bật **⚙
 ## Chạm và tự ẩn điều khiển
 
 - Toàn màn hình: sau 3 giây không thao tác khi đang phát, tạm dừng hoặc đã kết thúc, nút điều khiển, thanh tua và nút xoay tạm ẩn. Hình video giữ nguyên kích thước, không nhảy khi ẩn/hiện nút.
-- Chạm một lần vào vùng video để tạm dừng hoặc phát tiếp; nút hiện lại. Khi tạm dừng, bộ đếm vẫn chạy; chạm video sẽ hiện lại các nút. Hết clip cũng tự ẩn sau 3 giây; khi đang đệm thì các nút giữ hiện.
+- Khi điều khiển đang ẩn, chạm một lần chỉ hiện điều khiển và giữ nguyên trạng thái phát/tạm dừng. Khi điều khiển đang hiện, chạm vùng video hoặc nút Phát/Tạm dừng để đổi trạng thái. Khi tạm dừng, bộ đếm tự ẩn vẫn chạy. Hết clip cũng tự ẩn sau 3 giây; khi đang đệm thì các nút giữ hiện.
 - Chạm đúp vùng trái để lùi 10 giây, vùng phải để tiến 10 giây. Vùng giữa không tua. Có nhãn ±10 giây; chạm đúp không đồng thời kích hoạt chạm một lần/tạm dừng.
+- Sau khi xoay trong trình phát, thoát toàn màn hình trả lại hướng dọc/ngang của trang trước lúc vào toàn màn hình. Đóng video khôi phục hướng duyệt tệp: nếu Android đang khóa xoay thì giữ hướng dọc/ngang trước đó; nếu bật tự xoay thì theo hệ điều hành. Đổi thiết lập xoay Android sẽ bỏ khóa tạm của app.
 - Khi mở cài đặt hoặc đang kéo thanh tua, bộ đếm tự ẩn tạm dừng. Đóng cài đặt/thả tay thì đếm lại khi video đã khởi tạo và không đang đệm. Nút Quay lại Android vẫn thoát toàn màn hình.
 
 ## Ảnh xem trước và dữ liệu mạng

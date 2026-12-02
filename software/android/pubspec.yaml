@@ -1,7 +1,7 @@
 name: nas_client
 description: Khoa NAS with embedded Tailscale and SMB management.
 publish_to: none
-version: 2.4.12+20
+version: 2.4.13+21
 environment:
   sdk: ^3.13.2
 dependencies:

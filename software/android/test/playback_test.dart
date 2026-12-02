@@ -309,8 +309,20 @@ void main() {
   });
 
   final orientationCalls = <List<String>>[];
+  final browsingRestoreCalls = <Map<String, dynamic>>[];
   Future<FakePlayer> open(WidgetTester tester, {bool portrait = false}) async {
     orientationCalls.clear();
+    browsingRestoreCalls.clear();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(NasService.channel, (call) async {
+          if (call.method == 'restoreBrowsingOrientation') {
+            browsingRestoreCalls.add(
+              Map<String, dynamic>.from(call.arguments as Map),
+            );
+            return true;
+          }
+          return null;
+        });
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, (call) async {
           if (call.method == 'SystemChrome.setPreferredOrientations') {
@@ -596,7 +608,7 @@ void main() {
   );
 
   testWidgets(
-    'Portrait video stays portrait in fullscreen; rotate toggles both ways and exit restores OS rotation',
+    'Exiting fullscreen restores portrait browsing; closing the viewer restores the Android browsing policy',
     (tester) async {
       await open(tester, portrait: true);
       expect(find.text('1.0x'), findsNothing);
@@ -616,11 +628,45 @@ void main() {
       expect(orientationCalls.last, ['DeviceOrientation.portraitUp']);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(orientationCalls.last, isEmpty);
+      expect(orientationCalls.last, ['DeviceOrientation.portraitUp']);
       expect(find.byType(AppBar), findsOneWidget);
       await close(tester);
+      expect(browsingRestoreCalls.last, {'portrait': true});
     },
   );
+
+  testWidgets(
+    'Portrait override does not replace the saved landscape browsing orientation',
+    (tester) async {
+      await open(tester);
+      tester.view.physicalSize = const Size(844, 390);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Toàn màn hình'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Xoay dọc'));
+      await tester.pumpAndSettle();
+      expect(orientationCalls.last, ['DeviceOrientation.portraitUp']);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(orientationCalls.last, ['DeviceOrientation.landscapeLeft']);
+      await close(tester);
+      expect(browsingRestoreCalls.last, {'portrait': false});
+    },
+  );
+
+  testWidgets('Closing a fullscreen viewer restores browsing orientation', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.tap(find.byTooltip('Toàn màn hình'));
+    await tester.pumpAndSettle();
+    expect(orientationCalls.last, [
+      'DeviceOrientation.landscapeLeft',
+      'DeviceOrientation.landscapeRight',
+    ]);
+    await close(tester);
+    expect(browsingRestoreCalls.last, {'portrait': true});
+  });
   double controlsOpacity(WidgetTester tester) => tester
       .widget<AnimatedOpacity>(
         find
@@ -633,7 +679,7 @@ void main() {
       .opacity;
 
   testWidgets(
-    'Fullscreen hides controls after three seconds while playing or paused; single tap resumes without resizing video',
+    'Hidden controls need one tap to reveal and a second tap to toggle playing or paused video',
     (tester) async {
       final fake = await open(tester);
       await tester.tap(find.byTooltip('Toàn màn hình'));
@@ -647,11 +693,21 @@ void main() {
       await tester.tapAt(tester.getCenter(surface));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
+      expect(fake.playing[0], true);
+      expect(controlsOpacity(tester), 1);
+      await tester.tapAt(tester.getCenter(surface));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
       expect(fake.playing[0], false);
       expect(controlsOpacity(tester), 1);
       await tester.pump(const Duration(milliseconds: 3100));
       await tester.pump(const Duration(milliseconds: 200));
       expect(controlsOpacity(tester), 0);
+      await tester.tapAt(tester.getCenter(surface));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(fake.playing[0], false);
+      expect(controlsOpacity(tester), 1);
       await tester.tapAt(tester.getCenter(surface));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
@@ -703,6 +759,12 @@ void main() {
       expect(fake.playing[0], true);
       await doubleTap(Offset(rect.right - rect.width * .1, rect.center.dy));
       expect(fake.positions[0], const Duration(seconds: 40));
+      expect(fake.playing[0], true);
+      await tester.pump(const Duration(milliseconds: 3300));
+      await tester.pumpAndSettle();
+      expect(controlsOpacity(tester), 0);
+      await doubleTap(Offset(rect.left + rect.width * .1, rect.center.dy));
+      expect(fake.positions[0], const Duration(seconds: 30));
       expect(fake.playing[0], true);
       await close(tester);
     },

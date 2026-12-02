@@ -50,6 +50,7 @@ void main() {
           calls.add(call.method);
           if (call.method == 'networkState') return '{"state":"Running"}';
           if (call.method == 'connect') return pending.future;
+          if (call.method == 'mount') return '{"entries":[]}';
           return null;
         });
     await tester.pumpWidget(const NasApp());
@@ -89,6 +90,29 @@ void main() {
     await tester.pump();
     expect(calls.where((c) => c == 'mount'), isEmpty);
     expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('One connection button changes to Disconnect and back', (
+    tester,
+  ) async {
+    final calls = <String>[];
+    final pending = await startPending(tester, calls);
+    pending.complete('{"shares":["PHOTOS"]}');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kết nối'));
+    await tester.pumpAndSettle();
+    final disconnect = find.widgetWithText(FilledButton, 'Ngắt kết nối');
+    await tester.ensureVisible(disconnect);
+    await tester.pumpAndSettle();
+    expect(disconnect, findsOneWidget);
+    expect(find.text('Kết nối NAS'), findsNothing);
+    expect(find.text('Ngắt kết nối NAS'), findsNothing);
+    await tester.tap(disconnect);
+    await tester.pumpAndSettle();
+    expect(calls.where((call) => call == 'disconnect'), hasLength(1));
+    expect(find.widgetWithText(FilledButton, 'Kết nối NAS'), findsOneWidget);
+    expect(find.text('Ngắt kết nối'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 

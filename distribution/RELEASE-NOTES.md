@@ -1,3 +1,10 @@
+**Khoa NAS 2026.12.02.8 — Android 2.4.13: trả lại hướng màn hình và chạm hiện điều khiển.**
+
+- Lưu hướng dọc/ngang của trang trước khi vào toàn màn hình, giữ bản lưu khi dùng nút xoay, và khôi phục khi thoát toàn màn hình. Đóng video khôi phục hướng duyệt tệp theo chế độ khóa/tự xoay Android; xử lý Samsung thay đổi hướng khóa khi xoay video. App chỉ điều chỉnh hướng Activity, không ghi thiết lập xoay hệ thống.
+- Khi điều khiển đang ẩn, chạm một lần chỉ hiện giao diện, giữ nguyên phát/tạm dừng. Chạm tiếp khi nút đang hiện mới đổi trạng thái. Chạm đúp vùng trái/phải vẫn tua ±10 giây.
+- Gộp nút kết nối/ngắt NAS thành một nút theo trạng thái. Ngắt NAS không đăng xuất Tailscale.
+- 27 kiểm thử trình phát và kết nối đạt; analyzer không có lỗi. Samsung A15 xác minh dọc/ngang sau khi thoát, thay đổi chế độ xoay hệ thống, thao tác chạm và vòng kết nối/ngắt/kết nối lại. [Ảnh và kết quả](../reports/2026-12-02-orientation-and-connection/README.md).
+
 **Khoa NAS 2026.12.02.7 — Android 2.4.12: tự ẩn cả khi video đã kết thúc.**
 
 - Sửa trường hợp người dùng đang thấy: video đã ở cuối (0:36/0:36) vẫn giữ thanh điều khiển và nút xoay hiện do điều kiện `isCompleted`. Bỏ điều kiện này khỏi bộ đếm và điều kiện hiển thị toàn màn hình.

@@ -47,6 +47,7 @@ class MainActivity : FlutterActivity() {
     private var folderResult: MethodChannel.Result? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private val pdfs by lazy { PdfPreview(cacheDir) }
+    private val browsingOrientation by lazy { BrowsingOrientation(this) }
 
     private fun interfaces(): String {
         val result = JSONArray()
@@ -93,12 +94,20 @@ class MainActivity : FlutterActivity() {
             val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any>()
             fun text(name: String) = args[name] as? String ?: ""
             fun remote() = args["remote"] as? Boolean ?: true
+            if (call.method == "restoreBrowsingOrientation") {
+                browsingOrientation.restore(args["portrait"] as? Boolean ?: true)
+                result.success(true)
+                return@setMethodCallHandler
+            }
             if (call.method == "mediaPlayback") {
                 mediaPlaying = args["active"] as? Boolean ?: false
                 if (mediaPlaying) {
+                    browsingOrientation.clear()
                     previewGeneration.incrementAndGet()
                     val reader = previewReader
                     workers.execute { reader?.close() }
+                } else {
+                    browsingOrientation.resume()
                 }
                 result.success(null)
                 return@setMethodCallHandler
@@ -361,6 +370,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        browsingOrientation.clear()
         PlaybackService.command = null
         playbackChannel = null
         stopService(Intent(this, PlaybackService::class.java))

@@ -1026,23 +1026,20 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
                   : (v) => setState(() => remember = v ?? false),
             ),
             FilledButton.icon(
-              onPressed: busy ? null : connect,
-              icon: const Icon(Icons.link),
-              label: const Text('Kết nối NAS'),
+              onPressed: busy
+                  ? null
+                  : !service.isConnected
+                  ? connect
+                  : () => task(() async {
+                      await service.disconnect();
+                      files = null;
+                      rootSession = '';
+                      disks = null;
+                      setState(() {});
+                    }),
+              icon: Icon(service.isConnected ? Icons.link_off : Icons.link),
+              label: Text(service.isConnected ? 'Ngắt kết nối' : 'Kết nối NAS'),
             ),
-            if (service.isConnected)
-              TextButton(
-                onPressed: busy
-                    ? null
-                    : () => task(() async {
-                        await service.disconnect();
-                        files = null;
-                        rootSession = '';
-                        disks = null;
-                        setState(() {});
-                      }),
-                child: const Text('Ngắt kết nối NAS'),
-              ),
           ],
         ),
       ),
