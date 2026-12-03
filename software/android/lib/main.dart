@@ -28,7 +28,15 @@ void main() {
   runApp(const NasApp());
 }
 
-const brand = Color(0xff07898d);
+const brand = Color(0xff1a73e8);
+
+ThemeData appTheme(Brightness brightness) => ThemeData(
+  useMaterial3: true,
+  colorScheme: ColorScheme.fromSeed(seedColor: brand, brightness: brightness),
+  inputDecorationTheme: const InputDecorationTheme(
+    border: OutlineInputBorder(),
+  ),
+);
 
 class NasApp extends StatelessWidget {
   const NasApp({super.key});
@@ -36,16 +44,8 @@ class NasApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
     title: 'Khoa NAS',
-    theme: ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(seedColor: brand),
-      scaffoldBackgroundColor: const Color(0xfff4f7f9),
-      inputDecorationTheme: const InputDecorationTheme(
-        border: OutlineInputBorder(),
-        isDense: true,
-      ),
-      cardTheme: const CardThemeData(elevation: 0, margin: EdgeInsets.zero),
-    ),
+    theme: appTheme(Brightness.light),
+    darkTheme: appTheme(Brightness.dark),
     home: const NasHome(),
   );
 }
@@ -254,10 +254,8 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
         return;
       }
       setState(() => discovering = false);
-      final selected = await showModalBottomSheet<TailnetDevice>(
+      final selected = await showDialog<TailnetDevice>(
         context: context,
-        isScrollControlled: true,
-        showDragHandle: true,
         builder: (context) {
           var query = '';
           return StatefulBuilder(
@@ -267,64 +265,61 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
                     (d) => '${d.name} ${d.ip}'.toLowerCase().contains(query),
                   )
                   .toList();
-              return SafeArea(
-                child: SizedBox(
-                  height: MediaQuery.sizeOf(context).height * .7,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          'Chọn NAS trong Tailscale',
-                          style: Theme.of(context).textTheme.titleLarge,
+              return AlertDialog(
+                scrollable: true,
+                title: const Text('Chọn NAS trong Tailscale'),
+                content: SizedBox(
+                  width: double.maxFinite,
+                  height: MediaQuery.sizeOf(context).height * .5,
+                  child: Column(
+                    children: [
+                      TextField(
+                        autocorrect: false,
+                        decoration: const InputDecoration(
+                          labelText: 'Tên thiết bị hoặc IP',
+                          prefixIcon: Icon(Icons.search),
                         ),
-                        gap(12),
-                        TextField(
-                          autocorrect: false,
-                          decoration: const InputDecoration(
-                            labelText: 'Tên thiết bị hoặc IP',
-                            prefixIcon: Icon(Icons.search),
-                          ),
-                          onChanged: (text) =>
-                              update(() => query = text.toLowerCase().trim()),
-                        ),
-                        gap(8),
-                        Expanded(
-                          child: matches.isEmpty
-                              ? const Center(
-                                  child: Text('Không có thiết bị phù hợp.'),
-                                )
-                              : ListView.builder(
-                                  itemCount: matches.length,
-                                  itemBuilder: (context, index) {
-                                    final d = matches[index];
-                                    return ListTile(
-                                      contentPadding: EdgeInsets.zero,
-                                      leading: Icon(
-                                        Icons.devices,
-                                        color: d.online
-                                            ? brand
-                                            : Colors.blueGrey,
-                                      ),
-                                      title: Text(
-                                        d.name,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      subtitle: Text(
-                                        '${d.ip} · ${d.online ? 'Trực tuyến' : 'Ngoại tuyến'}',
-                                      ),
-                                      trailing: const Icon(Icons.chevron_right),
-                                      onTap: () => Navigator.pop(context, d),
-                                    );
-                                  },
-                                ),
-                        ),
-                      ],
-                    ),
+                        onChanged: (text) =>
+                            update(() => query = text.toLowerCase().trim()),
+                      ),
+                      const SizedBox(height: 8),
+                      Expanded(
+                        child: matches.isEmpty
+                            ? const Center(
+                                child: Text('Không có thiết bị phù hợp.'),
+                              )
+                            : ListView.builder(
+                                itemCount: matches.length,
+                                itemBuilder: (context, index) {
+                                  final d = matches[index];
+                                  return ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: Icon(
+                                      Icons.devices,
+                                      color: d.online ? brand : Colors.blueGrey,
+                                    ),
+                                    title: Text(
+                                      d.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    subtitle: Text(
+                                      '${d.ip} · ${d.online ? 'Trực tuyến' : 'Ngoại tuyến'}',
+                                    ),
+                                    onTap: () => Navigator.pop(context, d),
+                                  );
+                                },
+                              ),
+                      ),
+                    ],
                   ),
                 ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Hủy'),
+                  ),
+                ],
               );
             },
           );
@@ -839,10 +834,14 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     });
   }
 
-  Widget panel(Widget child) => Card(
-    child: Padding(padding: const EdgeInsets.all(18), child: child),
+  Widget panel(Widget child) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: child),
+      const Divider(height: 1),
+    ],
   );
-  Widget gap([double height = 14]) => SizedBox(height: height);
+  Widget gap([double height = 12]) => SizedBox(height: height);
   Widget empty(String title, String text, IconData icon) => Center(
     child: Padding(
       padding: const EdgeInsets.all(28),
@@ -1060,29 +1059,35 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
         Icons.folder_outlined,
       );
     }
-    return NasFileBrowser(
-      service: service,
-      shares: shares,
-      share: share,
-      path: path,
-      entries: entries,
-      busy: busy,
-      available: files?['available'] as num?,
-      total: files?['total'] as num?,
-      onShare: (name) => task(() async {
-        share = name;
-        path = '';
-        files = await service.mount(share);
-        setState(parseFiles);
-      }),
-      onOpen: openEntry,
-      onDownload: download,
-      onRename: rename,
-      onRemove: remove,
-      onUp: goUp,
-      onNewFolder: newFolder,
-      onUpload: upload,
-      onRefresh: () => task(reloadFiles),
+    return PopScope<Object?>(
+      canPop: path.isEmpty,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && path.isNotEmpty && !busy) unawaited(goUp());
+      },
+      child: NasFileBrowser(
+        service: service,
+        shares: shares,
+        share: share,
+        path: path,
+        entries: entries,
+        busy: busy,
+        available: files?['available'] as num?,
+        total: files?['total'] as num?,
+        onShare: (name) => task(() async {
+          share = name;
+          path = '';
+          files = await service.mount(share);
+          setState(parseFiles);
+        }),
+        onOpen: openEntry,
+        onDownload: download,
+        onRename: rename,
+        onRemove: remove,
+        onUp: goUp,
+        onNewFolder: newFolder,
+        onUpload: upload,
+        onRefresh: () => task(reloadFiles),
+      ),
     );
   }
 
@@ -1294,7 +1299,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
                         onPressed: () => showLicensePage(
                           context: context,
                           applicationName: 'Khoa NAS',
-                          applicationVersion: '2.4.5',
+                          applicationVersion: '2.4.16',
                         ),
                         child: const Text('Giấy phép'),
                       ),

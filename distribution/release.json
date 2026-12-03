@@ -1,13 +1,13 @@
 {
-  "version": "2026.12.02.8",
+  "version": "2026.12.03.1",
   "windows_version": "1.1.0",
-  "android_version": "2.4.13",
-  "android_arm64": "releases/android/KhoaNAS-v2.4.13-arm64-v8a.apk",
-  "android_x86_64": "releases/android/KhoaNAS-v2.4.13-x86_64.apk",
+  "android_version": "2.4.16",
+  "android_arm64": "releases/android/KhoaNAS-v2.4.16-arm64-v8a.apk",
+  "android_x86_64": "releases/android/KhoaNAS-v2.4.16-x86_64.apk",
   "windows": "releases/windows-open-nas/KhoaNAS-Open.exe",
   "sha256": {
-    "android_arm64": "4e83abc1c56fb858302b415f35b7e9806fb2959d4092c85db4cbe353d7697f84",
-    "android_x86_64": "a36af563b87d07f9899a2021d3f6e428258e2335315e08be6497dbcd07304f1f",
+    "android_arm64": "9edd0b4a1405deea18866b74735f9221f1cf701f1c4a196f8a670f1b79edca73",
+    "android_x86_64": "db25517a0d03d015bb2a89d209c1e0824b1c256baa54606670b30b892ed5aa30",
     "windows": "acc840a7818f068ab38c65129d8b5a649656a1945ce6f5b539475c65be20a933"
   }
 }

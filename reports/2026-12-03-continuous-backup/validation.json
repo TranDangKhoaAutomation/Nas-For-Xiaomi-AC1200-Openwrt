@@ -1,0 +1,53 @@
+{
+  "version": "2.4.16",
+  "androidVersionCodeArm64": 2025,
+  "androidVersionCodeX86_64": 4025,
+  "releaseVersion": "2026.12.03.1",
+  "flutterTestsPassed": 55,
+  "androidJvmTestsPassed": 16,
+  "flutterAnalyze": "no issues",
+  "nativeGoTests": "passed",
+  "device": "Samsung Galaxy A15 SM-A155F / Android API 36",
+  "wholeLibraryEnabled": true,
+  "destination": "DANGKHOA/Anh-sao-luu",
+  "remoteMode": "embedded Tailscale",
+  "sourceModes": [
+    "library",
+    "folders"
+  ],
+  "libraryFixtureFilesVerified": [
+    {
+      "name": "khoanas-final-f8da7202_80f2c9451b8ff83e21ef5571.png",
+      "sha256": "09495b465e5e48d2e8274824f46c5caef8aa07df601237fbcc9e1fbf411c07ad"
+    },
+    {
+      "name": "khoanas-live-f8da7202_e6fb27be438f02ad279477fc.png",
+      "sha256": "09495b465e5e48d2e8274824f46c5caef8aa07df601237fbcc9e1fbf411c07ad"
+    },
+    {
+      "name": "khoanas-ui-f8da7202_72b02db34a35a91c79b04165.png",
+      "sha256": "09495b465e5e48d2e8274824f46c5caef8aa07df601237fbcc9e1fbf411c07ad"
+    },
+    {
+      "name": "khoanas-video-f8da7202_a3c071b26c003912ccfb4406.mp4",
+      "sha256": "c78f3f9d3e4834a91e83a0fb0fd005348354329ea58443f4156407b5f6d80413"
+    }
+  ],
+  "androidBackOnSamsung": "verified in two nested folder levels",
+  "physicalTheme": "system dark",
+  "lightTheme": "covered by widget tests; no physical light-mode toggle",
+  "diskAdministration": "layout uses shared theme; no new administrative operation or disk mutation tested",
+  "networkDisconnectSimulation": "not performed",
+  "screenTimeoutRestoredMs": 30000,
+  "sha256": {
+    "android_arm64": "9edd0b4a1405deea18866b74735f9221f1cf701f1c4a196f8a670f1b79edca73",
+    "android_x86_64": "db25517a0d03d015bb2a89d209c1e0824b1c256baa54606670b30b892ed5aa30",
+    "windows": "acc840a7818f068ab38c65129d8b5a649656a1945ce6f5b539475c65be20a933"
+  },
+  "cleanup": {
+    "nasFixtureFilesRemoved": 7,
+    "phoneFixtureFilesRemoved": 4,
+    "screenTimeoutRestoredMs": 30000,
+    "realBackupContinues": true
+  }
+}

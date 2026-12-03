@@ -1,3 +1,13 @@
+**Khoa NAS 2026.12.03.1 — Android 2.4.16: sao lưu liên tục và tự nối lại.**
+
+- Thống nhất Material 3 sáng/tối theo hệ thống ở cả bốn tab: bố cục danh sách gọn, ít thẻ lớn, lưới tệp liền mạch và hộp thoại chọn NAS chuẩn. Sao lưu có một công tắc chính; cấu hình đã lưu áp dụng bật/tắt ngay.
+- Tự quét toàn bộ thư viện ảnh/video được cấp quyền qua Android, tự thêm tệp mới; không đọc Android/data hoặc Android/obb. Vẫn có nguồn thư mục tự chọn. Hiển thị rõ khi chỉ được cấp quyền một số ảnh.
+- Nút/cử chỉ Quay lại lùi một cấp thư mục, không thoát app ngay khi đang trong thư mục con; bấm liên tiếp không tạo yêu cầu trùng.
+- Chọn Liên tục trong Sao lưu, bật tự động rồi lưu: có thông báo nền, tự theo dõi ảnh/video mới, tự nối lại và gửi tiếp khi mất mạng. Có lịch dự phòng 15 phút khi Android tạm dừng dịch vụ.
+- Phiên SMB riêng: Ngắt kết nối NAS ở trang Kết nối không tắt sao lưu. Dừng trong Sao lưu hoặc thông báo mới tắt tự động.
+- Chỉ dùng lại mật khẩu NAS đã nhớ khi đúng IP/tài khoản/chế độ LAN hoặc Tailscale. Hồ sơ cũ giữ Theo lịch cho đến khi người dùng chọn đổi.
+- Tôn trọng điều kiện Wi-Fi, sạc, pin và giới hạn dịch vụ dataSync Android; không cam kết socket 24/7. [Hướng dẫn](../docs/ANDROID-BACKUP.md) · [Kiểm thử](../reports/2026-12-03-continuous-backup/README.md).
+
 **Khoa NAS 2026.12.02.8 — Android 2.4.13: trả lại hướng màn hình và chạm hiện điều khiển.**
 
 - Lưu hướng dọc/ngang của trang trước khi vào toàn màn hình, giữ bản lưu khi dùng nút xoay, và khôi phục khi thoát toàn màn hình. Đóng video khôi phục hướng duyệt tệp theo chế độ khóa/tự xoay Android; xử lý Samsung thay đổi hướng khóa khi xoay video. App chỉ điều chỉnh hướng Activity, không ghi thiết lập xoay hệ thống.

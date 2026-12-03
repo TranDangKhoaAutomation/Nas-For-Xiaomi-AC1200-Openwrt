@@ -93,6 +93,26 @@ func BackupProgress(id string) string {
 	return encode(map[string]any{"done": b.done.Load(), "total": b.total.Load()})
 }
 
+// BackupPing checks the authenticated share without changing the browser session.
+func BackupPing(id string) error {
+	backupMu.Lock()
+	b := backups[id]
+	backupMu.Unlock()
+	if b == nil {
+		return errors.New("Phiên sao lưu đã dừng")
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if err := b.conn.SetDeadline(time.Now().Add(15 * time.Second)); err != nil {
+		return err
+	}
+	_, err := b.fs.Stat(".")
+	if err != nil {
+		return err
+	}
+	return b.conn.SetDeadline(time.Now().Add(8 * time.Minute))
+}
+
 // BackupUploadFD consumes ownership of a duplicated Android read-only FD.
 // Hidden partial files survive interruption; a completed file is never replaced.
 func BackupUploadFD(id string, fd int64, target string, size int64) (string, error) {

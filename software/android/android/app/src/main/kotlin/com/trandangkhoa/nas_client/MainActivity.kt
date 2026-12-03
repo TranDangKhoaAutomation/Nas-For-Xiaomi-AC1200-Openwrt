@@ -45,6 +45,7 @@ class MainActivity : FlutterActivity() {
     private var exportResult: MethodChannel.Result? = null
     private var exportPath: String? = null
     private var folderResult: MethodChannel.Result? = null
+    private var mediaPermissionResult: MethodChannel.Result? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private val pdfs by lazy { PdfPreview(cacheDir) }
     private val browsingOrientation by lazy { BrowsingOrientation(this) }
@@ -94,6 +95,20 @@ class MainActivity : FlutterActivity() {
             val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any>()
             fun text(name: String) = args[name] as? String ?: ""
             fun remote() = args["remote"] as? Boolean ?: true
+            if (call.method == "backupMediaPermission") {
+                if (mediaPermissionResult != null) { result.error("BUSY", "Đang cấp quyền ảnh/video", null); return@setMethodCallHandler }
+                mediaPermissionResult = result
+                requestPermissions(BackupMediaLibrary.permissions(), 6221)
+                return@setMethodCallHandler
+            }
+            if (call.method == "backupContinuousStart") {
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 6220)
+                }
+                try { BackupContinuousService.start(this); result.success(null) }
+                catch (_: Exception) { result.error("BACKUP", "Chưa bật được kết nối nền. Hãy thử lại từ trang Sao lưu.", null) }
+                return@setMethodCallHandler
+            }
             if (call.method == "restoreBrowsingOrientation") {
                 browsingOrientation.restore(args["portrait"] as? Boolean ?: true)
                 result.success(true)
@@ -167,7 +182,7 @@ class MainActivity : FlutterActivity() {
                         "networkHasSession" -> File(filesDir, "tailnet/tailscaled.state").isFile
                         "backupGet" -> BackupStore.publicState(applicationContext)
                         "backupSave" -> { BackupStore.save(applicationContext, text("profile")); null }
-                        "backupRun" -> { BackupStore.run(applicationContext); null }
+                        "backupRun" -> { BackupStore.run(applicationContext, true); null }
                         "backupStop" -> { BackupStore.stop(applicationContext); null }
                         "networkDiscover" -> Nasnet.discover()
                         "mediaURL" -> Nasnet.mediaURL(text("path"))
@@ -233,6 +248,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onResume() {
         super.onResume()
+        workers.execute { BackupContinuousService.resumeIfEnabled(applicationContext) }
         workers.execute { try { Nasnet.updateInterfaces(interfaces()) } catch (_: Exception) {} }
     }
 
@@ -338,6 +354,14 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent); setIntent(intent)
         intent.dataString?.let { channel?.invokeMethod("incomingLink", it) }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 6221) {
+            mediaPermissionResult?.success(BackupMediaLibrary.state(this))
+            mediaPermissionResult = null
+        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

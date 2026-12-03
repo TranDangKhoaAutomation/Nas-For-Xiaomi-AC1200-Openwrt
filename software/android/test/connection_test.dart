@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nas_client/main.dart';
+import 'package:nas_client/file_browser.dart';
 import 'package:nas_client/smb_service.dart';
 
 void main() {
@@ -33,8 +34,10 @@ void main() {
 
   Future<Completer<String>> startPending(
     WidgetTester tester,
-    List<String> calls,
-  ) async {
+    List<String> calls, {
+    String mountResult = '{"entries":[]}',
+    Future<String> Function(String)? listing,
+  }) async {
     tester.view.physicalSize = const Size(400, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -50,7 +53,10 @@ void main() {
           calls.add(call.method);
           if (call.method == 'networkState') return '{"state":"Running"}';
           if (call.method == 'connect') return pending.future;
-          if (call.method == 'mount') return '{"entries":[]}';
+          if (call.method == 'mount') return mountResult;
+          if (call.method == 'list' && listing != null) {
+            return listing((call.arguments as Map)['path'] as String);
+          }
           return null;
         });
     await tester.pumpWidget(const NasApp());
@@ -132,4 +138,60 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets(
+    'Android Back closes dialogs, then goes up one folder without exiting or duplicating requests',
+    (tester) async {
+      const root =
+          '{"entries":[{"name":"Album","directory":true,"size":0,"modified":0}]}';
+      const album =
+          '{"entries":[{"name":"Day","directory":true,"size":0,"modified":0}]}';
+      final paths = <String>[];
+      Completer<String>? pendingUp;
+      final pending = await startPending(
+        tester,
+        [],
+        mountResult: root,
+        listing: (path) async {
+          paths.add(path);
+          if (path == 'Album') return pendingUp?.future ?? Future.value(album);
+          return path.isEmpty ? root : '{"entries":[]}';
+        },
+      );
+      pending.complete('{"shares":["PHOTOS"]}');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Album'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Day'));
+      await tester.pumpAndSettle();
+      NasFileBrowser browser() => tester.widget(find.byType(NasFileBrowser));
+      expect(browser().path, 'Album/Day');
+      await tester.tap(find.byTooltip('Trợ giúp'));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(browser().path, 'Album/Day');
+      expect(paths, ['Album', 'Album/Day']);
+      pendingUp = Completer<String>();
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(paths, ['Album', 'Album/Day', 'Album']);
+      expect(browser().path, 'Album/Day');
+      pendingUp.complete(album);
+      await tester.pumpAndSettle();
+      expect(browser().path, 'Album');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(browser().path, isEmpty);
+      expect(
+        tester.widget<PopScope<Object?>>(find.byType(PopScope<Object?>)).canPop,
+        isTrue,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 }

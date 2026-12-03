@@ -73,7 +73,7 @@ class _NasPreviewState extends State<NasPreview> {
         size: large ? 54 : 30,
         color: entry.isDirectory
             ? const Color(0xffdfa439)
-            : const Color(0xff07898d),
+            : Theme.of(context).colorScheme.primary,
       ),
     );
     if (entry.isDirectory || (!isImage(entry.name) && !isVideo(entry.name))) {

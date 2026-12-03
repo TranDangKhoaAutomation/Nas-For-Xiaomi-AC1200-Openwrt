@@ -2,12 +2,37 @@ package nasnet
 
 import (
 	"bytes"
+	"context"
 	"errors"
+	"net"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 )
+
+func TestBackupPingDetectsClosedSessionAndDoesNotUseBrowserConnection(t *testing.T) {
+	conn, peer := net.Pipe()
+	defer peer.Close()
+	_, cancel := context.WithCancel(context.Background())
+	id := "backup-ping-fixture"
+	b := &backupSession{conn: conn, fs: &diskBackupFS{root: t.TempDir()}, cancel: cancel}
+	backupMu.Lock()
+	backups[id] = b
+	backupMu.Unlock()
+	defer BackupStop(id)
+	if err := BackupPing(id); err != nil {
+		t.Fatal(err)
+	}
+	conn.Close()
+	if err := BackupPing(id); err == nil {
+		t.Fatal("closed connection reported healthy")
+	}
+	BackupStop(id)
+	if err := BackupPing(id); err == nil {
+		t.Fatal("stopped backup session reported healthy")
+	}
+}
 
 type diskBackupFS struct {
 	root string

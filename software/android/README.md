@@ -1,14 +1,19 @@
-# Khoa NAS 2.4.13 — Android
+# Khoa NAS 2.4.16 — Android
 
-**2.4.13:** giữ bộ đệm SMB thích ứng từ 64 KiB lên tối đa 1 MiB; đặt timeout đọc HTTP Media3 thành 60 giây để chờ phản hồi Range chậm qua NAS/Tailscale thay vì lỗi sau timeout mặc định khoảng 8 giây. Flutter vẫn giới hạn khởi tạo và tích đủ đệm trong 60 giây; hiển thị tiến trình trong lúc chờ. Toàn màn hình ẩn điều khiển sau 3 giây không thao tác khi đang phát, tạm dừng hoặc đã kết thúc, chạm một lần hiện nút, chạm lần sau phát/tạm dừng; chạm đúp tua ±10 giây. Khi thoát toàn màn hình trả về hướng của trang trước đó; đóng video khôi phục hướng duyệt tệp theo chế độ khóa/tự xoay của Android. [Hướng dẫn video](../../docs/ANDROID-VIDEO.md).
+**2.4.16:** thêm sao lưu liên tục có thông báo, phiên SMB riêng, tự phát hiện ảnh mới và tự nối lại/gửi tiếp khi mất mạng. Bấm Ngắt kết nối ở trang Kết nối không tắt sao lưu. Chọn **Sao lưu → Thiết lập sao lưu → Liên tục**, bật tự động rồi lưu. Android có giới hạn chạy nền; vẫn giữ lịch dự phòng khi dịch vụ tạm dừng. [Hướng dẫn](../../docs/ANDROID-BACKUP.md).
+
+**Video:** giữ bộ đệm SMB thích ứng từ 64 KiB lên tối đa 1 MiB; đặt timeout đọc HTTP Media3 thành 60 giây để chờ phản hồi Range chậm qua NAS/Tailscale thay vì lỗi sau timeout mặc định khoảng 8 giây. Flutter vẫn giới hạn khởi tạo và tích đủ đệm trong 60 giây; hiển thị tiến trình trong lúc chờ. Toàn màn hình ẩn điều khiển sau 3 giây không thao tác khi đang phát, tạm dừng hoặc đã kết thúc, chạm một lần hiện nút, chạm lần sau phát/tạm dừng; chạm đúp tua ±10 giây. Khi thoát toàn màn hình trả về hướng của trang trước đó; đóng video khôi phục hướng duyệt tệp theo chế độ khóa/tự xoay của Android. [Hướng dẫn video](../../docs/ANDROID-VIDEO.md).
 
 Ứng dụng Material 3 bằng Flutter, dùng logo GitHub của TranDangKhoaAutomation.
+Các tab dùng bố cục danh sách và thanh công cụ Material, sáng/tối theo hệ thống; chọn thiết bị bằng hộp thoại Android quen thuộc. Trang Sao lưu có một công tắc chính, không yêu cầu mở các thẻ lớn để bật/tắt.
 Tailscale và SMB nằm trong tiến trình ứng dụng qua Go/gomobile; không cần cài ứng dụng
 Tailscale riêng, không tạo Android VPN và không chuyển lưu lượng của ứng dụng khác.
 
 ## Sử dụng
 
-**Kết nối:** chỉ có một nút: Kết nối NAS khi chưa nối, Ngắt kết nối khi đã nối. Ngắt NAS không đăng xuất Tailscale.
+**Kết nối:** chỉ có một nút: Kết nối NAS khi chưa nối, Ngắt kết nối khi đã nối. Ngắt NAS không đăng xuất Tailscale hoặc dừng sao lưu nền.
+
+**Quay lại:** trong thư mục con, nút/cử chỉ Quay lại của Android lùi một cấp; hộp thoại hoặc trang xem tệp đóng trước. Đang tải thư mục thì không gửi chồng nhiều yêu cầu. Ở thư mục gốc mới dùng hành vi thoát thông thường của Android.
 
 **Video:** thumbnail và thời lượng video ở cả lưới/danh sách; tự tạo ảnh mới bằng các đoạn Range có giới hạn rồi cache. Chạm video là mở và phát ngay, không có bước bấm Phát thứ hai. Toàn màn hình theo chiều video và có nút xoay; tốc độ, phụ đề, thông tin tệp, lặp, âm thanh và lấp đầy nằm trong **⚙**. Xem [hướng dẫn video](../../docs/ANDROID-VIDEO.md).
 
@@ -22,7 +27,7 @@ Tailscale riêng, không tạo Android VPN và không chuyển lưu lượng c�
    xóa tệp/thư mục rỗng, tải lên và tải xuống qua bộ chọn tệp Android. Chuyển lưới/danh sách, xem ảnh/video trực tiếp, thumbnail và thời lượng video. TXT/Markdown/CSV/JSON/log/mã nguồn đọc ngay trong app; PDF có chuyển trang/phóng to; âm thanh có phát/tạm dừng/tua. Ảnh có nút cắt/xoay rồi lưu bản JPEG mới, giữ ảnh gốc.
 4. **Ổ đĩa** dùng tài khoản LuCI riêng để xem phân vùng, gắn/mở khóa hoặc tháo gắn.
    Mật khẩu BitLocker được hỏi khi router chưa có khóa đã lưu. Ổ mới được nhận theo UUID.
-5. **Sao lưu**: chọn thư mục Camera/Screenshots qua trình chọn Android, đặt nơi lưu và điều kiện mạng/sạc/lịch. Mặc định tắt, chỉ chạy sau khi lưu thiết lập và bật hoặc bấm Sao lưu ngay. [Hướng dẫn đầy đủ](../../docs/ANDROID-BACKUP.md).
+5. **Sao lưu**: chọn Toàn bộ ảnh và video, cấp quyền Android một lần, đặt nơi lưu và chọn Liên tục hoặc Theo lịch. Có thể dùng nguồn thư mục tự chọn. Mặc định tắt; lưu cấu hình lần đầu, sau đó dùng một công tắc để bật/tắt. [Hướng dẫn đầy đủ](../../docs/ANDROID-BACKUP.md).
 
 Liên kết `smb://IP/SHARE` từ LuCI chỉ điền địa chỉ, không tự đăng nhập hoặc nhận mật khẩu
 qua URL. App chỉ nhận IPv4 LAN hoặc Tailscale. Chế độ từ xa gọi trực tiếp TCP netstack của tsnet, không
@@ -33,7 +38,7 @@ SMB chỉ lưu mật khẩu bằng Android Keystore khi chọn **Nhớ đăng nh
 không được lưu. Phiên LuCI chỉ nằm trong bộ nhớ. Gỡ app/xóa dữ liệu sẽ xóa kết nối đã lưu;
 thiết bị Tailscale cũ có thể cần xóa riêng trong bảng quản trị tailnet.
 
-Sao lưu nền dùng Android WorkManager 2.11.1 và phiên SMB riêng, không làm mất phiên xem tệp. Tệp tạm có thể gửi tiếp sau gián đoạn; hoàn tất mới đổi tên. Cấu hình sao lưu mã hóa AES-GCM bằng Android Keystore. Lịch có thể bị Android lùi; không chạy sau force-stop cho tới khi mở lại app. Sao lưu một chiều, không xóa ảnh điện thoại hoặc đồng bộ xóa. Chỉ mục đã hoàn tất không tự kiểm tra lại nếu người dùng xóa bản sao trên NAS.
+Sao lưu liên tục dùng foreground service dataSync và phiên SMB riêng; Android WorkManager 2.11.1 giữ lịch dự phòng và tác vụ theo thay đổi nội dung. Không làm mất phiên xem tệp. Tệp tạm có thể gửi tiếp sau gián đoạn; hoàn tất mới đổi tên. Cấu hình sao lưu mã hóa AES-GCM bằng Android Keystore. Lịch có thể bị Android lùi; không chạy sau force-stop cho tới khi mở lại app. Sao lưu một chiều, không xóa ảnh điện thoại hoặc đồng bộ xóa. Chỉ mục đã hoàn tất không tự kiểm tra lại nếu người dùng xóa bản sao trên NAS.
 
 Media dùng HTTP 127.0.0.1 có token ngẫu nhiên, hỗ trợ Range/HEAD/seek; đổi share/ngắt kết nối thu hồi URL. Cache thumbnail giới hạn 80 mục; mã hóa không biến URL thành đường dẫn công khai. Video/HEIC phụ thuộc codec Android. Tệp tải lên không ghi đè tệp trùng tên; tải lên thủ công bị hủy có thể còn tệp chưa hoàn tất.
 

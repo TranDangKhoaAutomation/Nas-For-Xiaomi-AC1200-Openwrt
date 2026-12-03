@@ -102,15 +102,15 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
         trailing: menu(entry),
       );
     }
-    return Card(
-      clipBehavior: Clip.antiAlias,
+    return Material(
+      type: MaterialType.transparency,
       child: InkWell(
         onTap: widget.busy ? null : () => widget.onOpen(entry),
         child: Column(
           children: [
             Expanded(
               child: Container(
-                color: const Color(0xffe9eff2),
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
                 width: double.infinity,
                 child: preview(entry, large: true),
               ),

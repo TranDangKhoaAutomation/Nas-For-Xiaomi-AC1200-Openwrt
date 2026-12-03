@@ -3,8 +3,23 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'smb_service.dart';
+
+String rememberedBackupPassword(
+  Map<String, dynamic> saved,
+  String host,
+  String user,
+  bool remote,
+) {
+  if (saved['host'] != host ||
+      saved['user'] != user ||
+      saved['remote'] != remote) {
+    return '';
+  }
+  return saved['password'] as String? ?? '';
+}
 
 class BackupPage extends StatefulWidget {
   const BackupPage({
@@ -29,6 +44,7 @@ class _BackupPageState extends State<BackupPage> {
   List<Map<String, dynamic>> sources = [];
   Map<String, dynamic> status = {};
   bool enabled = false,
+      continuous = true,
       wifi = true,
       charging = false,
       images = true,
@@ -40,6 +56,7 @@ class _BackupPageState extends State<BackupPage> {
       saved = false;
   int minutes = 60;
   String? error;
+  String sourceMode = 'library';
   Timer? timer;
   bool dirty = false;
   void edit(VoidCallback change) => setState(() {
@@ -80,6 +97,7 @@ class _BackupPageState extends State<BackupPage> {
             share.text = p['share'] ?? '';
             path.text = p['path'] ?? 'Anh-sao-luu';
             enabled = p['enabled'] == true;
+            continuous = p['continuous'] == true;
             remote = p['remote'] != false;
             wifi = p['wifi'] != false;
             charging = p['charging'] == true;
@@ -90,6 +108,7 @@ class _BackupPageState extends State<BackupPage> {
             sources = (p['sources'] as List? ?? [])
                 .map((v) => Map<String, dynamic>.from(v as Map))
                 .toList();
+            sourceMode = p['sourceMode'] as String? ?? 'folders';
           }
           loaded = true;
         }
@@ -138,30 +157,51 @@ class _BackupPageState extends State<BackupPage> {
   });
 
   Future<void> save() => action(() async {
+    var backupPassword = password.text;
+    if (backupPassword.isEmpty && !hasPassword) {
+      try {
+        final raw = await const FlutterSecureStorage().read(
+          key: 'connection-v2',
+        );
+        final remembered = jsonDecode(raw ?? '{}') as Map<String, dynamic>;
+        backupPassword = rememberedBackupPassword(
+          remembered,
+          host.text.trim(),
+          user.text.trim(),
+          remote,
+        );
+      } catch (_) {}
+    }
     await NasService.channel.invokeMethod<void>('backupSave', {
       'profile': jsonEncode({
         'host': host.text.trim(),
         'user': user.text.trim(),
         'share': share.text.trim(),
         'path': path.text.trim(),
-        'password': password.text,
+        'password': backupPassword,
         'remote': remote,
         'enabled': enabled,
+        'continuous': continuous,
         'wifi': wifi,
         'charging': charging,
         'images': images,
         'videos': videos,
         'minutes': minutes,
-        'sources': sources,
+        'sourceMode': sourceMode,
+        'sources': sourceMode == 'library' ? [] : sources,
       }),
     });
-    password.clear();
     if (mounted) {
+      password.clear();
       setState(() {
         saved = true;
         hasPassword = true;
         dirty = false;
+        if (sourceMode == 'library') sources = [];
       });
+    }
+    if (enabled && continuous) {
+      await NasService.channel.invokeMethod<void>('backupContinuousStart');
     }
     if (mounted) {
       ScaffoldMessenger.of(
@@ -169,6 +209,23 @@ class _BackupPageState extends State<BackupPage> {
       ).showSnackBar(const SnackBar(content: Text('Đã lưu thiết lập sao lưu')));
     }
   });
+
+  Future<void> toggleBackup(bool value) async {
+    if (!saved || dirty) {
+      edit(() => enabled = value);
+      return;
+    }
+    final previous = enabled;
+    setState(() => enabled = value);
+    if (value) {
+      await save();
+    } else {
+      await action(() async {
+        await NasService.channel.invokeMethod<void>('backupStop');
+      });
+    }
+    if (mounted && error != null) setState(() => enabled = previous);
+  }
 
   @override
   void dispose() {
@@ -188,6 +245,7 @@ class _BackupPageState extends State<BackupPage> {
     padding: const EdgeInsets.only(top: 12),
     child: TextField(
       controller: controller,
+      enabled: !saving && status['running'] != true,
       obscureText: secret,
       autocorrect: false,
       enableSuggestions: !secret,
@@ -202,222 +260,257 @@ class _BackupPageState extends State<BackupPage> {
     final transfer = Map<String, dynamic>.from(
       status['transfer'] as Map? ?? {},
     );
+    final mediaAccess = Map<String, dynamic>.from(
+      status['mediaAccess'] as Map? ?? {},
+    );
+    final fullMediaAccess =
+        (images || videos) &&
+        (!images || mediaAccess['images'] == 'full') &&
+        (!videos || mediaAccess['videos'] == 'full');
+    final partialMediaAccess = mediaAccess.values.contains('partial');
     final total = (transfer['total'] as num? ?? 0).toDouble();
     final done = (transfer['done'] as num? ?? 0).toDouble();
-    final color = Theme.of(context).colorScheme;
+    final colors = Theme.of(context).colorScheme;
+    Widget inset(Widget child) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: child,
+    );
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    CircleAvatar(
-                      backgroundColor: color.primaryContainer,
-                      child: Icon(
-                        running ? Icons.cloud_upload : Icons.backup_outlined,
-                        color: color.primary,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Sao lưu ảnh và video',
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          const Text('Điện thoại → NAS · Giữ bản gốc'),
-                          Text(
-                            enabled && saved
-                                ? 'Tự động • ${wifi ? 'Wi-Fi không tính phí' : 'Wi-Fi và dữ liệu di động'}'
-                                : 'Tự sao lưu đang tắt',
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  status['message'] as String? ??
-                      'Chọn thư mục để giữ ảnh trên NAS.',
-                ),
-                if ((status['file'] as String? ?? '').isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      status['file'],
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                if (running)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: LinearProgressIndicator(
-                      value: total > 0 ? (done / total).clamp(0.0, 1.0) : null,
-                    ),
-                  ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    FilledButton.tonalIcon(
-                      onPressed: saving || !saved || dirty || running
-                          ? null
-                          : () => action(() async {
-                              await NasService.channel.invokeMethod<void>(
-                                'backupRun',
-                              );
-                            }),
-                      icon: const Icon(Icons.cloud_upload_outlined),
-                      label: const Text('Sao lưu ngay'),
-                    ),
-                    if (running || status['queued'] == true || enabled)
-                      OutlinedButton(
-                        onPressed: saving
-                            ? null
-                            : () => action(() async {
-                                await NasService.channel.invokeMethod<void>(
-                                  'backupStop',
-                                );
-                                if (mounted) setState(() => enabled = false);
-                              }),
-                        child: const Text('Dừng'),
-                      ),
-                  ],
-                ),
-              ],
+        SwitchListTile(
+          title: const Text('Tự động sao lưu'),
+          subtitle: Text(
+            enabled
+                ? '${continuous ? 'Liên tục' : 'Theo lịch'} · Chất lượng gốc'
+                : 'Tự sao lưu đang tắt',
+          ),
+          value: enabled,
+          onChanged: saving || running && !enabled ? null : toggleBackup,
+        ),
+        ListTile(
+          leading: Icon(
+            running ? Icons.cloud_upload_outlined : Icons.cloud_done_outlined,
+          ),
+          title: Text(
+            status['message'] as String? ??
+                'Thiết lập nguồn và NAS để bắt đầu.',
+          ),
+          subtitle: (status['file'] as String? ?? '').isNotEmpty
+              ? Text(
+                  status['file'],
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                )
+              : null,
+        ),
+        if (running)
+          inset(
+            LinearProgressIndicator(
+              value: total > 0 ? (done / total).clamp(0.0, 1.0) : null,
             ),
           ),
-        ),
-        const SizedBox(height: 12),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        'Thư mục trên điện thoại',
-                        style: TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Thêm thư mục',
-                      onPressed: saving || running || sources.length >= 16
-                          ? null
-                          : addFolder,
-                      icon: const Icon(Icons.create_new_folder_outlined),
-                    ),
-                  ],
-                ),
-                if (sources.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Text(
-                      'Thêm Camera, Screenshots hoặc thư mục bạn chọn.',
-                    ),
-                  ),
-                for (final source in sources)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.photo_library_outlined),
-                    title: Text(
-                      source['name'] as String? ?? 'Thư mục ảnh',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    trailing: IconButton(
-                      tooltip: 'Bỏ thư mục',
-                      onPressed: saving || running
-                          ? null
-                          : () => edit(() => sources.remove(source)),
-                      icon: const Icon(Icons.close),
-                    ),
-                  ),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    FilterChip(
-                      label: const Text('Ảnh'),
-                      selected: images,
-                      onSelected: running
-                          ? null
-                          : (v) => edit(() => images = v),
-                    ),
-                    FilterChip(
-                      label: const Text('Video'),
-                      selected: videos,
-                      onSelected: running
-                          ? null
-                          : (v) => edit(() => videos = v),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Card(
-          child: ExpansionTile(
-            initiallyExpanded: !saved,
-            title: const Text('Thiết lập sao lưu'),
-            subtitle: Text(
-              saved
-                  ? '${host.text} / ${share.text}'
-                  : 'Nơi lưu và lịch sao lưu',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        inset(
+          Wrap(
+            spacing: 8,
             children: [
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Tự động sao lưu'),
-                value: enabled,
-                onChanged: running ? null : (v) => edit(() => enabled = v),
+              FilledButton.tonalIcon(
+                onPressed: saving || !saved || dirty || running
+                    ? null
+                    : () => action(() async {
+                        await NasService.channel.invokeMethod<void>(
+                          'backupRun',
+                        );
+                      }),
+                icon: const Icon(Icons.cloud_upload_outlined),
+                label: Text(
+                  enabled && continuous && status['watching'] != true
+                      ? 'Bật kết nối nền'
+                      : 'Sao lưu ngay',
+                ),
               ),
-              field(host, 'IP router'),
-              field(share, 'Tên chia sẻ SMB', hint: 'Ví dụ: DANGKHOA'),
-              field(path, 'Thư mục lưu trên NAS'),
-              field(user, 'Tài khoản SMB'),
-              field(
-                password,
-                'Mật khẩu SMB',
-                secret: true,
-                hint: hasPassword ? 'Để trống để giữ mật khẩu đã lưu' : null,
+              if (!enabled && (running || status['queued'] == true))
+                TextButton(
+                  onPressed: saving
+                      ? null
+                      : () => action(() async {
+                          await NasService.channel.invokeMethod<void>(
+                            'backupStop',
+                          );
+                        }),
+                  child: const Text('Dừng'),
+                ),
+            ],
+          ),
+        ),
+        const Divider(height: 24),
+        ListTile(
+          leading: const Icon(Icons.photo_library_outlined),
+          title: const Text('Nguồn sao lưu'),
+          trailing: sourceMode == 'folders'
+              ? IconButton(
+                  tooltip: 'Thêm thư mục',
+                  onPressed: saving || running || sources.length >= 16
+                      ? null
+                      : addFolder,
+                  icon: const Icon(Icons.create_new_folder_outlined),
+                )
+              : null,
+        ),
+        inset(
+          DropdownButtonFormField<String>(
+            isExpanded: true,
+            initialValue: sourceMode,
+            decoration: const InputDecoration(labelText: 'Quét tự động'),
+            items: const [
+              DropdownMenuItem(
+                value: 'library',
+                child: Text('Toàn bộ ảnh và video'),
               ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Kết nối từ xa qua Tailscale'),
-                value: remote,
-                onChanged: running ? null : (v) => edit(() => remote = v),
+              DropdownMenuItem(
+                value: 'folders',
+                child: Text('Thư mục tự chọn'),
               ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Chỉ mạng Wi-Fi không tính phí'),
-                value: wifi,
-                onChanged: running ? null : (v) => edit(() => wifi = v),
+            ],
+            onChanged: saving || running
+                ? null
+                : (v) => edit(() => sourceMode = v ?? 'library'),
+          ),
+        ),
+        if (sourceMode == 'library') ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Text(
+              fullMediaAccess
+                  ? 'Đã cấp quyền toàn bộ. Tệp mới tự được thêm.'
+                  : partialMediaAccess
+                  ? 'Chỉ các mục được cấp quyền. Chọn cho phép tất cả để quét toàn bộ.'
+                  : 'Cấp quyền một lần để tự tìm ảnh và video.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+          if (!fullMediaAccess)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: saving || running
+                    ? null
+                    : () => action(() async {
+                        await NasService.channel.invokeMethod(
+                          'backupMediaPermission',
+                        );
+                      }),
+                icon: const Icon(Icons.perm_media_outlined),
+                label: const Text('Cấp quyền ảnh và video'),
               ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Chỉ khi đang sạc'),
-                value: charging,
-                onChanged: running ? null : (v) => edit(() => charging = v),
+            ),
+        ],
+        if (sourceMode == 'folders' && sources.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Text('Thêm Camera, Screenshots hoặc thư mục bạn chọn.'),
+          ),
+        if (sourceMode == 'folders')
+          for (final source in sources)
+            ListTile(
+              leading: const Icon(Icons.folder_outlined),
+              title: Text(
+                source['name'] as String? ?? 'Thư mục ảnh',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
+              trailing: IconButton(
+                tooltip: 'Bỏ thư mục',
+                onPressed: saving || running
+                    ? null
+                    : () => edit(() => sources.remove(source)),
+                icon: const Icon(Icons.close),
+              ),
+            ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Wrap(
+            spacing: 8,
+            children: [
+              FilterChip(
+                label: const Text('Ảnh'),
+                selected: images,
+                onSelected: saving || running
+                    ? null
+                    : (v) => edit(() => images = v),
+              ),
+              FilterChip(
+                label: const Text('Video'),
+                selected: videos,
+                onSelected: saving || running
+                    ? null
+                    : (v) => edit(() => videos = v),
+              ),
+            ],
+          ),
+        ),
+        const Divider(height: 24),
+        ExpansionTile(
+          leading: const Icon(Icons.dns_outlined),
+          initiallyExpanded: !saved,
+          title: const Text('Thiết lập sao lưu'),
+          subtitle: Text(
+            saved
+                ? '${host.text} / ${share.text}'
+                : 'Nơi lưu và điều kiện sao lưu',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          children: [
+            field(host, 'IP router'),
+            field(share, 'Tên chia sẻ SMB', hint: 'Ví dụ: DANGKHOA'),
+            field(path, 'Thư mục lưu trên NAS'),
+            field(user, 'Tài khoản SMB'),
+            field(
+              password,
+              'Mật khẩu SMB',
+              secret: true,
+              hint: hasPassword
+                  ? 'Để trống để giữ mật khẩu đã lưu'
+                  : 'Có thể dùng đăng nhập NAS đã nhớ',
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<bool>(
+              isExpanded: true,
+              initialValue: continuous,
+              decoration: const InputDecoration(labelText: 'Chế độ sao lưu'),
+              items: const [
+                DropdownMenuItem(value: true, child: Text('Liên tục')),
+                DropdownMenuItem(value: false, child: Text('Theo lịch')),
+              ],
+              onChanged: saving || running
+                  ? null
+                  : (v) => edit(() => continuous = v ?? true),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Kết nối từ xa qua Tailscale'),
+              value: remote,
+              onChanged: saving || running
+                  ? null
+                  : (v) => edit(() => remote = v),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Chỉ mạng Wi-Fi không tính phí'),
+              value: wifi,
+              onChanged: saving || running ? null : (v) => edit(() => wifi = v),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Chỉ khi đang sạc'),
+              value: charging,
+              onChanged: saving || running
+                  ? null
+                  : (v) => edit(() => charging = v),
+            ),
+            if (!continuous)
               DropdownButtonFormField<int>(
                 initialValue: minutes,
                 decoration: const InputDecoration(
@@ -429,28 +522,31 @@ class _BackupPageState extends State<BackupPage> {
                   DropdownMenuItem(value: 360, child: Text('Mỗi 6 giờ')),
                   DropdownMenuItem(value: 1440, child: Text('Mỗi ngày')),
                 ],
-                onChanged: running
+                onChanged: saving || running
                     ? null
                     : (v) => edit(() => minutes = v ?? 60),
               ),
-            ],
-          ),
+          ],
         ),
         if (error != null)
           Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Text(error!, style: TextStyle(color: color.error)),
+            padding: const EdgeInsets.all(16),
+            child: Text(error!, style: TextStyle(color: colors.error)),
           ),
-        const SizedBox(height: 12),
-        FilledButton.icon(
-          onPressed: saving || running ? null : save,
-          icon: const Icon(Icons.check),
-          label: Text(saving ? 'Đang lưu…' : 'Lưu thiết lập'),
-        ),
-        const SizedBox(height: 12),
-        const Text(
-          'Giữ ảnh gốc trên điện thoại. Ảnh đã sửa được lưu thành phiên bản mới. Android có thể lùi lịch để tiết kiệm pin.',
-          style: TextStyle(fontSize: 12, color: Colors.blueGrey),
+        if (!saved || dirty || saving || error != null)
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: FilledButton(
+              onPressed: saving || running ? null : save,
+              child: Text(saving ? 'Đang lưu…' : 'Lưu thiết lập'),
+            ),
+          ),
+        const ListTile(
+          dense: true,
+          leading: Icon(Icons.info_outline),
+          subtitle: Text(
+            'Giữ ảnh gốc trên máy; không sao lưu dữ liệu riêng của app khác. Android có thể tạm dừng chạy nền.',
+          ),
         ),
       ],
     );

@@ -1,52 +1,21 @@
-# App Windows và Android
+# Ứng dụng Khoa NAS
 
-## Windows
+## Android hiện hành
 
-Source:
+[Tải APK mới nhất](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/KhoaNAS-Android.apk) · [Hướng dẫn](../software/android/README.md) · [Sao lưu ảnh/video](ANDROID-BACKUP.md).
 
-    apps/windows/src/khoa_nas_pc.py
+Khoa NAS **2.4.16** tích hợp Tailscale trong app, không cần cài Tailscale riêng cho kết nối của app. Đăng nhập Tailscale và SMB một lần, chọn NAS rồi duyệt tệp, xem trước nội dung và quản lý ổ đĩa. Giao diện Material 3 có sáng/tối theo hệ thống. Nút Quay lại lùi thư mục trước khi thoát.
 
-Release:
+Sao lưu tự quét toàn bộ thư viện ảnh/video được Android cấp quyền hoặc thư mục tự chọn. Chọn Liên tục để theo dõi tệp mới, tự nối lại và gửi tiếp; một công tắc bật/tắt sau khi thiết lập NAS. Android vẫn điều phối và giới hạn chạy nền như mô tả trong hướng dẫn.
 
-    releases/Khoa-NAS-PC.exe
+Mã nguồn: [`software/android`](../software/android). APK arm64 dành cho Samsung và đa số điện thoại; APK x86_64 dùng cho LDPlayer. Bộ cài và checksum được khai báo tại [`distribution/release.json`](../distribution/release.json).
 
-App Windows dùng WNet API thay cho net use password prompt.
+## Windows hiện hành
 
-Chức năng:
-- map share thành ổ mạng trong This PC;
-- persistent mapping;
-- tự nhận mapping khi mở lại;
-- upload/download;
-- create folder;
-- rename;
-- delete;
-- hiển thị dung lượng;
-- timeout/watchdog.
+[Tải KhoaNAS-Open.exe](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/KhoaNAS-Open.exe) · [Hướng dẫn Qt 6](../software/windows-open-nas/README.md).
 
-Lỗi đã sửa:
-- UI kẹt busy;
-- prompt net use dấu sao;
-- Error 86/1326;
-- Error 1219;
-- stale session.
+Tiện ích Windows **1.1.0** mở thư mục NAS bằng File Explorer từ nút trên router. Có một bản cài cố định và tùy chọn Khởi động cùng Windows. Windows dùng phiên SMB và Tailscale của máy tính khi truy cập từ xa.
 
-EXE hiện unsigned nên Smart App Control có thể block. Không cần tắt Smart App Control; có thể chạy source Python hoặc code-sign build riêng.
+## Bản lịch sử
 
-## Android
-
-Source:
-
-    apps/android
-
-APK:
-
-    releases/Khoa-NAS-Android-v1.0.0.apk
-
-Flutter client dùng SMB2/3.
-
-Regression:
-- flutter analyze: PASS;
-- flutter test: PASS;
-- release APK build: PASS.
-
-Android cần Tailscale chạy nếu dùng tailnet IP.
+`apps/android`, `apps/windows` và APK/EXE v1 giữ để tham khảo. Với cài mới hoặc cập nhật, dùng liên kết bản hiện hành ở trên. Các hướng dẫn v1 yêu cầu Tailscale riêng trên Android không áp dụng cho app hiện hành.
