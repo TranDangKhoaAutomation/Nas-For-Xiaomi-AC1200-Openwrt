@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestBackupPingDetectsClosedSessionAndDoesNotUseBrowserConnection(t *testing.T) {
@@ -44,6 +45,7 @@ func (f *diskBackupFS) p(p string) string {
 }
 func (f *diskBackupFS) Stat(p string) (os.FileInfo, error)     { return os.Stat(f.p(p)) }
 func (f *diskBackupFS) MkdirAll(p string, m os.FileMode) error { return os.MkdirAll(f.p(p), m) }
+func (f *diskBackupFS) Chtimes(p string, a, m time.Time) error { return os.Chtimes(f.p(p), a, m) }
 func (f *diskBackupFS) OpenFile(p string, flags int, m os.FileMode) (backupFile, error) {
 	file, e := os.OpenFile(f.p(p), flags, m)
 	if e != nil {

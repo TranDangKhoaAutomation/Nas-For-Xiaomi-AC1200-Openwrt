@@ -1,4 +1,10 @@
-# Khoa NAS 2.4.16 — Android
+# My Nas 2.4.18 — Android
+
+© Trần Đăng Khoa. Tên mới được dùng ở biểu tượng ứng dụng, màn khởi động, tiêu đề, thông báo và Giới thiệu. Cài đè giữ tài khoản, Tailscale và thiết lập sao lưu cũ.
+
+**2.4.18:** sao lưu mới lưu thẳng vào thư mục đích, giữ ngày sửa gốc và thông tin ngày chụp/quay khi Android cung cấp. Mục **Đã sao lưu** có lịch sử; chỉ mục cũ được giữ để tiếp tục và tránh gửi lại. Bản cũ hoặc gửi dở ở bố cục năm/tháng được nhận lại.
+
+**2.4.17:** thanh đường dẫn bấm được để về thư mục cha/gốc; có nút Quay lại trên thanh tiêu đề. Vào thư mục mới cuộn từ đầu, quay lại giữ vị trí cũ. Một nút chuyển lưới/danh sách; menu **⋮ → Tạo thư mục / Tải lên**. Ổ đĩa dùng danh sách phân vùng, bấm xem thông tin và **⋮** để gắn/mở khóa/tháo gắn. Hộp thoại, giấy phép và thành phần Material được Việt hóa. [Ảnh và kiểm thử](../../reports/2026-12-03-app-interface/README.md).
 
 **2.4.16:** thêm sao lưu liên tục có thông báo, phiên SMB riêng, tự phát hiện ảnh mới và tự nối lại/gửi tiếp khi mất mạng. Bấm Ngắt kết nối ở trang Kết nối không tắt sao lưu. Chọn **Sao lưu → Thiết lập sao lưu → Liên tục**, bật tự động rồi lưu. Android có giới hạn chạy nền; vẫn giữ lịch dự phòng khi dịch vụ tạm dừng. [Hướng dẫn](../../docs/ANDROID-BACKUP.md).
 
@@ -42,7 +48,7 @@ Sao lưu liên tục dùng foreground service dataSync và phiên SMB riêng; An
 
 Media dùng HTTP 127.0.0.1 có token ngẫu nhiên, hỗ trợ Range/HEAD/seek; đổi share/ngắt kết nối thu hồi URL. Cache thumbnail giới hạn 80 mục; mã hóa không biến URL thành đường dẫn công khai. Video/HEIC phụ thuộc codec Android. Tệp tải lên không ghi đè tệp trùng tên; tải lên thủ công bị hủy có thể còn tệp chưa hoàn tất.
 
-Bấm tệp để xem trước; **Tải xuống** là thao tác riêng trong menu hoặc trang xem. Tệp chưa hỗ trợ (như Word/Excel/ZIP) hiện thông báo và nút tải, không tự tải. Văn bản hiển thị tối đa 256 KiB đầu, hỗ trợ UTF-8 và UTF-16 có BOM; HTML/XML được đọc như văn bản, không chạy nội dung web. PDF tối đa 32 MiB/2000 trang, dùng PdfRenderer của Android: app cần đọc PDF vào cache riêng để dựng trang, không yêu cầu chọn nơi lưu và xóa cache khi đóng. Âm thanh/video dùng codec có trên Android.
+Bấm tệp để xem trước; **Tải xuống** là thao tác riêng trong menu hoặc trang xem. Tệp chưa hỗ trợ (như DOC/XLS/PPT nhị phân cũ hoặc ZIP) hiện thông báo và nút tải, không tự tải. Văn bản hiển thị tối đa 256 KiB đầu, hỗ trợ UTF-8 và UTF-16 có BOM; HTML/XML được đọc như văn bản, không chạy nội dung web. PDF tối đa 32 MiB/2000 trang, dùng PdfRenderer của Android: app cần đọc PDF vào cache riêng để dựng trang, không yêu cầu chọn nơi lưu và xóa cache khi đóng. Âm thanh/video dùng codec có trên Android.
 Đăng nhập root chỉ dùng với router có module `nas.disks` trong repo này. Không mở SMB ra WAN.
 
 ## Build từ mã nguồn

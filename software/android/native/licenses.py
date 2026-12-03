@@ -10,7 +10,7 @@ def collect(root):
         item, end = decoder.raw_decode(remaining.lstrip())
         modules.append(item)
         remaining = remaining.lstrip()[end:]
-    output = ['Khoa NAS — native dependency notices\n'
+    output = ['My Nas — native dependency notices\n'
               'The following notices apply to their respective upstream components.\n']
     goroot = Path(subprocess.check_output(['go', 'env', 'GOROOT'], text=True).strip())
     output.append('=== Go standard library ===\n' + (goroot / 'LICENSE').read_text())

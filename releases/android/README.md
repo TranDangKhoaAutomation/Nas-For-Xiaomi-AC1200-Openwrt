@@ -1,14 +1,16 @@
-# Khoa NAS 2.4.6 — Android
+# My Nas 2.4.18 — Android
 
-Menu cài đặt nổi cạnh nút bánh răng trên video; không trượt từ dưới lên. Bỏ Chất lượng, thêm Thông tin tệp. NAS hoạt động độc lập, không dùng Windows để chuyển mã. Giữ Tailscale tích hợp, xem/tải tệp, video theo Range, phát nền, tài liệu và sao lưu một chiều điện thoại → NAS.
+© Trần Đăng Khoa.
 
-Android tối thiểu 8.0/API 26. Samsung dùng **arm64-v8a**; LDPlayer x86_64 dùng **x86_64**. APK cùng chứng thư debug cục bộ với bản cũ để cài đè và giữ dữ liệu. Không chứa mật khẩu/khóa hoặc tài khoản Tailscale đã đăng nhập. Sao lưu tự động mặc định tắt.
+Giao diện Material 3: đường dẫn thư mục bấm được, nút Quay lại, một nút đổi lưới/danh sách, menu tệp gọn và danh sách phân vùng. Giữ Tailscale tích hợp, xem trực tiếp, trình phát video và sao lưu liên tục.
 
-[Tải APK Samsung mới nhất](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/KhoaNAS-Android.apk) · [Hướng dẫn](../../software/android/README.md) · [Thử nghiệm router và giao diện](../../reports/2026-12-02-hls-transcoding/README.md).
+[Tải APK Samsung mới nhất](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/KhoaNAS-Android.apk) · [Hướng dẫn](../../software/android/README.md) · [Ảnh và kiểm thử](../../reports/2026-12-03-app-interface/README.md).
+
+Android tối thiểu 8.0/API 26. Samsung dùng **arm64-v8a**; LDPlayer x86_64 dùng **x86_64**. Cài đè cùng chữ ký cũ giữ dữ liệu; không gỡ app. APK không chứa mật khẩu/khóa hoặc phiên Tailscale của người dùng. Sao lưu mặc định tắt khi cài mới.
 
 | APK | Bytes | SHA-256 |
 |---|---:|---|
-| [KhoaNAS-v2.4.6-arm64-v8a.apk](KhoaNAS-v2.4.6-arm64-v8a.apk) | 43687790 | `f7ff8082d54660e85811db44a3819f8dfcf254e69ca6c09fbc491573ed8a311f` |
-| [KhoaNAS-v2.4.6-x86_64.apk](KhoaNAS-v2.4.6-x86_64.apk) | 46881186 | `304b039a839e5fee21d05cbbdcfc3090ce8a655b3d25a497c6296bc20d99f2da` |
+| [KhoaNAS-v2.4.18-arm64-v8a.apk](KhoaNAS-v2.4.18-arm64-v8a.apk) | 44111341 | `6c2db33f694cef979db2d2352b891910689a8028d3cdef6e9bcfa0b10d55f774` |
+| [KhoaNAS-v2.4.18-x86_64.apk](KhoaNAS-v2.4.18-x86_64.apk) | 47239937 | `b9ee69e338448fb6f1aab300031544f256ee114857c34f30a237463109e28474` |
 
-Các APK số phiên bản cũ trong repo là hiện vật của báo cáo lịch sử. Dùng liên kết latest ở trên để lấy bản hiện tại.
+Các APK cũ là hiện vật báo cáo lịch sử; dùng liên kết latest để tải bản hiện tại.

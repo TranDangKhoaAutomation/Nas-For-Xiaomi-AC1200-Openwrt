@@ -115,7 +115,7 @@ class BackupContinuousService : Service() {
         val stop = PendingIntent.getService(this, 4203, Intent(this, BackupContinuousService::class.java)
             .setAction("stop"), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         return Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_upload)
-            .setContentTitle("Khoa NAS • Sao lưu liên tục").setContentText(message)
+            .setContentTitle("My Nas • Sao lưu liên tục").setContentText(message)
             .setContentIntent(open).setOnlyAlertOnce(true).setOngoing(true)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .addAction(Notification.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel, "Dừng sao lưu", stop).build()).build()

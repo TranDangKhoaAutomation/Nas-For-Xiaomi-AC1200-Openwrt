@@ -1,18 +1,23 @@
-KHOA NAS - BỘ CÀI SẴN
+MY NAS - BỘ CÀI SẴN
 
 1. Giải nén toàn bộ ZIP ra một thư mục trên Windows.
 2. Router: chạy Cai-NAS.cmd, nhập IP router, xác nhận SSH đúng thiết bị
    và nhập mật khẩu quản trị khi được hỏi. Không cần sửa mã/cấu hình mẫu.
-3. Android: chép KhoaNAS-Android.apk vào điện thoại và mở để cài/cập nhật.
+3. Android My Nas (© Trần Đăng Khoa): chép KhoaNAS-Android.apk vào điện thoại và mở để cài/cập nhật.
    Đăng nhập Tailscale trong app, chọn router từ danh sách rồi nhập tài khoản SMB.
    Nút Kết nối NAS đổi thành Ngắt kết nối sau khi kết nối thành công.
    Tab Sao lưu: chọn Toàn bộ ảnh và video, cấp quyền Android và đặt nơi lưu.
    Chọn Liên tục hoặc Theo lịch; mặc định tắt. Cấu hình đã lưu dùng một công tắc bật/tắt.
    Bật Tự động sao lưu rồi Lưu để chạy nền; mất mạng tự nối lại, có thông báo trạng thái.
    Android có thể tạm dừng dịch vụ; lịch dự phòng và tệp gửi dở vẫn được giữ.
+   Bản sao mới nằm thẳng trong thư mục đích, không tạo năm/tháng. Đã sao lưu có lịch sử và ngày ảnh/video.
+   Chỉ mục được giữ qua cài đè; bản hoàn tất được bỏ qua, bản gửi dở được tiếp tục.
+   Tệp: bấm đường dẫn để về thư mục cha/gốc; nút Quay lại lùi một cấp.
+   Nút Lưới/Danh sách đổi cách xem; menu ba chấm có Tạo thư mục và Tải lên.
+   Ổ đĩa: bấm phân vùng để xem thông tin; mở menu ba chấm để gắn/mở khóa/tháo gắn.
    Trong Tệp: video có ảnh nhỏ/thời lượng trong lưới và danh sách; chạm là mở và phát ngay.
    Văn bản/PDF và âm thanh mở trong app. Ảnh nhỏ mới được đọc theo phần có giới hạn và cache.
-   2.4.16 giữ khối SMB thích ứng và chờ HTTP Range Media3 tối đa 60 giây khi NAS phản hồi chậm; nút điều khiển tự ẩn sau 3 giây kể cả khi tạm dừng hoặc đã hết video.
+   2.4.18 giữ khối SMB thích ứng và chờ HTTP Range Media3 tối đa 60 giây khi NAS phản hồi chậm; nút điều khiển tự ẩn sau 3 giây kể cả khi tạm dừng hoặc đã hết video.
    Đệm thích ứng theo mạng; video đọc theo phần, không xuất ra Downloads.
    Menu ⚙ có Phát nền. DOCX/XLSX/PPTX/ODT/ODS/ODP xem nội dung trong app.
    Video: mở menu ⚙ để chỉnh tốc độ, phụ đề và xem Thông tin tệp.

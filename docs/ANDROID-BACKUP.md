@@ -1,4 +1,4 @@
-# Ảnh, video và sao lưu trong Khoa NAS 2.4.16
+# Ảnh, video và sao lưu trong My Nas 2.4.18
 
 ## Xem ảnh và video
 
@@ -31,15 +31,17 @@ Nút **Sao lưu ngay** vẫn tuân theo điều kiện mạng/sạc/pin. Khi v�
 ## Cách lưu dữ liệu
 
 - Một chiều từ thư mục được chọn trên điện thoại lên NAS; không xóa ảnh điện thoại và không đồng bộ thao tác xóa từ NAS về điện thoại.
-- Đích: `<thu-muc-dich>/<ma-thu-muc-nguon>/<nam>/<thang>/<ten>_<ma-phien-ban>.<duoi>`. Ngày lấy từ thời điểm sửa tệp do Android cung cấp, chưa phải EXIF/ngày chụp. Không có ngày thì dùng `Khong-ro-ngay`.
+- Bản sao mới lưu thẳng tại `<thu-muc-dich>/<ten>_<ma-phien-ban>.<duoi>`, không tạo thư mục thiết bị/năm/tháng. Mã phiên bản tránh trùng tên giữa tệp hoặc thiết bị.
 - Phiên bản được nhận bằng URI, kích thước và thời điểm sửa; provider thiếu thời điểm sửa dùng hash nội dung. Chỉnh sửa ảnh tại nguồn được sao lưu thành phiên bản mới khi metadata phản ánh thay đổi. Provider báo sai metadata có thể cần chọn nguồn từ bộ nhớ máy để hoạt động chính xác.
-- Tệp hoàn tất được ghi vào chỉ mục riêng của app để không tải lại ở mỗi lượt. Nếu bạn xóa bản sao trên NAS, chỉ mục không tự phát hiện việc xóa để tải lại. Đổi thư mục đích sẽ tạo tập sao lưu mới.
+- Chỉ ghi hoàn tất sau khi đã gửi đủ, lưu thời gian sửa và đổi tên tệp tạm thành công. Lượt sau bỏ qua các phiên bản đã có trong chỉ mục, tiếp tục tệp chưa hoàn tất; cài đè giữ chỉ mục cũ. Nếu bạn xóa bản sao trên NAS, chỉ mục không tự phát hiện việc xóa để tải lại. Đổi thư mục đích sẽ tạo tập sao lưu mới.
+- **Đã sao lưu** hiển thị số phiên bản đã ghi nhận tại nơi lưu hiện tại và 50 mục hoàn tất gần nhất. Bấm một mục để xem tên, đường dẫn, dung lượng và ngày. Ngày chụp/quay lấy từ MediaStore nếu có; nếu thiếu thì ghi rõ **Sửa**, không coi ngày gửi lên là ngày chụp. Bản sao mới giữ thời gian sửa nguồn trên hệ thống tệp NAS; metadata nằm trong ảnh/video được truyền theo dữ liệu nguồn mà Android cho phép đọc.
+- Cấu trúc năm/tháng cũ được giữ nguyên. Khi quét lại, app bổ sung thông tin lịch sử cho chỉ mục cũ; không gửi lại chỉ vì đổi bố cục. Nếu còn bản cũ/gửi dở đúng phiên bản trên NAS, app nhận lại đường dẫn đó để hoàn tất. Không tự di chuyển hoặc xóa dữ liệu cũ.
 - Tệp gửi dở nằm ở tên ẩn `.khoanas-*.part` rồi đổi tên khi hoàn tất. Sau mất mạng, lượt sau có thể gửi tiếp. Nếu đổi nguồn/đích, tệp tạm cũ có thể còn lại; chỉ xóa khi chắc không có lượt sao lưu đang dùng.
 - Không nén lại hoặc giảm độ phân giải ảnh/video trong sao lưu. Android có thể ẩn metadata vị trí ảnh khi app chưa được cấp quyền đọc metadata đó; bản hiện tại không xin quyền vị trí ảnh. Kiểm thử hash trong báo cáo áp dụng cho các tệp mẫu đã nêu, không khẳng định mọi ảnh cá nhân giữ nguyên EXIF. [Cách Android xử lý metadata ảnh](https://developer.android.com/training/data-storage/shared/media#location-info-photos). Bản sửa từ trình cắt ảnh là JPEG riêng. NAS BitLocker vẫn được mã hóa ở lớp ổ đĩa.
 
 ## Sao lưu liên tục
 
-Khi chọn **Liên tục**, app dùng dịch vụ nền có thông báo **Khoa NAS • Sao lưu liên tục** và một phiên SMB riêng. Đưa app xuống nền hoặc bấm **Ngắt kết nối NAS** ở trang Kết nối không tắt phiên sao lưu. Không cần giữ màn hình mở hoặc cài Tailscale riêng; từ xa vẫn cần đăng nhập Tailscale trong Khoa NAS.
+Khi chọn **Liên tục**, app dùng dịch vụ nền có thông báo **My Nas • Sao lưu liên tục** và một phiên SMB riêng. Đưa app xuống nền hoặc bấm **Ngắt kết nối NAS** ở trang Kết nối không tắt phiên sao lưu. Không cần giữ màn hình mở hoặc cài Tailscale riêng; từ xa vẫn cần đăng nhập Tailscale trong My Nas.
 
 - Có thông báo thay đổi từ Android thì đợi khoảng 2 giây để gom thay đổi rồi kiểm tra thư mục được chọn. Không phải mọi nhà cung cấp thư mục đều gửi sự kiện; app kiểm tra bù khoảng mỗi phút khi dịch vụ đang chạy. Thời gian thực tế còn phụ thuộc Android và thời gian hoàn tất ghi ảnh/video.
 - Kiểm tra phiên SMB khoảng 30 giây khi thiết bị cho phép chạy. Mất mạng hoặc phiên lỗi thì tự thử lại sau 5, 10, 20, 40 rồi tối đa 60 giây; không yêu cầu bấm Kết nối lại. Đổi mạng đánh thức bộ kiểm tra.
@@ -54,7 +56,7 @@ Khi chọn **Liên tục**, app dùng dịch vụ nền có thông báo **Khoa N
 
 Lịch dự phòng và chế độ Theo lịch dùng [Android WorkManager](https://developer.android.com/develop/background-work/background-tasks/persistent/getting-started/define-work), vì vậy Android có thể hoãn theo pin/mạng/Doze. Khởi động lại điện thoại khôi phục tác vụ đã lên lịch; mở app để bật lại phiên liên tục. Buộc dừng app sẽ ngừng cả dịch vụ và lịch cho đến khi mở lại. Gỡ app/xóa dữ liệu làm mất thiết lập và chỉ mục, nhưng không xóa dữ liệu đã lưu trên NAS.
 
-Nếu Samsung hạn chế chạy nền, kiểm tra **Cài đặt → Ứng dụng → Khoa NAS → Pin**, quyền thông báo và danh sách ứng dụng ngủ. Tên mục phụ thuộc One UI. Chỉ bật điều kiện chạy nền phù hợp nhu cầu và dung lượng pin; việc này không bỏ giới hạn `dataSync` của Android.
+Nếu Samsung hạn chế chạy nền, kiểm tra **Cài đặt → Ứng dụng → My Nas → Pin**, quyền thông báo và danh sách ứng dụng ngủ. Tên mục phụ thuộc One UI. Chỉ bật điều kiện chạy nền phù hợp nhu cầu và dung lượng pin; việc này không bỏ giới hạn `dataSync` của Android.
 
 Thiết lập/mật khẩu sao lưu mã hóa bằng khóa Android Keystore và chỉ dùng trong app. Không hiện mật khẩu đã lưu, không đưa vào URL/log/Git. Chọn lại thư mục nếu quyền đọc bị thu hồi. Sau khi đổi mật khẩu SMB, cập nhật mật khẩu trong thiết lập sao lưu.
 

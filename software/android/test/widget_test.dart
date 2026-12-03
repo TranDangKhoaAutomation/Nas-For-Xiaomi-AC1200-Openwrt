@@ -70,7 +70,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(GridView), findsOneWidget);
     expect(find.text('2:00'), findsOneWidget);
-    await tester.tap(find.text('Danh sách'));
+    await tester.tap(find.byTooltip('Danh sách'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 200));
     await tester.pumpAndSettle();

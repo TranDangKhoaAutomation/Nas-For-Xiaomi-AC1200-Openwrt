@@ -113,7 +113,7 @@ class NetworkStartupView extends StatelessWidget {
                 Image.asset('assets/github-avatar.png', width: 80, height: 80),
                 const SizedBox(height: 20),
                 Text(
-                  'Khoa NAS',
+                  'My Nas',
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 24),

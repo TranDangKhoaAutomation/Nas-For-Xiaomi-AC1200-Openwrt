@@ -1,9 +1,6 @@
 package com.trandangkhoa.nas_client
 
 import android.content.Context
-import android.content.ContentValues
-import android.database.sqlite.SQLiteOpenHelper
-import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
@@ -66,8 +63,11 @@ object BackupStore {
         if (BackupWorker.sessionID.isNotEmpty()) {
             status.put("transfer", JSONObject(Nasnet.backupProgress(BackupWorker.sessionID)))
         }
-        return JSONObject().put("profile", profile).put("status", status).toString()
+        val completed = if (profile.optString("id").isEmpty()) JSONObject().put("count", 0).put("items", JSONArray())
+            else BackupIndex(c).use { it.summary(destination(profile)) }
+        return JSONObject().put("profile", profile).put("status", status).put("completed", completed).toString()
     }
+    fun destination(p: JSONObject) = hash("${p.getString("host")}\n${p.getString("share")}\n${p.getString("path")}")
     fun save(c: Context, value: String) {
         require(!BackupWorker.busy.get()) { "Dừng sao lưu trước khi sửa thiết lập" }
         val p = JSONObject(value)
@@ -148,10 +148,17 @@ object BackupStore {
             BackupContinuousService.requestScan()
             return
         }
+        val manager = WorkManager.getInstance(c)
+        // A manual retry should not inherit hours of backoff from a failed run.
+        // Keep an active transfer; only replace a pending retry on explicit tap.
+        if (BackupWorker.busy.get()) return
+        val active = userInitiated && manager.getWorkInfosForUniqueWork("$TAG-now").get()
+            .any { it.state == WorkInfo.State.RUNNING }
+        if (active) return
         val request = OneTimeWorkRequest.Builder(BackupWorker::class.java).setConstraints(constraints(p))
             .setInputData(workDataOf("profile" to p.getString("id"))).addTag(TAG)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS).build()
-        WorkManager.getInstance(c).enqueueUniqueWork("$TAG-now", ExistingWorkPolicy.KEEP, request)
+        manager.enqueueUniqueWork("$TAG-now", if (userInitiated) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP, request)
         status(c, "Đang chờ mạng, pin và lịch Android", "", 0)
     }
     fun stop(c: Context) {
@@ -176,13 +183,6 @@ object BackupStore {
         }
         return result.toString()
     }
-}
-
-private class BackupIndex(c: Context) : SQLiteOpenHelper(c,"backup-index.db",null,1) {
-    override fun onCreate(db: SQLiteDatabase) { db.execSQL("CREATE TABLE completed (version TEXT PRIMARY KEY, finished INTEGER NOT NULL)") }
-    override fun onUpgrade(db: SQLiteDatabase, old: Int, new: Int) {}
-    fun contains(key: String) = readableDatabase.rawQuery("SELECT 1 FROM completed WHERE version=?",arrayOf(key)).use { it.moveToFirst() }
-    fun add(key: String) { writableDatabase.insertWithOnConflict("completed",null,ContentValues().apply {put("version",key);put("finished",System.currentTimeMillis())},SQLiteDatabase.CONFLICT_REPLACE) }
 }
 
 class BackupWorker(c: Context, p: WorkerParameters) : Worker(c,p) {
@@ -225,7 +225,7 @@ class BackupWorker(c: Context, p: WorkerParameters) : Worker(c,p) {
 }
 
 object BackupSweep {
-    private fun copy(c: Context, p: JSONObject, source: String, id: String, uri: Uri, name: String, size: Long, modified: Long, index: BackupIndex, session: () -> String, check: () -> Unit, count: Int): Boolean {
+    private fun copy(c: Context, p: JSONObject, source: String, id: String, uri: Uri, name: String, size: Long, modified: Long, index: BackupIndex, session: () -> String, check: () -> Unit, count: Int, taken: Long = 0): Boolean {
         val revision = if (modified>0) "$modified" else c.contentResolver.openInputStream(uri)!!.use { stream ->
             val digest=MessageDigest.getInstance("SHA-256");val buffer=ByteArray(1024*1024)
             while (true) { check();val n=stream.read(buffer);if(n<0)break;digest.update(buffer,0,n) }
@@ -233,22 +233,29 @@ object BackupSweep {
         }
         val version = BackupStore.hash("${source}\n$id\n$size\n$revision")
         val scope = BackupStore.hash("${p.getString("host")}\n${p.getString("share")}\n${p.getString("path")}\n$version")
-        if (index.contains(scope)) return false
-        val ownSession = session()
-        check()
         val safeName = name.replace(Regex("[<>:\"/\\\\|?*\u0000-\u001f]"),"_").trim('.',' ').take(100).ifEmpty { "media" }
         val dot = safeName.lastIndexOf('.')
         val stem=if(dot>0)safeName.substring(0,dot) else safeName
         val suffix=if(dot>0)safeName.substring(dot) else ""
         val month=if(modified>0)SimpleDateFormat("yyyy/MM",Locale.ROOT).format(Date(modified)) else "Khong-ro-ngay"
         val sourceName=BackupStore.hash(source).take(8)
-        val target="${p.getString("path")}/$sourceName/$month/${stem}_${version.take(24)}$suffix"
-        BackupStore.status(c,"Đang sao lưu",name,count)
-        c.contentResolver.openFileDescriptor(uri,"r")!!.use { descriptor ->
-            val fd = ParcelFileDescriptor.dup(descriptor.fileDescriptor).detachFd()
-            Nasnet.backupUploadFD(ownSession,fd.toLong(),target,size)
+        val filename = "${stem}_${version.take(24)}$suffix"
+        val legacy = "${p.getString("path")}/$sourceName/$month/$filename"
+        val target = "${p.getString("path")}/$filename"
+        val destination = BackupStore.destination(p)
+        val completedTarget = index.target(scope)
+        if (completedTarget != null) {
+            if (completedTarget.isEmpty()) index.record(scope, destination, name, legacy, size, modified, taken, enrichOnly = true)
+            return false
         }
-        index.add(scope)
+        val ownSession = session()
+        check()
+        BackupStore.status(c,"Đang sao lưu",name,count)
+        val result = c.contentResolver.openFileDescriptor(uri,"r")!!.use { descriptor ->
+            val fd = ParcelFileDescriptor.dup(descriptor.fileDescriptor).detachFd()
+            JSONObject(Nasnet.backupUploadMediaFD(ownSession,fd.toLong(),target,legacy,size,modified))
+        }
+        index.record(scope, destination, name, result.getString("path"), size, modified, taken)
         return true
     }
     fun run(c: Context, p: JSONObject, session: () -> String, deadline: Long, restart: () -> Boolean = { false }, stopped: () -> Boolean): Int {
@@ -265,7 +272,7 @@ object BackupSweep {
                 if (p.optString("sourceMode", "folders") == "library") {
                     val source = BackupMediaLibrary.source(c)
                     BackupMediaLibrary.scan(c, p, ::checkBudget) { item ->
-                        if (copy(c, p, source, item.uri.toString(), item.uri, item.name, item.size, item.modified, index, session, ::checkBudget, count)) count++
+                        if (copy(c, p, source, item.uri.toString(), item.uri, item.name, item.size, item.modified, index, session, ::checkBudget, count, item.taken)) count++
                     }
                     return@use
                 }

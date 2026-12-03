@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/foundation.dart'
     show LicenseRegistry, LicenseEntryWithLineBreaks;
 import 'package:flutter/services.dart';
@@ -17,6 +18,7 @@ import 'document_view.dart';
 import 'playback_options.dart';
 import 'network_startup.dart';
 import 'backup_page.dart';
+import 'disk_view.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,6 +31,10 @@ void main() {
 }
 
 const brand = Color(0xff1a73e8);
+const appVersion = String.fromEnvironment(
+  'FLUTTER_BUILD_NAME',
+  defaultValue: '2.4.18',
+);
 
 ThemeData appTheme(Brightness brightness) => ThemeData(
   useMaterial3: true,
@@ -43,7 +49,10 @@ class NasApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
-    title: 'Khoa NAS',
+    title: 'My Nas',
+    locale: const Locale('vi'),
+    supportedLocales: const [Locale('vi')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
     theme: appTheme(Brightness.light),
     darkTheme: appTheme(Brightness.dark),
     home: const NasHome(),
@@ -536,21 +545,18 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
   }
 
   String child(String name) => path.isEmpty ? name : '$path/$name';
-  Future<void> openFolder(NasEntry entry) => task(() async {
-    final next = child(entry.name);
+  Future<void> openFolder(NasEntry entry) => navigateFolder(child(entry.name));
+  Future<void> navigateFolder(String next) => task(() async {
     final result = await service.list(next);
     path = next;
     files = result;
     if (mounted) setState(parseFiles);
   });
-  Future<void> goUp() => task(() async {
+  Future<void> goUp() async {
+    if (path.isEmpty || busy) return;
     final p = path.split('/')..removeLast();
-    final next = p.join('/');
-    final result = await service.list(next);
-    path = next;
-    files = result;
-    if (mounted) setState(parseFiles);
-  });
+    await navigateFolder(p.join('/'));
+  }
 
   Future<String?> askName(String title, {String initial = ''}) =>
       showDialog<String>(
@@ -871,44 +877,23 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     padding: const EdgeInsets.all(16),
     children: [
       panel(
-        Row(
-          children: [
-            const Icon(Icons.shield_outlined, color: brand),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Tailscale',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  Text(
-                    switch (network) {
-                      'Running' => 'Đã kết nối',
-                      'Starting' || 'NoState' => 'Đang kết nối lại…',
-                      'NeedsLogin' => 'Cần đăng nhập',
-                      'NeedsMachineAuth' => 'Thiết bị đang chờ duyệt',
-                      _ => 'Chưa kết nối',
-                    },
-                    style: TextStyle(
-                      color: network == 'Running' ? brand : Colors.blueGrey,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (network != 'Running')
-              TextButton.icon(
-                onPressed: busy ? null : loginNetwork,
-                icon: const Icon(Icons.login),
-                label: const Text('Đăng nhập'),
-              ),
-            if (network == 'Running')
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.shield_outlined),
+          title: const Text('Tailscale'),
+          subtitle: Text(switch (network) {
+            'Running' => 'Đã kết nối',
+            'Starting' || 'NoState' => 'Đang kết nối lại…',
+            'NeedsLogin' => 'Cần đăng nhập',
+            'NeedsMachineAuth' => 'Thiết bị đang chờ duyệt',
+            _ => 'Chưa kết nối',
+          }),
+          trailing: network != 'Running'
+              ? TextButton(
+                  onPressed: busy ? null : loginNetwork,
+                  child: const Text('Đăng nhập'),
+                )
+              : TextButton(
                   onPressed: busy
                       ? null
                       : () => task(() async {
@@ -922,8 +907,6 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
                         }),
                   child: const Text('Đăng xuất'),
                 ),
-              ),
-          ],
         ),
       ),
       gap(),
@@ -955,22 +938,25 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
             ),
             gap(20),
             if (remote) ...[
-              OutlinedButton.icon(
-                onPressed: busy || discovering || network != 'Running'
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                enabled: !busy && !discovering && network == 'Running',
+                onTap: busy || discovering || network != 'Running'
                     ? null
                     : findTailnetDevices,
-                icon: discovering
+                leading: discovering
                     ? const SizedBox(
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.manage_search),
-                label: Text(
+                title: Text(
                   discovering
                       ? 'Đang tìm thiết bị…'
                       : 'Chọn NAS trong Tailscale',
                 ),
+                trailing: const Icon(Icons.chevron_right),
               ),
               gap(12),
             ],
@@ -1007,6 +993,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
                 labelText: 'Mật khẩu SMB',
                 prefixIcon: const Icon(Icons.lock_outline),
                 suffixIcon: IconButton(
+                  tooltip: hidden ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
                   onPressed: () => setState(() => hidden = !hidden),
                   icon: Icon(
                     hidden
@@ -1044,7 +1031,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
       ),
       gap(),
       const Text(
-        'Tailscale chỉ hoạt động trong Khoa NAS.',
+        'Tailscale chỉ hoạt động trong My Nas.',
         textAlign: TextAlign.center,
         style: TextStyle(color: Colors.blueGrey, fontSize: 12),
       ),
@@ -1084,6 +1071,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
         onRename: rename,
         onRemove: remove,
         onUp: goUp,
+        onNavigate: navigateFolder,
         onNewFolder: newFolder,
         onUpload: upload,
         onRefresh: () => task(reloadFiles),
@@ -1110,6 +1098,11 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
                 const Text(
                   'Quản trị router',
                   style: TextStyle(fontWeight: FontWeight.w600, fontSize: 18),
+                ),
+                gap(4),
+                Text(
+                  host.text.trim(),
+                  style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 gap(),
                 TextField(
@@ -1139,130 +1132,15 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
         ],
       );
     }
-    final all = (disks?['disks'] as List?) ?? [];
-    return RefreshIndicator(
+    return NasDiskList(
+      disks: (disks?['disks'] as List?) ?? [],
+      busy: busy,
       onRefresh: loadDisks,
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Ổ đĩa trên router',
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 18),
-                ),
-              ),
-              IconButton(
-                onPressed: busy ? null : loadDisks,
-                icon: const Icon(Icons.refresh),
-              ),
-              IconButton(
-                tooltip: 'Đăng xuất quản trị',
-                onPressed: busy
-                    ? null
-                    : () => setState(() {
-                        rootSession = '';
-                        disks = null;
-                      }),
-                icon: const Icon(Icons.logout),
-              ),
-            ],
-          ),
-          if (all.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(32),
-              child: Text('Chưa tìm thấy ổ dữ liệu.'),
-            ),
-          for (final disk in all) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Text(
-                '${disk['model']} · ${formatBytes(disk['size'] as num?)}',
-              ),
-            ),
-            if (disk['io_warning'] == true)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 10),
-                child: Text(
-                  'Đã có lỗi I/O trong phiên khởi động. Kiểm tra cáp và nguồn ổ.',
-                  style: TextStyle(color: Color(0xff9b6500)),
-                ),
-              ),
-            for (final raw in (disk['partitions'] as List))
-              Builder(
-                builder: (context) {
-                  final p = Map<String, dynamic>.from(raw as Map);
-                  final settings = p['settings'] as Map;
-                  final mount = p['mount'] as Map?;
-                  if (p['uuid'] == '') {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Card(
-                        child: ListTile(
-                          dense: true,
-                          title: Text('${settings['name']}'),
-                          trailing: Text(formatBytes(p['size'] as num?)),
-                          subtitle: const Text('Chưa xác định hệ thống tệp'),
-                        ),
-                      ),
-                    );
-                  }
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: panel(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${settings['name']}',
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          gap(6),
-                          Text(
-                            '${formatBytes(p['size'] as num?)} · ${p['fstype']}',
-                          ),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  mount == null
-                                      ? (p['fstype'] == 'BitLocker'
-                                            ? 'Đang khóa'
-                                            : 'Chưa gắn')
-                                      : (mount['mode'] == 'rw'
-                                            ? 'Đọc / ghi'
-                                            : 'Chỉ đọc'),
-                                  style: const TextStyle(color: brand),
-                                ),
-                              ),
-                              if (p['uuid'] != '')
-                                TextButton(
-                                  onPressed: busy
-                                      ? null
-                                      : () => diskAction(
-                                          p,
-                                          mount == null ? 'mount' : 'unmount',
-                                        ),
-                                  child: Text(
-                                    mount == null
-                                        ? (p['fstype'] == 'BitLocker'
-                                              ? 'Mở khóa'
-                                              : 'Gắn')
-                                        : 'Tháo gắn',
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-          ],
-        ],
-      ),
+      onLogout: () => setState(() {
+        rootSession = '';
+        disks = null;
+      }),
+      onAction: diskAction,
     );
   }
 
@@ -1277,38 +1155,54 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
         )
       : Scaffold(
           appBar: AppBar(
-            title: Row(
-              children: [
-                Image.asset('assets/github-avatar.png', width: 34, height: 34),
-                const SizedBox(width: 10),
-                const Text('Khoa NAS'),
-              ],
-            ),
-            actions: [
-              IconButton(
-                tooltip: 'Trợ giúp',
-                onPressed: () => showDialog<void>(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title: const Text('Khoa NAS'),
-                    content: const Text(
-                      'Dùng tài khoản SMB để mở tệp. Tài khoản router chỉ dùng trong mục Ổ đĩa.\n\nKết nối từ xa qua Tailscale tích hợp, không cần app VPN riêng.',
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => showLicensePage(
-                          context: context,
-                          applicationName: 'Khoa NAS',
-                          applicationVersion: '2.4.16',
-                        ),
-                        child: const Text('Giấy phép'),
+            leading: tab == 0 && service.isConnected && path.isNotEmpty
+                ? IconButton(
+                    tooltip: 'Quay lại thư mục cha',
+                    onPressed: busy ? null : goUp,
+                    icon: const Icon(Icons.arrow_back),
+                  )
+                : null,
+            title: tab == 0 && service.isConnected && path.isNotEmpty
+                ? Text(
+                    path.split('/').last,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  )
+                : Row(
+                    children: [
+                      Image.asset(
+                        'assets/github-avatar.png',
+                        width: 28,
+                        height: 28,
                       ),
-                      TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: const Text('Đóng'),
+                      const SizedBox(width: 10),
+                      const Flexible(
+                        child: Text(
+                          'My Nas',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                   ),
+            actions: [
+              IconButton(
+                tooltip: 'Trợ giúp',
+                onPressed: () => showAboutDialog(
+                  context: context,
+                  applicationName: 'My Nas',
+                  applicationLegalese: '© Trần Đăng Khoa',
+                  applicationVersion: appVersion,
+                  applicationIcon: Image.asset(
+                    'assets/github-avatar.png',
+                    width: 48,
+                    height: 48,
+                  ),
+                  children: const [
+                    Text(
+                      'Dùng SMB để mở tệp; tài khoản router dành cho mục Ổ đĩa. Tailscale hoạt động ngay trong app.\n\nTrong thư mục con, Quay lại lùi một cấp. Sao lưu tự quét ảnh/video được cấp quyền và có thể tiếp tục khi app ở nền.',
+                    ),
+                  ],
                 ),
                 icon: const Icon(Icons.help_outline),
               ),

@@ -1,0 +1,71 @@
+{
+  "appName": "My Nas",
+  "copyright": "© Trần Đăng Khoa",
+  "androidVersion": "2.4.18",
+  "androidArm64VersionCode": 2027,
+  "releaseVersion": "2026.12.03.2",
+  "flutterTestsPassed": 60,
+  "sqliteMigrationTestsPassed": 2,
+  "nativeGoTests": "passed, including flat paths, interrupted legacy resume, duplicate avoidance and timestamp commit failure",
+  "androidJvmTests": 16,
+  "flutterAnalyzeScope": "lib test",
+  "flutterAnalyze": "no issues",
+  "physicalBackupVerification": {
+    "installed": true,
+    "version": "2.4.18",
+    "versionCode": 2027,
+    "model": "Samsung A15 SM-A155F",
+    "sha256": "6c2db33f694cef979db2d2352b891910689a8028d3cdef6e9bcfa0b10d55f774",
+    "passed": false,
+    "reason": "UI/history verified on Samsung; controlled media backup tested earlier on LDPlayer, not repeated with personal media on Samsung",
+    "screenTimeoutMs": 30000,
+    "aboutVerified": true,
+    "backupPageVerified": true,
+    "completedCountOnPhone": 619,
+    "mediaAccessFull": true,
+    "historyOpened": true,
+    "fourTabsOpened": true,
+    "uiVerified": true
+  },
+  "emulatorBackupVerification": {
+    "passed": true,
+    "device": "LDPlayer 9 Android 9 / API 28 x86_64",
+    "app": "My Nas 2.4.18 release",
+    "initialMediaCompleted": true,
+    "sourceBytesUnchanged": true,
+    "sourceModificationTimePreserved": true,
+    "capturedDateDisplayed": 2021,
+    "secondScanSkippedCompleted": true,
+    "manualRetryReplacedPendingBackoff": true,
+    "backgroundNewMediaUploaded": true,
+    "appInBackgroundAtVerification": true,
+    "mediaCreation": "Test JPEG registered through MediaStore, like a camera-created image; emulator scan broadcast alone did not index the new file",
+    "flatDirectory": true,
+    "completedCount": 2,
+    "images": [
+      "emu-2418-history-verified.png",
+      "emu-2418-background-verified.png"
+    ]
+  },
+  "earlierSamsungUiVersion": "2.4.17",
+  "earlierSamsungUiVerified": [
+    "branding/copyright",
+    "Tailscale SMB connection",
+    "grid/list",
+    "file overflow",
+    "breadcrumb ancestor",
+    "appbar parent"
+  ],
+  "diskAdministrationTestedOnRouter": false,
+  "fullVideoPlaybackRetestedOnPhone": false,
+  "sha256": {
+    "android_arm64": "6c2db33f694cef979db2d2352b891910689a8028d3cdef6e9bcfa0b10d55f774",
+    "android_x86_64": "b9ee69e338448fb6f1aab300031544f256ee114857c34f30a237463109e28474",
+    "windows": "acc840a7818f068ab38c65129d8b5a649656a1945ce6f5b539475c65be20a933"
+  },
+  "cleanup": {
+    "nasFixtureRemoved": true,
+    "screenTimeoutOriginalMs": 30000,
+    "screenTimeoutRestoredMs": 30000
+  }
+}

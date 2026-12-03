@@ -77,7 +77,7 @@ class MainActivity : FlutterActivity() {
             try {
                 when (call.method) {
                     "enable" -> startForegroundService(Intent(this, PlaybackService::class.java)
-                        .putExtra("name", args["name"] as? String ?: "Khoa NAS")
+                        .putExtra("name", args["name"] as? String ?: "My Nas")
                         .putExtra("playing", args["playing"] as? Boolean ?: false)
                         .putExtra("buffering", args["buffering"] as? Boolean ?: false)
                         .putExtra("position", (args["position"] as? Number)?.toLong() ?: 0)

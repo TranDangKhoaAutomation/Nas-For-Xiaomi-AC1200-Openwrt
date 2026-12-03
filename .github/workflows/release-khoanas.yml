@@ -28,6 +28,7 @@ jobs:
           expected="khoanas-$(python -c "import json; print(json.load(open('distribution/release.json'))['version'])")"
           test "$RELEASE_TAG" = "$expected"
           python -m unittest discover -s distribution -p 'test_*.py'
+          python -m unittest discover -s software/android -p 'test_backup_index_migration.py'
           python distribution/build.py --use-tracked-router --output "$RUNNER_TEMP/khoanas-release"
           cd "$RUNNER_TEMP/khoanas-release"
           sha256sum --check SHA256SUMS.txt
@@ -41,5 +42,5 @@ jobs:
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/khoanas-release/"* --clobber
           else
-            gh release create "$RELEASE_TAG" "$RUNNER_TEMP/khoanas-release/"* --verify-tag --latest --title "Khoa NAS ${RELEASE_TAG#khoanas-}" --notes-file distribution/RELEASE-NOTES.md
+            gh release create "$RELEASE_TAG" "$RUNNER_TEMP/khoanas-release/"* --verify-tag --latest --title "My Nas ${RELEASE_TAG#khoanas-}" --notes-file distribution/RELEASE-NOTES.md
           fi

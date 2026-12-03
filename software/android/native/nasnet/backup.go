@@ -116,6 +116,16 @@ func BackupPing(id string) error {
 // BackupUploadFD consumes ownership of a duplicated Android read-only FD.
 // Hidden partial files survive interruption; a completed file is never replaced.
 func BackupUploadFD(id string, fd int64, target string, size int64) (string, error) {
+	return backupUploadFD(id, fd, target, "", size, 0)
+}
+
+// BackupUploadMediaFD writes new backups without date folders. Existing completed
+// or partial backups at the legacy path are reused, including after an upgrade.
+func BackupUploadMediaFD(id string, fd int64, target, legacy string, size, modifiedMillis int64) (string, error) {
+	return backupUploadFD(id, fd, target, legacy, size, modifiedMillis)
+}
+
+func backupUploadFD(id string, fd int64, target, legacy string, size, modifiedMillis int64) (string, error) {
 	source := os.NewFile(uintptr(fd), "backup-source")
 	if source == nil {
 		return "", errors.New("Không mở được ảnh/video nguồn")
@@ -127,13 +137,42 @@ func BackupUploadFD(id string, fd int64, target string, size int64) (string, err
 	if b == nil {
 		return "", errors.New("Phiên sao lưu đã dừng")
 	}
-	return uploadBackupSource(b, source, target, size)
+	return uploadBackupMedia(b, source, target, legacy, size, modifiedMillis)
 }
 
 func uploadBackupSource(b *backupSession, source *os.File, target string, size int64) (string, error) {
+	return uploadBackupMedia(b, source, target, "", size, 0)
+}
+
+func backupPartialPath(target string) string {
+	hash := sha256.Sum256([]byte(target))
+	return strings.ReplaceAll(path.Join(path.Dir(strings.ReplaceAll(target, "\\", "/")), ".khoanas-"+hex.EncodeToString(hash[:16])+".part"), "/", "\\")
+}
+
+func chooseBackupTarget(fs backupFilesystem, target, legacy string) (string, error) {
+	for i, candidate := range []string{target, backupPartialPath(target), legacy, backupPartialPath(legacy)} {
+		if _, err := fs.Stat(candidate); err == nil {
+			if i < 2 {
+				return target, nil
+			}
+			return legacy, nil
+		} else if !os.IsNotExist(err) {
+			return "", err
+		}
+	}
+	return target, nil
+}
+
+func uploadBackupMedia(b *backupSession, source *os.File, target, legacy string, size, modifiedMillis int64) (string, error) {
 	target, err := cleanPath(target, false)
 	if err != nil || size < 0 {
 		return "", errors.New("Đích sao lưu không hợp lệ")
+	}
+	if legacy != "" {
+		legacy, err = cleanPath(legacy, false)
+		if err != nil {
+			return "", errors.New("Đích sao lưu cũ không hợp lệ")
+		}
 	}
 	before, err := source.Stat()
 	if err != nil {
@@ -144,12 +183,28 @@ func uploadBackupSource(b *backupSession, source *os.File, target string, size i
 	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
+	if legacy != "" {
+		target, err = chooseBackupTarget(b.fs, target, legacy)
+		if err != nil {
+			return "", err
+		}
+	}
+	setModified := func(p string) error {
+		if modifiedMillis <= 0 {
+			return nil
+		}
+		timestamp := time.UnixMilli(modifiedMillis)
+		return b.fs.Chtimes(p, timestamp, timestamp)
+	}
 	b.done.Store(0)
 	b.total.Store(size)
 	if info, e := b.fs.Stat(target); e == nil {
 		if !info.IsDir() && info.Size() == size {
+			if err = setModified(target); err != nil {
+				return "", err
+			}
 			b.done.Store(size)
-			return encode(map[string]any{"skipped": true}), nil
+			return encode(map[string]any{"skipped": true, "path": strings.ReplaceAll(target, "\\", "/")}), nil
 		}
 		return "", errors.New("Tệp đích đã tồn tại với kích thước khác; không ghi đè")
 	} else if !os.IsNotExist(e) {
@@ -162,8 +217,7 @@ func uploadBackupSource(b *backupSession, source *os.File, target string, size i
 			return "", e
 		}
 	}
-	hash := sha256.Sum256([]byte(target))
-	partial := strings.ReplaceAll(path.Join(directory, ".khoanas-"+hex.EncodeToString(hash[:16])+".part"), "/", "\\")
+	partial := backupPartialPath(target)
 	destination, err := b.fs.OpenFile(partial, os.O_CREATE|os.O_RDWR, 0600)
 	if err != nil {
 		return "", err
@@ -211,11 +265,14 @@ func uploadBackupSource(b *backupSession, source *os.File, target string, size i
 	if err != nil {
 		return "", err
 	}
+	if err = setModified(partial); err != nil {
+		return "", err
+	}
 	// go-smb2 Rename uses ReplaceIfExists=0, including the check/rename race.
 	if err = b.fs.Rename(partial, target); err != nil {
 		return "", err
 	}
-	return encode(map[string]any{"skipped": false}), nil
+	return encode(map[string]any{"skipped": false, "path": strings.ReplaceAll(target, "\\", "/")}), nil
 }
 
 type backupReader struct {
@@ -245,8 +302,24 @@ type backupFilesystem interface {
 	MkdirAll(string, os.FileMode) error
 	OpenFile(string, int, os.FileMode) (backupFile, error)
 	Rename(string, string) error
+	Chtimes(string, time.Time, time.Time) error
 }
 type smbBackupFilesystem struct{ *smb2.Share }
+
+func normalizeBackupStatError(p string, err error) error {
+	var response *smb2.ResponseError
+	// go-smb2 maps OBJECT_NAME/PATH_NOT_FOUND but not STATUS_NO_SUCH_FILE.
+	// Servers may return the latter while probing a new backup destination.
+	if errors.As(err, &response) && response.Code == 0xC000000F {
+		return &os.PathError{Op: "stat", Path: p, Err: os.ErrNotExist}
+	}
+	return err
+}
+
+func (s smbBackupFilesystem) Stat(p string) (os.FileInfo, error) {
+	info, err := s.Share.Stat(p)
+	return info, normalizeBackupStatError(p, err)
+}
 
 func (s smbBackupFilesystem) OpenFile(p string, f int, m os.FileMode) (backupFile, error) {
 	return s.Share.OpenFile(p, f, m)

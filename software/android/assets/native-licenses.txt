@@ -1,4 +1,4 @@
-Khoa NAS — native dependency notices
+My Nas — native dependency notices
 The following notices apply to their respective upstream components.
 
 

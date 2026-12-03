@@ -1,5 +1,8 @@
 # Reports
 
+- [My Nas 2.4.18 — giao diện, đổi tên, bản quyền và chỉ mục sao lưu](2026-12-03-app-interface/README.md).
+- [Sao lưu liên tục và tự quét thư viện — 2.4.16](2026-12-03-continuous-backup/README.md).
+
 - Bao-Cao-Hoan-Tat-Router-NAS.md: historical NAS completion report, sanitized for the public repo.
 - 01_CHKDSK_F_REPAIR.txt: historical NTFS/CHKDSK repair log.
 

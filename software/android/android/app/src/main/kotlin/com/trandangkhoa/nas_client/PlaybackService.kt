@@ -29,7 +29,7 @@ class PlaybackService : Service() {
     private lateinit var session: MediaSession
     private lateinit var wakeLock: PowerManager.WakeLock
     private val handler = Handler(Looper.getMainLooper())
-    private var name = "Khoa NAS"
+    private var name = "My Nas"
     private var playing = false
     private var buffering = false
     private var position = 0L
@@ -69,7 +69,7 @@ class PlaybackService : Service() {
             "play", "pause" -> command?.invoke(intent.action!!)
             "stop" -> { stopPlayback(); return START_NOT_STICKY }
             else -> {
-                name = intent?.getStringExtra("name")?.take(240) ?: "Khoa NAS"
+                name = intent?.getStringExtra("name")?.take(240) ?: "My Nas"
                 playing = intent?.getBooleanExtra("playing", false) ?: false
                 buffering = intent?.getBooleanExtra("buffering", false) ?: false
                 position = intent?.getLongExtra("position", 0) ?: 0
@@ -94,7 +94,7 @@ class PlaybackService : Service() {
     private fun publish(start: Boolean) {
         session.setMetadata(MediaMetadata.Builder()
             .putString(MediaMetadata.METADATA_KEY_TITLE, name)
-            .putString(MediaMetadata.METADATA_KEY_ARTIST, "Khoa NAS")
+            .putString(MediaMetadata.METADATA_KEY_ARTIST, "My Nas")
             .putLong(MediaMetadata.METADATA_KEY_DURATION, duration).build())
         session.setPlaybackState(PlaybackState.Builder()
             .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or
@@ -115,7 +115,7 @@ class PlaybackService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val notification = Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_media_play)
-            .setContentTitle(name).setContentText(if (playing) "Đang phát · Khoa NAS" else "Đã tạm dừng · Khoa NAS")
+            .setContentTitle(name).setContentText(if (playing) "Đang phát · My Nas" else "Đã tạm dừng · My Nas")
             .setContentIntent(open).setOnlyAlertOnce(true).setOngoing(playing)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .addAction(Notification.Action.Builder(

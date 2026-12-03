@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'smb_service.dart';
+import 'backup_history.dart';
 
 String rememberedBackupPassword(
   Map<String, dynamic> saved,
@@ -43,6 +44,8 @@ class _BackupPageState extends State<BackupPage> {
       path = TextEditingController(text: 'Anh-sao-luu');
   List<Map<String, dynamic>> sources = [];
   Map<String, dynamic> status = {};
+  int completedCount = 0;
+  List<Map<String, dynamic>> completed = [];
   bool enabled = false,
       continuous = true,
       wifi = true,
@@ -88,6 +91,11 @@ class _BackupPageState extends State<BackupPage> {
       if (!mounted) return;
       setState(() {
         status = Map<String, dynamic>.from(data['status'] as Map? ?? {});
+        final history = data['completed'] as Map? ?? {};
+        completedCount = (history['count'] as num? ?? 0).toInt();
+        completed = (history['items'] as List? ?? [])
+            .map((v) => Map<String, dynamic>.from(v as Map))
+            .toList();
         if (initial) {
           final p = Map<String, dynamic>.from(data['profile'] as Map? ?? {});
           saved = (p['id'] as String? ?? '').isNotEmpty;
@@ -341,6 +349,17 @@ class _BackupPageState extends State<BackupPage> {
                   child: const Text('Dừng'),
                 ),
             ],
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.history),
+          title: const Text('Đã sao lưu'),
+          subtitle: Text('$completedCount tệp đã ghi nhận'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => showDialog<void>(
+            context: context,
+            builder: (_) =>
+                BackupHistoryDialog(items: completed, count: completedCount),
           ),
         ),
         const Divider(height: 24),

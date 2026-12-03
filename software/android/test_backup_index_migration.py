@@ -1,0 +1,41 @@
+"""Execute the Android index's actual DDL against an existing v1 SQLite database."""
+from pathlib import Path
+import re
+import sqlite3
+import unittest
+
+SOURCE = Path(__file__).parent / 'android/app/src/main/kotlin/com/trandangkhoa/nas_client/BackupIndex.kt'
+
+
+class BackupIndexMigrationTests(unittest.TestCase):
+    def test_upgrade_preserves_completion_keys_and_timestamps(self):
+        source = SOURCE.read_text(encoding='utf-8')
+        upgrade = source.split('override fun onUpgrade', 1)[1].split('fun target(', 1)[0]
+        columns = re.search(r'listOf\((.*?)\)', upgrade).group(1)
+        columns = re.findall(r'"([^"]+)"', columns)
+        self.assertTrue(columns, 'Migration must add history fields without replacing the v1 table')
+        with sqlite3.connect(':memory:') as db:
+            db.execute('CREATE TABLE completed (version TEXT PRIMARY KEY, finished INTEGER NOT NULL)')
+            db.execute('INSERT INTO completed VALUES (?,?)', ('existing-completed-revision', 1700000000000))
+            for column in columns:
+                db.execute('ALTER TABLE completed ADD COLUMN ' + column)
+            for sql in re.findall(r'db.execSQL\("([^"]+)"\)', upgrade):
+                if '$column' not in sql:
+                    db.execute(sql)
+            self.assertEqual(db.execute('SELECT version,finished,target FROM completed').fetchall(), [('existing-completed-revision', 1700000000000, None)])
+            # Enrich the preserved record, never reinsert it as a new completion.
+            db.execute('UPDATE completed SET destination=?,target=? WHERE version=? AND target IS NULL', ('nas', 'Photos/legacy.jpg', 'existing-completed-revision'))
+            self.assertEqual(db.execute('SELECT COUNT(*),finished,target FROM completed').fetchone(), (1, 1700000000000, 'Photos/legacy.jpg'))
+
+    def test_new_database_has_queryable_history_schema(self):
+        source = SOURCE.read_text(encoding='utf-8')
+        create = source.split('override fun onCreate', 1)[1].split('override fun onUpgrade', 1)[0]
+        with sqlite3.connect(':memory:') as db:
+            for sql in re.findall(r'db.execSQL\("([^"]+)"\)', create):
+                db.execute(sql)
+            db.execute('SELECT name,target,bytes,modified,taken,finished FROM completed WHERE destination=? ORDER BY finished DESC LIMIT 50', ('nas',))
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM completed').fetchone(), (0,))
+
+
+if __name__ == '__main__':
+    unittest.main()

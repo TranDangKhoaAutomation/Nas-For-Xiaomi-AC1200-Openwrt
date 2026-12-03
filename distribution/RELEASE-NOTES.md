@@ -1,3 +1,16 @@
+**My Nas 2026.12.03.2 — Android 2.4.18: hoàn thiện giao diện toàn app.**
+
+- Sao lưu mới lưu phẳng trong thư mục đích, không tạo năm/tháng; giữ thời gian sửa nguồn. Mục Đã sao lưu có lịch sử và ngày chụp/quay khi Android cung cấp, nếu thiếu ghi rõ ngày sửa. Nâng cấp chỉ mục tại chỗ, nhận lại tệp cũ/gửi dở để tránh sao lưu trùng khi đổi bố cục.
+- Sửa mở chỉ mục sao lưu trên Android 8/9 và nhận diện mã SMB “không tìm thấy tệp” khi tạo bản sao mới.
+- Nút Sao lưu ngay thử lại lượt đang chờ lịch lùi sau lỗi; giữ lượt truyền đang chạy và các điều kiện mạng/pin đã chọn.
+
+- Đổi tên hiển thị, màn khởi động, thông báo sao lưu và trình phát thành My Nas; Giới thiệu ghi © Trần Đăng Khoa.
+- Thanh đường dẫn bấm được, nút Quay lại trên tiêu đề; vào thư mục mới từ đầu, quay lại giữ vị trí cuộn.
+- Một nút Lưới/Danh sách, tạo thư mục và tải lên trong menu ba chấm; giữ chạm để mở/xem trực tiếp.
+- Ổ đĩa dùng danh sách Material, bấm để xem thông tin phân vùng, menu thao tác theo trạng thái và UUID. Giữ xác nhận trước khi tháo gắn.
+- Kết nối dùng hàng trạng thái và bộ chọn NAS thống nhất; giữ một nút Kết nối/Ngắt kết nối. Hộp thoại và thành phần hệ thống trong app dùng tiếng Việt.
+- Giữ sao lưu liên tục và trình phát hiện có. [Ảnh và phạm vi kiểm thử](../reports/2026-12-03-app-interface/README.md). Chỉ cập nhật Android không cần cài lại router.
+
 **Khoa NAS 2026.12.03.1 — Android 2.4.16: sao lưu liên tục và tự nối lại.**
 
 - Thống nhất Material 3 sáng/tối theo hệ thống ở cả bốn tab: bố cục danh sách gọn, ít thẻ lớn, lưới tệp liền mạch và hộp thoại chọn NAS chuẩn. Sao lưu có một công tắc chính; cấu hình đã lưu áp dụng bật/tắt ngay.
