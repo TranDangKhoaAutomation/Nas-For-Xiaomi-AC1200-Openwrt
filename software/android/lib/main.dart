@@ -34,7 +34,7 @@ void main() {
 const brand = Color(0xff1a73e8);
 const appVersion = String.fromEnvironment(
   'FLUTTER_BUILD_NAME',
-  defaultValue: '2.4.22',
+  defaultValue: '2.4.23',
 );
 
 ThemeData appTheme(Brightness brightness) => ThemeData(

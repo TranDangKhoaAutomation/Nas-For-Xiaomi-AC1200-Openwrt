@@ -1,6 +1,8 @@
-# My Nas 2.4.22 — Android
+# My Nas 2.4.23 — Android
 
 © Trần Đăng Khoa. Tên mới được dùng ở biểu tượng ứng dụng, màn khởi động, tiêu đề, thông báo và Giới thiệu. Cài đè giữ tài khoản, Tailscale và thiết lập sao lưu cũ.
+
+**2.4.23:** dọn phiên SMB khi dừng và hết lượt sao lưu: gửi lệnh đóng thư mục chia sẻ, kết thúc phiên rồi mới đóng kết nối; xóa phiên hết hạn khỏi danh sách. [Nguyên nhân, số liệu và ảnh kiểm thử Samsung](../../reports/2026-12-04-smb-session-cleanup/README.md).
 
 **2.4.20:** sao lưu mới lưu thẳng vào thư mục đích, giữ ngày sửa gốc và thông tin ngày chụp/quay khi Android cung cấp. Mục **Đã sao lưu** có lịch sử; chỉ mục cũ được giữ để tiếp tục và tránh gửi lại. Bản cũ hoặc gửi dở ở bố cục năm/tháng được nhận lại.
 

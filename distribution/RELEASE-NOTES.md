@@ -1,3 +1,10 @@
+**My Nas 2026.12.04.5 — Android 2.4.23: giải phóng phiên SMB sau sao lưu.**
+
+- Dừng sao lưu và hết hạn phiên đều gửi TREE_DISCONNECT/LOGOFF bằng ngữ cảnh dọn dẹp riêng, có hạn chờ 3 giây, rồi đóng TCP. Tránh chỉ đóng socket trong khi NAS vẫn giữ phiên/tệp cũ.
+- Xóa phiên hết hạn khỏi danh sách; dừng đồng thời hoặc dừng lặp chỉ dọn một lần. Vẫn thử LOGOFF nếu đóng thư mục chia sẻ báo lỗi.
+- Kiểm thử máy chủ SMB dùng một lần: 20 lượt dừng/hết hạn đều nhận xác nhận đóng phiên. Kiểm thử Samsung/NAS dùng dữ liệu mẫu riêng; xem kết quả trong báo cáo.
+- Cài đè giữ dữ liệu và thiết lập. [Báo cáo](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/reports/2026-12-04-smb-session-cleanup/README.md).
+
 **My Nas 2026.12.04.4 — Android 2.4.22: thông báo nổi và sửa xóa sau xem trước.**
 
 - Thông báo Material nổi trên thanh điều hướng, gọn hai dòng, tự ẩn và có nút Chi tiết. Bỏ dải lỗi đỏ chiếm nội dung ở Tệp/Kết nối/Sao lưu. Hỗ trợ đọc đầy đủ trong hộp thoại có cuộn.

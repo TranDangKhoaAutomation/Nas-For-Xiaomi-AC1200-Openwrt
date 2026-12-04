@@ -20,13 +20,16 @@ import (
 // Background backup owns a separate authenticated session. It never replaces
 // the foreground browser's share, media server or transfer cancellation state.
 type backupSession struct {
-	scope  string
-	conn   net.Conn
-	fs     backupFilesystem
-	cancel context.CancelFunc
-	done   atomic.Int64
-	total  atomic.Int64
-	mu     sync.Mutex
+	scope    string
+	conn     net.Conn
+	fs       backupFilesystem
+	cancel   context.CancelFunc
+	stopOnce sync.Once
+	unmount  func(context.Context) error
+	logoff   func(context.Context) error
+	done     atomic.Int64
+	total    atomic.Int64
+	mu       sync.Mutex
 }
 
 var backupMu sync.Mutex
@@ -42,6 +45,10 @@ func BackupStart(host, user, password, shareName string, remote bool) (string, e
 		cancel()
 		return "", err
 	}
+	return openBackupSession(ctx, cancel, conn, host, user, password, shareName)
+}
+
+func openBackupSession(ctx context.Context, cancel context.CancelFunc, conn net.Conn, host, user, password, shareName string) (string, error) {
 	conn.SetDeadline(time.Now().Add(25 * time.Second))
 	d := &smb2.Dialer{Negotiator: smb2.Negotiator{RequireMessageSigning: true}, Initiator: &smb2.NTLMInitiator{User: strings.TrimSpace(user), Password: password}}
 	ss, err := d.DialContext(ctx, conn)
@@ -53,24 +60,36 @@ func BackupStart(host, user, password, shareName string, remote bool) (string, e
 	}
 	fs, err := ss.WithContext(ctx).Mount(shareName)
 	if err != nil {
-		cancel()
-		conn.Close()
+		closeSMBSession(conn, cancel, nil, func(cleanup context.Context) error { return ss.WithContext(cleanup).Logoff() })
 		return "", err
 	}
 	conn.SetDeadline(time.Now().Add(8 * time.Minute))
-	b := &backupSession{scope: fileScope(host, shareName), conn: conn, fs: smbBackupFilesystem{fs.WithContext(ctx)}, cancel: cancel}
+	b := &backupSession{scope: fileScope(host, shareName), conn: conn, fs: smbBackupFilesystem{fs.WithContext(ctx)}, cancel: cancel,
+		unmount: func(cleanup context.Context) error { return fs.WithContext(cleanup).Umount() },
+		logoff:  func(cleanup context.Context) error { return ss.WithContext(cleanup).Logoff() }}
 	// IDs identify in-process sessions only, and contain no credentials.
 	id, err := randomToken()
 	if err != nil {
-		cancel()
-		conn.Close()
+		b.stop()
 		return "", err
 	}
+	trackBackupSession(ctx, id, b)
+	return id, nil
+}
+
+func trackBackupSession(ctx context.Context, id string, b *backupSession) {
 	backupMu.Lock()
 	backups[id] = b
 	backupMu.Unlock()
-	go func() { <-ctx.Done(); conn.Close() }()
-	return id, nil
+	go func() {
+		<-ctx.Done()
+		backupMu.Lock()
+		if backups[id] == b {
+			delete(backups, id)
+		}
+		backupMu.Unlock()
+		b.stop()
+	}()
 }
 
 func BackupStop(id string) {
@@ -79,9 +98,12 @@ func BackupStop(id string) {
 	delete(backups, id)
 	backupMu.Unlock()
 	if b != nil {
-		b.cancel()
-		b.conn.Close()
+		b.stop()
 	}
+}
+
+func (b *backupSession) stop() {
+	b.stopOnce.Do(func() { closeSMBSession(b.conn, b.cancel, b.unmount, b.logoff) })
 }
 
 func BackupProgress(id string) string {

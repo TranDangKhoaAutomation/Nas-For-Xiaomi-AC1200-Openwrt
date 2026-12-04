@@ -1,0 +1,76 @@
+{
+  "app": "My Nas",
+  "version": "2.4.23",
+  "date": "2026-12-04",
+  "samsungModel": "Samsung A15 SM-A155F",
+  "installedVersionCode": 2032,
+  "nativeGoPassed": 29,
+  "nativeGoSkipped": 1,
+  "loopbackSMBCycles": 20,
+  "loopbackExplicitStopCycles": 10,
+  "loopbackCancellationWatcherCycles": 10,
+  "loopbackTreeDisconnectAck": 20,
+  "loopbackLogoffAck": 20,
+  "appAnalyzer": "flutter analyze --no-pub lib test: no issues",
+  "wholeTreeAnalyzer": "7 generator-tool resolution errors under unchanged video_player_android/pigeons; not an app runtime error",
+  "arm64Sha256": "eee733ef25016ae19086e12632373488540d644b33487c04686759eb128f0281",
+  "x86_64Sha256": "2dd0047f6ed04c96945aea6098401cbdc7069deee1723e51ea17488b13f53d9f",
+  "samsungForegroundCycles": [
+    {
+      "cycle": 1,
+      "connected": 3,
+      "disconnected": 2
+    },
+    {
+      "cycle": 2,
+      "connected": 3,
+      "disconnected": 2
+    },
+    {
+      "cycle": 3,
+      "connected": 3,
+      "disconnected": 2
+    },
+    {
+      "cycle": 4,
+      "connected": 3,
+      "disconnected": 2
+    },
+    {
+      "cycle": 5,
+      "connected": 3,
+      "disconnected": 2
+    },
+    {
+      "cycle": 6,
+      "connected": 3,
+      "disconnected": 2
+    }
+  ],
+  "samsungBackupCycles": [
+    {
+      "cycle": 1,
+      "stopped": 1,
+      "running": 2
+    },
+    {
+      "cycle": 2,
+      "stopped": 1,
+      "running": 2
+    },
+    {
+      "cycle": 3,
+      "stopped": 1,
+      "running": 2
+    }
+  ],
+  "preexistingConnectionBaseline": 1,
+  "photoBytes": 8457749,
+  "photoDeletedAfterPreview": true,
+  "nestedFolderDeleted": true,
+  "backupEnabledRestored": true,
+  "backupWaitingForNewMedia": true,
+  "testDataRemoved": true,
+  "screenTimeoutRestoredMs": 300000,
+  "currentProcessCrashMarkers": 0
+}
