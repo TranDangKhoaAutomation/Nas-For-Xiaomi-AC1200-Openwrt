@@ -174,7 +174,7 @@ class MainActivity : FlutterActivity() {
                 batchDownloads.begin(args["items"] as? List<*> ?: emptyList<Any>(), result)
                 return@setMethodCallHandler
             }
-            if (call.method in setOf("connect", "mount", "disconnect", "cancelConnection", "networkLogout")) {
+            if (call.method in setOf("connect", "mount", "disconnect", "cancelConnection", "networkLogout", "remove", "removeTree", "rename")) {
                 previewGeneration.incrementAndGet()
                 val reader = previewReader
                 workers.execute { reader?.close() }

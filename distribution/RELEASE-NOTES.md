@@ -1,3 +1,10 @@
+**My Nas 2026.12.04.4 — Android 2.4.22: thông báo nổi và sửa xóa sau xem trước.**
+
+- Thông báo Material nổi trên thanh điều hướng, gọn hai dòng, tự ẩn và có nút Chi tiết. Bỏ dải lỗi đỏ chiếm nội dung ở Tệp/Kết nối/Sao lưu. Hỗ trợ đọc đầy đủ trong hộp thoại có cuộn.
+- Sửa đóng handle SMB sau khi yêu cầu ảnh/video bị hủy: CLOSE dùng ngữ cảnh dọn dẹp riêng có hạn chờ. Trước xóa/đổi tên, hủy URL/yêu cầu xem trước của đúng mục và chờ đóng tệp; giữ các luồng không liên quan.
+- Bảo vệ đường dẫn đang nhận sao lưu, gồm tệp tạm và bố cục cũ: hướng dẫn dừng/chờ gửi xong thay vì cố xóa khi dữ liệu đang ghi. Không đổi quyền SMB hay tắt sao lưu tự động.
+- Cài đè giữ thiết lập. [Báo cáo và ảnh](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/reports/2026-12-04-floating-notices-delete/README.md).
+
 **My Nas 2026.12.04.3 — Android 2.4.21: thông báo dễ hiểu trong toàn app.**
 
 - Phân loại lỗi tiếng Việt cho kết nối, thao tác tệp, tải lên/xuống, xem tài liệu/ảnh/video, phụ đề, ổ đĩa và sao lưu nền. Nói rõ bước xử lý; không hiện nguyên văn lỗi hệ thống hoặc đường dẫn kỹ thuật.

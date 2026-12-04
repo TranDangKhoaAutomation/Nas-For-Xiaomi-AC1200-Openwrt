@@ -24,6 +24,47 @@ var mediaPaths = map[string]string{}
 var mediaOrder []string
 var mediaSlots = make(chan struct{}, 3)
 
+type activeMediaRequest struct {
+	path       string
+	cancel     context.CancelFunc
+	done       chan struct{}
+	closeError error
+}
+
+var mediaRequests = map[*activeMediaRequest]struct{}{}
+
+// filesMu prevents new URLs/opens while the mutation revokes this subtree.
+// Do not wait while holding mediaMu: handler cleanup needs that mutex too.
+func revokeMediaPathLocked(ctx context.Context, p string) error {
+	mediaMu.Lock()
+	for id, name := range mediaPaths {
+		if pathContains(p, name) {
+			delete(mediaPaths, id)
+		}
+	}
+	var pending []*activeMediaRequest
+	for request := range mediaRequests {
+		if pathContains(p, request.path) {
+			pending = append(pending, request)
+		}
+	}
+	mediaMu.Unlock()
+	for _, request := range pending {
+		request.cancel()
+	}
+	for _, request := range pending {
+		select {
+		case <-request.done:
+			if request.closeError != nil {
+				return errors.New("Chưa đóng được phiên xem trước. Kết nối lại NAS rồi thử xóa lại")
+			}
+		case <-ctx.Done():
+			return errors.New("Chưa đóng được phiên xem trước. Kết nối lại NAS rồi thử xóa lại")
+		}
+	}
+	return nil
+}
+
 const (
 	mediaInitialReadAhead = 64 * 1024
 	mediaGrowAfter        = 256 * 1024
@@ -130,13 +171,26 @@ func serveMedia(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(410)
 		return
 	}
+	ctx, cancel := context.WithCancel(r.Context())
+	r = r.WithContext(ctx)
+	request := &activeMediaRequest{path: p, cancel: cancel, done: make(chan struct{})}
+	mediaMu.Lock()
+	mediaRequests[request] = struct{}{}
+	mediaMu.Unlock()
+	defer func() {
+		cancel()
+		mediaMu.Lock()
+		delete(mediaRequests, request)
+		mediaMu.Unlock()
+		close(request.done)
+	}()
 	file, err := share.WithContext(r.Context()).Open(p)
 	filesMu.Unlock()
 	if err != nil {
 		w.WriteHeader(404)
 		return
 	}
-	defer file.Close()
+	defer func() { request.closeError = file.Close() }()
 	info, err := file.Stat()
 	if err != nil || info.IsDir() {
 		w.WriteHeader(404)

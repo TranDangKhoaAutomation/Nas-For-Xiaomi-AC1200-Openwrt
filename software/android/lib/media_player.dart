@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
 import 'playback_options.dart';
+import 'app_notice.dart';
 import 'playback_buffer.dart';
 import 'background_playback.dart';
 import 'file_information.dart';
@@ -183,7 +184,7 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
 
   void message(String text) {
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+      showAppNotice(context, text, error: true);
     }
   }
 

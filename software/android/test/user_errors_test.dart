@@ -172,7 +172,10 @@ void main() {
     (tester) async {
       final evidence = Platform.environment['MYNAS_ERROR_REPORT'];
       final captureKey = GlobalKey();
+      final previousShadows = debugDisableShadows;
       if (evidence != null) {
+        debugDisableShadows = false;
+        addTearDown(() => debugDisableShadows = previousShadows);
         await tester.runAsync(() async {
           for (final font in [
             ('Roboto', 'roboto-regular.ttf'),
@@ -256,6 +259,10 @@ void main() {
       expect(find.textContaining('share access flags'), findsNothing);
       expect(find.textContaining('private/photo.jpg'), findsNothing);
       expect(tester.takeException(), isNull);
+      expect(
+        tester.widget<SnackBar>(find.byType(SnackBar)).behavior,
+        SnackBarBehavior.floating,
+      );
       if (evidence != null) {
         await tester.runAsync(() async {
           final boundary =
@@ -272,6 +279,16 @@ void main() {
           }
         });
       }
+      await tester.tap(find.text('Chi tiết'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(
+        find.textContaining('một số tệp bên trong có thể đã bị xóa'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Đóng'));
+      await tester.pumpAndSettle();
+      debugDisableShadows = previousShadows;
       await tester.pumpWidget(const SizedBox());
     },
   );

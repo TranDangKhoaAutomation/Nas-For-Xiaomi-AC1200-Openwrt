@@ -2,6 +2,9 @@ module github.com/TranDangKhoaAutomation/khoa-nas-mobile
 
 go 1.27.3
 
+// Keep SMB CLOSE independent of a cancelled preview/read request.
+replace github.com/hirochachacha/go-smb2 => ./third_party/go-smb2
+
 require (
 	github.com/hirochachacha/go-smb2 v1.1.0
 	golang.org/x/mobile v0.0.0-20261011034528-197770444867

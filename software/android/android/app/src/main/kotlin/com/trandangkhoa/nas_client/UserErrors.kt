@@ -14,6 +14,8 @@ internal object UserErrors {
         val text = text(error)
         fun has(vararg values: String) = values.any { text.contains(it) }
         val reason = when {
+            has("thư mục sao lưu đang được đổi tên hoặc xóa") ->
+                "Thư mục đích đang được đổi tên hoặc xóa. Sao lưu sẽ thử lại sau khi thao tác hoàn tất."
             error is SecurityException || has("mất quyền đọc", "cấp quyền ảnh", "cấp quyền video") ->
                 "Chưa có quyền đọc ảnh/video. Mở Sao lưu để cấp lại quyền."
             has("logon_failure", "logon failure", "không đăng nhập được smb", "authentication failed", "attempted logon is invalid") ->

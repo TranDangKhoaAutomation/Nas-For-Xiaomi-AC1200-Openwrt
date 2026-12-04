@@ -438,6 +438,14 @@ func Rename(from, to string) error {
 	}
 	ctx, c := context.WithTimeout(context.Background(), 20*time.Second)
 	defer c()
+	release, err := beginPathActivity(fileScope(activeHost, activeShare), false, a, b)
+	if err != nil {
+		return err
+	}
+	defer release()
+	if err := revokeMediaPathLocked(ctx, a); err != nil {
+		return err
+	}
 	return share.WithContext(ctx).Rename(a, b)
 }
 func Remove(p string) error {
@@ -452,6 +460,14 @@ func Remove(p string) error {
 	}
 	ctx, c := context.WithTimeout(context.Background(), 20*time.Second)
 	defer c()
+	release, err := beginPathActivity(fileScope(activeHost, activeShare), false, p)
+	if err != nil {
+		return err
+	}
+	defer release()
+	if err := revokeMediaPathLocked(ctx, p); err != nil {
+		return err
+	}
 	return share.WithContext(ctx).Remove(p) // no recursive deletion
 }
 
@@ -468,6 +484,14 @@ func RemoveTree(p string) error {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
+	release, err := beginPathActivity(fileScope(activeHost, activeShare), false, p)
+	if err != nil {
+		return err
+	}
+	defer release()
+	if err := revokeMediaPathLocked(ctx, p); err != nil {
+		return err
+	}
 	return share.WithContext(ctx).RemoveAll(p)
 }
 

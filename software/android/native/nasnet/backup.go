@@ -20,6 +20,7 @@ import (
 // Background backup owns a separate authenticated session. It never replaces
 // the foreground browser's share, media server or transfer cancellation state.
 type backupSession struct {
+	scope  string
 	conn   net.Conn
 	fs     backupFilesystem
 	cancel context.CancelFunc
@@ -57,7 +58,7 @@ func BackupStart(host, user, password, shareName string, remote bool) (string, e
 		return "", err
 	}
 	conn.SetDeadline(time.Now().Add(8 * time.Minute))
-	b := &backupSession{conn: conn, fs: smbBackupFilesystem{fs.WithContext(ctx)}, cancel: cancel}
+	b := &backupSession{scope: fileScope(host, shareName), conn: conn, fs: smbBackupFilesystem{fs.WithContext(ctx)}, cancel: cancel}
 	// IDs identify in-process sessions only, and contain no credentials.
 	id, err := randomToken()
 	if err != nil {
@@ -174,6 +175,15 @@ func uploadBackupMedia(b *backupSession, source *os.File, target, legacy string,
 			return "", errors.New("Đích sao lưu cũ không hợp lệ")
 		}
 	}
+	paths := []string{target, backupPartialPath(target)}
+	if legacy != "" {
+		paths = append(paths, legacy, backupPartialPath(legacy))
+	}
+	release, err := beginPathActivity(b.scope, true, paths...)
+	if err != nil {
+		return "", err
+	}
+	defer release()
 	before, err := source.Stat()
 	if err != nil {
 		return "", err

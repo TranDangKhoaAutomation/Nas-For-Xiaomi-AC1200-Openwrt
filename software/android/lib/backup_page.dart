@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'smb_service.dart';
 import 'backup_history.dart';
+import 'app_notice.dart';
 
 String rememberedBackupPassword(
   Map<String, dynamic> saved,
@@ -126,6 +127,7 @@ class _BackupPageState extends State<BackupPage> {
           loaded = true;
           error = 'Chưa đọc được thiết lập sao lưu trên thiết bị này.';
         });
+        showAppNotice(context, error!, error: true);
       }
     }
   }
@@ -143,6 +145,7 @@ class _BackupPageState extends State<BackupPage> {
         setState(
           () => error = readableError(e, operation: UserOperation.backup),
         );
+        showAppNotice(context, error!, error: true);
       }
     } finally {
       if (mounted) setState(() => saving = false);
@@ -275,7 +278,6 @@ class _BackupPageState extends State<BackupPage> {
     final partialMediaAccess = mediaAccess.values.contains('partial');
     final total = (transfer['total'] as num? ?? 0).toDouble();
     final done = (transfer['done'] as num? ?? 0).toDouble();
-    final colors = Theme.of(context).colorScheme;
     Widget inset(Widget child) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: child,
@@ -544,11 +546,6 @@ class _BackupPageState extends State<BackupPage> {
               ),
           ],
         ),
-        if (error != null)
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(error!, style: TextStyle(color: colors.error)),
-          ),
         if (!saved || dirty || saving || error != null)
           Padding(
             padding: const EdgeInsets.all(16),

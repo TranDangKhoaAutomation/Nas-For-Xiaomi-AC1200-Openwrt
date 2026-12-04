@@ -370,6 +370,9 @@ String readableError(
   // Native validation messages are matched explicitly; even a Vietnamese server
   // error may contain paths or diagnostic text and must not bypass the boundary.
   const validation = <String, String>{
+    'mục này đang nhận dữ liệu sao lưu': 'Mục này đang nhận ảnh/video sao lưu. Vào Sao lưu → Dừng, hoặc chờ gửi xong rồi thử xóa lại.',
+    'thư mục sao lưu đang được đổi tên hoặc xóa': 'Thư mục đích đang được đổi tên hoặc xóa. Sao lưu sẽ thử lại sau khi thao tác hoàn tất.',
+    'chưa đóng được phiên xem trước': 'Chưa giải phóng được tệp đang xem trước. Ngắt rồi kết nối lại NAS trước khi thử xóa lại.',
     'nhập địa chỉ router, tài khoản và mật khẩu smb':
         'Điền địa chỉ router, tài khoản và mật khẩu SMB trong mục Kết nối.',
     'nhập địa chỉ ipv4': 'Nhập địa chỉ IP của router trong mạng nhà hoặc địa chỉ Tailscale, ví dụ 192.168.1.1. Không nhập đường dẫn trang web.',

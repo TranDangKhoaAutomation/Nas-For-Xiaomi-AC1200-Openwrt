@@ -19,6 +19,7 @@ import 'playback_options.dart';
 import 'network_startup.dart';
 import 'backup_page.dart';
 import 'disk_view.dart';
+import 'app_notice.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,7 +34,7 @@ void main() {
 const brand = Color(0xff1a73e8);
 const appVersion = String.fromEnvironment(
   'FLUTTER_BUILD_NAME',
-  defaultValue: '2.4.21',
+  defaultValue: '2.4.22',
 );
 
 ThemeData appTheme(Brightness brightness) => ThemeData(
@@ -41,6 +42,11 @@ ThemeData appTheme(Brightness brightness) => ThemeData(
   colorScheme: ColorScheme.fromSeed(seedColor: brand, brightness: brightness),
   inputDecorationTheme: const InputDecorationTheme(
     border: OutlineInputBorder(),
+  ),
+  snackBarTheme: SnackBarThemeData(
+    behavior: SnackBarBehavior.floating,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    insetPadding: const EdgeInsets.all(12),
   ),
 );
 
@@ -82,7 +88,10 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
   bool selectingFiles = false;
   int clearFileSelectionToken = 0;
   String network = 'Stopped', share = '', path = '', rootSession = '';
-  String? message;
+  void notify(String text, {bool error = false}) {
+    if (mounted) showAppNotice(context, text, error: error);
+  }
+
   List<String> shares = [];
   List<NasEntry> entries = [];
   Map<String, dynamic>? files, disks;
@@ -219,7 +228,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
       remote = tail;
       share = nextShare;
       tab = 2;
-      message = 'Đã nhận địa chỉ NAS. Kiểm tra rồi nhấn Kết nối.';
+      notify('Đã nhận địa chỉ NAS. Kiểm tra rồi nhấn Kết nối.');
     });
     if (!tail && !restoringPreferences) startup.enterApp();
   }
@@ -253,14 +262,16 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     setState(() {
       discovering = true;
       discoveryAttempted = true;
-      message = null;
     });
     try {
       final devices = await service.discoverDevices();
       if (!mounted || !remote || network != 'Running') return;
       if (devices.isEmpty) {
         setState(
-          () => message = 'Chưa thấy thiết bị trong Tailscale. Kiểm tra router đã online và cùng mạng Tailscale được cấp quyền.',
+          () => notify(
+            'Chưa thấy thiết bị trong Tailscale. Kiểm tra router đã online và cùng mạng Tailscale được cấp quyền.',
+            error: true,
+          ),
         );
         return;
       }
@@ -355,13 +366,15 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
           share = '';
           path = '';
         }
-        message = 'Đã chọn ${selected.name}. Nhập tài khoản SMB để kết nối.';
+        notify('Đã chọn ${selected.name}. Nhập tài khoản SMB để kết nối.');
       });
     } catch (error) {
       if (mounted) {
         setState(
-          () =>
-              message = readableError(error, operation: UserOperation.network),
+          () => notify(
+            readableError(error, operation: UserOperation.network),
+            error: true,
+          ),
         );
       }
     } finally {
@@ -377,7 +390,6 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     if (busy) return;
     setState(() {
       busy = true;
-      message = null;
       progress = null;
       transferRate = null;
     });
@@ -405,7 +417,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
       await action();
     } catch (e) {
       if (mounted) {
-        setState(() => message = readableError(e, operation: operation));
+        notify(readableError(e, operation: operation), error: true);
       }
     } finally {
       transferTimer?.cancel();
@@ -543,8 +555,10 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     } catch (_) {
       if (mounted) {
         setState(
-          () => message =
-              'Đã kết nối. Chưa lưu được đăng nhập trên thiết bị này.',
+          () => notify(
+            'Đã kết nối. Chưa lưu được đăng nhập trên thiết bị này.',
+            error: true,
+          ),
         );
       }
     }
@@ -1388,21 +1402,6 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
                       fontSize: 12,
                       color: Colors.blueGrey,
                     ),
-                  ),
-                ),
-              if (message != null)
-                Container(
-                  width: double.infinity,
-                  color: Theme.of(context).colorScheme.errorContainer,
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    children: [
-                      Expanded(child: Text(message!)),
-                      IconButton(
-                        onPressed: () => setState(() => message = null),
-                        icon: const Icon(Icons.close),
-                      ),
-                    ],
                   ),
                 ),
               if (transferTimer?.isActive == true)

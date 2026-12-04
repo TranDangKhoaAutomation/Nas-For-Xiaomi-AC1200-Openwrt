@@ -1,0 +1,15 @@
+{
+  "app": "My Nas",
+  "version": "2.4.22",
+  "date": "2026-12-04",
+  "flutterPassed": 101,
+  "androidJvmPassed": 20,
+  "nativeGo": "passed",
+  "analyzer": "no issues",
+  "arm64Sha256": "2a67cbeaa94212e54a5492d67a30513e6e4bdff6c0317457e53721a6b66a32fb",
+  "samsungInstalled": false,
+  "samsungLiveDeleteVerified": false,
+  "samsungBlocker": "ADB disconnected; manual reconnection requested",
+  "nasQaRemoved": true,
+  "scope": "SMB resource cleanup and backup/delete leases verified in native unit tests; live Samsung delete requires reconnection."
+}

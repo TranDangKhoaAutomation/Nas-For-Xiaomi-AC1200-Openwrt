@@ -1,4 +1,4 @@
-# My Nas 2.4.21 — Android
+# My Nas 2.4.22 — Android
 
 © Trần Đăng Khoa. Tên mới được dùng ở biểu tượng ứng dụng, màn khởi động, tiêu đề, thông báo và Giới thiệu. Cài đè giữ tài khoản, Tailscale và thiết lập sao lưu cũ.
 

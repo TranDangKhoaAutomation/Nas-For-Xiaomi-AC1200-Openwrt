@@ -1,5 +1,7 @@
 # Reports
 
+- [04/12/2026 — My Nas 2.4.22: thông báo nổi và sửa xóa sau xem trước](2026-12-04-floating-notices-delete/README.md)
+
 - [04/12/2026 — My Nas 2.4.21: thông báo lỗi dễ hiểu trong toàn app](2026-12-04-friendly-errors/README.md)
 
 - [04/12/2026 — My Nas 2.4.20: tìm, lọc, chọn nhiều và sửa lỗi trên Samsung](2026-12-04-file-tools/README.md)
