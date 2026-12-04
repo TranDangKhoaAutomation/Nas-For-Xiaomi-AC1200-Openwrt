@@ -9,7 +9,7 @@ echo Giữ lại cấu hình, tài khoản và khóa đang có trên router.
 if not exist "%KHOANAS_ARCHIVE%" goto missing
 where ssh.exe >nul 2>nul
 if errorlevel 1 goto missing
-powershell.exe -NoProfile -Command "if ((Get-FileHash -LiteralPath $env:KHOANAS_ARCHIVE -Algorithm SHA256).Hash -ne '4357e5f3bf2dc3678e161c640c7d4b7ac21ba20a5d79c52baba9640e3b9c831a') { exit 1 }"
+powershell.exe -NoProfile -Command "if ((Get-FileHash -LiteralPath $env:KHOANAS_ARCHIVE -Algorithm SHA256).Hash -ne 'dc9fbc0522aa59042b9069fc11453b124d1154a5d82653784f2b83cfa7061c66') { exit 1 }"
 if errorlevel 1 goto checksum
 set /p "KHOANAS_HOST=Nhập IPv4 LAN hoặc Tailscale của router: "
 powershell.exe -NoProfile -Command "$v=$env:KHOANAS_HOST; if ($v -notmatch '^\d{1,3}(\.\d{1,3}){3}$') { exit 1 }; try { $b=[Net.IPAddress]::Parse($v).GetAddressBytes() } catch { exit 1 }; if ($b.Length -ne 4 -or -not ($b[0] -eq 10 -or ($b[0] -eq 172 -and $b[1] -ge 16 -and $b[1] -le 31) -or ($b[0] -eq 192 -and $b[1] -eq 168) -or ($b[0] -eq 100 -and $b[1] -ge 64 -and $b[1] -le 127))) { exit 1 }"

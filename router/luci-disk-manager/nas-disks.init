@@ -1,5 +1,10 @@
 #!/bin/sh /etc/rc.common
 START=96
 STOP=06
-start() { /usr/sbin/nas-disks-manager reconcile; /usr/sbin/nas-disks-scan >/dev/null 2>&1 & }
+start() {
+    # /tmp is empty on a new boot; explicit service start also clears a stop.
+    rm -f /tmp/nas-disks/stopping || return 1
+    /usr/sbin/nas-disks-manager reconcile
+    /usr/sbin/nas-disks-scan >/dev/null 2>&1 &
+}
 stop() { /usr/sbin/nas-disks-manager stop-all; }

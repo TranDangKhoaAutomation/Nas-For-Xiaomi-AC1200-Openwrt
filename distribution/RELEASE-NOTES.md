@@ -1,3 +1,9 @@
+**My Nas 2026.12.04.6 — an toàn trình tự dừng/khởi động NAS.**
+
+- Chặn cron/hotplug và gắn trực tiếp khi dịch vụ đang tháo ổ để tắt máy; chờ thao tác gắn đang giữ khóa tối đa 15 lần, mỗi lần một giây; báo lỗi ổ bận thay vì bỏ qua. Khởi động dịch vụ cho phép tự gắn trở lại.
+- Đã kiểm thử reboot router thật: tự mở BitLocker, cả hai phân vùng đọc/ghi, nội dung tệp mẫu giữ nguyên và ghi tiếp được; SSH/LuCI/SMB qua Tailscale hoạt động lại. Có thử đổi tên thiết bị USB từ sdb sang sda qua reboot.
+- Android giữ bản 2.4.23, Windows giữ 1.1.0. Đây là cập nhật phía router. [Báo cáo và giới hạn khi mất điện đột ngột](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/reports/2026-12-04-nas-boot/README.md).
+
 **My Nas 2026.12.04.5 — Android 2.4.23: giải phóng phiên SMB sau sao lưu.**
 
 - Dừng sao lưu và hết hạn phiên đều gửi TREE_DISCONNECT/LOGOFF bằng ngữ cảnh dọn dẹp riêng, có hạn chờ 3 giây, rồi đóng TCP. Tránh chỉ đóng socket trong khi NAS vẫn giữ phiên/tệp cũ.

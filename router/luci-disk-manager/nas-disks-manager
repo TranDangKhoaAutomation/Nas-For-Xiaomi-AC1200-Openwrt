@@ -74,6 +74,8 @@ refresh_shares() {
     if [ "$old" != "$value" ]; then uci set "ksmbd.$cfg.read_only=$value"; shares_changed=1; fi
 }
 mount_volume() {
+    # Cron and hotplug can still run while rc.d is stopping storage.
+    [ ! -e "$STATE/stopping" ] || return 1
     load_volume "$1" || return 1
     [ "$kind" != BitLocker ] || [ -s "$key" ] || return 1
     source_device || return 1
@@ -160,6 +162,7 @@ unmount_volume() {
     logger -t nas-disks "unmounted $id"
 }
 auto_volume() {
+    [ ! -e "$STATE/stopping" ] || return 0
     section="$1"
     config_get enabled "$section" enabled 0
     [ "$enabled" = 1 ] || return 0
@@ -169,7 +172,30 @@ auto_volume() {
     # mount checks the map's actual dependency even when a mount still exists.
     /usr/sbin/nas-disks-manager mount "$section" >/dev/null 2>&1 || true
 }
-stop_volume() { /usr/sbin/nas-disks-manager unmount "$1" >/dev/null 2>&1 || true; }
+stop_volume() {
+    attempts=0
+    while :; do
+        /usr/sbin/nas-disks-manager unmount "$1" >/dev/null 2>&1
+        result=$?
+        [ "$result" != 0 ] || return 0
+        # A mount already in progress owns this lock. Let it finish before
+        # unmounting; new mounts are inhibited by the stopping marker.
+        if [ "$result" != 3 ] || [ "$attempts" -ge 15 ]; then
+            logger -t nas-disks "could not safely stop $1 (status $result); no forced unmount"
+            stop_failed=1
+            return 1
+        fi
+        attempts=$((attempts + 1))
+        sleep 1
+    done
+}
+stop_all() {
+    : > "$STATE/stopping" || return 1
+    stop_failed=0
+    config_load nas_disks
+    config_foreach stop_volume volume
+    [ "$stop_failed" = 0 ]
+}
 case "${1:-}" in
     mount|unmount)
         task="${2:-}"
@@ -178,7 +204,7 @@ case "${1:-}" in
         trap 'rmdir "$STATE/$task.lock" 2>/dev/null' EXIT HUP INT TERM
         if [ "$1" = mount ]; then mount_volume "$task"; else unmount_volume "$task"; fi
         ;;
-    reconcile) config_load nas_disks; config_foreach auto_volume volume ;;
-    stop-all) config_load nas_disks; config_foreach stop_volume volume ;;
+    reconcile) [ -e "$STATE/stopping" ] || { config_load nas_disks; config_foreach auto_volume volume; } ;;
+    stop-all) stop_all ;;
     *) exit 2 ;;
 esac
