@@ -1,4 +1,4 @@
-# My Nas 2.4.19 — Android
+# My Nas 2.4.20 — Android
 
 © Trần Đăng Khoa.
 
@@ -10,5 +10,5 @@ Android tối thiểu 8.0/API 26. Samsung dùng **arm64-v8a**. Cài đè cùng c
 
 | APK | Bytes | SHA-256 |
 |---|---:|---|
-| [KhoaNAS-v2.4.19-arm64-v8a.apk](KhoaNAS-v2.4.19-arm64-v8a.apk) | 44120965 | `de782bc538a3244507642c3f815030b710c2115a7bc2136eb7ee87c6aae31c95` |
-| [KhoaNAS-v2.4.19-x86_64.apk](KhoaNAS-v2.4.19-x86_64.apk) | 47315353 | `da0ff6a7be1d973336349c3c708a3a69facd2674fff6b3e9eba01a859b920b23` |
+| [KhoaNAS-v2.4.20-arm64-v8a.apk](KhoaNAS-v2.4.20-arm64-v8a.apk) | 44120965 | `402fb78e2278f60d8efdfad7440dbd8780d04209ebc6345a6bac729139b59a99` |
+| [KhoaNAS-v2.4.20-x86_64.apk](KhoaNAS-v2.4.20-x86_64.apk) | 47315353 | `46336842ec5ea7576f3929139520c7ec0c4c65fec323d71a2679a07669e8b701` |

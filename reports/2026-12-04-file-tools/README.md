@@ -1,4 +1,4 @@
-# My Nas 2.4.19 — tìm, lọc, chọn nhiều và sửa lỗi kết nối
+# My Nas 2.4.20 — tìm, lọc, chọn nhiều và sửa lỗi kết nối
 
 04/12/2026 · Samsung A15 SM-A155F · © Trần Đăng Khoa.
 
@@ -12,7 +12,7 @@
 
 1. Trong **Tệp**, gõ vào **Tìm trong thư mục**. Tìm theo tên ở thư mục đang mở, không phân biệt hoa/thường hoặc dấu tiếng Việt; ví dụ `huong` tìm được `01-hướng-dẫn.txt`. Đây là tìm trong danh sách đã tải, không quét toàn bộ NAS.
 2. Nhấn nút lọc cạnh ô tìm: **Tất cả, Ảnh, Video, Âm thanh, Tài liệu, Thư mục**. Có thể kết hợp với từ tìm kiếm. Số mục phù hợp được hiển thị.
-3. Nhấn giữ một mục hoặc chọn **⋮ → Chọn nhiều**. Tích các ô; **Chọn tất cả** chỉ chọn các mục đang hiển thị. Quay lại hoặc nút X bỏ chế độ chọn trước khi lùi thư mục. Bàn phím tự ẩn khi bắt đầu chọn/mở mục.
+3. Nhấn giữ một mục hoặc chọn **⋮ → Chọn nhiều**. Tích các ô; **Chọn tất cả** chỉ chọn các mục đang hiển thị. Quay lại hoặc nút X bỏ chế độ chọn trước khi lùi thư mục. Bàn phím tự ẩn khi bắt đầu chọn/mở mục; ô tìm tạm chỉ đọc trong chế độ chọn, bỏ chọn để sửa từ tìm kiếm.
 4. Với các tệp đã chọn, nhấn tải, chọn **một thư mục Android** rồi cho phép truy cập thư mục đó. App truyền lần lượt trực tiếp vào nơi lưu, không tạo đầy đủ bản đệm trong cache. Tên trùng được thêm `(1)`, `(2)`; tệp đã có được giữ. Có nút **Hủy truyền tệp**. Để lấy các tệp trong một thư mục, mở thư mục rồi chọn các tệp đó.
 5. Nhấn xóa để xem danh sách và xác nhận. Nếu có thư mục, xác nhận bao gồm dữ liệu bên trong. Xóa qua mạng có thể dừng giữa chừng; app báo số mục hoàn tất và làm mới danh sách.
 
@@ -24,11 +24,9 @@
 
 Chỉ dùng thư mục/tệp mẫu riêng trên NAS và trong Download của Samsung. Không mở giả lập trong đợt này.
 
-Samsung đã cài 2.4.19 và hoàn tất các lượt thử bên dưới. Gói đóng gói cuối có thêm chặn trường hợp nơi lưu trả lại URI thư mục cha; chưa cài đè gói này vì ADB không dây đã ngắt khi máy khóa. Hash của bản đã thử, bản đã cài và gói phát hành được ghi riêng trong validation.json.
-
 | Kiểm tra | Kết quả |
 |---|---|
-| Cài đè | My Nas 2.4.19, code 2028, giữ thiết lập và thông tin đăng nhập |
+| Cài đè | My Nas 2.4.20, code 2029, giữ thiết lập và thông tin đăng nhập |
 | Kết nối | Mở được DANGKHOA qua Tailscale tích hợp |
 | Tìm và lọc | `huong` chỉ hiện tệp tên có dấu phù hợp; lọc Tài liệu ẩn thư mục và tệp không thuộc loại |
 | Chọn nhiều | Chọn đúng hai tệp đang được lọc |
@@ -41,7 +39,9 @@ Samsung đã cài 2.4.19 và hoàn tất các lượt thử bên dưới. Gói �
 
 ![Xác nhận xóa nhiều tệp mẫu](images/delete-multiple.png)
 
-Các ảnh chỉ chứa dữ liệu mẫu. Các lượt truyền/xóa được thử trước phần chỉnh tự ẩn bàn phím cuối cùng; phần chỉnh đó chạy lại 14 kiểm tra giao diện/điều hướng. Hash APK chốt nằm trong validation.json.
+Các ảnh chỉ chứa dữ liệu mẫu. Các lượt truyền/xóa được thử trên 2.4.19; 2.4.20 chỉ chỉnh việc ô tìm nhận focus và giữ nguyên phần truyền/xóa. Sau đó chạy lại 14 kiểm tra giao diện/điều hướng và kiểm tra bàn phím trên Samsung. Hash APK chốt nằm trong validation.json.
+
+![Samsung: chế độ chọn đã ẩn bàn phím, dùng từ tìm mẫu không có kết quả để không chụp tên tệp cá nhân](images/selection-no-keyboard.png)
 
 ## Kiểm tra mã và gói phát hành
 

@@ -396,6 +396,8 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
         child: TextField(
           controller: search,
+            readOnly: selecting,
+            canRequestFocus: !selecting,
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
             labelText: 'Tìm trong thư mục',

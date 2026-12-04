@@ -1,8 +1,8 @@
-# My Nas 2.4.19 — Android
+# My Nas 2.4.20 — Android
 
 © Trần Đăng Khoa. Tên mới được dùng ở biểu tượng ứng dụng, màn khởi động, tiêu đề, thông báo và Giới thiệu. Cài đè giữ tài khoản, Tailscale và thiết lập sao lưu cũ.
 
-**2.4.19:** sao lưu mới lưu thẳng vào thư mục đích, giữ ngày sửa gốc và thông tin ngày chụp/quay khi Android cung cấp. Mục **Đã sao lưu** có lịch sử; chỉ mục cũ được giữ để tiếp tục và tránh gửi lại. Bản cũ hoặc gửi dở ở bố cục năm/tháng được nhận lại.
+**2.4.20:** sao lưu mới lưu thẳng vào thư mục đích, giữ ngày sửa gốc và thông tin ngày chụp/quay khi Android cung cấp. Mục **Đã sao lưu** có lịch sử; chỉ mục cũ được giữ để tiếp tục và tránh gửi lại. Bản cũ hoặc gửi dở ở bố cục năm/tháng được nhận lại.
 
 **2.4.17:** thanh đường dẫn bấm được để về thư mục cha/gốc; có nút Quay lại trên thanh tiêu đề. Vào thư mục mới cuộn từ đầu, quay lại giữ vị trí cũ. Một nút chuyển lưới/danh sách; menu **⋮ → Tạo thư mục / Tải lên**. Ổ đĩa dùng danh sách phân vùng, bấm xem thông tin và **⋮** để gắn/mở khóa/tháo gắn. Hộp thoại, giấy phép và thành phần Material được Việt hóa. [Ảnh và kiểm thử](../../reports/2026-12-03-app-interface/README.md).
 
@@ -108,4 +108,4 @@ Nút tải trong chế độ chọn dùng một lần chọn thư mục đích t
 
 Trong màn hình chọn nơi lưu, chọn một thư mục con hoặc tạo thư mục mới. Android không cho cấp cả gốc bộ nhớ hoặc gốc Download cho app qua bộ chọn thư mục.
 
-Lỗi kết nối tạm thời được thử lại một lần với phiên mới. Nếu vẫn lỗi, kiểm tra mạng/Tailscale/SMB rồi kết nối lại. [Báo cáo Samsung 2.4.19](../../reports/2026-12-04-file-tools/README.md).
+Lỗi kết nối tạm thời được thử lại một lần với phiên mới. Nếu vẫn lỗi, kiểm tra mạng/Tailscale/SMB rồi kết nối lại. [Báo cáo Samsung 2.4.20](../../reports/2026-12-04-file-tools/README.md).

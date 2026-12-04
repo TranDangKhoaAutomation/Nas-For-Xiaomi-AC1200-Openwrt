@@ -1,7 +1,7 @@
 {
-  "version": "2.4.19",
-  "versionCodeArm64": 2028,
-  "release": "2026.12.04.1",
+  "version": "2.4.20",
+  "versionCodeArm64": 2029,
+  "release": "2026.12.04.2",
   "date": "2026-12-04",
   "flutterTestsPassed": 67,
   "focusedUiTestsAfterKeyboardChange": 14,
@@ -9,8 +9,8 @@
   "androidJvmTestsPassed": 18,
   "flutterAnalyze": "no issues",
   "physicalSamsung": {
-    "version": "2.4.19",
-    "versionCode": 2028,
+    "version": "2.4.20",
+    "versionCode": 2029,
     "installedOn": "Samsung A15 SM-A155F",
     "searchAccentInsensitiveVerified": true,
     "typeFilterVerified": true,
@@ -25,9 +25,13 @@
     "phoneQaRemoved": true,
     "screenTimeoutRestoredMs": 300000,
     "verifiedFileActionsApkSha256": "4aa0603f7040c38349ed42bcd604dbacbd6c8a5791d9d708a2aa11594bbfcdfb",
-    "lastInstalledApkSha256": "316cdf076596485f1e7ebbdc5f4e531d83be05edb4ce08605591abfe6130c11f",
-    "releaseApkInstalled": false,
-    "releaseInstallNote": "ADB disconnected after lock; final package adds parent-document ID guard; functional 2.4.19 installed and tested"
+    "lastInstalledApkSha256": "402fb78e2278f60d8efdfad7440dbd8780d04209ebc6345a6bac729139b59a99",
+    "releaseApkInstalled": true,
+    "finalApkSha256": "402fb78e2278f60d8efdfad7440dbd8780d04209ebc6345a6bac729139b59a99",
+    "finalApkInstalled": true,
+    "selectionFocusChecked": true,
+    "coreFileActionsVerifiedVersion": "2.4.19",
+    "keyboardAutoHideVerifiedOnSamsung": true
   },
   "downloadIntegrity": {
     "passed": true,
@@ -41,8 +45,8 @@
     "directStreaming": true
   },
   "sha256": {
-    "android_arm64": "de782bc538a3244507642c3f815030b710c2115a7bc2136eb7ee87c6aae31c95",
-    "android_x86_64": "da0ff6a7be1d973336349c3c708a3a69facd2674fff6b3e9eba01a859b920b23",
+    "android_arm64": "402fb78e2278f60d8efdfad7440dbd8780d04209ebc6345a6bac729139b59a99",
+    "android_x86_64": "46336842ec5ea7576f3929139520c7ec0c4c65fec323d71a2679a07669e8b701",
     "windows": "acc840a7818f068ab38c65129d8b5a649656a1945ce6f5b539475c65be20a933"
   }
 }

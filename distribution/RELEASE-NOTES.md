@@ -1,3 +1,9 @@
+**My Nas 2026.12.04.2 — Android 2.4.20: hoàn tất giao diện chọn nhiều.**
+
+- Bàn phím không mở lại khi chọn nhiều mục từ menu hoặc nhấn giữ. Trong chế độ chọn, ô tìm tạm chỉ đọc; bỏ chọn để sửa từ tìm kiếm. Bộ lọc và các thao tác vẫn dùng được.
+- Giữ tìm không dấu, lọc loại tệp, tải nhiều vào một thư mục Android, tránh ghi đè tệp đã có, xóa nhiều/xóa thư mục có xác nhận và thử lại kết nối SMB.
+- Cài đè lên bản hiện có, giữ thiết lập. [Báo cáo và ảnh Samsung](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/reports/2026-12-04-file-tools/README.md).
+
 **My Nas 2026.12.04.1 — Android 2.4.19: tìm, lọc và chọn nhiều tệp.**
 
 - Tìm tên ngay trong thư mục hiện tại, không phân biệt dấu và chữ hoa; lọc Ảnh, Video, Âm thanh, Tài liệu, Thư mục.

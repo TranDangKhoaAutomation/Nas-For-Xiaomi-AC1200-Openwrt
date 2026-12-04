@@ -181,6 +181,11 @@ void main() {
       await tester.longPress(find.text('ảnh-1.jpg'));
       await tester.pumpAndSettle();
       expect(find.text('1 đã chọn'), findsOneWidget);
+      final query = tester.widget<TextField>(
+        find.widgetWithText(TextField, 'Tìm trong thư mục'),
+      );
+      expect(query.canRequestFocus, isFalse);
+      expect(query.readOnly, isTrue);
       expect(opens, 0);
       await tester.tap(find.byTooltip('Chọn tất cả mục đang hiển thị'));
       await tester.pumpAndSettle();
