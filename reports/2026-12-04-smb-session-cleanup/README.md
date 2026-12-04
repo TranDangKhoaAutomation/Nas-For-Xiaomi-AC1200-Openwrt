@@ -64,3 +64,7 @@ Các ảnh chỉ hiển thị dữ liệu thử riêng. Không công bố ảnh 
 3. Nếu mục đang mở trên máy khác, đóng ứng dụng đang dùng mục đó rồi thử lại. Xem **Chi tiết** nếu thao tác chưa hoàn tất.
 
 Bản sửa giải quyết đường đóng phiên bị thiếu trong app. Khi điện thoại bị tắt cưỡng bức hoặc mất mạng hoàn toàn, app không thể bảo đảm lệnh LOGOFF tới được NAS; khóa do thiết bị khác giữ cũng cần được giải phóng từ thiết bị đó. Không tự khởi động lại SMB giữa các lượt sao lưu để tránh ngắt thao tác của người dùng khác.
+
+## Xác minh phát hành
+
+[Quy trình GitHub Actions](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/actions/runs/47320793103) hoàn tất thành công. [Bản phát hành 2026.12.04.5](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/tag/khoanas-2026.12.04.5) có đủ 7 tệp; đã đối chiếu checksum công bố với APK/gói cài đã kiểm tra. Xem [publication.json](publication.json) để biết hash, dung lượng và phạm vi xác minh ZIP.
