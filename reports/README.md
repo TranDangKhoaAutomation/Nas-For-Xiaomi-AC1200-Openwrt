@@ -1,5 +1,7 @@
 # Reports
 
+- [04/12/2026 — My Nas 2.4.19: tìm, lọc, chọn nhiều và sửa lỗi trên Samsung](2026-12-04-file-tools/README.md)
+
 - [My Nas 2.4.18 — giao diện, đổi tên, bản quyền và chỉ mục sao lưu](2026-12-03-app-interface/README.md).
 - [Sao lưu liên tục và tự quét thư viện — 2.4.16](2026-12-03-continuous-backup/README.md).
 

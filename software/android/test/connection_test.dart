@@ -37,6 +37,7 @@ void main() {
     List<String> calls, {
     String mountResult = '{"entries":[]}',
     Future<String> Function(String)? listing,
+    Future<String> Function()? retryConnect,
   }) async {
     tester.view.physicalSize = const Size(400, 1000);
     tester.view.devicePixelRatio = 1;
@@ -52,7 +53,13 @@ void main() {
         .setMockMethodCallHandler(NasService.channel, (call) async {
           calls.add(call.method);
           if (call.method == 'networkState') return '{"state":"Running"}';
-          if (call.method == 'connect') return pending.future;
+          if (call.method == 'connect') {
+            if (retryConnect != null &&
+                calls.where((c) => c == 'connect').length > 1) {
+              return retryConnect();
+            }
+            return pending.future;
+          }
           if (call.method == 'mount') return mountResult;
           if (call.method == 'list' && listing != null) {
             return listing((call.arguments as Map)['path'] as String);
@@ -121,6 +128,55 @@ void main() {
     expect(find.text('Ngắt kết nối'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets(
+    'A transient connection failure retries and opens the share without another tap',
+    (tester) async {
+      final calls = <String>[];
+      final pending = await startPending(
+        tester,
+        calls,
+        retryConnect: () async => '{"shares":["PHOTOS"]}',
+      );
+      pending.completeError(
+        PlatformException(
+          code: 'NAS',
+          message: 'connection error: read tcp: i/o timeout',
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(calls.where((c) => c == 'connect'), hasLength(2));
+      expect(calls.where((c) => c == 'mount'), hasLength(1));
+      expect(find.byType(NasFileBrowser), findsOneWidget);
+      expect(find.textContaining('i/o timeout'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'Android Back clears selection at the share root before exiting',
+    (tester) async {
+      final pending = await startPending(
+        tester,
+        [],
+        mountResult: '{"entries":[{"name":"one.txt","directory":false,"size":1,"modified":0}]}',
+      );
+      pending.complete('{"shares":["PHOTOS"]}');
+      await tester.pumpAndSettle();
+      await tester.longPress(find.text('one.txt'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 đã chọn'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(NasFileBrowser), findsOneWidget);
+      expect(find.text('1 đã chọn'), findsNothing);
+      expect(
+        tester.widget<PopScope<Object?>>(find.byType(PopScope<Object?>)).canPop,
+        isTrue,
+      );
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 
   testWidgets('Cancel releases spinner and ignores a late successful reply', (
     tester,

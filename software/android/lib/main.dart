@@ -33,7 +33,7 @@ void main() {
 const brand = Color(0xff1a73e8);
 const appVersion = String.fromEnvironment(
   'FLUTTER_BUILD_NAME',
-  defaultValue: '2.4.18',
+  defaultValue: '2.4.19',
 );
 
 ThemeData appTheme(Brightness brightness) => ThemeData(
@@ -79,6 +79,8 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
   int tab = 2;
   bool remote = true, remember = false, busy = false, hidden = true;
   bool discovering = false, discoveryAttempted = false;
+  bool selectingFiles = false;
+  int clearFileSelectionToken = 0;
   String network = 'Stopped', share = '', path = '', rootSession = '';
   String? message;
   List<String> shares = [];
@@ -424,18 +426,28 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
       connectionStage = 'Đang liên hệ NAS…';
     });
     try {
-      await Future.any<void>([connectNas(generation), cancellation.future])
-          .timeout(
-            const Duration(seconds: 35),
-            onTimeout: () {
-              throw StateError(
-                'NAS không phản hồi sau 35 giây. Kiểm tra IP router, Tailscale và dịch vụ SMB.',
-              );
-            },
+      await Future.any<void>([
+        retryNasConnection(
+          () => connectNas(generation),
+          beforeRetry: () async {
+            checkConnection(generation);
+            await service.cancelConnection();
+            checkConnection(generation);
+            setState(() => connectionStage = 'Đang thử lại kết nối NAS…');
+          },
+        ),
+        cancellation.future,
+      ]).timeout(
+        const Duration(seconds: 35),
+        onTimeout: () {
+          throw StateError(
+            'NAS không phản hồi sau 35 giây. Kiểm tra IP router, Tailscale và dịch vụ SMB.',
           );
+        },
+      );
     } catch (_) {
       connectionGeneration++;
-      unawaited(service.cancelConnection());
+      await service.cancelConnection();
       rethrow;
     } finally {
       connectionCancellation = null;
@@ -581,12 +593,30 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     });
   }
 
-  Future<void> remove(NasEntry entry) async {
+  Future<void> remove(NasEntry entry) => removeEntries([entry]);
+
+  void clearFileSelection() {
+    if (!mounted) return;
+    setState(() {
+      selectingFiles = false;
+      clearFileSelectionToken++;
+    });
+  }
+
+  Future<void> removeEntries(List<NasEntry> selected) async {
+    if (selected.isEmpty) return;
+    final base = path;
+    final directoryCount = selected.where((e) => e.isDirectory).length;
     final yes = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Xóa khỏi NAS?'),
-        content: Text(entry.name),
+        content: Text(
+          '${selected.take(5).map((e) => e.name).join('\n')}'
+          '${selected.length > 5 ? '\n… và ${selected.length - 5} mục khác' : ''}'
+          '${directoryCount > 0 ? '\n\nXóa cả dữ liệu bên trong $directoryCount thư mục.' : ''}'
+          '\n\nKhông thể hoàn tác thao tác này.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -600,11 +630,55 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
       ),
     );
     if (yes != true) return;
+    if (path != base) return;
     await task(() async {
-      await service.remove(child(entry.name));
-      await reloadFiles();
+      var removed = 0;
+      Object? failure;
+      try {
+        for (final entry in selected) {
+          final target = base.isEmpty ? entry.name : '$base/${entry.name}';
+          if (entry.isDirectory) {
+            await service.removeTree(target);
+          } else {
+            await service.remove(target);
+          }
+          removed++;
+        }
+      } catch (error) {
+        failure = error;
+      }
+      clearFileSelection();
+      try {
+        await reloadFiles();
+      } catch (_) {
+        if (failure == null) rethrow;
+      }
+      if (failure != null) {
+        throw StateError(
+          'Đã xóa $removed/${selected.length} mục. ${readableError(failure)}',
+        );
+      }
     });
   }
+
+  Future<void> downloadEntries(List<NasEntry> selected) => task(() async {
+    final result = await service.downloadSelection([
+      for (final entry in selected)
+        {'path': child(entry.name), 'name': entry.name},
+    ]);
+    if (!mounted) return;
+    final saved = (result['saved'] as num? ?? 0).toInt();
+    if (saved > 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Đã lưu $saved tệp${result['cancelled'] == true ? ' · đã dừng' : ''}',
+          ),
+        ),
+      );
+      clearFileSelection();
+    }
+  }, transfer: true);
 
   Future<void> upload() async {
     final picked = await FilePicker.pickFile();
@@ -1047,9 +1121,15 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
       );
     }
     return PopScope<Object?>(
-      canPop: path.isEmpty,
+      canPop: path.isEmpty && !selectingFiles,
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop && path.isNotEmpty && !busy) unawaited(goUp());
+        if (!didPop && !busy) {
+          if (selectingFiles) {
+            clearFileSelection();
+          } else if (path.isNotEmpty) {
+            unawaited(goUp());
+          }
+        }
       },
       child: NasFileBrowser(
         service: service,
@@ -1070,6 +1150,14 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
         onDownload: download,
         onRename: rename,
         onRemove: remove,
+        onDownloadSelection: downloadEntries,
+        onRemoveSelection: removeEntries,
+        onSelectionMode: (active) {
+          if (mounted && selectingFiles != active) {
+            setState(() => selectingFiles = active);
+          }
+        },
+        clearSelectionToken: clearFileSelectionToken,
         onUp: goUp,
         onNavigate: navigateFolder,
         onNewFolder: newFolder,
@@ -1155,7 +1243,13 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
         )
       : Scaffold(
           appBar: AppBar(
-            leading: tab == 0 && service.isConnected && path.isNotEmpty
+            leading: tab == 0 && selectingFiles
+                ? IconButton(
+                    tooltip: 'Bỏ chọn',
+                    onPressed: busy ? null : clearFileSelection,
+                    icon: const Icon(Icons.close),
+                  )
+                : tab == 0 && service.isConnected && path.isNotEmpty
                 ? IconButton(
                     tooltip: 'Quay lại thư mục cha',
                     onPressed: busy ? null : goUp,
@@ -1277,7 +1371,11 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
           ),
           bottomNavigationBar: NavigationBar(
             selectedIndex: tab,
-            onDestinationSelected: (value) => setState(() => tab = value),
+            onDestinationSelected: (value) => setState(() {
+              tab = value;
+              selectingFiles = false;
+              clearFileSelectionToken++;
+            }),
             destinations: const [
               NavigationDestination(
                 icon: Icon(Icons.folder_outlined),

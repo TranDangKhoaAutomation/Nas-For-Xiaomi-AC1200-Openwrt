@@ -1,0 +1,48 @@
+{
+  "version": "2.4.19",
+  "versionCodeArm64": 2028,
+  "release": "2026.12.04.1",
+  "date": "2026-12-04",
+  "flutterTestsPassed": 67,
+  "focusedUiTestsAfterKeyboardChange": 14,
+  "goTests": "passed",
+  "androidJvmTestsPassed": 18,
+  "flutterAnalyze": "no issues",
+  "physicalSamsung": {
+    "version": "2.4.19",
+    "versionCode": 2028,
+    "installedOn": "Samsung A15 SM-A155F",
+    "searchAccentInsensitiveVerified": true,
+    "typeFilterVerified": true,
+    "multiSelectionVerified": true,
+    "batchDownloadVerified": true,
+    "downloadHashesMatchSources": true,
+    "existingDestinationPreserved": true,
+    "nonemptyFolderDeleteConfirmedAndVerified": true,
+    "personalFilesUsed": false,
+    "multiDeleteVerified": true,
+    "nasQaRemoved": true,
+    "phoneQaRemoved": true,
+    "screenTimeoutRestoredMs": 300000,
+    "verifiedFileActionsApkSha256": "4aa0603f7040c38349ed42bcd604dbacbd6c8a5791d9d708a2aa11594bbfcdfb",
+    "lastInstalledApkSha256": "316cdf076596485f1e7ebbdc5f4e531d83be05edb4ce08605591abfe6130c11f",
+    "releaseApkInstalled": false,
+    "releaseInstallNote": "ADB disconnected after lock; final package adds parent-document ID guard; functional 2.4.19 installed and tested"
+  },
+  "downloadIntegrity": {
+    "passed": true,
+    "files": {
+      "01-hướng-dẫn.txt": "ead64ec71033576665ae9214f9541fdac4ea3448700d1419a6b95047df6c78ce",
+      "01-hướng-dẫn (1).txt": "e29c7d66da0a1ee58a3bdb2a4a70a70b7c6f886b524043664c43601eb060f953",
+      "02-ghi-chu.txt": "216609604ad93932731c6d5d3eb91c4f223bf5797419cf334ce0454aa9c800b1"
+    },
+    "existingFilePreserved": true,
+    "oneFolderPicker": true,
+    "directStreaming": true
+  },
+  "sha256": {
+    "android_arm64": "de782bc538a3244507642c3f815030b710c2115a7bc2136eb7ee87c6aae31c95",
+    "android_x86_64": "da0ff6a7be1d973336349c3c708a3a69facd2674fff6b3e9eba01a859b920b23",
+    "windows": "acc840a7818f068ab38c65129d8b5a649656a1945ce6f5b539475c65be20a933"
+  }
+}

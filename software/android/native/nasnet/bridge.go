@@ -266,7 +266,9 @@ func Connect(host, user, password, domain string, remote bool) (string, error) {
 	password = ""
 	if err != nil {
 		conn.Close()
-		if ctx.Err() != nil {
+		var transport *smb2.TransportError
+		var network net.Error
+		if ctx.Err() != nil || errors.As(err, &transport) || errors.As(err, &network) {
 			return "", connectionError(ctx, err)
 		}
 		return "", errors.New("Không đăng nhập được SMB. Kiểm tra tài khoản và mật khẩu.")
@@ -451,6 +453,71 @@ func Remove(p string) error {
 	ctx, c := context.WithTimeout(context.Background(), 20*time.Second)
 	defer c()
 	return share.WithContext(ctx).Remove(p) // no recursive deletion
+}
+
+// Called only after the UI explicitly confirms deleting a folder's contents.
+func RemoveTree(p string) error {
+	p, err := cleanPath(p, false)
+	if err != nil {
+		return err
+	}
+	filesMu.Lock()
+	defer filesMu.Unlock()
+	if share == nil {
+		return errors.New("Chưa kết nối NAS")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	return share.WithContext(ctx).RemoveAll(p)
+}
+
+// DownloadFD owns the duplicated Android destination descriptor. It streams
+// directly into the folder chosen by the user, without a full cache copy.
+func DownloadFD(remotePath string, fd int64) error {
+	out := os.NewFile(uintptr(fd), "nas-download")
+	if out == nil {
+		return errors.New("Chưa mở được tệp đích")
+	}
+	closed := false
+	defer func() {
+		if !closed {
+			out.Close()
+		}
+	}()
+	p, err := cleanPath(remotePath, false)
+	if err != nil {
+		return err
+	}
+	filesMu.Lock()
+	defer filesMu.Unlock()
+	if share == nil {
+		return errors.New("Chưa kết nối NAS")
+	}
+	ctx, cancel := beginTransfer()
+	defer cancel()
+	in, err := share.WithContext(ctx).Open(p)
+	if err != nil {
+		return connectionError(ctx, err)
+	}
+	defer in.Close()
+	info, err := in.Stat()
+	if err != nil {
+		return connectionError(ctx, err)
+	}
+	if info.IsDir() {
+		return errors.New("Hãy mở thư mục để chọn các tệp cần tải")
+	}
+	transferTotal.Store(info.Size())
+	copied, err := io.CopyBuffer(counterWriter{out}, io.LimitReader(in, info.Size()), make([]byte, 1024*1024))
+	if err != nil {
+		return connectionError(ctx, err)
+	}
+	if copied != info.Size() {
+		return io.ErrUnexpectedEOF
+	}
+	err = out.Close()
+	closed = true
+	return err
 }
 
 type counterWriter struct{ writer io.Writer }

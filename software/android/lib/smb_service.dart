@@ -188,6 +188,16 @@ class NasService {
       channel.invokeMethod<void>('rename', {'from': from, 'to': to});
   Future<void> remove(String path) =>
       channel.invokeMethod<void>('remove', {'path': path});
+  Future<void> removeTree(String path) =>
+      channel.invokeMethod<void>('removeTree', {'path': path});
+  Future<Map<String, dynamic>> downloadSelection(
+    List<Map<String, String>> items,
+  ) async => Map<String, dynamic>.from(
+    await channel.invokeMapMethod<String, dynamic>('downloadSelection', {
+          'items': items,
+        }) ??
+        {},
+  );
   Future<void> upload(String source, String path) =>
       channel.invokeMethod<void>('upload', {'source': source, 'path': path});
   Future<void> download(String path, String destination) =>
@@ -245,10 +255,52 @@ class TailnetDevice {
 }
 
 String readableError(Object error) {
+  final text = error is PlatformException
+      ? error.message ?? ''
+      : error.toString();
+  final lower = text.toLowerCase();
+  if (lower.contains('directory') && lower.contains('not empty')) {
+    return 'Thư mục vẫn còn dữ liệu. Chọn Xóa và xác nhận xóa cả nội dung bên trong.';
+  }
+  if (isTransientNasFailure(error)) {
+    if (lower.contains('35 giây')) return text.replaceFirst('Bad state: ', '');
+    return 'Kết nối tới NAS bị gián đoạn hoặc hết thời gian chờ. Hãy kiểm tra mạng và kết nối lại.';
+  }
+  if (lower.contains('access denied') || lower.contains('permission denied')) {
+    return 'Tài khoản SMB chưa có quyền thực hiện thao tác này.';
+  }
   if (error is PlatformException) {
     return error.message ?? 'Chưa hoàn tất thao tác';
   }
   return error.toString().replaceFirst(RegExp(r'^(Bad state|Exception): '), '');
+}
+
+bool isTransientNasFailure(Object error) {
+  final text =
+      (error is PlatformException ? error.message ?? '' : error.toString())
+          .toLowerCase();
+  return const [
+    'nas không phản hồi',
+    'mất kết nối nas',
+    'connection error:',
+    'i/o timeout',
+    'context deadline exceeded',
+    'connection reset by peer',
+    'broken pipe',
+  ].any(text.contains);
+}
+
+Future<T> retryNasConnection<T>(
+  Future<T> Function() connect, {
+  required Future<void> Function() beforeRetry,
+}) async {
+  try {
+    return await connect();
+  } catch (error) {
+    if (!isTransientNasFailure(error)) rethrow;
+    await beforeRetry();
+    return connect(); // One fresh attempt; the caller retains its overall deadline.
+  }
 }
 
 bool isVideo(String name) => const {

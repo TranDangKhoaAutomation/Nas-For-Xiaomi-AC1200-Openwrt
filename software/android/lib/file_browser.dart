@@ -23,6 +23,10 @@ class NasFileBrowser extends StatefulWidget {
     required this.onUpload,
     required this.onRefresh,
     this.onNavigate,
+    this.onDownloadSelection,
+    this.onRemoveSelection,
+    this.onSelectionMode,
+    this.clearSelectionToken = 0,
     this.available,
     this.total,
   });
@@ -37,12 +41,19 @@ class NasFileBrowser extends StatefulWidget {
   final VoidCallback onUp, onNewFolder, onUpload;
   final Future<void> Function() onRefresh;
   final ValueChanged<String>? onNavigate;
+  final ValueChanged<List<NasEntry>>? onDownloadSelection, onRemoveSelection;
+  final ValueChanged<bool>? onSelectionMode;
+  final int clearSelectionToken;
   @override
   State<NasFileBrowser> createState() => _NasFileBrowserState();
 }
 
 class _NasFileBrowserState extends State<NasFileBrowser> {
   bool grid = true;
+  bool selecting = false;
+  final selected = <String>{};
+  final search = TextEditingController();
+  String kind = 'all';
   final crumbs = ScrollController();
   static const storage = FlutterSecureStorage();
   @override
@@ -64,6 +75,20 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
   @override
   void didUpdateWidget(covariant NasFileBrowser oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.clearSelectionToken != widget.clearSelectionToken ||
+        oldWidget.path != widget.path ||
+        oldWidget.share != widget.share) {
+      selecting = false;
+      selected.clear();
+      if (oldWidget.path != widget.path || oldWidget.share != widget.share) {
+        search.clear();
+        kind = 'all';
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) widget.onSelectionMode?.call(false);
+        });
+      }
+    }
+    selected.retainAll(widget.entries.map((e) => e.name));
     if (oldWidget.path != widget.path) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && crumbs.hasClients) {
@@ -76,6 +101,7 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
   @override
   void dispose() {
     crumbs.dispose();
+    search.dispose();
     super.dispose();
   }
 
@@ -142,6 +168,36 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
 
   String child(String name) =>
       widget.path.isEmpty ? name : '${widget.path}/$name';
+  void selectionMode(bool value) {
+    if (value) {
+      FocusScope.of(context).unfocus();
+    }
+    setState(() {
+      selecting = value;
+      if (!value) selected.clear();
+    });
+    widget.onSelectionMode?.call(value);
+  }
+
+  void toggle(NasEntry entry) {
+    if (widget.busy) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      selecting = true;
+      if (!selected.add(entry.name)) selected.remove(entry.name);
+    });
+    widget.onSelectionMode?.call(true);
+  }
+
+  void openEntry(NasEntry entry) {
+    FocusScope.of(context).unfocus();
+    widget.onOpen(entry);
+  }
+
+  List<NasEntry> get picked =>
+      widget.entries.where((e) => selected.contains(e.name)).toList();
+  List<NasEntry> get visible =>
+      filterNasEntries(widget.entries, search.text, kind);
   Widget preview(NasEntry entry, {bool large = false}) => NasPreview(
     service: widget.service,
     entry: entry,
@@ -152,7 +208,7 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
     enabled: !widget.busy,
     tooltip: 'Thao tác',
     onSelected: (value) {
-      if (value == 'open') widget.onOpen(entry);
+      if (value == 'open') openEntry(entry);
       if (value == 'download') widget.onDownload(entry);
       if (value == 'rename') widget.onRename(entry);
       if (value == 'delete') widget.onRemove(entry);
@@ -180,21 +236,47 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
         ),
         title: Text(entry.name, maxLines: 2, overflow: TextOverflow.ellipsis),
         subtitle: Text(entry.isDirectory ? 'Thư mục' : formatBytes(entry.size)),
-        onTap: widget.busy ? null : () => widget.onOpen(entry),
-        trailing: menu(entry),
+        selected: selected.contains(entry.name),
+        onTap: widget.busy
+            ? null
+            : () => selecting ? toggle(entry) : openEntry(entry),
+        onLongPress: widget.busy ? null : () => toggle(entry),
+        trailing: selecting
+            ? Checkbox(
+                value: selected.contains(entry.name),
+                onChanged: widget.busy ? null : (_) => toggle(entry),
+              )
+            : menu(entry),
       );
     }
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
-        onTap: widget.busy ? null : () => widget.onOpen(entry),
+        onTap: widget.busy
+            ? null
+            : () => selecting ? toggle(entry) : openEntry(entry),
+        onLongPress: widget.busy ? null : () => toggle(entry),
         child: Column(
           children: [
             Expanded(
               child: Container(
                 color: Theme.of(context).colorScheme.surfaceContainerLow,
                 width: double.infinity,
-                child: preview(entry, large: true),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    preview(entry, large: true),
+                    if (selecting)
+                      Positioned(
+                        top: 0,
+                        right: 0,
+                        child: Checkbox(
+                          value: selected.contains(entry.name),
+                          onChanged: widget.busy ? null : (_) => toggle(entry),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
             Padding(
@@ -226,7 +308,7 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
                       ],
                     ),
                   ),
-                  SizedBox(width: 32, child: menu(entry)),
+                  if (!selecting) SizedBox(width: 32, child: menu(entry)),
                 ],
               ),
             ),
@@ -237,8 +319,10 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
+  Widget build(BuildContext context) {
+    final displayed = visible;
+    final chosen = picked;
+    final headers = <Widget>[
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 4, 8, 8),
         child: Row(
@@ -297,57 +381,242 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
               onSelected: (value) {
                 if (value == 'folder') widget.onNewFolder();
                 if (value == 'upload') widget.onUpload();
+                if (value == 'select') selectionMode(true);
               },
               itemBuilder: (_) => const [
                 PopupMenuItem(value: 'folder', child: Text('Tạo thư mục')),
                 PopupMenuItem(value: 'upload', child: Text('Tải lên')),
+                PopupMenuItem(value: 'select', child: Text('Chọn nhiều')),
               ],
             ),
           ],
         ),
       ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        child: TextField(
+          controller: search,
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(
+            labelText: 'Tìm trong thư mục',
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (search.text.isNotEmpty)
+                  IconButton(
+                    tooltip: 'Xóa tìm kiếm',
+                    onPressed: () => setState(search.clear),
+                    icon: const Icon(Icons.close),
+                  ),
+                PopupMenuButton<String>(
+                  tooltip: 'Lọc loại tệp',
+                  initialValue: kind,
+                  onSelected: (value) => setState(() => kind = value),
+                  icon: Icon(
+                    kind == 'all' ? Icons.filter_list : Icons.filter_alt,
+                  ),
+                  itemBuilder: (_) => [
+                    for (final value in fileKinds.entries)
+                      CheckedPopupMenuItem(
+                        value: value.key,
+                        checked: kind == value.key,
+                        child: Text(value.value),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      if (kind != 'all' || search.text.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              '${displayed.length}/${widget.entries.length} mục · ${fileKinds[kind]}',
+            ),
+          ),
+        ),
+      if (selecting)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Row(
+            children: [
+              if (widget.onSelectionMode == null)
+                IconButton(
+                  tooltip: 'Bỏ chọn',
+                  onPressed: widget.busy ? null : () => selectionMode(false),
+                  icon: const Icon(Icons.close),
+                ),
+              Expanded(
+                child: Text(
+                  '${selected.length} đã chọn',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              IconButton(
+                tooltip: 'Chọn tất cả mục đang hiển thị',
+                onPressed: widget.busy || displayed.isEmpty
+                    ? null
+                    : () => setState(() {
+                        if (displayed.every((e) => selected.contains(e.name))) {
+                          selected.removeAll(displayed.map((e) => e.name));
+                        } else {
+                          selected.addAll(displayed.map((e) => e.name));
+                        }
+                      }),
+                icon: const Icon(Icons.select_all),
+              ),
+              IconButton(
+                tooltip: chosen.any((e) => e.isDirectory)
+                    ? 'Mở thư mục để chọn tệp cần tải'
+                    : 'Tải các tệp đã chọn',
+                onPressed:
+                    widget.busy ||
+                        chosen.isEmpty ||
+                        chosen.any((e) => e.isDirectory) ||
+                        widget.onDownloadSelection == null
+                    ? null
+                    : () => widget.onDownloadSelection!(chosen),
+                icon: const Icon(Icons.download_outlined),
+              ),
+              IconButton(
+                tooltip: 'Xóa các mục đã chọn',
+                onPressed:
+                    widget.busy ||
+                        chosen.isEmpty ||
+                        widget.onRemoveSelection == null
+                    ? null
+                    : () => widget.onRemoveSelection!(chosen),
+                icon: const Icon(Icons.delete_outline),
+              ),
+            ],
+          ),
+        ),
       if (widget.path.isNotEmpty)
         Padding(
           padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
           child: breadcrumb(),
         ),
-      Expanded(
-        child: widget.entries.isEmpty
-            ? const Center(child: Text('Thư mục trống'))
-            : RefreshIndicator(
-                onRefresh: widget.onRefresh,
-                child: grid
-                    ? GridView.builder(
-                        key: PageStorageKey(
-                          'nas-grid:${widget.share}:${widget.path}',
-                        ),
-                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
-                        gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 190,
-                          childAspectRatio:
-                              MediaQuery.orientationOf(context) ==
-                                      Orientation.landscape &&
-                                  MediaQuery.textScalerOf(context).scale(1) <
-                                      1.4
-                              ? 1.15
-                              : .86,
-                          crossAxisSpacing: 8,
-                          mainAxisSpacing: 8,
-                        ),
-                        itemCount: widget.entries.length,
-                        itemBuilder: (_, i) => item(widget.entries[i]),
-                      )
-                    : ListView.separated(
-                        key: PageStorageKey(
-                          'nas-list:${widget.share}:${widget.path}',
-                        ),
-                        itemCount: widget.entries.length,
-                        separatorBuilder: (_, _) =>
-                            const Divider(height: 1, indent: 68),
-                        itemBuilder: (_, i) => item(widget.entries[i]),
-                      ),
-              ),
-      ),
-    ],
-  );
+    ];
+    final listing = displayed.isEmpty
+        ? Center(
+            child: Text(
+              widget.entries.isEmpty ? 'Thư mục trống' : 'Không có mục phù hợp',
+            ),
+          )
+        : RefreshIndicator(
+            onRefresh: widget.onRefresh,
+            child: grid
+                ? GridView.builder(
+                    key: PageStorageKey(
+                      'nas-grid:${widget.share}:${widget.path}',
+                    ),
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+                    gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                      maxCrossAxisExtent: 190,
+                      childAspectRatio:
+                          MediaQuery.orientationOf(context) ==
+                                  Orientation.landscape &&
+                              MediaQuery.textScalerOf(context).scale(1) < 1.4
+                          ? 1.15
+                          : .86,
+                      crossAxisSpacing: 8,
+                      mainAxisSpacing: 8,
+                    ),
+                    itemCount: displayed.length,
+                    itemBuilder: (_, i) => item(displayed[i]),
+                  )
+                : ListView.separated(
+                    key: PageStorageKey(
+                      'nas-list:${widget.share}:${widget.path}',
+                    ),
+                    itemCount: displayed.length,
+                    separatorBuilder: (_, _) =>
+                        const Divider(height: 1, indent: 68),
+                    itemBuilder: (_, i) => item(displayed[i]),
+                  ),
+          );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxHeight < 380) {
+          return SingleChildScrollView(
+            primary: false,
+            child: Column(
+              children: [
+                ...headers,
+                SizedBox(
+                  height: constraints.maxHeight < 260
+                      ? 260
+                      : constraints.maxHeight,
+                  child: PrimaryScrollController.none(child: listing),
+                ),
+              ],
+            ),
+          );
+        }
+        return Column(
+          children: [
+            ...headers,
+            Expanded(child: listing),
+          ],
+        );
+      },
+    );
+  }
+}
+
+const fileKinds = {
+  'all': 'Tất cả',
+  'image': 'Ảnh',
+  'video': 'Video',
+  'audio': 'Âm thanh',
+  'document': 'Tài liệu',
+  'folder': 'Thư mục',
+};
+final _searchAccents = <String, RegExp>{
+  'a': RegExp('[àáạảãâầấậẩẫăằắặẳẵ]'),
+  'e': RegExp('[èéẹẻẽêềếệểễ]'),
+  'i': RegExp('[ìíịỉĩ]'),
+  'o': RegExp('[òóọỏõôồốộổỗơờớợởỡ]'),
+  'u': RegExp('[ùúụủũưừứựửữ]'),
+  'y': RegExp('[ỳýỵỷỹ]'),
+  'd': RegExp('đ'),
+};
+String _searchName(String value) {
+  var result = value.toLowerCase();
+  for (final entry in _searchAccents.entries) {
+    result = result.replaceAll(entry.value, entry.key);
+  }
+  return result;
+}
+
+List<NasEntry> filterNasEntries(
+  List<NasEntry> entries,
+  String query,
+  String kind,
+) {
+  final needle = _searchName(query.trim());
+  return entries.where((entry) {
+    if (!_searchName(entry.name).contains(needle)) return false;
+    if (kind == 'all') return true;
+    if (kind == 'folder') return entry.isDirectory;
+    if (entry.isDirectory) return false;
+    final type = filePreviewKind(entry.name);
+    return switch (kind) {
+      'image' => type == FilePreviewKind.image,
+      'video' => type == FilePreviewKind.video,
+      'audio' => type == FilePreviewKind.audio,
+      'document' => {
+        FilePreviewKind.text,
+        FilePreviewKind.pdf,
+        FilePreviewKind.office,
+      }.contains(type),
+      _ => false,
+    };
+  }).toList();
 }

@@ -1,8 +1,8 @@
-# My Nas 2.4.18 — Android
+# My Nas 2.4.19 — Android
 
 © Trần Đăng Khoa. Tên mới được dùng ở biểu tượng ứng dụng, màn khởi động, tiêu đề, thông báo và Giới thiệu. Cài đè giữ tài khoản, Tailscale và thiết lập sao lưu cũ.
 
-**2.4.18:** sao lưu mới lưu thẳng vào thư mục đích, giữ ngày sửa gốc và thông tin ngày chụp/quay khi Android cung cấp. Mục **Đã sao lưu** có lịch sử; chỉ mục cũ được giữ để tiếp tục và tránh gửi lại. Bản cũ hoặc gửi dở ở bố cục năm/tháng được nhận lại.
+**2.4.19:** sao lưu mới lưu thẳng vào thư mục đích, giữ ngày sửa gốc và thông tin ngày chụp/quay khi Android cung cấp. Mục **Đã sao lưu** có lịch sử; chỉ mục cũ được giữ để tiếp tục và tránh gửi lại. Bản cũ hoặc gửi dở ở bố cục năm/tháng được nhận lại.
 
 **2.4.17:** thanh đường dẫn bấm được để về thư mục cha/gốc; có nút Quay lại trên thanh tiêu đề. Vào thư mục mới cuộn từ đầu, quay lại giữ vị trí cũ. Một nút chuyển lưới/danh sách; menu **⋮ → Tạo thư mục / Tải lên**. Ổ đĩa dùng danh sách phân vùng, bấm xem thông tin và **⋮** để gắn/mở khóa/tháo gắn. Hộp thoại, giấy phép và thành phần Material được Việt hóa. [Ảnh và kiểm thử](../../reports/2026-12-03-app-interface/README.md).
 
@@ -98,3 +98,14 @@ Luồng Kết nối NAS có nút Hủy, thông báo bước đang chạy và gi�
 Kiểm tra lại ngày **28/11/2026**: analyze và các kiểm thử tự động đạt; lõi app gửi/nhận dữ liệu đúng với router thật trên share thử trong RAM. Đã cài đè 2.3.1 lên Samsung và xác nhận duyệt DANGKHOA qua Tailscale nhúng. Điện thoại ở cùng LAN; chưa kiểm chứng 4G, media/codec và sao lưu nền trên Samsung. Xem [báo cáo và ảnh kiểm thử mới](../../reports/2026-11-28-android-retest/README.md).
 
 Xem [báo cáo 2.3](../../reports/2026-10-30-android-2.3/README.md) và [bản sửa 2.3.1](../../reports/2026-10-31-android-connection/README.md). Native: 13 kiểm thử đạt, một SMB tích hợp bỏ qua vì không có fixture. Flutter: 12 kiểm thử chức năng đạt, thêm một test tạo ảnh opt-in. Kiểm tra tiếp tục tệp dùng filesystem fixture, không thay cho kiểm thử mạng SMB thật. Chưa xác minh sao lưu nền, codec và tốc độ với NAS thật/4G trong lần này.
+
+
+## Tìm, lọc và chọn nhiều tệp
+
+Trong **Tệp**, gõ vào **Tìm trong thư mục** để tìm tên ở thư mục đang mở. Nút lọc cạnh ô tìm chọn loại tệp. Nhấn giữ một mục hoặc mở **⋮ → Chọn nhiều**, rồi tích các mục cần dùng. **Chọn tất cả** chọn những mục đang hiển thị theo tìm kiếm/bộ lọc.
+
+Nút tải trong chế độ chọn dùng một lần chọn thư mục đích trên Android; chọn các tệp để tải (mở thư mục để chọn tệp bên trong). Tệp trùng tên được thêm số, tệp đã có được giữ nguyên. Nút xóa hỏi xác nhận; nếu chọn thư mục, xác nhận bao gồm cả dữ liệu bên trong. Không thể hoàn tác xóa. Quay lại một lần bỏ chế độ chọn.
+
+Trong màn hình chọn nơi lưu, chọn một thư mục con hoặc tạo thư mục mới. Android không cho cấp cả gốc bộ nhớ hoặc gốc Download cho app qua bộ chọn thư mục.
+
+Lỗi kết nối tạm thời được thử lại một lần với phiên mới. Nếu vẫn lỗi, kiểm tra mạng/Tailscale/SMB rồi kết nối lại. [Báo cáo Samsung 2.4.19](../../reports/2026-12-04-file-tools/README.md).

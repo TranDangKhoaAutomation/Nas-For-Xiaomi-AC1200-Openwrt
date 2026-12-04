@@ -6,6 +6,8 @@ import (
 	"net"
 	"sync"
 	"time"
+
+	"github.com/hirochachacha/go-smb2"
 )
 
 // Cancellation never waits for filesMu: it must also interrupt a stuck dial,
@@ -100,12 +102,21 @@ func lockConnection(ctx context.Context) error {
 }
 
 func connectionError(ctx context.Context, err error) error {
-	var network net.Error
-	if errors.Is(ctx.Err(), context.DeadlineExceeded) || errors.As(err, &network) && network.Timeout() {
-		return errors.New("NAS không phản hồi. Kiểm tra router, kết nối Tailscale và dịch vụ SMB; chưa thể xác định lỗi mật khẩu")
-	}
 	if errors.Is(ctx.Err(), context.Canceled) {
 		return errors.New("Đã hủy kết nối NAS")
+	}
+	cause := err
+	var transport *smb2.TransportError
+	// go-smb2's transport wrapper has no Unwrap method.
+	if errors.As(err, &transport) {
+		cause = transport.Err
+	}
+	var network net.Error
+	if errors.Is(ctx.Err(), context.DeadlineExceeded) || errors.As(cause, &network) && network.Timeout() {
+		return errors.New("NAS không phản hồi. Kiểm tra router, kết nối Tailscale và dịch vụ SMB; chưa thể xác định lỗi mật khẩu")
+	}
+	if transport != nil {
+		return errors.New("Mất kết nối NAS. Hãy kết nối lại")
 	}
 	return err
 }

@@ -3,9 +3,37 @@ package nasnet
 import (
 	"context"
 	"net"
+	"os"
+	"strings"
 	"testing"
 	"time"
+
+	"github.com/hirochachacha/go-smb2"
 )
+
+func TestWrappedSMBTimeoutIsLocalizedAndNotAnAuthenticationFailure(t *testing.T) {
+	err := &smb2.TransportError{Err: &net.OpError{Op: "read", Net: "tcp", Err: os.ErrDeadlineExceeded}}
+	message := connectionError(context.Background(), err).Error()
+	if !strings.HasPrefix(message, "NAS không phản hồi") || strings.Contains(message, "read tcp") {
+		t.Fatal("transport timeout leaked or was misclassified", message)
+	}
+	if message := connectionError(context.Background(), &smb2.TransportError{Err: os.ErrClosed}).Error(); !strings.HasPrefix(message, "Mất kết nối NAS") {
+		t.Fatal("closed transport was not recognized", message)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if message := connectionError(ctx, err).Error(); message != "Đã hủy kết nối NAS" {
+		t.Fatal(message)
+	}
+}
+
+func TestRecursiveDeleteRejectsShareRootAndTraversal(t *testing.T) {
+	for _, path := range []string{"", ".", "/", "..", "folder/../other"} {
+		if err := RemoveTree(path); err == nil || err.Error() == "Chưa kết nối NAS" {
+			t.Fatal("unsafe target was not rejected before session access", path, err)
+		}
+	}
+}
 
 func TestConnectionCancelInterruptsMutexWait(t *testing.T) {
 	filesMu.Lock()

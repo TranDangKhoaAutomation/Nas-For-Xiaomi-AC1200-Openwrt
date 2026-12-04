@@ -48,6 +48,7 @@ class MainActivity : FlutterActivity() {
     private var mediaPermissionResult: MethodChannel.Result? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private val pdfs by lazy { PdfPreview(cacheDir) }
+    private val batchDownloads by lazy { BatchDownload(this, workers) }
     private val browsingOrientation by lazy { BrowsingOrientation(this) }
 
     private fun interfaces(): String {
@@ -169,6 +170,10 @@ class MainActivity : FlutterActivity() {
                 return@setMethodCallHandler
             }
             if (call.method == "initialLink") { result.success(intent?.dataString); return@setMethodCallHandler }
+            if (call.method == "downloadSelection") {
+                batchDownloads.begin(args["items"] as? List<*> ?: emptyList<Any>(), result)
+                return@setMethodCallHandler
+            }
             if (call.method in setOf("connect", "mount", "disconnect", "cancelConnection", "networkLogout")) {
                 previewGeneration.incrementAndGet()
                 val reader = previewReader
@@ -217,6 +222,7 @@ class MainActivity : FlutterActivity() {
                         "mkdir" -> { Nasnet.mkdir(text("path")); null }
                         "rename" -> { Nasnet.rename(text("from"), text("to")); null }
                         "remove" -> { Nasnet.remove(text("path")); null }
+                        "removeTree" -> { Nasnet.removeTree(text("path")); null }
                         "upload" -> { Nasnet.upload(text("source"), text("path")); null }
                         "download" -> {
                             val file = File(text("destination")).canonicalFile
@@ -224,7 +230,7 @@ class MainActivity : FlutterActivity() {
                             Nasnet.download(text("path"), file.path); null
                         }
                         "transferState" -> Nasnet.transferState()
-                        "cancelTransfer" -> { Nasnet.cancelTransfer(); null }
+                        "cancelTransfer" -> { batchDownloads.cancel(); Nasnet.cancelTransfer(); null }
                         "routerRequest" -> Nasnet.routerRequest(text("host"), text("body"), remote())
                         else -> { main.post { result.notImplemented() }; return@execute }
                     }
@@ -366,6 +372,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (batchDownloads.onResult(requestCode, resultCode, data)) return
         if (requestCode == 6202) {
             val reply = folderResult ?: return
             folderResult = null
@@ -394,6 +401,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        batchDownloads.close()
         browsingOrientation.clear()
         PlaybackService.command = null
         playbackChannel = null

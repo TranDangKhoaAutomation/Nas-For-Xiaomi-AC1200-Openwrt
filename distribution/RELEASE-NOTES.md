@@ -1,3 +1,12 @@
+**My Nas 2026.12.04.1 — Android 2.4.19: tìm, lọc và chọn nhiều tệp.**
+
+- Tìm tên ngay trong thư mục hiện tại, không phân biệt dấu và chữ hoa; lọc Ảnh, Video, Âm thanh, Tài liệu, Thư mục.
+- Nhấn giữ hoặc chọn Chọn nhiều trong menu ⋮. Chọn tất cả chỉ áp dụng các mục đang hiển thị. Quay lại bỏ chế độ chọn trước khi lùi thư mục.
+- Tải nhiều tệp với một lần chọn thư mục Android, truyền trực tiếp theo từng khối. Tự thêm số khi trùng tên, giữ tệp đã có; có Hủy truyền tệp.
+- Xóa nhiều mục và xóa thư mục có nội dung sau xác nhận rõ. Chặn xóa gốc chia sẻ/đường dẫn vượt thư mục; báo số mục đã xóa nếu bị gián đoạn.
+- Một lần thử lại kết nối mới khi lỗi mạng tạm thời, giữ giới hạn chờ và hủy. Không tự thử lại lỗi tài khoản/mật khẩu. Sửa phân loại lỗi transport SMB và các thông báo lỗi tiếng Việt.
+- [Hướng dẫn và kiểm thử trên Samsung](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/reports/2026-12-04-file-tools/README.md). Cài đè Android, không cần cài lại router.
+
 **My Nas 2026.12.03.2 — Android 2.4.18: hoàn thiện giao diện toàn app.**
 
 - Sao lưu mới lưu phẳng trong thư mục đích, không tạo năm/tháng; giữ thời gian sửa nguồn. Mục Đã sao lưu có lịch sử và ngày chụp/quay khi Android cung cấp, nếu thiếu ghi rõ ngày sửa. Nâng cấp chỉ mục tại chỗ, nhận lại tệp cũ/gửi dở để tránh sao lưu trùng khi đổi bố cục.
