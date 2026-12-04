@@ -7,9 +7,17 @@
   "nativeGo": "passed",
   "analyzer": "no issues",
   "arm64Sha256": "2a67cbeaa94212e54a5492d67a30513e6e4bdff6c0317457e53721a6b66a32fb",
-  "samsungInstalled": false,
-  "samsungLiveDeleteVerified": false,
-  "samsungBlocker": "ADB disconnected; manual reconnection requested",
+  "samsungInstalled": true,
+  "samsungLiveDeleteVerified": true,
   "nasQaRemoved": true,
-  "scope": "SMB resource cleanup and backup/delete leases verified in native unit tests; live Samsung delete requires reconnection."
+  "scope": "Native unit tests and real Samsung/NAS operations verified; deletion only used disposable marked test data.",
+  "samsungModel": "Samsung A15 SM-A155F",
+  "samsungVersionCode": 2031,
+  "photoBytes": 8457749,
+  "photoDeletedAfterPreview": true,
+  "nestedBackupFolderDeleted": true,
+  "floatingNoticeVerified": true,
+  "noticeAutoHideVerified": true,
+  "currentProcessCrashMarkers": 0,
+  "screenTimeoutRestoredMs": 300000
 }

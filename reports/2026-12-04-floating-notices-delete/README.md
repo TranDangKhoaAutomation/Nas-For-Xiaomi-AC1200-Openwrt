@@ -2,6 +2,8 @@
 
 04/12/2026 · © Trần Đăng Khoa.
 
+Đã cài đè **2.4.22, code 2031** lên Samsung A15, giữ dữ liệu và thông tin đăng nhập cũ. Tailscale tích hợp và kết nối NAS hoạt động.
+
 ## Thông báo nổi
 
 Bỏ dải lỗi đỏ chiếm chiều cao màn hình. Phản hồi hiện bằng SnackBar Material nổi phía trên thanh điều hướng: tối đa hai dòng, nút đóng và **Chi tiết** để đọc đầy đủ trong hộp thoại cuộn. Thông báo tự ẩn sau 5 giây; lỗi sau 10 giây. Khi bật hỗ trợ đọc màn hình, thông báo được giữ để người dùng thao tác. Bố cục thư mục không bị đẩy xuống.
@@ -24,13 +26,33 @@ Bản này sửa:
 
 Ảnh sao lưu đã hoàn tất vẫn có thể xóa bằng tài khoản có quyền. Nếu tự sao lưu đang bật, thư mục đích có thể được tạo lại khi có ảnh/video mới; muốn dừng việc đó, tắt sao lưu hoặc đổi nơi lưu. Xóa bản sao trên NAS không xóa ảnh gốc trên điện thoại.
 
-## Kiểm thử và phần chưa xác minh
+## Kiểm thử và bằng chứng trên Samsung
 
 - **101 kiểm tra Flutter đạt**, gồm thông báo nổi không làm thay đổi kích thước nội dung, hai dòng, đọc đầy đủ bằng Chi tiết, đóng/tự ẩn; các hồi quy tệp, sao lưu, trình xem và video.
 - **20 kiểm tra Android JVM đạt**; AAR arm64/amd64 được xây dựng lại từ nguồn có bản vá.
 - Bộ kiểm tra Go đạt. Có kiểm tra xóa chỉ hủy đúng yêu cầu xem trước và chờ đóng xong; khóa sao lưu/xóa chỉ chặn đường dẫn giao nhau, không chặn tệp hoặc NAS/chia sẻ khác.
 - Phân tích Flutter: không có vấn đề. APK arm64 và x86_64 được đóng gói, mã SHA-256 trong validation.json/distribution/release.json.
-- **Chưa cài và kiểm tra xóa trực tiếp trên Samsung cho 2.4.22:** ADB không dây đã mất kết nối, mDNS không thấy máy. Đã yêu cầu mở khóa/bật lại gỡ lỗi không dây. Không dùng giả lập thay thế.
-- Đã chuẩn bị ảnh/thư mục mẫu riêng bên trong thư mục sao lưu NAS để thử lại; khi chưa nối được Samsung, đã dọn đúng fixture này. Không thử xóa lại dữ liệu sao lưu cá nhân. Chưa chạy kiểm thử SMB tích hợp thực tế với NAS cho bản vá này; không khẳng định mọi khóa từ thiết bị khác đều đã được xử lý.
+- **Đã kiểm thử trên Samsung thật qua Tailscale**, sau khi kết nối lại ADB bằng địa chỉ gỡ lỗi mới. Không dùng giả lập.
+
+| Thao tác trên máy thật | Kết quả |
+|---|---|
+| Tạo thư mục mẫu trùng tên | Thông báo nổi hai dòng, không có dải đỏ đẩy nội dung |
+| Nhấn Chi tiết rồi đóng | Hộp thoại hiển thị đầy đủ nguyên nhân và hướng xử lý |
+| Không tương tác với thông báo lỗi | Tự ẩn sau thời gian chờ 10 giây; kiểm tra lại sau 11 giây |
+| Mở ảnh mẫu 8.457.749 byte, quay lại rồi xóa | Thành công; xác minh qua SSH ảnh đã mất trên NAS |
+| Mở ảnh trong cây Legacy/2026/12, quay lại rồi xóa Legacy | Thành công; xác minh qua SSH cả cây thư mục đã mất |
+| Nhật ký tiến trình hiện tại | Không phát hiện dấu hiệu crash trong crash buffer |
+| Dọn dữ liệu và kết thúc | Dọn đúng fixture có marker; trở về thư mục chia sẻ gốc; trả tắt màn hình về 300.000 ms (5 phút) như trước khi thử |
+
+Các ảnh dưới là ảnh chụp Samsung thật, chỉ chứa thư mục/tệp mẫu dùng cho lượt thử này. Không thử xóa lại thư mục sao lưu cá nhân để tái hiện lỗi. Khóa đường dẫn khi đang có lượt sao lưu ghi được kiểm tra bằng kiểm thử Go; không gây tranh chấp trên dữ liệu đang sao lưu thật.
+
+![Thông báo nổi trên Samsung, hiển thị phía trên bàn phím khi ô tìm còn được chọn](images/samsung-floating-notice.png)
+
+![Đọc đầy đủ bằng Chi tiết](images/samsung-notice-details.png)
+
+![Sau khi xóa ảnh và cây thư mục mẫu, chỉ còn thư mục trống cùng tệp marker trước khi dọn](images/samsung-backup-deleted.png)
+
+Kết quả xác minh các thao tác trên dữ liệu mẫu của 2.4.22; không khẳng định ứng dụng có thể cưỡng chế xóa tệp đang bị giữ bởi thiết bị khác, bỏ qua quyền SMB hoặc ghi vào ổ chỉ đọc.
+
 
 [Tải APK Samsung mới nhất](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/KhoaNAS-Android.apk) · [Hướng dẫn](../../software/android/README.md)
