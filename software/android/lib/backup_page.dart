@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'smb_service.dart';
@@ -139,13 +138,11 @@ class _BackupPageState extends State<BackupPage> {
     try {
       await run();
       await refresh();
-    } on PlatformException catch (e) {
+    } catch (e) {
       if (mounted) {
-        setState(() => error = e.message ?? 'Chưa hoàn tất thao tác.');
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() => error = 'Chưa hoàn tất thao tác. Hãy thử lại.');
+        setState(
+          () => error = readableError(e, operation: UserOperation.backup),
+        );
       }
     } finally {
       if (mounted) setState(() => saving = false);

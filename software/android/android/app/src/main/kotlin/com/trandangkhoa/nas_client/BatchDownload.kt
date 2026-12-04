@@ -110,7 +110,7 @@ internal class BatchDownload(private val activity: Activity, private val executo
             main.post { job.reply.success(mapOf("saved" to saved, "cancelled" to job.cancelled.get())) }
         } catch (error: Exception) {
             if (job.cancelled.get()) main.post { job.reply.success(mapOf("saved" to saved, "cancelled" to true)) }
-            else main.post { job.reply.error("EXPORT", "Đã lưu $saved/${job.items.size} tệp. ${error.message ?: "Chưa tải xong"}", null) }
+            else main.post { job.reply.error("EXPORT", error.message, mapOf("kind" to "batchDownload", "saved" to saved, "total" to job.items.size)) }
         } finally { active = null }
     }
 }

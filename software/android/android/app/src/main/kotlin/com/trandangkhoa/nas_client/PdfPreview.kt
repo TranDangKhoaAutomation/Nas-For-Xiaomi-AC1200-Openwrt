@@ -82,7 +82,7 @@ class PdfPreview(cacheDir: File) {
                 try { descriptor?.close() } finally { file.delete() }
             }
             // Do not include URL tokens or document contents in channel errors.
-            throw IllegalStateException("Chưa mở được PDF. Kiểm tra kết nối, mật khẩu hoặc giới hạn 32 MiB.")
+            throw IllegalStateException(UserErrors.preview(error))
         } finally {
             connection.disconnect()
         }

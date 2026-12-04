@@ -1,4 +1,4 @@
-# My Nas 2.4.20 — Android
+# My Nas 2.4.21 — Android
 
 © Trần Đăng Khoa. Tên mới được dùng ở biểu tượng ứng dụng, màn khởi động, tiêu đề, thông báo và Giới thiệu. Cài đè giữ tài khoản, Tailscale và thiết lập sao lưu cũ.
 
@@ -30,7 +30,7 @@ Tailscale riêng, không tạo Android VPN và không chuyển lưu lượng c�
 2. Chọn router từ danh sách thiết bị Tailscale. Nếu chưa có IP, danh sách tự mở sau khi kết nối; có thể dùng nút tìm thiết bị. Danh sách chỉ gồm các peer app được phép nhìn thấy, không quét dải IP hoặc tự xác nhận thiết bị đó là NAS. Nhập tài khoản/mật khẩu SMB rồi nhấn **Kết nối NAS**.
    Trong mạng nhà có thể chọn **Trong nhà** và dùng IP LAN, không cần Tailscale.
 3. **Tệp** lấy danh sách share thật từ router. Hỗ trợ duyệt, tạo thư mục, đổi tên,
-   xóa tệp/thư mục rỗng, tải lên và tải xuống qua bộ chọn tệp Android. Chuyển lưới/danh sách, xem ảnh/video trực tiếp, thumbnail và thời lượng video. TXT/Markdown/CSV/JSON/log/mã nguồn đọc ngay trong app; PDF có chuyển trang/phóng to; âm thanh có phát/tạm dừng/tua. Ảnh có nút cắt/xoay rồi lưu bản JPEG mới, giữ ảnh gốc.
+   xóa tệp/thư mục có xác nhận, tải lên và tải xuống qua bộ chọn tệp Android. Chuyển lưới/danh sách, xem ảnh/video trực tiếp, thumbnail và thời lượng video. TXT/Markdown/CSV/JSON/log/mã nguồn đọc ngay trong app; PDF có chuyển trang/phóng to; âm thanh có phát/tạm dừng/tua. Ảnh có nút cắt/xoay rồi lưu bản JPEG mới, giữ ảnh gốc.
 4. **Ổ đĩa** dùng tài khoản LuCI riêng để xem phân vùng, gắn/mở khóa hoặc tháo gắn.
    Mật khẩu BitLocker được hỏi khi router chưa có khóa đã lưu. Ổ mới được nhận theo UUID.
 5. **Sao lưu**: chọn Toàn bộ ảnh và video, cấp quyền Android một lần, đặt nơi lưu và chọn Liên tục hoặc Theo lịch. Có thể dùng nguồn thư mục tự chọn. Mặc định tắt; lưu cấu hình lần đầu, sau đó dùng một công tắc để bật/tắt. [Hướng dẫn đầy đủ](../../docs/ANDROID-BACKUP.md).

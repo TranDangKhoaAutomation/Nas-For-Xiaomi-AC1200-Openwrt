@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'smb_service.dart';
 
@@ -115,8 +116,10 @@ class NasDiskList extends StatelessWidget {
                 Icons.warning_amber_outlined,
                 color: Theme.of(context).colorScheme.error,
               ),
-              title: const Text('Đã có lỗi I/O trong lần khởi động này.'),
-              subtitle: const Text('Kiểm tra cáp và nguồn ổ trước khi ghi.'),
+              title: const Text('Ổ đĩa đã báo lỗi đọc/ghi trong lần chạy này.'),
+              subtitle: const Text(
+                'Tạm dừng ghi dữ liệu. Kiểm tra trạng thái ổ, cáp USB và nguồn cấp trên router.',
+              ),
             ),
           for (final raw in (disk['partitions'] as List? ?? []))
             Builder(
@@ -126,6 +129,16 @@ class NasDiskList extends StatelessWidget {
                 final mounted = p['mount'] != null;
                 final known = (p['uuid'] as String? ?? '').isNotEmpty;
                 final encrypted = p['fstype'] == 'BitLocker';
+                final job = p['job'] as Map? ?? {};
+                final jobError = job['phase'] == 'error'
+                    ? readableError(
+                        PlatformException(
+                          code: 'ROUTER',
+                          message: '${job['result']}',
+                        ),
+                        operation: UserOperation.router,
+                      )
+                    : null;
                 return ListTile(
                   leading: Icon(
                     encrypted
@@ -138,7 +151,7 @@ class NasDiskList extends StatelessWidget {
                   ),
                   title: Text('${settings['name'] ?? 'Phân vùng'}'),
                   subtitle: Text(
-                    '${formatBytes(p['size'] as num?)} · ${p['fstype'] ?? 'Không xác định'}\n${known ? status(p) : 'Chưa xác định hệ thống tệp'}',
+                    '${formatBytes(p['size'] as num?)} · ${p['fstype'] ?? 'Không xác định'}\n${known ? status(p) : 'Chưa xác định hệ thống tệp'}${jobError == null ? '' : '\n$jobError'}',
                   ),
                   isThreeLine: true,
                   onTap: () => info(context, p),

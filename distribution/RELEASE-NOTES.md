@@ -1,3 +1,11 @@
+**My Nas 2026.12.04.3 — Android 2.4.21: thông báo dễ hiểu trong toàn app.**
+
+- Phân loại lỗi tiếng Việt cho kết nối, thao tác tệp, tải lên/xuống, xem tài liệu/ảnh/video, phụ đề, ổ đĩa và sao lưu nền. Nói rõ bước xử lý; không hiện nguyên văn lỗi hệ thống hoặc đường dẫn kỹ thuật.
+- Tệp đang được dùng: hướng dẫn đóng phần xem trước/ứng dụng đang mở tệp rồi thử lại. Xóa thư mục dở báo số mục hoàn tất và khả năng một số tệp con đã bị xóa. Tải nhiều dở giữ số tệp đã lưu.
+- Phân biệt thiếu quyền, ổ chỉ đọc, hết dung lượng, lỗi đọc/ghi, lỗi tài khoản và mất mạng. Lỗi chưa biết nói rõ chưa xác định nguyên nhân.
+- PDF/Office giữ nguyên nhân đã biết như quá 32 MiB, tài liệu khóa, quá giới hạn xử lý hoặc kết nối. Mục Ổ đĩa hiển thị kết quả lỗi của tác vụ router.
+- Cài đè giữ dữ liệu và thiết lập. [Báo cáo có ảnh](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/reports/2026-12-04-friendly-errors/README.md).
+
 **My Nas 2026.12.04.2 — Android 2.4.20: hoàn tất giao diện chọn nhiều.**
 
 - Bàn phím không mở lại khi chọn nhiều mục từ menu hoặc nhấn giữ. Trong chế độ chọn, ô tìm tạm chỉ đọc; bỏ chọn để sửa từ tìm kiếm. Bộ lọc và các thao tác vẫn dùng được.

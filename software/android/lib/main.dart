@@ -33,7 +33,7 @@ void main() {
 const brand = Color(0xff1a73e8);
 const appVersion = String.fromEnvironment(
   'FLUTTER_BUILD_NAME',
-  defaultValue: '2.4.20',
+  defaultValue: '2.4.21',
 );
 
 ThemeData appTheme(Brightness brightness) => ThemeData(
@@ -358,7 +358,12 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
         message = 'Đã chọn ${selected.name}. Nhập tài khoản SMB để kết nối.';
       });
     } catch (error) {
-      if (mounted) setState(() => message = readableError(error));
+      if (mounted) {
+        setState(
+          () =>
+              message = readableError(error, operation: UserOperation.network),
+        );
+      }
     } finally {
       if (mounted) setState(() => discovering = false);
     }
@@ -367,6 +372,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
   Future<void> task(
     Future<void> Function() action, {
     bool transfer = false,
+    UserOperation operation = UserOperation.general,
   }) async {
     if (busy) return;
     setState(() {
@@ -398,7 +404,9 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     try {
       await action();
     } catch (e) {
-      if (mounted) setState(() => message = readableError(e));
+      if (mounted) {
+        setState(() => message = readableError(e, operation: operation));
+      }
     } finally {
       transferTimer?.cancel();
       if (mounted) {
@@ -416,7 +424,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     await service.startNetwork();
     await service.loginNetwork();
     await refreshNetwork();
-  });
+  }, operation: UserOperation.network);
   Future<void> connect() => task(() async {
     final generation = ++connectionGeneration;
     final cancellation = Completer<void>();
@@ -453,7 +461,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
       connectionCancellation = null;
       if (mounted) setState(() => connecting = false);
     }
-  });
+  }, operation: UserOperation.connect);
   void cancelConnect() {
     final cancellation = connectionCancellation;
     if (cancellation != null && !cancellation.isCompleted) {
@@ -556,6 +564,16 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     if (mounted) setState(parseFiles);
   }
 
+  Future<void> reloadAfterChange(String completed) async {
+    try {
+      await reloadFiles();
+    } catch (_) {
+      throw UserMessage(
+        '$completed Chưa cập nhật được danh sách. Nhấn Làm mới để kiểm tra kết quả trước khi thực hiện lại.',
+      );
+    }
+  }
+
   String child(String name) => path.isEmpty ? name : '$path/$name';
   Future<void> openFolder(NasEntry entry) => navigateFolder(child(entry.name));
   Future<void> navigateFolder(String next) => task(() async {
@@ -563,7 +581,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     path = next;
     files = result;
     if (mounted) setState(parseFiles);
-  });
+  }, operation: UserOperation.list);
   Future<void> goUp() async {
     if (path.isEmpty || busy) return;
     final p = path.split('/')..removeLast();
@@ -580,8 +598,8 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     if (name == null) return;
     await task(() async {
       await service.mkdir(child(name));
-      await reloadFiles();
-    });
+      await reloadAfterChange('Đã tạo thư mục.');
+    }, operation: UserOperation.createFolder);
   }
 
   Future<void> rename(NasEntry entry) async {
@@ -589,8 +607,8 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     if (name == null || name == entry.name) return;
     await task(() async {
       await service.rename(child(entry.name), child(name));
-      await reloadFiles();
-    });
+      await reloadAfterChange('Đã đổi tên.');
+    }, operation: UserOperation.rename);
   }
 
   Future<void> remove(NasEntry entry) => removeEntries([entry]);
@@ -634,15 +652,18 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     await task(() async {
       var removed = 0;
       Object? failure;
+      var folderIncomplete = false;
       try {
         for (final entry in selected) {
           final target = base.isEmpty ? entry.name : '$base/${entry.name}';
           if (entry.isDirectory) {
+            folderIncomplete = true;
             await service.removeTree(target);
           } else {
             await service.remove(target);
           }
           removed++;
+          folderIncomplete = false;
         }
       } catch (error) {
         failure = error;
@@ -651,61 +672,82 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
       try {
         await reloadFiles();
       } catch (_) {
-        if (failure == null) rethrow;
+        if (failure == null) {
+          throw UserMessage(
+            'Đã xóa xong $removed mục đã chọn. Chưa cập nhật được danh sách; nhấn Làm mới để kiểm tra kết quả.',
+          );
+        }
       }
       if (failure != null) {
-        throw StateError(
-          'Đã xóa $removed/${selected.length} mục. ${readableError(failure)}',
+        throw UserMessage(
+          deleteFailureMessage(
+            failure,
+            completed: removed,
+            total: selected.length,
+            folderIncomplete: folderIncomplete,
+          ),
         );
       }
-    });
+    }, operation: UserOperation.delete);
   }
 
-  Future<void> downloadEntries(List<NasEntry> selected) => task(() async {
-    final result = await service.downloadSelection([
-      for (final entry in selected)
-        {'path': child(entry.name), 'name': entry.name},
-    ]);
-    if (!mounted) return;
-    final saved = (result['saved'] as num? ?? 0).toInt();
-    if (saved > 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Đã lưu $saved tệp${result['cancelled'] == true ? ' · đã dừng' : ''}',
+  Future<void> downloadEntries(List<NasEntry> selected) => task(
+    () async {
+      final result = await service.downloadSelection([
+        for (final entry in selected)
+          {'path': child(entry.name), 'name': entry.name},
+      ]);
+      if (!mounted) return;
+      final saved = (result['saved'] as num? ?? 0).toInt();
+      if (saved > 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Đã lưu $saved tệp${result['cancelled'] == true ? ' · đã dừng' : ''}',
+            ),
           ),
-        ),
-      );
-      clearFileSelection();
-    }
-  }, transfer: true);
+        );
+        clearFileSelection();
+      }
+    },
+    transfer: true,
+    operation: UserOperation.download,
+  );
 
   Future<void> upload() async {
-    final picked = await FilePicker.pickFile();
-    if (picked?.path == null) return;
-    final item = picked!;
-    await task(() async {
-      await service.upload(item.path!, child(item.name));
-      await reloadFiles();
-    }, transfer: true);
+    await task(
+      () async {
+        final picked = await FilePicker.pickFile();
+        if (picked?.path == null) return;
+        final item = picked!;
+        await service.upload(item.path!, child(item.name));
+        await reloadAfterChange('Đã tải tệp lên NAS.');
+      },
+      transfer: true,
+      operation: UserOperation.upload,
+    );
   }
 
-  Future<void> download(NasEntry entry) => task(() async {
-    final dir = await getTemporaryDirectory();
-    final file = File(
-      '${dir.path}/nas-${DateTime.now().microsecondsSinceEpoch}.download',
-    );
-    try {
-      await service.download(child(entry.name), file.path);
-      final saved = await service.exportFile(file.path, entry.name);
-      if (mounted && saved) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Đã lưu tệp')));
+  Future<void> download(NasEntry entry) => task(
+    () async {
+      final dir = await getTemporaryDirectory();
+      final file = File(
+        '${dir.path}/nas-${DateTime.now().microsecondsSinceEpoch}.download',
+      );
+      try {
+        await service.download(child(entry.name), file.path);
+        final saved = await service.exportFile(file.path, entry.name);
+        if (mounted && saved) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(const SnackBar(content: Text('Đã lưu tệp')));
+        }
+      } finally {
+        if (await file.exists()) await file.delete();
       }
-    } finally {
-      if (await file.exists()) await file.delete();
-    }
-  }, transfer: true);
+    },
+    transfer: true,
+    operation: UserOperation.download,
+  );
 
   Future<Map<String, dynamic>> call(
     String object,
@@ -725,7 +767,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     rootSession = result['ubus_rpc_session'] as String;
     disks = await call('nas.disks', 'status', {});
     if (mounted) setState(() {});
-  });
+  }, operation: UserOperation.router);
 
   Future<void> openEntry(NasEntry entry) async {
     if (entry.isDirectory) {
@@ -737,7 +779,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     if (kind != FilePreviewKind.unsupported) {
       await task(() async {
         url = await service.mediaUrl(child(entry.name));
-      });
+      }, operation: UserOperation.preview);
       if (!mounted || url == null || url!.isEmpty) return;
     }
     if (!mounted) return;
@@ -766,7 +808,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     if (mounted &&
         service.isConnected &&
         (kind == FilePreviewKind.video || kind == FilePreviewKind.audio)) {
-      await task(reloadFiles);
+      await task(reloadFiles, operation: UserOperation.list);
     }
   }
 
@@ -829,7 +871,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
         edited,
         '$targetFolder${stem}_da-sua_${DateTime.now().microsecondsSinceEpoch}.jpg',
       );
-      await reloadFiles();
+      await reloadAfterChange('Đã lưu bản chỉnh sửa trên NAS.');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Đã lưu bản chỉnh sửa trên NAS')),
@@ -846,7 +888,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
   Future<void> loadDisks() => task(() async {
     disks = await call('nas.disks', 'status', {});
     if (mounted) setState(() {});
-  });
+  }, operation: UserOperation.router);
   Future<void> diskAction(Map<String, dynamic> part, String operation) async {
     String secret = '';
     if (operation == 'mount' &&
@@ -891,7 +933,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
           'enabled': settings['enabled'] == true,
         });
         if (reply['error'] != null) {
-          throw StateError('Chưa lưu được cấu hình phân vùng.');
+          throw PlatformException(code: 'ROUTER', message: '${reply['error']}');
         }
       }
       final result = await call('nas.disks', 'action', {
@@ -901,17 +943,31 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
       });
       secret = '';
       if (result['error'] != null) {
-        throw StateError(
-          'Router chưa thực hiện được thao tác: ${result['error']}',
-        );
+        throw PlatformException(code: 'ROUTER', message: '${result['error']}');
       }
       for (var i = 0; i < 30; i++) {
         await Future<void>.delayed(const Duration(seconds: 2));
         disks = await call('nas.disks', 'status', {});
         if (mounted) setState(() {});
-        if (disks?['busy'] != true) break;
+        if (disks?['busy'] != true) {
+          for (final disk in disks?['disks'] as List? ?? []) {
+            for (final current in disk['partitions'] as List? ?? []) {
+              if (current['uuid'] == part['uuid'] &&
+                  current['job']?['phase'] == 'error') {
+                throw PlatformException(
+                  code: 'ROUTER',
+                  message: '${current['job']['result']}',
+                );
+              }
+            }
+          }
+          return;
+        }
       }
-    });
+      throw const UserMessage(
+        'Router vẫn đang xử lý ổ đĩa. Chờ thêm rồi nhấn Làm mới; chưa rút cáp USB khi thao tác chưa xong.',
+      );
+    }, operation: UserOperation.router);
   }
 
   Widget panel(Widget child) => Column(
@@ -1145,7 +1201,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
           path = '';
           files = await service.mount(share);
           setState(parseFiles);
-        }),
+        }, operation: UserOperation.list),
         onOpen: openEntry,
         onDownload: download,
         onRename: rename,
@@ -1162,7 +1218,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
         onNavigate: navigateFolder,
         onNewFolder: newFolder,
         onUpload: upload,
-        onRefresh: () => task(reloadFiles),
+        onRefresh: () => task(reloadFiles, operation: UserOperation.list),
       ),
     );
   }

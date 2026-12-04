@@ -207,8 +207,8 @@ class _OfficeFilePreviewState extends State<OfficeFilePreview> {
     future: contents,
     builder: (context, snapshot) {
       if (snapshot.hasError) {
-        return const _PreviewError(
-          'Chưa xem được tài liệu. Tệp có thể bị khóa, hỏng, quá lớn hoặc mất kết nối.',
+        return _PreviewError(
+          readableError(snapshot.error!, operation: UserOperation.preview),
         );
       }
       if (!snapshot.hasData) {
@@ -274,8 +274,8 @@ class _TextFilePreviewState extends State<TextFilePreview> {
     future: contents,
     builder: (context, snapshot) {
       if (snapshot.hasError) {
-        return const _PreviewError(
-          'Chưa xem được văn bản. Kiểm tra kết nối hoặc dùng nút tải xuống.',
+        return _PreviewError(
+          readableError(snapshot.error!, operation: UserOperation.preview),
         );
       }
       final data = snapshot.data;
@@ -344,10 +344,10 @@ class _PdfFilePreviewState extends State<PdfFilePreview> {
         id = openedId;
         count = (document!['pages'] as num).toInt();
       });
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         setState(
-          () => error = 'Chưa mở được PDF. Tệp có thể có mật khẩu, quá lớn hoặc kết nối bị ngắt.',
+          () => error = readableError(e, operation: UserOperation.preview),
         );
       }
     }
@@ -395,7 +395,12 @@ class _PdfFilePreviewState extends State<PdfFilePreview> {
               future: page(index),
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
-                  return const _PreviewError('Chưa đọc được trang PDF.');
+                  return _PreviewError(
+                    readableError(
+                      snapshot.error!,
+                      operation: UserOperation.preview,
+                    ),
+                  );
                 }
                 final bytes = snapshot.data;
                 if (bytes == null) {

@@ -217,8 +217,8 @@ class BackupContinuousService : Service() {
                 } catch (_: SecurityException) {
                     closeLink(); publish("Mất quyền đọc • mở Sao lưu để cấp lại quyền"); break
                 } catch (_: InterruptedException) { break }
-                catch (_: Exception) {
-                    closeLink(); publish("Chưa nối được NAS • sẽ tự thử lại")
+                catch (error: Exception) {
+                    closeLink(); publish(UserErrors.backup(error))
                     failures++
                     wake.tryAcquire(BackupLoopPolicy.retrySeconds(failures), TimeUnit.SECONDS); wake.drainPermits()
                 }

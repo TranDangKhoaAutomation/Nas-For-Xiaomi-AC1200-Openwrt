@@ -34,23 +34,24 @@ object OfficePreview {
         connection.connectTimeout = 5000
         connection.readTimeout = 8000
         try {
-            require(connection.responseCode == 200 && connection.contentLengthLong <= MAX_FILE)
+            require(connection.responseCode == 200) { "MYNAS_PREVIEW_UNAVAILABLE" }
+            require(connection.contentLengthLong <= MAX_FILE) { "Tài liệu vượt quá 32 MiB" }
             val deadline = System.nanoTime() + 30_000_000_000L
             connection.inputStream.use { input -> file.outputStream().use { output ->
                 val buffer = ByteArray(65536)
                 var total = 0L
                 while (true) {
-                    check(System.nanoTime() < deadline && !Thread.currentThread().isInterrupted)
+                    check(System.nanoTime() < deadline && !Thread.currentThread().isInterrupted) { "Quá thời gian đọc tài liệu" }
                     val count = input.read(buffer)
                     if (count < 0) break
                     total += count
-                    require(total <= MAX_FILE)
+                    require(total <= MAX_FILE) { "Tài liệu vượt quá 32 MiB" }
                     output.write(buffer, 0, count)
                 }
             } }
             return extract(file, extension)
-        } catch (_: Exception) {
-            throw IllegalStateException("Chưa xem được tài liệu. Tệp có thể bị khóa, hỏng, quá lớn hoặc mất kết nối.")
+        } catch (error: Exception) {
+            throw IllegalStateException(UserErrors.preview(error))
         } finally { connection.disconnect(); file.delete() }
     }
 

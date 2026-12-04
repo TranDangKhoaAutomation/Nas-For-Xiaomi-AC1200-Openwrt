@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import 'user_errors.dart';
+export 'user_errors.dart';
+
 class NasConnection {
   const NasConnection({
     required this.host,
@@ -235,8 +238,10 @@ class NasService {
         result is! List ||
         result.isEmpty ||
         result.first != 0) {
-      throw StateError(
-        'Router từ chối yêu cầu. Kiểm tra đăng nhập và quyền truy cập.',
+      throw UserMessage(
+        method == 'login'
+            ? 'Chưa đăng nhập được router. Kiểm tra tài khoản và mật khẩu quản trị router; đây không phải mật khẩu SMB.'
+            : 'Router chưa cho phép thao tác này. Đăng nhập lại mục Ổ đĩa; nếu vẫn lỗi, kiểm tra quyền quản trị trên router.',
       );
     }
     return result.length > 1 && result[1] is Map
@@ -252,42 +257,6 @@ class TailnetDevice {
       online = data['online'] == true;
   final String name, ip;
   final bool online;
-}
-
-String readableError(Object error) {
-  final text = error is PlatformException
-      ? error.message ?? ''
-      : error.toString();
-  final lower = text.toLowerCase();
-  if (lower.contains('directory') && lower.contains('not empty')) {
-    return 'Thư mục vẫn còn dữ liệu. Chọn Xóa và xác nhận xóa cả nội dung bên trong.';
-  }
-  if (isTransientNasFailure(error)) {
-    if (lower.contains('35 giây')) return text.replaceFirst('Bad state: ', '');
-    return 'Kết nối tới NAS bị gián đoạn hoặc hết thời gian chờ. Hãy kiểm tra mạng và kết nối lại.';
-  }
-  if (lower.contains('access denied') || lower.contains('permission denied')) {
-    return 'Tài khoản SMB chưa có quyền thực hiện thao tác này.';
-  }
-  if (error is PlatformException) {
-    return error.message ?? 'Chưa hoàn tất thao tác';
-  }
-  return error.toString().replaceFirst(RegExp(r'^(Bad state|Exception): '), '');
-}
-
-bool isTransientNasFailure(Object error) {
-  final text =
-      (error is PlatformException ? error.message ?? '' : error.toString())
-          .toLowerCase();
-  return const [
-    'nas không phản hồi',
-    'mất kết nối nas',
-    'connection error:',
-    'i/o timeout',
-    'context deadline exceeded',
-    'connection reset by peer',
-    'broken pipe',
-  ].any(text.contains);
 }
 
 Future<T> retryNasConnection<T>(

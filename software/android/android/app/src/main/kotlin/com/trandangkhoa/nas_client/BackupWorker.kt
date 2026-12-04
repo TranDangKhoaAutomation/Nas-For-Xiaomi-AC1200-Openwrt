@@ -214,8 +214,8 @@ class BackupWorker(c: Context, p: WorkerParameters) : Worker(c,p) {
         } catch (_: SecurityException) {
             BackupStore.status(c,"Mất quyền đọc: mở Sao lưu để cấp lại quyền","",count)
             return Result.failure()
-        } catch (_: Exception) {
-            if (!isStopped) BackupStore.status(c,"Chưa hoàn tất • sẽ thử lại. Kiểm tra mạng, đăng nhập Tailscale và quyền ghi SMB.","",count)
+        } catch (error: Exception) {
+            if (!isStopped) BackupStore.status(c,UserErrors.backup(error),"",count)
             return Result.retry()
         } finally {
             ownSession.takeIf { it.isNotEmpty() }?.let { Nasnet.backupStop(it) }

@@ -1,0 +1,15 @@
+{
+  "app": "My Nas",
+  "version": "2.4.21",
+  "date": "2026-12-04",
+  "flutterPassed": 100,
+  "androidJvmPassed": 20,
+  "flutterAnalyze": "no issues",
+  "androidArm64Sha256": "0e048da515da48e1e4f1c4aa12d4951a21f649806e33f7bc82c29841492c4277",
+  "samsungInstalled": true,
+  "samsungVersionCode": 2030,
+  "samsungFriendlyErrorVerified": true,
+  "qaRemoved": true,
+  "screenTimeoutRestoredMs": 300000,
+  "scope": "Friendly error messages; the underlying SMB sharing conflict is not claimed to be eliminated."
+}

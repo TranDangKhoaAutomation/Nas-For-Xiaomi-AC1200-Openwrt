@@ -176,8 +176,8 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
         if (!foreground) await changePlayback(false);
         await backgroundPlaybackChannel.invokeMethod<void>('disable');
       }
-    } catch (_) {
-      message('Chưa bật được phát nền. Hãy thử lại.');
+    } catch (failure) {
+      message(readableError(failure, operation: UserOperation.playback));
     }
   }
 
@@ -190,8 +190,8 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
   Future<void> action(Future<void> Function() run) async {
     try {
       await run();
-    } catch (_) {
-      message('Chưa áp dụng được. Hãy thử lại.');
+    } catch (failure) {
+      message(readableError(failure, operation: UserOperation.playback));
     }
   }
 
@@ -363,13 +363,13 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
       }
       unawaited(readTracks(next, token));
       if (old != null) unawaited(old.dispose().catchError((_) {}));
-    } catch (_) {
+    } catch (failure) {
       if (mounted && token == generation) {
         if (old == null) {
           setState(
             () => error = warming
-                ? 'Chưa đủ dữ liệu để phát ổn định. Thử lại hoặc chọn bản video nhẹ hơn.'
-                : 'Chưa phát được tệp. Kiểm tra kết nối hoặc dùng Tải xuống.',
+                ? 'Dữ liệu tới quá chậm để phát ổn định. Kiểm tra mạng rồi thử lại, hoặc tải video về để xem.'
+                : readableError(failure, operation: UserOperation.playback),
           );
         } else {
           message('Chưa mở lại được video. Giữ phiên đang phát.');
@@ -427,10 +427,8 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
         captions = loaded;
         subtitleName = track?.name;
       });
-    } catch (_) {
-      message(
-        'Không đọc được phụ đề. Dùng SRT/VTT UTF-8 hoặc UTF-16, tối đa 1 MiB.',
-      );
+    } catch (failure) {
+      message(readableError(failure, operation: UserOperation.subtitle));
     } finally {
       if (mounted && token == subtitleGeneration) {
         setState(() => loadingSubtitle = false);
@@ -458,8 +456,8 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
           );
         }),
       );
-    } catch (_) {
-      message('Chưa mở được tệp phụ đề trên điện thoại.');
+    } catch (failure) {
+      message(readableError(failure, operation: UserOperation.subtitle));
     }
   }
 
@@ -1034,9 +1032,12 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
                             setState(() => editing = true);
                             try {
                               await widget.edit!();
-                            } catch (_) {
+                            } catch (failure) {
                               message(
-                                'Chưa lưu được ảnh. Kiểm tra kết nối và quyền ghi NAS.',
+                                readableError(
+                                  failure,
+                                  operation: UserOperation.edit,
+                                ),
                               );
                             } finally {
                               if (mounted) setState(() => editing = false);
@@ -1068,8 +1069,8 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
                   loadingBuilder: (context, child, progress) => progress == null
                       ? child
                       : const Center(child: CircularProgressIndicator()),
-                  errorBuilder: (_, _, _) => const Text(
-                    'Chưa xem được ảnh. Kiểm tra kết nối hoặc dùng Tải xuống.',
+                  errorBuilder: (_, failure, _) => Text(
+                    readableError(failure, operation: UserOperation.preview),
                     style: TextStyle(color: Colors.white),
                   ),
                 ),
@@ -1147,10 +1148,16 @@ class _MediaViewerState extends State<MediaViewer> with WidgetsBindingObserver {
       valueListenable: controller,
       builder: (context, value, _) {
         if (value.hasError) {
-          return const Center(
+          return Center(
             child: Text(
-              'Định dạng này chưa phát được. Bạn có thể tải xuống.',
-              style: TextStyle(color: Colors.white),
+              readableError(
+                PlatformException(
+                  code: 'PLAYBACK',
+                  message: value.errorDescription,
+                ),
+                operation: UserOperation.playback,
+              ),
+              style: const TextStyle(color: Colors.white),
             ),
           );
         }
