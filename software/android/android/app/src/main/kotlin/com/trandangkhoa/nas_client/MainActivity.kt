@@ -50,6 +50,7 @@ class MainActivity : FlutterActivity() {
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private val pdfs by lazy { PdfPreview(cacheDir) }
     private val batchDownloads by lazy { BatchDownload(this, workers) }
+    private val batchUploads by lazy { BatchUpload(applicationContext) }
     private val browsingOrientation by lazy { BrowsingOrientation(this) }
 
     private fun interfaces(): String {
@@ -125,7 +126,7 @@ class MainActivity : FlutterActivity() {
                     requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 6220)
                 }
                 try { BackupContinuousService.start(this); result.success(null) }
-                catch (_: Exception) { result.error("BACKUP", "Chưa bật được kết nối nền. Hãy thử lại từ trang Sao lưu.", null) }
+                catch (_: Exception) { result.error("BACKUP", "Chưa bật được sao lưu tự động. Hãy thử lại từ trang Sao lưu.", null) }
                 return@setMethodCallHandler
             }
             if (call.method == "restoreBrowsingOrientation") {
@@ -204,9 +205,13 @@ class MainActivity : FlutterActivity() {
                         "networkState" -> Nasnet.state()
                         "networkHasSession" -> File(filesDir, "tailnet/tailscaled.state").isFile
                         "backupGet" -> BackupStore.publicState(applicationContext)
+                        "transferParallelGet" -> TransferSettings.get(applicationContext)
+                        "transferParallelSet" -> { TransferSettings.set(applicationContext, (args["count"] as Number).toInt()); null }
+                        "uploadSelection" -> batchUploads.run(args["items"] as? List<*> ?: emptyList<Any>())
                         "deviceMediaPage" -> DevicePhotos.page(applicationContext, (args["beforeModified"] as? Number)?.toLong() ?: 0L, (args["beforeId"] as? Number)?.toLong() ?: 0L, (args["limit"] as? Number)?.toInt() ?: 80)
                         "deviceMediaStates" -> DevicePhotos.states(applicationContext, text("signature"), args["items"] as? List<*> ?: emptyList<Any>())
                         "backupNasStates" -> DevicePhotos.nasStates(applicationContext, text("host"), text("user"), text("share"), args["remote"] == true, args["items"] as? List<*> ?: emptyList<Any>())
+                        "backupRecheck" -> { BackupStore.recheck(applicationContext); null }
                         "backupHistory" -> BackupStore.history(applicationContext, text("query"), (args["offset"] as? Number)?.toInt() ?: 0,
                             (args["snapshot"] as? Number)?.toLong() ?: System.currentTimeMillis())
                         "backupSave" -> { BackupStore.save(applicationContext, text("profile")); null }
@@ -258,7 +263,7 @@ class MainActivity : FlutterActivity() {
                             Nasnet.download(text("path"), file.path); null
                         }
                         "transferState" -> Nasnet.transferState()
-                        "cancelTransfer" -> { batchDownloads.cancel(); Nasnet.cancelTransfer(); null }
+                        "cancelTransfer" -> { batchDownloads.cancel(); batchUploads.cancel(); Nasnet.cancelTransfer(); null }
                         "routerRequest" -> Nasnet.routerRequest(text("host"), text("body"), remote())
                         else -> { main.post { result.notImplemented() }; return@execute }
                     }
@@ -439,6 +444,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onDestroy() {
         batchDownloads.close()
+        batchUploads.cancel()
         browsingOrientation.clear()
         PlaybackService.command = null
         playbackChannel = null

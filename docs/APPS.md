@@ -1,5 +1,7 @@
 # Ứng dụng My Nas
 
+**2.4.28:** tự kết nối NAS đã nhớ; sao lưu lại bản thiếu; thông báo chỉ khi xử lý tệp; chọn 1–4 tệp truyền song song. [Hướng dẫn và kiểm thử](../reports/2026-12-05-auto-backup-parallel/README.md).
+
 **2.4.26:** trạng thái sao lưu trên từng ảnh điện thoại, tự nhận ảnh mới và giữ chỉ mục chống gửi lại. [Cách dùng và kiểm thử](../reports/2026-12-05-backup-badges/README.md).
 
 ## Android hiện hành
@@ -8,7 +10,7 @@
 
 [Tải APK mới nhất](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/KhoaNAS-Android.apk) · [Hướng dẫn](../software/android/README.md) · [Sao lưu ảnh/video](ANDROID-BACKUP.md).
 
-My Nas **2.4.26** tích hợp Tailscale trong app, không cần cài Tailscale riêng cho kết nối của app. Đăng nhập Tailscale và SMB một lần, chọn NAS rồi duyệt tệp, xem trước nội dung và quản lý ổ đĩa. Giao diện Material 3 có sáng/tối theo hệ thống. Nút Quay lại lùi thư mục trước khi thoát.
+My Nas **2.4.28** tích hợp Tailscale trong app, không cần cài Tailscale riêng cho kết nối của app. Đăng nhập Tailscale và SMB một lần, chọn NAS rồi duyệt tệp, xem trước nội dung và quản lý ổ đĩa. Giao diện Material 3 có sáng/tối theo hệ thống. Nút Quay lại lùi thư mục trước khi thoát.
 
 Sao lưu tự quét toàn bộ thư viện ảnh/video được Android cấp quyền hoặc thư mục tự chọn. Chọn Liên tục để theo dõi tệp mới, tự nối lại và gửi tiếp; một công tắc bật/tắt sau khi thiết lập NAS. Android vẫn điều phối và giới hạn chạy nền như mô tả trong hướng dẫn.
 

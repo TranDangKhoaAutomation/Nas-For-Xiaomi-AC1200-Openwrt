@@ -39,7 +39,7 @@ void main() {
 const brand = Color(0xff1a73e8);
 const appVersion = String.fromEnvironment(
   'FLUTTER_BUILD_NAME',
-  defaultValue: '2.4.26',
+  defaultValue: '2.4.28',
 );
 
 ThemeData appTheme(Brightness brightness) => ThemeData(
@@ -93,6 +93,8 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
   final library = MediaLibrary();
   late final NetworkStartup startup;
   bool restoringPreferences = true;
+  NasConnection? automaticProfile;
+  bool automaticPending = false, automaticSignedOut = false;
   static const signedOutKey = 'tailscale-signed-out-v1';
   static const storage = FlutterSecureStorage();
   final host = TextEditingController(),
@@ -169,6 +171,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
       ]).timeout(const Duration(seconds: 3));
       if (!mounted) return;
       signedOut = values[1] == '1';
+      automaticSignedOut = signedOut;
       final value = values[0];
       final hint = await service
           .hasNetworkSession()
@@ -185,6 +188,17 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
           remote = data['remote'] != false;
           share = data['share'] ?? '';
           remember = password.text.isNotEmpty;
+          if (host.text.trim().isNotEmpty &&
+              user.text.trim().isNotEmpty &&
+              remember) {
+            automaticProfile = NasConnection(
+              host: host.text.trim(),
+              username: user.text.trim(),
+              password: password.text,
+              remote: remote,
+            );
+            automaticPending = true;
+          }
         });
       }
     } catch (_) {
@@ -201,6 +215,33 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
   void startupChanged() {
     if (!mounted) return;
     setState(() => network = startup.state);
+    maybeAutoConnect();
+  }
+
+  void maybeAutoConnect() {
+    if (!mounted ||
+        restoringPreferences ||
+        startup.blocking ||
+        busy ||
+        connecting ||
+        !automaticPending ||
+        service.isConnected) {
+      return;
+    }
+    final saved = automaticProfile;
+    if (saved == null) return;
+    // Never send a saved password to an endpoint edited after startup.
+    if (host.text.trim() != saved.host ||
+        user.text.trim() != saved.username ||
+        password.text != saved.password ||
+        remote != saved.remote) {
+      automaticPending = false;
+      return;
+    }
+    if (remote && (automaticSignedOut || network != 'Running')) return;
+    automaticPending =
+        false; // Claim before the first await; status polls coalesce.
+    unawaited(connect());
   }
 
   Future<void> receiveInitialLink() async {
@@ -240,6 +281,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     if (!tail && !lan) return;
     final nextShare = uri.pathSegments.isEmpty ? '' : uri.pathSegments.single;
     if (nextShare.isNotEmpty && !validEntryName(nextShare)) return;
+    automaticPending = false;
     setState(() {
       if (host.text.trim() != uri.host || remote != tail) {
         password.clear();
@@ -266,6 +308,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
         network = state['state'] ?? 'Stopped';
         if (network != 'Running') discoveryAttempted = false;
       });
+      maybeAutoConnect();
       if (network == 'Running' &&
           remote &&
           host.text.trim().isEmpty &&
@@ -454,12 +497,15 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
   }
 
   Future<void> loginNetwork() => task(() async {
+    automaticSignedOut = false;
+    automaticPending = automaticProfile != null;
     await storage.delete(key: signedOutKey);
     await service.startNetwork();
     await service.loginNetwork();
     await refreshNetwork();
   }, operation: UserOperation.network);
   Future<void> connect() => task(() async {
+    automaticPending = false;
     final generation = ++connectionGeneration;
     final cancellation = Completer<void>();
     connectionCancellation = cancellation;
@@ -497,6 +543,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     }
   }, operation: UserOperation.connect);
   void cancelConnect() {
+    automaticPending = false;
     final cancellation = connectionCancellation;
     if (cancellation != null && !cancellation.isCompleted) {
       cancellation.completeError(StateError('Đã hủy kết nối NAS.'));
@@ -954,11 +1001,20 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
   Future<void> upload() async {
     await task(
       () async {
-        final picked = await FilePicker.pickFile();
-        if (picked?.path == null) return;
-        final item = picked!;
-        await service.upload(item.path!, child(item.name));
-        await reloadAfterChange('Đã tải tệp lên NAS.');
+        final picked = await FilePicker.pickFiles();
+        if (picked.isEmpty) return;
+        final result = await NasService.channel
+            .invokeMapMethod<String, dynamic>('uploadSelection', {
+              'items': [
+                for (final item in picked)
+                  if (item.path != null)
+                    {'source': item.path!, 'path': child(item.name)},
+              ],
+            });
+        final saved = (result?['saved'] as num? ?? 0).toInt();
+        await reloadAfterChange(
+          'Đã tải $saved tệp lên NAS${result?['cancelled'] == true ? ' · đã dừng' : ''}.',
+        );
       },
       transfer: true,
       operation: UserOperation.upload,
@@ -1265,6 +1321,8 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
                   onPressed: busy
                       ? null
                       : () => task(() async {
+                          automaticPending = false;
+                          automaticSignedOut = true;
                           await service.logoutNetwork();
                           await storage.write(key: signedOutKey, value: '1');
                           rootSession = '';
@@ -1374,6 +1432,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Nhớ đăng nhập'),
+              subtitle: const Text('Tự kết nối NAS này khi mở ứng dụng.'),
               value: remember,
               onChanged: busy
                   ? null
@@ -1385,6 +1444,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
                   : !service.isConnected
                   ? connect
                   : () => task(() async {
+                      automaticPending = false;
                       await service.disconnect();
                       files = null;
                       rootSession = '';

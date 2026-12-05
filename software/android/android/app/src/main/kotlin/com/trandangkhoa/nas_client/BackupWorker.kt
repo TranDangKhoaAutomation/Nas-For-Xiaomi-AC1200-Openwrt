@@ -1,6 +1,7 @@
 package com.trandangkhoa.nas_client
 
 import android.content.Context
+import android.app.NotificationManager
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
@@ -19,7 +20,10 @@ import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.ConcurrentHashMap
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -54,18 +58,18 @@ object BackupStore {
         val profile = read(c)
         profile.put("hasPassword", profile.optString("password").isNotEmpty()).remove("password")
         val status = JSONObject(prefs(c).getString("status", "{}")!!)
-        val infos = WorkManager.getInstance(c).getWorkInfosByTag(TAG).get()
+        val infos = WorkManager.getInstance(c).getWorkInfosForUniqueWork("$TAG-now").get()
         status.put("running", BackupWorker.busy.get())
-        status.put("watching", BackupContinuousService.active)
-        status.put("connected", BackupContinuousService.connected)
+        status.put("watching", profile.optBoolean("enabled") && profile.optBoolean("continuous"))
+        status.put("connected", BackupWorker.sessions.isNotEmpty())
         status.put("mediaAccess", JSONObject(BackupMediaLibrary.state(c)))
-        status.put("queued", infos.any { it.state == WorkInfo.State.ENQUEUED })
-        if (BackupWorker.sessionID.isNotEmpty()) {
-            status.put("transfer", JSONObject(Nasnet.backupProgress(BackupWorker.sessionID)))
+        status.put("queued", infos.any { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED })
+        if (BackupWorker.sessions.isNotEmpty()) {
+            status.put("transfer", BackupWorker.progress())
         }
         val completed = if (profile.optString("id").isEmpty()) JSONObject().put("count", 0).put("items", JSONArray())
             else BackupIndex(c).use { it.summary(destination(profile)) }
-        return JSONObject().put("profile", profile).put("status", status).put("completed", completed).toString()
+        return JSONObject().put("parallel", TransferSettings.get(c)).put("profile", profile).put("status", status).put("completed", completed).toString()
     }
     fun destination(p: JSONObject) = hash("${p.getString("host")}\n${p.getString("share")}\n${p.getString("path")}")
     fun history(c: Context, query: String, offset: Int, snapshot: Long): String {
@@ -101,6 +105,7 @@ object BackupStore {
         require(p.optInt("minutes", 60) in listOf(15, 60, 360, 1440)) { "Lịch sao lưu không hợp lệ" }
         if (p.optString("password").isEmpty() && listOf("host", "user", "remote").all { p.opt(it) == old.opt(it) }) p.put("password", old.optString("password"))
         require(p.optString("password").isNotEmpty()) { "Nhập mật khẩu SMB cho sao lưu" }
+        if (listOf("host", "share", "path").all { p.opt(it) == old.opt(it) }) p.put("verifyAfter", old.optLong("verifyAfter"))
         p.put("id", UUID.randomUUID().toString())
         WorkManager.getInstance(c).cancelAllWorkByTag(TAG).result.get()
         write(c, p)
@@ -120,8 +125,30 @@ object BackupStore {
         }
         if (p.optBoolean("enabled") && p.optBoolean("continuous")) watch(c, p)
         else c.stopService(android.content.Intent(c, BackupContinuousService::class.java))
-        BackupContinuousService.requestScan()
+        if (p.optBoolean("enabled")) run(c)
         status(c, "Đã lưu thiết lập", "", 0)
+    }
+    fun resumeAutomatic(c: Context, scanNow: Boolean = false) {
+        val p = read(c)
+        c.getSystemService(NotificationManager::class.java).cancel(4202)
+        if (!p.optBoolean("enabled") || !p.optBoolean("continuous")) return
+        watch(c, p, ExistingWorkPolicy.KEEP)
+        val fallback = PeriodicWorkRequest.Builder(BackupWorker::class.java, 15, TimeUnit.MINUTES)
+            .setConstraints(constraints(p)).setInputData(workDataOf("profile" to p.getString("id")))
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS).addTag(TAG).build()
+        WorkManager.getInstance(c).enqueueUniquePeriodicWork(TAG, ExistingPeriodicWorkPolicy.UPDATE, fallback)
+        if (scanNow) run(c)
+    }
+    fun recheck(c: Context) {
+        check(BackupWorker.busy.compareAndSet(false, true)) { "Đang gửi tệp. Hãy chờ lượt hiện tại kết thúc rồi kiểm tra lại." }
+        try {
+            val p = read(c)
+            require(p.optString("id").isNotEmpty()) { "Lưu thiết lập trước khi sao lưu lại" }
+            p.put("verifyAfter", maxOf(System.currentTimeMillis(), p.optLong("verifyAfter") + 1))
+            write(c, p)
+            status(c, "Đã yêu cầu kiểm tra lại toàn bộ ảnh và video", "", 0)
+        } finally { BackupWorker.busy.set(false) }
+        run(c, true)
     }
     fun watch(c: Context, p: JSONObject, policy: ExistingWorkPolicy = ExistingWorkPolicy.REPLACE) {
         if (!p.optBoolean("enabled") || !p.optBoolean("continuous")) return
@@ -142,28 +169,30 @@ object BackupStore {
     private fun constraints(p: JSONObject) = Constraints.Builder()
         .setRequiredNetworkType(if (p.optBoolean("wifi", true)) NetworkType.UNMETERED else NetworkType.CONNECTED)
         .setRequiresCharging(p.optBoolean("charging", false)).setRequiresBatteryNotLow(true).build()
-    fun run(c: Context, userInitiated: Boolean = false) {
+    fun run(c: Context, userInitiated: Boolean = false, followUp: Boolean = false) {
         val p = read(c)
         require(p.optString("id").isNotEmpty()) { "Lưu thiết lập trước khi sao lưu" }
-        if (userInitiated && p.optBoolean("enabled") && p.optBoolean("continuous")) {
-            BackupContinuousService.start(c)
-            return
-        }
-        if (BackupContinuousService.active) {
-            BackupContinuousService.requestScan()
-            return
-        }
         val manager = WorkManager.getInstance(c)
         // A manual retry should not inherit hours of backoff from a failed run.
         // Keep an active transfer; only replace a pending retry on explicit tap.
-        if (BackupWorker.busy.get()) return
-        val active = userInitiated && manager.getWorkInfosForUniqueWork("$TAG-now").get()
-            .any { it.state == WorkInfo.State.RUNNING }
-        if (active) return
+        if (BackupWorker.busy.get()) {
+            if (userInitiated) return
+            BackupWorker.rescanRequested.set(true)
+            // If completion raced this request, enqueue below instead of leaving
+            // a dirty flag behind after the finishing worker already drained it.
+            if (BackupWorker.busy.get()) return
+        }
+        val active = manager.getWorkInfosForUniqueWork("$TAG-now").get().any { it.state == WorkInfo.State.RUNNING }
+        if (active && userInitiated) return
         val request = OneTimeWorkRequest.Builder(BackupWorker::class.java).setConstraints(constraints(p))
             .setInputData(workDataOf("profile" to p.getString("id"))).addTag(TAG)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS).build()
-        manager.enqueueUniqueWork("$TAG-now", if (userInitiated) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP, request)
+        val policy = when {
+            followUp || active -> ExistingWorkPolicy.APPEND_OR_REPLACE
+            userInitiated -> ExistingWorkPolicy.REPLACE
+            else -> ExistingWorkPolicy.KEEP
+        }
+        manager.enqueueUniqueWork("$TAG-now", policy, request)
         status(c, "Đang chờ mạng, pin và lịch Android", "", 0)
     }
     fun stop(c: Context) {
@@ -171,7 +200,7 @@ object BackupStore {
         write(c, p)
         c.stopService(android.content.Intent(c, BackupContinuousService::class.java))
         WorkManager.getInstance(c).cancelAllWorkByTag(TAG)
-        BackupWorker.sessionID.takeIf { it.isNotEmpty() }?.let { Nasnet.backupStop(it) }
+        BackupWorker.sessions.toList().forEach { Nasnet.backupStop(it) }
         status(c, "Đã dừng • tự sao lưu đã tắt", "", 0)
     }
     fun itemStatus(c: Context) = JSONObject(prefs(c).getString("status", "{}")!!).optString("item")
@@ -192,30 +221,63 @@ object BackupStore {
 }
 
 class BackupWorker(c: Context, p: WorkerParameters) : Worker(c,p) {
-    companion object { val busy = AtomicBoolean(false); @Volatile var sessionID = "" }
-    @Volatile private var ownSession = ""
-    override fun onStopped() { ownSession.takeIf { it.isNotEmpty() }?.let { Nasnet.backupStop(it) } }
-    override fun doWork(): Result {
-        if (BackupContinuousService.active) {
-            BackupContinuousService.requestScan()
-            return Result.success()
+    companion object {
+        val busy = AtomicBoolean(false)
+        val rescanRequested = AtomicBoolean(false)
+        val sessions = ConcurrentHashMap.newKeySet<String>()
+        val activeKeys = ConcurrentHashMap.newKeySet<String>()
+        fun progress(): JSONObject {
+            var done = 0L; var total = 0L
+            for (id in sessions.toList()) try {
+                val p = JSONObject(Nasnet.backupProgress(id))
+                done += p.optLong("done"); total += p.optLong("total")
+            } catch (_: Exception) { }
+            return JSONObject().put("done", done).put("total", total)
         }
+    }
+    private val ownSessions = ConcurrentHashMap<Long, String>()
+    private val aborted = AtomicBoolean(false)
+    private fun stopSessions() { aborted.set(true); ownSessions.values.toList().forEach { Nasnet.backupStop(it); sessions.remove(it) } }
+    override fun onStopped() { stopSessions() }
+    override fun doWork(): Result {
         if (!busy.compareAndSet(false,true)) return Result.retry()
         val c = applicationContext
         var count = 0
         val deadline = System.currentTimeMillis() + 7*60*1000
+        val notifications = lazy { BackupNotifications(c, id) }
+        val ticker = Executors.newSingleThreadScheduledExecutor()
+        var foreground = false
         try {
             val p = BackupStore.read(c)
             if (p.optString("id") != inputData.getString("profile")) return Result.success()
             count = BackupSweep.run(c, p, {
-                if (ownSession.isEmpty()) {
-                    ownSession = Nasnet.backupStart(p.getString("host"),p.getString("user"),p.getString("password"),p.getString("share"),p.optBoolean("remote",true))
-                    sessionID = ownSession
-                    if (isStopped) Nasnet.backupStop(ownSession)
+                ownSessions.computeIfAbsent(Thread.currentThread().id) {
+                    Seq.setContext(c)
+                    Nasnet.updateInterfaces(BackupStore.interfaces())
+                    if (p.optBoolean("remote", true)) Nasnet.start(File(c.filesDir,"tailnet").path)
+                    val id = Nasnet.backupStart(p.getString("host"),p.getString("user"),p.getString("password"),p.getString("share"),p.optBoolean("remote",true))
+                    sessions.add(id)
+                    if (isStopped || aborted.get()) { Nasnet.backupStop(id); sessions.remove(id); throw InterruptedException() }
+                    id
                 }
-                ownSession
-            }, deadline) { isStopped }
-            if (!isStopped) BackupStore.status(c,"Đã sao lưu • $count tệp mới trong lượt này","",count)
+            }, deadline, abort = { stopSessions() }, beforeTransfer = { name ->
+              synchronized(notifications) {
+                notifications.value.name = if (activeKeys.size > 1) "Đang gửi ${activeKeys.size} tệp cùng lúc" else name
+                if (!foreground) {
+                    setForegroundAsync(notifications.value.foreground()).get(10, TimeUnit.SECONDS)
+                    foreground = true
+                    ticker.scheduleAtFixedRate({
+                        try {
+                            val progress = progress()
+                            val total = progress.optLong("total")
+                            val percent = if (total > 0) ((progress.optLong("done") * 100.0 / total).toInt()).coerceIn(0,100) else null
+                            notifications.value.update(percent)
+                        } catch (_: Exception) { /* Progress can be unavailable during reconnect. */ }
+                    }, 0, 1, TimeUnit.SECONDS)
+                } else notifications.value.update(null)
+              }
+            }) { isStopped }
+            if (!isStopped) BackupStore.status(c, if (count > 0) "Đã hoàn tất • $count tệp trong lượt này" else "Đã kiểm tra • chờ ảnh mới", "", count)
             return Result.success()
         } catch (_: SecurityException) {
             BackupStore.status(c,"Mất quyền đọc: mở Sao lưu để cấp lại quyền","",count)
@@ -224,14 +286,31 @@ class BackupWorker(c: Context, p: WorkerParameters) : Worker(c,p) {
             if (!isStopped) BackupStore.status(c,UserErrors.backup(error),"",count)
             return Result.retry()
         } finally {
-            ownSession.takeIf { it.isNotEmpty() }?.let { Nasnet.backupStop(it) }
-            sessionID="";busy.set(false)
+            ticker.shutdownNow()
+            if (notifications.isInitialized()) notifications.value.clear()
+            stopSessions()
+            activeKeys.clear(); busy.set(false)
+            // A MediaStore event may arrive after the current cursor snapshot.
+            // Append after this job (also when it is still RUNNING in WorkManager),
+            // instead of KEEP dropping the event or waiting for the 15-minute fallback.
+            if (rescanRequested.getAndSet(false)) try {
+                if (BackupStore.read(c).optBoolean("enabled")) BackupStore.run(c, followUp = true)
+            } catch (_: Exception) { /* The persisted periodic fallback remains registered. */ }
         }
     }
 }
 
 object BackupSweep {
-    private fun copy(c: Context, p: JSONObject, source: String, id: String, uri: Uri, name: String, size: Long, modified: Long, index: BackupIndex, session: () -> String, check: () -> Unit, count: Int, taken: Long = 0): Boolean {
+    // Reuse one read handle for the common idle scan. Only pending sources need
+    // worker-local databases; reopening SQLite for every completed photo adds
+    // avoidable work to each MediaStore event on large phone libraries.
+    private fun alreadyCompleted(p: JSONObject, source: String, id: String, size: Long, modified: Long, index: BackupIndex): Boolean {
+        if (modified <= 0) return false
+        val version = BackupIdentity.version(source, id, size, modified.toString())
+        val scope = BackupIdentity.scope(p.getString("host"), p.getString("share"), p.getString("path"), version)
+        return !index.target(scope, p.optLong("verifyAfter")).isNullOrEmpty()
+    }
+    private fun copy(c: Context, p: JSONObject, source: String, id: String, uri: Uri, name: String, size: Long, modified: Long, index: BackupIndex, session: () -> String, check: () -> Unit, count: Int, taken: Long = 0, beforeTransfer: (String) -> Unit, claimed: MutableSet<String>): Boolean {
         val revision = if (modified>0) "$modified" else c.contentResolver.openInputStream(uri)!!.use { stream ->
             val digest=MessageDigest.getInstance("SHA-256");val buffer=ByteArray(1024*1024)
             while (true) { check();val n=stream.read(buffer);if(n<0)break;digest.update(buffer,0,n) }
@@ -249,38 +328,47 @@ object BackupSweep {
         val legacy = "${p.getString("path")}/$sourceName/$month/$filename"
         val target = "${p.getString("path")}/$filename"
         val destination = BackupStore.destination(p)
-        val completedTarget = index.target(scope)
+        val completedTarget = index.target(scope, p.optLong("verifyAfter"))
         if (completedTarget != null) {
             if (completedTarget.isEmpty()) index.record(scope, destination, name, legacy, size, modified, taken, enrichOnly = true)
             return false
         }
+        if (!claimed.add(scope)) return false
         val ownSession = session()
         check()
+        BackupWorker.activeKeys.add(scope)
+        try {
+        beforeTransfer(name)
         BackupStore.status(c,"Đang sao lưu",name,count,scope)
         val result = c.contentResolver.openFileDescriptor(uri,"r")!!.use { descriptor ->
             val fd = ParcelFileDescriptor.dup(descriptor.fileDescriptor).detachFd()
             JSONObject(Nasnet.backupUploadMediaFD(ownSession,fd.toLong(),target,legacy,size,modified))
         }
-        index.record(scope, destination, name, result.getString("path"), size, modified, taken)
+        index.record(scope, destination, name, result.getString("path"), size, modified, taken, verifiedAfter = p.optLong("verifyAfter"))
         return true
+        } finally { BackupWorker.activeKeys.remove(scope) }
     }
-    fun run(c: Context, p: JSONObject, session: () -> String, deadline: Long, restart: () -> Boolean = { false }, stopped: () -> Boolean): Int {
-        var count = 0
+    fun run(c: Context, p: JSONObject, session: () -> String, deadline: Long, restart: () -> Boolean = { false }, beforeTransfer: (String) -> Unit = {}, abort: () -> Unit = {}, stopped: () -> Boolean): Int {
+        val count = AtomicInteger()
+        val claimed = ConcurrentHashMap.newKeySet<String>()
         fun checkBudget() {
-            if (stopped()) throw InterruptedException()
+            if (stopped() || Thread.currentThread().isInterrupted) throw InterruptedException()
             if (restart() || System.currentTimeMillis() > deadline) throw BackupSweepBudgetExceeded()
         }
-            Seq.setContext(c)
-            Nasnet.updateInterfaces(BackupStore.interfaces())
-            if (p.optBoolean("remote",true)) Nasnet.start(File(c.filesDir,"tailnet").path)
             BackupStore.status(c,"Đang kiểm tra ảnh và video", "",0)
-            BackupIndex(c).use { index ->
+            BackupIndex(c).use { scanIndex ->
+            TransferQueue(TransferSettings.get(c), abort).use queueUse@{ queue ->
                 if (p.optString("sourceMode", "folders") == "library") {
                     val source = BackupMediaLibrary.source(c)
                     BackupMediaLibrary.scan(c, p, ::checkBudget) { item ->
-                        if (copy(c, p, source, item.uri.toString(), item.uri, item.name, item.size, item.modified, index, session, ::checkBudget, count, item.taken)) count++
+                        if (alreadyCompleted(p, source, item.uri.toString(), item.size, item.modified, scanIndex)) return@scan
+                        queue.submit { BackupIndex(c).use { index ->
+                            checkBudget()
+                            if (copy(c, p, source, item.uri.toString(), item.uri, item.name, item.size, item.modified, index, session, ::checkBudget, count.get(), item.taken, beforeTransfer, claimed)) count.incrementAndGet()
+                        } }
                     }
-                    return@use
+                    queue.finish()
+                    return@queueUse
                 }
                 val sources = p.getJSONArray("sources")
                 for (i in 0 until sources.length()) {
@@ -310,14 +398,20 @@ object BackupSweep {
                                 if (it.isNull(3)) continue
                                 val size = it.getLong(3); val modified = it.getLong(4)
                                 val uri = DocumentsContract.buildDocumentUriUsingTree(tree,id)
+                                if (alreadyCompleted(p, tree.toString(), id, size, modified, scanIndex)) continue
                                 // Providers without timestamps need a content fingerprint to detect edits.
-                                if (copy(c, p, tree.toString(), id, uri, name, size, modified, index, session, ::checkBudget, count)) count++
+                                queue.submit { BackupIndex(c).use { index ->
+                                    checkBudget()
+                                    if (copy(c, p, tree.toString(), id, uri, name, size, modified, index, session, ::checkBudget, count.get(), beforeTransfer = beforeTransfer, claimed = claimed)) count.incrementAndGet()
+                                } }
                             }
                         }
                     }
                 }
+                queue.finish()
             }
-        return count
+            }
+        return count.get()
     }
 }
 
@@ -325,8 +419,8 @@ class BackupChangeWorker(c: Context, p: WorkerParameters) : Worker(c, p) {
     override fun doWork(): Result {
         val profile = BackupStore.read(applicationContext)
         if (profile.optString("id") != inputData.getString("profile") || !profile.optBoolean("enabled") || !profile.optBoolean("continuous")) return Result.success()
-        BackupStore.run(applicationContext)
         if (!isStopped) BackupStore.watch(applicationContext, profile, ExistingWorkPolicy.APPEND_OR_REPLACE)
+        BackupStore.run(applicationContext)
         return Result.success()
     }
 }

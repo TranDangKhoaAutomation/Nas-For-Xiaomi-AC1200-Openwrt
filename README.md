@@ -1,5 +1,7 @@
 # NAS trên Xiaomi Mi Router 3G — OpenWrt và Tailscale
 
+**2.4.28:** tự kết nối NAS đã nhớ; sao lưu lại bản thiếu; thông báo chỉ khi xử lý tệp; chọn 1–4 tệp truyền song song. [Hướng dẫn và kiểm thử](reports/2026-12-05-auto-backup-parallel/README.md).
+
 **2.4.26:** trạng thái sao lưu trên từng ảnh điện thoại, tự nhận ảnh mới và giữ chỉ mục chống gửi lại. [Cách dùng và kiểm thử](reports/2026-12-05-backup-badges/README.md).
 
 **Giao diện 2.4.25:** [Ảnh · Bộ sưu tập · Tạo, tham chiếu trực tiếp Google Photos trên Samsung](reports/2026-12-04-google-photos-design/README.md).
@@ -8,7 +10,7 @@
 
 **Cập nhật 02/12:** toàn màn hình tự ẩn điều khiển sau 3 giây; chạm một lần phát/tạm dừng, chạm đúp trái/phải tua 10 giây.  menu cài đặt nổi ngay trên video, bỏ Chất lượng, thêm Thông tin tệp. Chuyển mã trực tiếp trên router đã thử nhưng không đạt; không dùng Windows làm máy chuyển mã. [Kết quả có số đo và ảnh](reports/2026-12-02-hls-transcoding/README.md).
 
-Android 2.4.26 có **⚙ → Phát nền**, thông báo điều khiển phát và xem nội dung DOCX/XLSX/PPTX, ODT/ODS/ODP. [Các định dạng xem trước](docs/ANDROID-FILES.md). **Sao lưu** tự quét toàn bộ thư viện ảnh/video được cấp quyền hoặc thư mục tự chọn; có chế độ **Liên tục** tự nối lại khi mất mạng, hoặc Theo lịch và điều kiện mạng/sạc; mặc định tắt. Nút Quay lại lùi thư mục trước khi thoát. [Cách bật và giới hạn Android](docs/ANDROID-BACKUP.md).
+Android 2.4.28 có **⚙ → Phát nền**, thông báo điều khiển phát và xem nội dung DOCX/XLSX/PPTX, ODT/ODS/ODP. [Các định dạng xem trước](docs/ANDROID-FILES.md). **Sao lưu** tự quét toàn bộ thư viện ảnh/video được cấp quyền hoặc thư mục tự chọn; có chế độ **Khi có ảnh mới** theo dõi bằng WorkManager, hoặc Theo lịch và điều kiện mạng/sạc; mặc định tắt. Nút Quay lại lùi thư mục trước khi thoát. [Cách bật và giới hạn Android](docs/ANDROID-BACKUP.md).
 
 Cập nhật **01/12/2026**: OpenWrt 25.12.6, kernel 6.12.112. Router có trang **NAS → Ổ đĩa** để nhận ổ/phân vùng đang cắm, chỉnh thiết lập theo UUID và nhập mật khẩu BitLocker ngay trong LuCI. **Các dịch vụ → NAS → Hướng dẫn kết nối** có hướng dẫn Windows/Android với IP và share lấy trực tiếp từ router.
 
@@ -18,17 +20,17 @@ Cập nhật **01/12/2026**: OpenWrt 25.12.6, kernel 6.12.112. Router có trang 
 
 ## Bắt đầu sử dụng
 
-Android **2.4.26** dùng bảng cài đặt nổi trên video, mở từ nút bánh răng, không trượt từ đáy màn hình. Tốc độ, phụ đề, phát nền và Thông tin tệp nằm trong bảng này; mục ít dùng gom ở Cài đặt khác. Giữ thumbnail/thời lượng, mở một chạm và bộ đệm SMB thích ứng và timeout Range Media3 60 giây để chờ phản hồi NAS chậm; điều khiển tự ẩn sau 3 giây khi video đang phát, tạm dừng hoặc đã kết thúc. Khi nút đang ẩn, chạm lần đầu chỉ hiện nút; thoát trình phát trả lại chế độ xoay bình thường. [Hướng dẫn](docs/ANDROID-VIDEO.md) · [Kiểm thử Samsung và router](reports/2026-12-02-hls-transcoding/README.md). Windows giữ tiện ích mở NAS và Khởi động cùng Windows; NAS không cần Windows để phục vụ tệp.
+Android **2.4.28** dùng bảng cài đặt nổi trên video, mở từ nút bánh răng, không trượt từ đáy màn hình. Tốc độ, phụ đề, phát nền và Thông tin tệp nằm trong bảng này; mục ít dùng gom ở Cài đặt khác. Giữ thumbnail/thời lượng, mở một chạm và bộ đệm SMB thích ứng và timeout Range Media3 60 giây để chờ phản hồi NAS chậm; điều khiển tự ẩn sau 3 giây khi video đang phát, tạm dừng hoặc đã kết thúc. Khi nút đang ẩn, chạm lần đầu chỉ hiện nút; thoát trình phát trả lại chế độ xoay bình thường. [Hướng dẫn](docs/ANDROID-VIDEO.md) · [Kiểm thử Samsung và router](reports/2026-12-02-hls-transcoding/README.md). Windows giữ tiện ích mở NAS và Khởi động cùng Windows; NAS không cần Windows để phục vụ tệp.
 
 Giao diện NAS đã gộp thành một mục **Các dịch vụ → NAS** với bốn tab **Ổ đĩa · Chia sẻ · Tài khoản SMB · Hướng dẫn kết nối**. Tab tài khoản có nút thêm user, chọn thư mục được phép và đổi mật khẩu. Đường dẫn cũ vẫn hoạt động qua alias. Xem [kiểm thử bổ sung và ảnh giao diện](reports/2026-10-30-nas-consolidation/README.md).
 
 - **[Truy cập NAS từ xa trên Windows và Android](docs/REMOTE-ACCESS.md)**: cài/kết nối Tailscale, map ổ vào This PC, thêm SMB trên Android và xử lý lỗi kết nối.
-- **[My Nas 2.4.26 cho Android](software/android/README.md)**: quản lý tệp và ổ đĩa, tích hợp Tailscale ngay trong app.
+- **[My Nas 2.4.28 cho Android](software/android/README.md)**: quản lý tệp và ổ đĩa, tích hợp Tailscale ngay trong app.
 - **[Báo cáo kiểm thử cuối và hướng dẫn có hình](reports/2026-10-30-final-verification/README.md)**: PDF 11 trang, ảnh thực tế, ma trận kết quả và phạm vi chưa xác minh.
 - **[Hướng dẫn quản lý ổ đĩa trong LuCI](router/luci-disk-manager/README.md)**: quét ổ, tùy chỉnh mount, mở khóa/tự mở và cài lại giao diện.
 - [Trạng thái đã kiểm chứng](docs/CURRENT-STATE.md) và [báo cáo triển khai 29/10](reports/2026-10-29-disk-manager/README.md).
 
-Android 2.4.26 hoàn thiện thanh đường dẫn, nút Quay lại, menu tệp và danh sách phân vùng; thành phần Material dùng tiếng Việt. [Giao diện và kiểm thử mới](reports/2026-12-03-app-interface/README.md).
+Android 2.4.28 hoàn thiện thanh đường dẫn, nút Quay lại, menu tệp và danh sách phân vùng; thành phần Material dùng tiếng Việt. [Giao diện và kiểm thử mới](reports/2026-12-03-app-interface/README.md).
 
 ## Địa chỉ hiện tại
 

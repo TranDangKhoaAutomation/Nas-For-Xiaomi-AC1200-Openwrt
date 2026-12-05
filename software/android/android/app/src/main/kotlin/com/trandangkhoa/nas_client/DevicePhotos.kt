@@ -15,8 +15,8 @@ import java.io.ByteArrayOutputStream
 /** Local-only queries. Never opens an SMB connection or reads whole videos for a badge. */
 internal object DevicePhotos {
     private class PageFull : RuntimeException()
-    private fun signature(p: JSONObject) = BackupStore.hash(listOf("id", "host", "user", "share", "path", "remote", "sourceMode", "images", "videos", "enabled", "continuous").joinToString("\n") { p.optString(it) })
-    private fun active(c: Context) = if (BackupWorker.busy.get()) BackupStore.itemStatus(c) else ""
+    private fun signature(p: JSONObject) = BackupStore.hash(listOf("id", "host", "user", "share", "path", "remote", "sourceMode", "images", "videos", "enabled", "continuous", "verifyAfter").joinToString("\n") { p.optString(it) })
+    private fun active(c: Context) = if (BackupWorker.busy.get()) BackupWorker.activeKeys.toSet() else emptySet<String>()
     private fun configured(p: JSONObject) = p.optString("id").isNotEmpty()
     private fun key(c: Context, p: JSONObject, item: BackupMediaItem): String? {
         if (!configured(p) || item.modified <= 0) return null
@@ -39,12 +39,12 @@ internal object DevicePhotos {
                     if (beforeId > 0 && (item.modified > beforeModified || item.modified == beforeModified && id >= beforeId)) return@scan
                     if (items.length() == limit) { more = true; throw PageFull() }
                     val k = key(c, p, item)
-                    val target = k?.let { index.target(it) }
+                    val target = k?.let { index.target(it, p.optLong("verifyAfter")) }
                     val video = item.uri.pathSegments.contains("video")
                     items.put(JSONObject().put("uri", item.uri.toString()).put("name", item.name).put("size", item.size)
                         .put("modified", item.modified).put("taken", item.taken).put("duration", item.duration).put("video", video)
                         .put("key", k ?: "").put("target", target ?: "")
-                        .put("state", if (configured(p) && p.optString("sourceMode") != "library") "unknown" else BackupIdentity.state(target != null, configured(p), included(p, video), k, uploading)))
+                        .put("state", if (configured(p) && p.optString("sourceMode") != "library") "unknown" else BackupIdentity.state(target != null, configured(p), included(p, video), k, if (k in uploading) k.orEmpty() else "")))
                 }
             } catch (_: PageFull) { /* One look-ahead item establishes pagination. */ }
         }
@@ -79,8 +79,8 @@ internal object DevicePhotos {
                 val revision = revisions[Uri.parse(uri).lastPathSegment] ?: return JSONObject().put("changed", true).toString()
                 val current = key(c, p, BackupMediaItem(Uri.parse(uri), "", revision.first, revision.second, 0))
                 if (current != k) return JSONObject().put("changed", true).toString()
-                val target = k?.let { index.target(it) }
-                result.put(uri, JSONObject().put("state", if (configured(p) && p.optString("sourceMode") != "library") "unknown" else BackupIdentity.state(target != null, configured(p), included(p, item["video"] == true), k, uploading)).put("target", target ?: ""))
+                val target = k?.let { index.target(it, p.optLong("verifyAfter")) }
+                result.put(uri, JSONObject().put("state", if (configured(p) && p.optString("sourceMode") != "library") "unknown" else BackupIdentity.state(target != null, configured(p), included(p, item["video"] == true), k, if (k in uploading) k.orEmpty() else "")).put("target", target ?: ""))
             }
         }
         return JSONObject().put("items", result).toString()
@@ -96,7 +96,7 @@ internal object DevicePhotos {
                 val path = item["path"] as? String ?: continue
                 val size = (item["size"] as? Number)?.toLong() ?: continue
                 val modified = (item["modified"] as? Number)?.toLong() ?: continue
-                if (index.matchesTarget(BackupStore.destination(p), path, size, modified)) result.put(path)
+                if (index.matchesTarget(BackupStore.destination(p), path, size, modified, p.optLong("verifyAfter"))) result.put(path)
             }
         }
         return result.toString()

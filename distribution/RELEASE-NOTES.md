@@ -1,3 +1,11 @@
+**My Nas 2026.12.05.3 — Android 2.4.28: tự kết nối và truyền nhiều tệp song song.**
+
+- Mở app tự kết nối đúng NAS đã nhớ; chờ Tailscale sẵn sàng, tôn trọng ngắt kết nối/hủy và đăng xuất.
+- **Sao lưu lại từ đầu** có xác nhận để kiểm tra và gửi bù bản thiếu khi ảnh gốc còn trên điện thoại; giữ lịch sử và các bản NAS đã có.
+- Theo dõi ảnh mới bằng WorkManager, lịch kiểm tra bù 15 phút; không giữ dịch vụ/thông báo sao lưu khi chờ. Thông báo tiến trình chỉ hiện lúc có phiên bản cần xử lý rồi tự biến mất.
+- Chọn 1–4 tệp cùng lúc cho sao lưu, tải lên nhiều tệp và tải xuống hàng loạt. Bỏ khóa SMB toàn lượt; tổng tiến trình và hủy áp dụng cả hàng đợi. Tải lên thủ công qua tệp tạm và đổi tên khi hoàn tất, không ghi đè bản có sẵn.
+- Cài đè giữ dữ liệu và tài khoản. [Hướng dẫn, ảnh và kết quả thử](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/reports/2026-12-05-auto-backup-parallel/README.md).
+
 **My Nas 2026.12.05.2 — Android 2.4.26: trạng thái sao lưu từng ảnh.**
 
 - Thư viện ảnh điện thoại có Đã sao lưu / Chưa sao lưu / Đang gửi trên từng ô, bộ lọc, tìm tên và xem ảnh tại máy; đọc trạng thái khi NAS ngoại tuyến. Nguồn/quyền chưa xác minh không gán dấu xanh.

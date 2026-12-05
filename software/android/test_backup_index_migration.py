@@ -8,6 +8,23 @@ SOURCE = Path(__file__).parent / 'android/app/src/main/kotlin/com/trandangkhoa/n
 
 
 class BackupIndexMigrationTests(unittest.TestCase):
+    def test_recheck_checkpoint_preserves_history_and_ignores_only_old_receipts(self):
+        source = SOURCE.read_text(encoding='utf-8')
+        create = source.split('override fun onCreate', 1)[1].split('override fun onUpgrade', 1)[0]
+        query = re.search(r'rawQuery\("(SELECT target FROM completed[^\"]+)"', source).group(1)
+        with sqlite3.connect(':memory:') as db:
+            for sql in re.findall(r'db.execSQL\("([^\"]+)"\)', create): db.execute(sql)
+            db.executemany('INSERT INTO completed(version,finished,destination,target) VALUES (?,?,?,?)',
+                           [('current', 100, 'nas-a', 'Photo/a.jpg'), ('other', 100, 'nas-b', 'Photo/b.jpg'), ('legacy', 100, None, None)])
+            self.assertEqual(db.execute(query, ('current', 0)).fetchone(), ('Photo/a.jpg',))
+            self.assertIsNone(db.execute(query, ('current', 200)).fetchone())
+            self.assertIsNone(db.execute(query, ('legacy', 200)).fetchone())
+            # Successful check/upload confirms only that source version; no delete/reset of history.
+            db.execute('UPDATE completed SET finished=? WHERE version=?', (200, 'current'))
+            self.assertEqual(db.execute(query, ('current', 200)).fetchone(), ('Photo/a.jpg',))
+            self.assertEqual(db.execute(query, ('other', 0)).fetchone(), ('Photo/b.jpg',))
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM completed').fetchone(), (3,))
+
     def test_v3_to_v4_keeps_every_completion_and_adds_target_lookup(self):
         source = SOURCE.read_text(encoding='utf-8')
         create = source.split('override fun onCreate', 1)[1].split('override fun onUpgrade', 1)[0]
@@ -22,7 +39,7 @@ class BackupIndexMigrationTests(unittest.TestCase):
             self.assertEqual(db.execute('SELECT COUNT(*),MIN(finished),MAX(finished) FROM completed').fetchone(), (700, 0, 699))
             predicate = re.search(r'"(SELECT 1 FROM completed[^\"]+)"', source).group(1)
             def saved(destination='nas', path='Photos/0.jpg', size=1024, modified=1796400000000):
-                return db.execute(predicate, (destination, path, size, modified)).fetchone() is not None
+                return db.execute(predicate, (destination, path, size, modified, 0)).fetchone() is not None
             self.assertTrue(saved())  # The oldest record, outside the 50-item history page.
             self.assertFalse(saved(destination='another-nas'))
             self.assertFalse(saved(path='Other/0.jpg'))

@@ -36,14 +36,14 @@ internal class BackupIndex(c: Context) : SQLiteOpenHelper(c, "backup-index.db", 
         if (old < 4) db.execSQL("CREATE INDEX IF NOT EXISTS completed_target ON completed(destination, target)")
     }
     // null = not completed; empty = legacy record awaiting metadata enrichment.
-    fun target(key: String): String? = readableDatabase.rawQuery("SELECT target FROM completed WHERE version=?", arrayOf(key)).use {
+    fun target(key: String, verifiedAfter: Long = 0): String? = readableDatabase.rawQuery("SELECT target FROM completed WHERE version=? AND finished>=?", arrayOf(key, verifiedAfter.toString())).use {
         if (!it.moveToFirst()) null else if (it.isNull(0)) "" else it.getString(0)
     }
-    fun matchesTarget(destination: String, path: String, size: Long, modified: Long): Boolean = readableDatabase.rawQuery(
-        "SELECT 1 FROM completed WHERE destination=? AND target=? AND bytes=? AND ABS(modified-?)<=2000 LIMIT 1",
-        arrayOf(destination, path, size.toString(), modified.toString())
+    fun matchesTarget(destination: String, path: String, size: Long, modified: Long, verifiedAfter: Long = 0): Boolean = readableDatabase.rawQuery(
+        "SELECT 1 FROM completed WHERE destination=? AND target=? AND bytes=? AND ABS(modified-?)<=2000 AND finished>=? LIMIT 1",
+        arrayOf(destination, path, size.toString(), modified.toString(), verifiedAfter.toString())
     ).use { it.moveToFirst() }
-    fun record(key: String, destination: String, name: String, target: String, size: Long, modified: Long, taken: Long, enrichOnly: Boolean = false) {
+    fun record(key: String, destination: String, name: String, target: String, size: Long, modified: Long, taken: Long, enrichOnly: Boolean = false, verifiedAfter: Long = 0) {
         val values = ContentValues().apply {
             put("destination", destination); put("name", name); put("target", target)
             put("bytes", size); put("modified", modified); put("taken", taken)
@@ -53,7 +53,7 @@ internal class BackupIndex(c: Context) : SQLiteOpenHelper(c, "backup-index.db", 
             // Upgrade old rows in place; keep their original completion timestamp.
             writableDatabase.update("completed", values, "version=? AND target IS NULL", arrayOf(key))
         } else {
-            values.put("version", key); values.put("finished", System.currentTimeMillis())
+            values.put("version", key); values.put("finished", maxOf(System.currentTimeMillis(), verifiedAfter))
             check(writableDatabase.insertWithOnConflict("completed", null, values, SQLiteDatabase.CONFLICT_REPLACE) != -1L) { "Chưa ghi được chỉ mục sao lưu" }
         }
     }

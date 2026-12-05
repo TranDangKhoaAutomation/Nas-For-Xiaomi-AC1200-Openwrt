@@ -1,0 +1,274 @@
+{
+  "date": "2026-12-05",
+  "android": "2.4.28+37",
+  "flutterSuitePassed": 132,
+  "additionalParallelSettingWidgetPassed": 1,
+  "appAnalysis": "flutter analyze --no-pub lib test: no issues",
+  "appJvmPassed": 32,
+  "appJvmFailures": 0,
+  "sqlitePassed": 5,
+  "nativeGoPassed": 41,
+  "nativeGoSkipped": 1,
+  "nativeParallelRoundTrip": "8 files uploaded, then downloaded by 4 workers; all bytes equal; existing target protected; canceled queued upload leaves no output/partial",
+  "distributionPassed": 5,
+  "distributionSkipped": 9,
+  "emulatorUsed": false,
+  "personalRecheckExecuted": false,
+  "analysisScopeNote": "The broad root analyzer also includes the vendored video plugin Pigeon generator, whose dev-only package:pigeon is not installed in the app package (7 generator errors). App lib and test analysis passed; the generator and video plugin were not changed.",
+  "performanceBuildSha256": "1e0643b290d9baf8de9255db89e677a025fc2515f11a0fa8f585553ba54e048d",
+  "performanceRounds": [
+    {
+      "parallel": 1,
+      "files": 4,
+      "bytes": 33840612,
+      "elapsedFromPublishingSeconds": 73.797,
+      "e2eMiBPerSecond": 0.437,
+      "hashesVerified": true,
+      "nasPaths": [
+        "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2428_cf475b7e_p1_00_0e25367456650522ca5e8d52.jpg",
+        "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2428_cf475b7e_p1_01_e7103725b2978aafee9a1801.jpg",
+        "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2428_cf475b7e_p1_02_1210e82d1d11d0bd3759fe4b.jpg",
+        "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2428_cf475b7e_p1_03_c3ec6d7594a9acf5e8f7bc57.jpg"
+      ],
+      "observations": [
+        {
+          "seconds": 8.703,
+          "completed": 0
+        },
+        {
+          "seconds": 13.765,
+          "completed": 0
+        },
+        {
+          "seconds": 17.609,
+          "completed": 0
+        },
+        {
+          "seconds": 22.922,
+          "completed": 1
+        },
+        {
+          "seconds": 28.687,
+          "completed": 1
+        },
+        {
+          "seconds": 36.953,
+          "completed": 2
+        },
+        {
+          "seconds": 45.094,
+          "completed": 2
+        },
+        {
+          "seconds": 55.094,
+          "completed": 3
+        },
+        {
+          "seconds": 64.406,
+          "completed": 3
+        },
+        {
+          "seconds": 73.797,
+          "completed": 4
+        }
+      ],
+      "peakSamsungSmbSessionsIncludingBrowser": 2,
+      "excludedFromComparison": "Hash polling during transfer adds router load"
+    },
+    {
+      "polling": "metadata-only; hash once after completion",
+      "parallel": 1,
+      "files": 4,
+      "bytes": 33840612,
+      "elapsedFromPublishingSeconds": 55.11,
+      "e2eMiBPerSecond": 0.586,
+      "hashesVerified": true,
+      "nasPaths": [
+        "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2428_cf475b7e_p1_r02_00_1268e1061ee30d93147a5222.jpg",
+        "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2428_cf475b7e_p1_r02_01_aca49610d42a2adcb10e449f.jpg",
+        "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2428_cf475b7e_p1_r02_02_cc32bf07136e38139ecf3e6d.jpg",
+        "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2428_cf475b7e_p1_r02_03_68a8ad21e74e6fb7da03001a.jpg"
+      ],
+      "observations": [
+        {
+          "seconds": 2.86,
+          "completed": 0
+        },
+        {
+          "seconds": 7.25,
+          "completed": 0
+        },
+        {
+          "seconds": 12.0,
+          "completed": 0
+        },
+        {
+          "seconds": 16.625,
+          "completed": 0
+        },
+        {
+          "seconds": 22.047,
+          "completed": 1
+        },
+        {
+          "seconds": 28.36,
+          "completed": 1
+        },
+        {
+          "seconds": 33.156,
+          "completed": 2
+        },
+        {
+          "seconds": 40.25,
+          "completed": 2
+        },
+        {
+          "seconds": 44.11,
+          "completed": 3
+        },
+        {
+          "seconds": 48.281,
+          "completed": 3
+        },
+        {
+          "seconds": 52.563,
+          "completed": 3
+        },
+        {
+          "seconds": 55.11,
+          "completed": 4
+        }
+      ],
+      "peakSamsungSmbSessionsIncludingBrowser": 2
+    },
+    {
+      "polling": "metadata-only; hash once after completion",
+      "parallel": 2,
+      "files": 4,
+      "bytes": 33840612,
+      "elapsedFromPublishingSeconds": 57.078,
+      "e2eMiBPerSecond": 0.565,
+      "hashesVerified": true,
+      "nasPaths": [
+        "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2428_cf475b7e_p2_r03_00_d8f991fe5e0f40289dbb0f57.jpg",
+        "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2428_cf475b7e_p2_r03_01_2f7b23f4c975a0fca83ec4ae.jpg",
+        "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2428_cf475b7e_p2_r03_02_856bceec8e259afd448338ac.jpg",
+        "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2428_cf475b7e_p2_r03_03_adb06b4d8f23114b4106ba7a.jpg"
+      ],
+      "observations": [
+        {
+          "seconds": 3.343,
+          "completed": 0
+        },
+        {
+          "seconds": 8.812,
+          "completed": 0
+        },
+        {
+          "seconds": 14.687,
+          "completed": 0
+        },
+        {
+          "seconds": 20.046,
+          "completed": 0
+        },
+        {
+          "seconds": 25.046,
+          "completed": 1
+        },
+        {
+          "seconds": 30.218,
+          "completed": 2
+        },
+        {
+          "seconds": 36.687,
+          "completed": 2
+        },
+        {
+          "seconds": 43.234,
+          "completed": 2
+        },
+        {
+          "seconds": 57.078,
+          "completed": 4
+        }
+      ],
+      "peakSamsungSmbSessionsIncludingBrowser": 3
+    },
+    {
+      "polling": "metadata-only; hash once after completion",
+      "parallel": 4,
+      "files": 4,
+      "bytes": 33840612,
+      "elapsedFromPublishingSeconds": 45.406,
+      "e2eMiBPerSecond": 0.711,
+      "hashesVerified": true,
+      "nasPaths": [
+        "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2428_cf475b7e_p4_r04_00_453b9fd7072dd637fcbde8b1.jpg",
+        "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2428_cf475b7e_p4_r04_01_20e25517493edeb3e543ce6f.jpg",
+        "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2428_cf475b7e_p4_r04_02_3b51e7d0d7a9da1df26c12ac.jpg",
+        "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2428_cf475b7e_p4_r04_03_97929520c4c6c53983e4986d.jpg"
+      ],
+      "observations": [
+        {
+          "seconds": 2.719,
+          "completed": 0
+        },
+        {
+          "seconds": 7.109,
+          "completed": 0
+        },
+        {
+          "seconds": 13.047,
+          "completed": 0
+        },
+        {
+          "seconds": 20.266,
+          "completed": 0
+        },
+        {
+          "seconds": 27.281,
+          "completed": 0
+        },
+        {
+          "seconds": 37.125,
+          "completed": 0
+        },
+        {
+          "seconds": 42.766,
+          "completed": 2
+        },
+        {
+          "seconds": 45.406,
+          "completed": 4
+        }
+      ],
+      "peakSamsungSmbSessionsIncludingBrowser": 5
+    }
+  ],
+  "performanceMethod": "4 new 8,460,153-byte JPEGs per round. Elapsed from publishing files to MediaStore through all four final NAS paths visible, excluding ADB staging. Metadata polling only for comparison; verify SHA-256 once after completion. First hash-polling round excluded. One sample per setting; not a general network throughput guarantee.",
+  "routerLoadDuringFourFileRound": {
+    "nasCpuBusyPercentOver2Seconds": 84.6,
+    "tailscaleMiBReceivedOver2Seconds": 1.903
+  },
+  "finalArm64Sha256": "20b63414300a0f38b0e4cb552f38828f3b6510c59f4ec5692ef81f64c0a97aef",
+  "finalInstalledOnSamsung": true,
+  "finalAutomaticConnection": true,
+  "newPhotoAddedDuringActiveBackup": true,
+  "newPhotosUploadedInBackgroundAndHashesMatch": true,
+  "notificationClearedOnStop": true,
+  "autoBackupRestoredEnabled": true,
+  "finalRecheckDialogCancelledOnly": true,
+  "deviceParallelFiles": 4,
+  "destinationAtFinalTest": "Albums",
+  "initialIdleAndCompletedNotificationCountOn2427": 0,
+  "notificationTestNote": "The final device was processing a real initial backup into Albums. A harness initially expected no notification after the two fixture photos, but other user videos were still pending. Progress notification correctly remains for those transfers. A short stop verified zero notifications, then auto backup was restored. Do not describe this as an idle-state failure.",
+  "phoneQaCleanup": {
+    "mediaRowsRemoved": 3,
+    "remaining": 0
+  },
+  "oldQaFilesInUserTrashPreserved": true,
+  "activeNasQaImagesRemoved": 2,
+  "unusedTransferFixtureRemoved": true,
+  "screenTimeoutRestoredMs": 30000
+}

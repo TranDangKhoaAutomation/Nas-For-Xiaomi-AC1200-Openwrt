@@ -13,6 +13,7 @@ import io.flutter.plugin.common.MethodChannel
 import java.util.Locale
 import java.util.concurrent.Executor
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 internal object ExportNames {
     fun valid(name: String) = name.isNotBlank() && name !in listOf(".", "..") &&
@@ -28,11 +29,12 @@ internal object ExportNames {
     }
 }
 
-/** One Android folder picker, then sequential streaming into newly created documents. */
+/** One folder picker, then bounded parallel streaming into newly created documents. */
 internal class BatchDownload(private val activity: Activity, private val executor: Executor) {
     private data class Item(val path: String, val name: String)
     private class Job(val items: List<Item>, val reply: MethodChannel.Result) {
         val cancelled = AtomicBoolean(false)
+        val failed = AtomicBoolean(false)
     }
     private val main = Handler(Looper.getMainLooper())
     private var pending: Job? = null
@@ -76,8 +78,11 @@ internal class BatchDownload(private val activity: Activity, private val executo
         return true
     }
     private fun save(job: Job, tree: Uri) {
-        var saved = 0
+        val saved = AtomicInteger()
+        var batch = ""
+        var reply: () -> Unit = {}
         try {
+            batch = Nasnet.beginTransferBatch()
             val resolver = activity.contentResolver
             val parentID = DocumentsContract.getTreeDocumentId(tree)
             val parent = DocumentsContract.buildDocumentUriUsingTree(tree, parentID)
@@ -86,8 +91,12 @@ internal class BatchDownload(private val activity: Activity, private val executo
             resolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)?.use { cursor ->
                 while (cursor.moveToNext()) { ids.add(cursor.getString(0)); names.add(cursor.getString(1).lowercase(Locale.ROOT)) }
             } ?: throw IllegalStateException("Chưa đọc được thư mục đích")
+            TransferQueue(TransferSettings.get(activity)) { Nasnet.cancelTransfer() }.use { queue ->
             for (item in job.items) {
-                if (job.cancelled.get()) break
+                if (job.cancelled.get() || job.failed.get()) break
+                queue.submit {
+                if (!job.cancelled.get() && !job.failed.get()) try {
+                val output = synchronized(names) {
                 val name = ExportNames.unique(item.name, names)
                 val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase(Locale.ROOT)) ?: "application/octet-stream"
                 val output = DocumentsContract.createDocument(resolver, parent, mime, name)
@@ -96,21 +105,29 @@ internal class BatchDownload(private val activity: Activity, private val executo
                 val id = DocumentsContract.getDocumentId(output)
                 check(id !in ids) { "Nơi lưu trả lại tệp đã có; đã dừng để tránh ghi đè" }
                 ids.add(id); names.add(name.lowercase(Locale.ROOT))
+                output
+                }
                 try {
+                    if (job.cancelled.get() || job.failed.get()) throw InterruptedException("Đã dừng tải")
                     resolver.openFileDescriptor(output, "w")!!.use { descriptor ->
                         val fd = ParcelFileDescriptor.dup(descriptor.fileDescriptor).detachFd()
                         Nasnet.downloadFD(item.path, fd.toLong())
                     }
-                    saved++
+                    saved.incrementAndGet()
                 } catch (error: Exception) {
                     try { DocumentsContract.deleteDocument(resolver, output) } catch (_: Exception) { }
                     throw error
                 }
+                } catch (error: Exception) { job.failed.set(true); Nasnet.cancelTransfer(); throw error }
+                }
             }
-            main.post { job.reply.success(mapOf("saved" to saved, "cancelled" to job.cancelled.get())) }
+            queue.finish()
+            }
+            reply = { job.reply.success(mapOf("saved" to saved.get(), "cancelled" to job.cancelled.get())) }
         } catch (error: Exception) {
-            if (job.cancelled.get()) main.post { job.reply.success(mapOf("saved" to saved, "cancelled" to true)) }
-            else main.post { job.reply.error("EXPORT", error.message, mapOf("kind" to "batchDownload", "saved" to saved, "total" to job.items.size)) }
-        } finally { active = null }
+            reply = if (job.cancelled.get()) { { job.reply.success(mapOf("saved" to saved.get(), "cancelled" to true)) } }
+            else { { job.reply.error("EXPORT", error.message, mapOf("kind" to "batchDownload", "saved" to saved.get(), "total" to job.items.size)) } }
+        } finally { if (batch.isNotEmpty()) Nasnet.endTransferBatch(batch); active = null }
+        main.post { reply() }
     }
 }

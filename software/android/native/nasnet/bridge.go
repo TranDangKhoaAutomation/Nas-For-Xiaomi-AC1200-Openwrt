@@ -27,7 +27,7 @@ import (
 var nodeMu sync.Mutex
 var node *tsnet.Server
 var nodeError string
-var filesMu sync.Mutex
+var filesMu sync.RWMutex
 var session *smb2.Session
 var share *smb2.Share
 var socket net.Conn
@@ -37,7 +37,38 @@ var transferTotal atomic.Int64
 var transferStarted atomic.Int64
 var transferActive atomic.Bool
 var transferCancelMu sync.Mutex
-var transferCancel context.CancelFunc
+
+type transferGroup struct {
+	ctx    context.Context
+	cancel context.CancelFunc
+	users  int
+}
+
+var currentTransfer *transferGroup
+var transferBatchesMu sync.Mutex
+var transferBatches = map[string]context.CancelFunc{}
+
+// Keep cancellation/progress alive between files, including tasks not yet started.
+func BeginTransferBatch() (string, error) {
+	id, err := randomToken()
+	if err != nil {
+		return "", err
+	}
+	_, finish := beginTransfer()
+	transferBatchesMu.Lock()
+	transferBatches[id] = finish
+	transferBatchesMu.Unlock()
+	return id, nil
+}
+func EndTransferBatch(id string) {
+	transferBatchesMu.Lock()
+	finish := transferBatches[id]
+	delete(transferBatches, id)
+	transferBatchesMu.Unlock()
+	if finish != nil {
+		finish()
+	}
+}
 
 func encode(v any) string { b, _ := json.Marshal(v); return string(b) }
 
@@ -533,8 +564,8 @@ func DownloadFD(remotePath string, fd int64) error {
 	if err != nil {
 		return err
 	}
-	filesMu.Lock()
-	defer filesMu.Unlock()
+	filesMu.RLock()
+	defer filesMu.RUnlock()
 	if share == nil {
 		return errors.New("Chưa kết nối NAS")
 	}
@@ -552,7 +583,7 @@ func DownloadFD(remotePath string, fd int64) error {
 	if info.IsDir() {
 		return errors.New("Hãy mở thư mục để chọn các tệp cần tải")
 	}
-	transferTotal.Store(info.Size())
+	transferTotal.Add(info.Size())
 	copied, err := io.CopyBuffer(counterWriter{out}, io.LimitReader(in, info.Size()), make([]byte, 1024*1024))
 	if err != nil {
 		return connectionError(ctx, err)
@@ -573,20 +604,30 @@ func (w counterWriter) Write(p []byte) (int, error) {
 	return n, e
 }
 func beginTransfer() (context.Context, context.CancelFunc) {
-	transferred.Store(0)
-	transferTotal.Store(0)
-	transferStarted.Store(time.Now().UnixMilli())
-	transferActive.Store(true)
-	ctx, cancel := context.WithCancel(context.Background())
 	transferCancelMu.Lock()
-	transferCancel = cancel
+	if currentTransfer == nil {
+		ctx, cancel := context.WithCancel(context.Background())
+		currentTransfer = &transferGroup{ctx: ctx, cancel: cancel}
+		transferred.Store(0)
+		transferTotal.Store(0)
+		transferStarted.Store(time.Now().UnixMilli())
+		transferActive.Store(true)
+	}
+	g := currentTransfer
+	g.users++
 	transferCancelMu.Unlock()
-	return ctx, func() {
-		cancel()
-		transferActive.Store(false)
-		transferCancelMu.Lock()
-		transferCancel = nil
-		transferCancelMu.Unlock()
+	var once sync.Once
+	return g.ctx, func() {
+		once.Do(func() {
+			transferCancelMu.Lock()
+			defer transferCancelMu.Unlock()
+			g.users--
+			if g.users == 0 && currentTransfer == g {
+				currentTransfer = nil
+				transferActive.Store(false)
+				g.cancel()
+			}
+		})
 	}
 }
 func TransferState() string {
@@ -599,16 +640,15 @@ func TransferState() string {
 }
 func CancelTransfer() {
 	transferCancelMu.Lock()
-	c := transferCancel
-	transferCancelMu.Unlock()
-	if c != nil {
-		c()
+	defer transferCancelMu.Unlock()
+	if currentTransfer != nil {
+		currentTransfer.cancel()
 	}
 }
 
 func Download(remotePath, destination string) error {
-	filesMu.Lock()
-	defer filesMu.Unlock()
+	filesMu.RLock()
+	defer filesMu.RUnlock()
 	if share == nil {
 		return errors.New("Chưa kết nối NAS")
 	}
@@ -627,7 +667,7 @@ func Download(remotePath, destination string) error {
 	if err != nil {
 		return err
 	}
-	transferTotal.Store(stat.Size())
+	transferTotal.Add(stat.Size())
 	out, err := os.OpenFile(destination, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 	if err != nil {
 		return err
@@ -646,8 +686,8 @@ func Download(remotePath, destination string) error {
 	return closeErr
 }
 func Upload(source, remotePath string) error {
-	filesMu.Lock()
-	defer filesMu.Unlock()
+	filesMu.RLock()
+	defer filesMu.RUnlock()
 	if share == nil {
 		return errors.New("Chưa kết nối NAS")
 	}
@@ -666,22 +706,55 @@ func Upload(source, remotePath string) error {
 	if err != nil {
 		return err
 	}
-	transferTotal.Store(info.Size())
-	out, err := share.WithContext(ctx).OpenFile(p, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if !info.Mode().IsRegular() {
+		return errors.New("Chọn một tệp thông thường để tải lên")
+	}
+	transferTotal.Add(info.Size())
+	token, err := randomToken()
 	if err != nil {
 		return err
 	}
+	temporary := path.Join(path.Dir(strings.ReplaceAll(p, "\\", "/")), ".mynas-upload-"+token+".part")
+	fs := share.WithContext(ctx)
+	if _, err := fs.Stat(p); err == nil {
+		return os.ErrExist
+	} else if !os.IsNotExist(normalizeBackupStatError(p, err)) {
+		return err
+	}
+	out, err := fs.OpenFile(temporary, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		cleanup, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		share.WithContext(cleanup).Remove(temporary)
+	}()
 	// Hide os.File.WriteTo, whose generic fallback would ignore this buffer and
 	// send 32 KiB writes, paying a network round trip for every tiny block.
 	copied, copyErr := io.CopyBuffer(counterWriter{out}, io.LimitReader(in, info.Size()), make([]byte, 1024*1024))
 	if copyErr == nil && copied != info.Size() {
 		copyErr = io.ErrUnexpectedEOF
 	}
+	if copyErr == nil {
+		copyErr = out.Sync()
+	}
 	closeErr := out.Close()
 	if copyErr != nil {
-		return fmt.Errorf("Tải lên chưa hoàn tất, tệp có thể còn một phần: %w", copyErr)
+		return connectionError(ctx, copyErr)
 	}
-	return closeErr
+	if closeErr != nil {
+		return closeErr
+	}
+	after, err := in.Stat()
+	if err != nil {
+		return err
+	}
+	if after.Size() != info.Size() || !after.ModTime().Equal(info.ModTime()) {
+		return errors.New("Tệp nguồn đã thay đổi trong lúc tải lên. Hãy thử lại")
+	}
+	// SMB Rename has ReplaceIfExists=0: concurrent uploads never overwrite a target.
+	return fs.Rename(temporary, p)
 }
 
 // RouterRequest only calls the configured router's ubus endpoint, without redirects.

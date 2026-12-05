@@ -59,6 +59,7 @@ class _BackupPageState extends State<BackupPage> {
       hasPassword = false,
       saved = false;
   int minutes = 60;
+  int parallel = 2;
   String? error;
   String sourceMode = 'library';
   Timer? timer;
@@ -98,6 +99,7 @@ class _BackupPageState extends State<BackupPage> {
             .map((v) => Map<String, dynamic>.from(v as Map))
             .toList();
         if (initial) {
+          parallel = (data['parallel'] as num? ?? 2).toInt().clamp(1, 4);
           final p = Map<String, dynamic>.from(data['profile'] as Map? ?? {});
           saved = (p['id'] as String? ?? '').isNotEmpty;
           if (saved) {
@@ -236,6 +238,32 @@ class _BackupPageState extends State<BackupPage> {
     if (mounted && error != null) setState(() => enabled = previous);
   }
 
+  Future<void> recheckAll() async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('Sao lưu lại từ đầu?'),
+        content: const Text(
+          'Kiểm tra lại toàn bộ ảnh và video còn trên điện thoại trong nguồn đã chọn. Gửi bù bản đã xóa trên NAS; giữ bản đã có và lịch sử. Không xóa ảnh gốc.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text('Hủy'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text('Kiểm tra và sao lưu lại'),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    await action(() async {
+      await NasService.channel.invokeMethod<void>('backupRecheck');
+    });
+  }
+
   @override
   void dispose() {
     timer?.cancel();
@@ -300,7 +328,7 @@ class _BackupPageState extends State<BackupPage> {
           title: const Text('Tự động sao lưu'),
           subtitle: Text(
             enabled
-                ? '${continuous ? 'Liên tục' : 'Theo lịch'} · Chất lượng gốc'
+                ? '${continuous ? 'Khi có ảnh mới' : 'Theo lịch'} · Chất lượng gốc'
                 : 'Tự sao lưu đang tắt',
           ),
           value: enabled,
@@ -343,7 +371,7 @@ class _BackupPageState extends State<BackupPage> {
                 icon: const Icon(Icons.cloud_upload_outlined),
                 label: Text(
                   enabled && continuous && status['watching'] != true
-                      ? 'Bật kết nối nền'
+                      ? 'Bật sao lưu tự động'
                       : 'Sao lưu ngay',
                 ),
               ),
@@ -360,6 +388,13 @@ class _BackupPageState extends State<BackupPage> {
                 ),
             ],
           ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.restart_alt),
+          title: const Text('Sao lưu lại từ đầu'),
+          subtitle: const Text('Kiểm tra lại và gửi bù bản thiếu trên NAS'),
+          enabled: saved && !dirty && !saving && !running,
+          onTap: recheckAll,
         ),
         ListTile(
           leading: const Icon(Icons.history),
@@ -519,7 +554,7 @@ class _BackupPageState extends State<BackupPage> {
               initialValue: continuous,
               decoration: const InputDecoration(labelText: 'Chế độ sao lưu'),
               items: const [
-                DropdownMenuItem(value: true, child: Text('Liên tục')),
+                DropdownMenuItem(value: true, child: Text('Khi có ảnh mới')),
                 DropdownMenuItem(value: false, child: Text('Theo lịch')),
               ],
               onChanged: saving || running
@@ -574,6 +609,30 @@ class _BackupPageState extends State<BackupPage> {
               child: Text(saving ? 'Đang lưu…' : 'Lưu thiết lập'),
             ),
           ),
+        ListTile(
+          leading: const Icon(Icons.swap_vert),
+          title: const Text('Truyền tệp song song'),
+          subtitle: const Text(
+            'Áp dụng cho sao lưu, tải lên và tải xuống nhiều tệp',
+          ),
+          trailing: DropdownButton<int>(
+            value: parallel,
+            items: [
+              for (var n = 1; n <= 4; n++)
+                DropdownMenuItem(value: n, child: Text('$n tệp')),
+            ],
+            onChanged: saving || running
+                ? null
+                : (value) => action(() async {
+                    if (value == null) return;
+                    await NasService.channel.invokeMethod<void>(
+                      'transferParallelSet',
+                      {'count': value},
+                    );
+                    if (mounted) setState(() => parallel = value);
+                  }),
+          ),
+        ),
         const ListTile(
           dense: true,
           leading: Icon(Icons.info_outline),

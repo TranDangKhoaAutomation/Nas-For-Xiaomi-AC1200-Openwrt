@@ -235,7 +235,7 @@ void main() {
       );
       await tester.tap(mode);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Liên tục').last);
+      await tester.tap(find.text('Khi có ảnh mới').last);
       await tester.pumpAndSettle();
       final save = find.widgetWithText(FilledButton, 'Lưu thiết lập');
       await tester.ensureVisible(save);
