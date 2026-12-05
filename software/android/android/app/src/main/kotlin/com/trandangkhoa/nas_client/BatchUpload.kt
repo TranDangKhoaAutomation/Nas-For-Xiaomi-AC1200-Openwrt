@@ -5,7 +5,7 @@ import com.trandangkhoa.bridge.nasnet.Nasnet
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
-/** Files remain sequential internally, with atomic publication; different files overlap. */
+/** Files and their offset ranges share the bounded native I/O budget. */
 internal class BatchUpload(private val context: Context) {
     @Volatile private var active: AtomicBoolean? = null
     fun cancel() { active?.set(true) }
@@ -14,6 +14,7 @@ internal class BatchUpload(private val context: Context) {
         val failed = AtomicBoolean(false)
         val saved = AtomicInteger()
         active = cancelled
+        TransferSettings.apply(context)
         val batch = Nasnet.beginTransferBatch()
         try {
             require(items.isNotEmpty()) { "Chọn ít nhất một tệp" }

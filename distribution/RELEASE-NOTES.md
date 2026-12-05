@@ -1,3 +1,10 @@
+**My Nas 2026.12.05.4 — Android 2.4.29: nhiều luồng trong một tệp.**
+
+- Chia một tệp thành các đoạn đọc/ghi song song qua SMB. Chọn **ảnh đại diện → Sao lưu → Luồng truyền dữ liệu → 1–4 luồng**, mặc định 2. Dùng chung giới hạn giữa các tệp và các lượt sao lưu/tải lên/tải xuống; không nhân thành 16 luồng khi chọn 4 tệp.
+- Sao lưu có mốc tiếp tục được ghi sau khi dữ liệu đã đồng bộ. Bỏ đoạn dở chưa xác nhận, tiếp nhận tệp tuần tự dở từ bản cũ; tên tệp hoàn tất chỉ xuất hiện sau khi truyền đủ. Tải thủ công chưa tiếp tục sau khi khởi động lại app.
+- Bộ chọn Android không hỗ trợ ghi theo vị trí dùng tải tuần tự. Tệp nhỏ dùng ít luồng hơn; không tạo các bản chất lượng khác nhau trên NAS.
+- Cài đè giữ tài khoản, Tailscale và hồ sơ sao lưu. Hiệu quả phụ thuộc NAS/mạng, không cam kết nhanh gấp bốn. [Cách dùng, ảnh và kiểm thử](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/reports/2026-12-05-single-file-ranges/README.md).
+
 **My Nas 2026.12.05.3 — Android 2.4.28: tự kết nối và truyền nhiều tệp song song.**
 
 - Mở app tự kết nối đúng NAS đã nhớ; chờ Tailscale sẵn sàng, tôn trọng ngắt kết nối/hủy và đăng xuất.

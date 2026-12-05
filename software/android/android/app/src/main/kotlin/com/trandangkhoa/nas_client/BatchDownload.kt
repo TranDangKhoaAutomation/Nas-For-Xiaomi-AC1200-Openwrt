@@ -82,6 +82,7 @@ internal class BatchDownload(private val activity: Activity, private val executo
         var batch = ""
         var reply: () -> Unit = {}
         try {
+            TransferSettings.apply(activity)
             batch = Nasnet.beginTransferBatch()
             val resolver = activity.contentResolver
             val parentID = DocumentsContract.getTreeDocumentId(tree)

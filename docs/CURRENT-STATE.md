@@ -1,6 +1,6 @@
 # Trạng thái hệ thống — 05/12/2026
 
-**2.4.28:** tự kết nối NAS đã nhớ; sao lưu lại bản thiếu; thông báo chỉ khi xử lý tệp; chọn 1–4 tệp truyền song song. [Hướng dẫn và kiểm thử](../reports/2026-12-05-auto-backup-parallel/README.md).
+**2.4.29:** chia một tệp thành các đoạn truyền song song, dùng chung giới hạn 1–4 luồng cho sao lưu, tải lên và tải xuống. [Cách dùng và kiểm thử](../reports/2026-12-05-single-file-ranges/README.md).
 
 **05/12/2026 — 2.4.26:** [trạng thái sao lưu từng ảnh điện thoại, tự gửi tệp mới, dùng lại khóa chỉ mục cũ](../reports/2026-12-05-backup-badges/README.md).
 

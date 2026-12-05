@@ -611,15 +611,15 @@ class _BackupPageState extends State<BackupPage> {
           ),
         ListTile(
           leading: const Icon(Icons.swap_vert),
-          title: const Text('Truyền tệp song song'),
+          title: const Text('Luồng truyền dữ liệu'),
           subtitle: const Text(
-            'Áp dụng cho sao lưu, tải lên và tải xuống nhiều tệp',
+            'Truyền nhiều đoạn của một tệp',
           ),
           trailing: DropdownButton<int>(
             value: parallel,
             items: [
               for (var n = 1; n <= 4; n++)
-                DropdownMenuItem(value: n, child: Text('$n tệp')),
+                DropdownMenuItem(value: n, child: Text('$n luồng')),
             ],
             onChanged: saving || running
                 ? null

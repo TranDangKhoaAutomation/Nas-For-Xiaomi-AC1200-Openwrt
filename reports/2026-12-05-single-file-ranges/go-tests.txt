@@ -1,0 +1,121 @@
+=== RUN   TestBackupStatMissingStatusDoesNotMaskOtherErrors
+--- PASS: TestBackupStatMissingStatusDoesNotMaskOtherErrors (0.00s)
+=== RUN   TestMediaBackupFlatLayoutPreservesTimestampAndBytes
+--- PASS: TestMediaBackupFlatLayoutPreservesTimestampAndBytes (0.07s)
+=== RUN   TestMediaBackupReusesLegacyCompleteAndPartial
+=== RUN   TestMediaBackupReusesLegacyCompleteAndPartial/partial
+=== RUN   TestMediaBackupReusesLegacyCompleteAndPartial/completed
+--- PASS: TestMediaBackupReusesLegacyCompleteAndPartial (0.14s)
+    --- PASS: TestMediaBackupReusesLegacyCompleteAndPartial/partial (0.09s)
+    --- PASS: TestMediaBackupReusesLegacyCompleteAndPartial/completed (0.06s)
+=== RUN   TestMediaBackupDoesNotCommitUntilMetadataIsStored
+--- PASS: TestMediaBackupDoesNotCommitUntilMetadataIsStored (0.06s)
+=== RUN   TestLoopbackBackupMedia
+--- PASS: TestLoopbackBackupMedia (0.26s)
+=== RUN   TestBackupPingDetectsClosedSessionAndDoesNotUseBrowserConnection
+--- PASS: TestBackupPingDetectsClosedSessionAndDoesNotUseBrowserConnection (0.00s)
+=== RUN   TestBackupResumesInterruptedFileWithoutDuplicatingBytes
+--- PASS: TestBackupResumesInterruptedFileWithoutDuplicatingBytes (0.12s)
+=== RUN   TestBackupRejectsTraversalAndChangedSourceSize
+--- PASS: TestBackupRejectsTraversalAndChangedSourceSize (0.00s)
+=== RUN   TestPathsStayWithinShare
+--- PASS: TestPathsStayWithinShare (0.00s)
+=== RUN   TestServerAddressBoundaries
+--- PASS: TestServerAddressBoundaries (0.00s)
+=== RUN   TestRemoteModeDoesNotFallBackToLAN
+--- PASS: TestRemoteModeDoesNotFallBackToLAN (0.00s)
+=== RUN   TestWrappedSMBTimeoutIsLocalizedAndNotAnAuthenticationFailure
+--- PASS: TestWrappedSMBTimeoutIsLocalizedAndNotAnAuthenticationFailure (0.00s)
+=== RUN   TestRecursiveDeleteRejectsShareRootAndTraversal
+--- PASS: TestRecursiveDeleteRejectsShareRootAndTraversal (0.00s)
+=== RUN   TestConnectionCancelInterruptsMutexWait
+--- PASS: TestConnectionCancelInterruptsMutexWait (0.00s)
+=== RUN   TestConnectionCancelClosesPendingSocket
+--- PASS: TestConnectionCancelClosesPendingSocket (0.00s)
+=== RUN   TestConnectionSuccessfulSocketSurvivesOperationAndOldFinish
+--- PASS: TestConnectionSuccessfulSocketSurvivesOperationAndOldFinish (0.00s)
+=== RUN   TestDiscoveryRequiresEmbeddedLogin
+--- PASS: TestDiscoveryRequiresEmbeddedLogin (0.00s)
+=== RUN   TestDiscoveryUsesOnlyVisibleTailnetIPv4
+--- PASS: TestDiscoveryUsesOnlyVisibleTailnetIPv4 (0.00s)
+=== RUN   TestDiscoveryHasStableBoundedResults
+--- PASS: TestDiscoveryHasStableBoundedResults (0.02s)
+=== RUN   TestDisposableSMBShare
+    integration_test.go:18: No disposable SMB fixture configured
+--- SKIP: TestDisposableSMBShare (0.00s)
+=== RUN   TestMediaRangesAndSeeking
+--- PASS: TestMediaRangesAndSeeking (0.36s)
+=== RUN   TestMediaURLsRequireSessionAndAreRevoked
+--- PASS: TestMediaURLsRequireSessionAndAreRevoked (0.00s)
+=== RUN   TestKnownMediaHEADAndSmallRangeDoNotReadMegabytesToSniffType
+--- PASS: TestKnownMediaHEADAndSmallRangeDoNotReadMegabytesToSniffType (0.02s)
+=== RUN   TestMediaReadGrowsOnlyAfterInitialDataAndResetsOnSeek
+--- PASS: TestMediaReadGrowsOnlyAfterInitialDataAndResetsOnSeek (0.01s)
+=== RUN   TestBackupWriteAndDeleteExcludeOnlyOverlappingPaths
+--- PASS: TestBackupWriteAndDeleteExcludeOnlyOverlappingPaths (0.00s)
+=== RUN   TestMutationCancelsOnlyItsMediaAndWaitsForClose
+--- PASS: TestMutationCancelsOnlyItsMediaAndWaitsForClose (0.02s)
+=== RUN   TestRangeResumeNeverTreatsSparseEOFAsCompletedPrefix
+--- PASS: TestRangeResumeNeverTreatsSparseEOFAsCompletedPrefix (0.47s)
+=== RUN   TestRangeResumeDropsTornRecordAndUncommittedTail
+--- PASS: TestRangeResumeDropsTornRecordAndUncommittedTail (0.56s)
+=== RUN   TestOldSequentialPartialMigratesAndKeepsItsPrefix
+--- PASS: TestOldSequentialPartialMigratesAndKeepsItsPrefix (0.19s)
+=== RUN   TestInterruptedRangesResumeAfterOnlyDurableWindow
+--- PASS: TestInterruptedRangesResumeAfterOnlyDurableWindow (0.38s)
+=== RUN   TestChangedSourceOrMissingJournalRestartsSafely
+=== RUN   TestChangedSourceOrMissingJournalRestartsSafely/changed-source
+=== RUN   TestChangedSourceOrMissingJournalRestartsSafely/missing-journal
+--- PASS: TestChangedSourceOrMissingJournalRestartsSafely (0.88s)
+    --- PASS: TestChangedSourceOrMissingJournalRestartsSafely/changed-source (0.45s)
+    --- PASS: TestChangedSourceOrMissingJournalRestartsSafely/missing-journal (0.42s)
+=== RUN   TestSingleFileHasFourConcurrentRangesAndExactOffsets
+--- PASS: TestSingleFileHasFourConcurrentRangesAndExactOffsets (0.04s)
+=== RUN   TestRangeBudgetIsSharedAcrossFilesAndCancellationDoesNotLeak
+--- PASS: TestRangeBudgetIsSharedAcrossFilesAndCancellationDoesNotLeak (0.04s)
+=== RUN   TestRangeFailureStopsOtherWorkersAndReturnsOriginalError
+--- PASS: TestRangeFailureStopsOtherWorkersAndReturnsOriginalError (0.03s)
+=== RUN   TestSubMegabytePhotoAlsoUsesFourRanges
+--- PASS: TestSubMegabytePhotoAlsoUsesFourRanges (0.00s)
+=== RUN   TestLoopbackOneFileRangeUploadDownloadBackupAndPipe
+    range_loopback_test.go:89: single file 1 lanes, peak=1, upload+download=402.7961ms
+    range_loopback_test.go:89: single file 4 lanes, peak=4, upload+download=231.5212ms
+--- PASS: TestLoopbackOneFileRangeUploadDownloadBackupAndPipe (1.21s)
+=== RUN   TestRangeRollbackIsDurableBeforeOutOfOrderWrites
+--- PASS: TestRangeRollbackIsDurableBeforeOutOfOrderWrites (0.21s)
+=== RUN   TestRangeMigrationFlushesLegacyBeforeAttestingToSeed
+--- PASS: TestRangeMigrationFlushesLegacyBeforeAttestingToSeed (0.11s)
+=== RUN   TestLoopbackBackupStopLogoffAcknowledged
+--- PASS: TestLoopbackBackupStopLogoffAcknowledged (0.10s)
+=== RUN   TestBackupStopLogsOffWithFreshContextBeforeClosingSocket
+--- PASS: TestBackupStopLogsOffWithFreshContextBeforeClosingSocket (0.00s)
+=== RUN   TestBackupExpiryReleasesSessionAndRegistry
+--- PASS: TestBackupExpiryReleasesSessionAndRegistry (0.00s)
+=== RUN   TestConcurrentBackupStopClosesSessionOnce
+--- PASS: TestConcurrentBackupStopClosesSessionOnce (0.00s)
+=== RUN   TestTransferGroupCancellationAndLifetime
+--- PASS: TestTransferGroupCancellationAndLifetime (0.00s)
+=== RUN   TestConcurrentTransferFinish
+--- PASS: TestConcurrentTransferFinish (0.00s)
+=== RUN   TestLoopbackParallelUploadDownload
+--- PASS: TestLoopbackParallelUploadDownload (0.75s)
+=== RUN   TestLoopbackTrashRestoreConflictAndPurge
+--- PASS: TestLoopbackTrashRestoreConflictAndPurge (0.14s)
+=== RUN   TestTrashMissingDoesNotConfusePermissionsWithAbsentFiles
+--- PASS: TestTrashMissingDoesNotConfusePermissionsWithAbsentFiles (0.00s)
+=== RUN   TestTrashSmallReadNeverRequestsPastKnownEnd
+--- PASS: TestTrashSmallReadNeverRequestsPastKnownEnd (0.00s)
+=== RUN   TestTrashInterruptedPurgeRetainsIdentityAndNeverPromisesFullRestore
+--- PASS: TestTrashInterruptedPurgeRetainsIdentityAndNeverPromisesFullRestore (0.03s)
+=== RUN   TestTrashFolderRestoresAfterParentRemoval
+--- PASS: TestTrashFolderRestoresAfterParentRemoval (0.03s)
+=== RUN   TestTrashRestoreNeverReplacesConflictingFile
+--- PASS: TestTrashRestoreNeverReplacesConflictingFile (0.03s)
+=== RUN   TestTrashAmbiguousMoveRetainsRecoveryData
+--- PASS: TestTrashAmbiguousMoveRetainsRecoveryData (0.02s)
+=== RUN   TestTrashRejectsForeignFolderAndCorruptMetadata
+--- PASS: TestTrashRejectsForeignFolderAndCorruptMetadata (0.02s)
+=== RUN   TestTrashPaginationAndExplicitPurge
+--- PASS: TestTrashPaginationAndExplicitPurge (0.40s)
+PASS
+ok  	github.com/TranDangKhoaAutomation/khoa-nas-mobile/nasnet	7.310s

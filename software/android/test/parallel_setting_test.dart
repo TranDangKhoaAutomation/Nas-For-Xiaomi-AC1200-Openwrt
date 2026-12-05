@@ -14,29 +14,33 @@ void main() {
       var profileWrites = 0;
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(NasService.channel, (call) async {
-            if (call.method == 'backupGet')
+            if (call.method == 'backupGet') {
               return jsonEncode({
                 'parallel': 2,
                 'profile': {'id': 'own-fixture', 'hasPassword': true},
                 'status': {},
               });
-            if (call.method == 'transferParallelSet')
+            }
+            if (call.method == 'transferParallelSet') {
               changes.add((call.arguments as Map)['count'] as int);
-            if (call.method == 'backupSave') profileWrites++;
+            }
+            if (call.method == 'backupSave') {
+              profileWrites++;
+            }
             return null;
           });
       await t.pumpWidget(const MaterialApp(home: Scaffold(body: BackupPage())));
       await t.pumpAndSettle();
       final control = find.byType(DropdownButton<int>);
-      await t.scrollUntilVisible(find.text('Truyền tệp song song'), 350);
+      await t.scrollUntilVisible(find.text('Luồng truyền dữ liệu'), 350);
       await t.ensureVisible(control);
       await t.tap(control);
       await t.pumpAndSettle();
-      await t.tap(find.text('4 tệp').last);
+      await t.tap(find.text('4 luồng').last);
       await t.pumpAndSettle();
       expect(changes, [4]);
       expect(profileWrites, 0);
-      expect(find.text('4 tệp'), findsOneWidget);
+      expect(find.text('4 luồng'), findsOneWidget);
       await t.pumpWidget(const SizedBox());
     },
   );

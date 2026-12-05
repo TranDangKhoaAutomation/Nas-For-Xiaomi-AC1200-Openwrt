@@ -1,0 +1,24 @@
+{
+  "goPassedTopLevel": 53,
+  "goSkippedTopLevel": 1,
+  "flutterPassed": 133,
+  "scopedFlutterAnalysis": "No issues found",
+  "jvmPassed": 32,
+  "jvmFailures": 0,
+  "nativeAarSha256": "3b34826ebf42494a5e43ebd49181939f6f2487b5c5ca61b3d91cbbefaa7b6c43",
+  "goCasesInclude": [
+    "one-file-four-range byte equality",
+    "global cap across concurrent files",
+    "cancellation and error propagation",
+    "512 KiB photo four-way split",
+    "sparse EOF gap recovery",
+    "torn journal rollback",
+    "legacy prefix migration and sync ordering",
+    "signed SMB upload/download/backup and pipe fallback"
+  ],
+  "distributionTests": {
+    "passed": 5,
+    "skippedLinuxOnly": 9
+  },
+  "backupIndexMigrationPassed": 5
+}

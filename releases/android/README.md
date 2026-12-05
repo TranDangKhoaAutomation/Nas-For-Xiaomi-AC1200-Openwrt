@@ -1,6 +1,6 @@
-# My Nas 2.4.28 — Android
+# My Nas 2.4.29 — Android
 
-**2.4.28:** tự kết nối NAS đã nhớ; sao lưu lại bản thiếu; thông báo chỉ khi xử lý tệp; chọn 1–4 tệp truyền song song. [Hướng dẫn và kiểm thử](../../reports/2026-12-05-auto-backup-parallel/README.md).
+**2.4.29:** chia một tệp thành các đoạn truyền song song, dùng chung giới hạn 1–4 luồng cho sao lưu, tải lên và tải xuống. [Cách dùng và kiểm thử](../../reports/2026-12-05-single-file-ranges/README.md).
 
 **2.4.26:** trạng thái sao lưu trên từng ảnh điện thoại, tự nhận ảnh mới và giữ chỉ mục chống gửi lại. [Cách dùng và kiểm thử](../../reports/2026-12-05-backup-badges/README.md).
 
@@ -24,5 +24,5 @@ Android tối thiểu 8.0/API 26. Samsung dùng **arm64-v8a**. Cài đè cùng c
 
 | APK | Bytes | SHA-256 |
 |---|---:|---|
-| [KhoaNAS-v2.4.28-arm64-v8a.apk](KhoaNAS-v2.4.28-arm64-v8a.apk) | 44607145 | `20b63414300a0f38b0e4cb552f38828f3b6510c59f4ec5692ef81f64c0a97aef` |
-| [KhoaNAS-v2.4.28-x86_64.apk](KhoaNAS-v2.4.28-x86_64.apk) | 47808061 | `75aa79de593be2c2ad468663cca9147d9bdb9dbe2a26e9ea6ada94ecedc0d96b` |
+| [KhoaNAS-v2.4.29-arm64-v8a.apk](KhoaNAS-v2.4.29-arm64-v8a.apk) | 44659561 | `99bb46074a10ac3a6723b0be1db43c96b17d97789c4cdcf217ab8fddaa95451f` |
+| [KhoaNAS-v2.4.29-x86_64.apk](KhoaNAS-v2.4.29-x86_64.apk) | 47864189 | `a5ffe4b5d3b2d513ff556d243c25cbba5a9163dcfe686ce0dba12b51fe25f4a9` |

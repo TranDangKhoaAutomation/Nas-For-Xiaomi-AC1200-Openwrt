@@ -1,4 +1,4 @@
-# Ảnh, video và sao lưu trong My Nas 2.4.28
+# Ảnh, video và sao lưu trong My Nas 2.4.29
 
 **Trạng thái từng ảnh (2.4.26):** mở **Ảnh trên điện thoại** trong màn Ảnh/Sao lưu để thấy Đã sao lưu, Chưa sao lưu hoặc Đang gửi. Cùng dùng chỉ mục của bộ sao lưu; bản đã hoàn tất không gửi lại khi quét. [Hướng dẫn](../reports/2026-12-05-backup-badges/README.md).
 
@@ -42,11 +42,15 @@ Nếu bản gốc **vẫn còn trên điện thoại**, mở **ảnh đại di�
 
 Đây là kiểm tra theo mã phiên bản và kích thước, không phải đối chiếu hash toàn bộ ảnh NAS. Tệp đã đổi tên/chuyển sang nơi khác có thể được xem là thiếu tại đường dẫn dự kiến. Nếu bản gốc cũng đã bị xóa khỏi điện thoại, cần khôi phục từ nơi khác trước.
 
-## Truyền nhiều tệp song song
+## Truyền nhiều đoạn của một tệp
 
-Trong **Sao lưu**, cuộn tới **Truyền tệp song song** và chọn **1–4 tệp**. Mặc định **2 tệp**. Thiết lập áp dụng ngay cho lượt tiếp theo của sao lưu, tải lên nhiều tệp và tải xuống các tệp đã chọn; không cần nhập lại tài khoản. Tải lên cho phép chọn nhiều tệp trong bộ chọn Android.
+Mở **ảnh đại diện → Sao lưu → Luồng truyền dữ liệu**, chọn **1–4 luồng**; mặc định **2 luồng**. Thiết lập áp dụng cho lượt truyền tiếp theo của sao lưu, tải lên và tải xuống, kể cả khi chỉ chọn **một tệp**. Tải lên vẫn cho phép chọn nhiều tệp trong bộ chọn Android.
 
-Các tệp khác nhau được truyền cùng lúc; mỗi tệp sao lưu vẫn ghi tuần tự để gửi tiếp đúng phần bị gián đoạn. Tệp tải lên thủ công chỉ xuất hiện ở tên đích sau khi gửi đủ và đổi tên thành công; không ghi đè tệp đã có. Tải xuống giữ tên riêng khi trùng, không ghi đè tài liệu có sẵn. Hủy dừng cả hàng đợi và các lượt đang gửi. Tăng số luồng không vượt được giới hạn CPU/USB, băng thông Internet hoặc đường relay của Tailscale; chọn mức thấp hơn nếu router quá tải.
+App đọc/ghi các đoạn ở những vị trí khác nhau trong cùng tệp. Tổng số đoạn truyền dữ liệu cùng lúc của tất cả tệp được giới hạn ở mức đã chọn; chọn 4 không nhân thành 16 khi gửi 4 tệp. Đoạn lớn nhất 1 MiB; tệp nhỏ dùng ít luồng hơn. Không tạo nhiều bản ảnh/video trên NAS. Đích Android không hỗ trợ ghi theo vị trí, chẳng hạn một số nhà cung cấp tài liệu dạng luồng, được tải tuần tự.
+
+Sao lưu ghi nhận tiến độ bền vững sau từng cửa sổ tối đa 16 MiB. Sau gián đoạn, app chỉ gửi tiếp từ phần đã xác nhận; đoạn dở có thể được gửi lại. Không dùng kích thước tệp tạm làm bằng chứng đã nhận đủ vì các đoạn có thể đến không theo thứ tự. Tệp dở tuần tự từ bản cũ được tiếp nhận. Tải lên/tải xuống thủ công chưa hỗ trợ tiếp tục sau khi khởi động lại app.
+
+Tệp tải lên chỉ xuất hiện ở tên đích khi các đoạn đã xong, đồng bộ và đổi tên thành công; không ghi đè tên đã có. Tải xuống giữ tên riêng khi trùng. Hủy dừng hàng đợi và các lượt đang truyền. Nhiều luồng không làm tăng giới hạn CPU/USB, tốc độ Internet hoặc đường relay Tailscale; giảm về 1–2 nếu router quá tải. [Ảnh hướng dẫn và kết quả đo Samsung](../reports/2026-12-05-single-file-ranges/README.md).
 
 ## Cách lưu dữ liệu
 
@@ -81,4 +85,4 @@ Nếu chậm, kiểm tra LAN hay từ xa, đường Tailscale direct hay relay, 
 
 **Phạm vi kiểm thử 2.3:** kiểm thử UI/đường dẫn/range video và gửi tiếp có kết quả trong [báo cáo](../reports/2026-10-30-android-2.3/README.md). Chưa xác minh sao lưu nền qua router thật/4G khi router đang mất truy cập quản trị.
 
-**Kiểm thử hiện tại 2.4.28:** xem [báo cáo tự kết nối, sao lưu bù, thông báo và truyền song song](../reports/2026-12-05-auto-backup-parallel/README.md).
+**Kiểm thử hiện tại 2.4.29:** xem [truyền nhiều đoạn trong một tệp, khôi phục tệp dở và kiểm thử Samsung](../reports/2026-12-05-single-file-ranges/README.md).

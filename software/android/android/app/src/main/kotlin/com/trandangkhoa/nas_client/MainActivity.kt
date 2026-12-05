@@ -256,8 +256,9 @@ class MainActivity : FlutterActivity() {
                         "trashList" -> Nasnet.trashList((args["offset"] as? Number)?.toLong() ?: 0L)
                         "trashRestore" -> Nasnet.trashRestore(text("id"))
                         "trashPurge" -> { Nasnet.trashPurge(text("id")); null }
-                        "upload" -> { Nasnet.upload(text("source"), text("path")); null }
+                        "upload" -> { TransferSettings.apply(applicationContext); Nasnet.upload(text("source"), text("path")); null }
                         "download" -> {
+                            TransferSettings.apply(applicationContext)
                             val file = File(text("destination")).canonicalFile
                             require(file.path.startsWith(cacheDir.canonicalPath + File.separator)) { "Đường dẫn tải xuống không hợp lệ" }
                             Nasnet.download(text("path"), file.path); null

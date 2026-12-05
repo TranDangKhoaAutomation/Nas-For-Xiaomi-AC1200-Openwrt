@@ -250,6 +250,8 @@ class BackupWorker(c: Context, p: WorkerParameters) : Worker(c,p) {
         try {
             val p = BackupStore.read(c)
             if (p.optString("id") != inputData.getString("profile")) return Result.success()
+            Seq.setContext(c)
+            TransferSettings.apply(c)
             count = BackupSweep.run(c, p, {
                 ownSessions.computeIfAbsent(Thread.currentThread().id) {
                     Seq.setContext(c)

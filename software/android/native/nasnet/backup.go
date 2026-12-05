@@ -20,6 +20,8 @@ import (
 // Background backup owns a separate authenticated session. It never replaces
 // the foreground browser's share, media server or transfer cancellation state.
 type backupSession struct {
+	ctx      context.Context
+	ranges   bool
 	scope    string
 	conn     net.Conn
 	fs       backupFilesystem
@@ -64,7 +66,7 @@ func openBackupSession(ctx context.Context, cancel context.CancelFunc, conn net.
 		return "", err
 	}
 	conn.SetDeadline(time.Now().Add(8 * time.Minute))
-	b := &backupSession{scope: fileScope(host, shareName), conn: conn, fs: smbBackupFilesystem{fs.WithContext(ctx)}, cancel: cancel,
+	b := &backupSession{ctx: ctx, ranges: true, scope: fileScope(host, shareName), conn: conn, fs: smbBackupFilesystem{fs.WithContext(ctx)}, cancel: cancel,
 		unmount: func(cleanup context.Context) error { return fs.WithContext(cleanup).Umount() },
 		logoff:  func(cleanup context.Context) error { return ss.WithContext(cleanup).Logoff() }}
 	// IDs identify in-process sessions only, and contain no credentials.
@@ -173,9 +175,9 @@ func backupPartialPath(target string) string {
 }
 
 func chooseBackupTarget(fs backupFilesystem, target, legacy string) (string, error) {
-	for i, candidate := range []string{target, backupPartialPath(target), legacy, backupPartialPath(legacy)} {
+	for i, candidate := range []string{target, backupPartialPath(target), rangePartialPath(target), legacy, backupPartialPath(legacy), rangePartialPath(legacy)} {
 		if _, err := fs.Stat(candidate); err == nil {
-			if i < 2 {
+			if i < 3 {
 				return target, nil
 			}
 			return legacy, nil
@@ -197,9 +199,9 @@ func uploadBackupMedia(b *backupSession, source *os.File, target, legacy string,
 			return "", errors.New("Đích sao lưu cũ không hợp lệ")
 		}
 	}
-	paths := []string{target, backupPartialPath(target)}
+	paths := []string{target, backupPartialPath(target), rangePartialPath(target), rangeJournalPath(target)}
 	if legacy != "" {
-		paths = append(paths, legacy, backupPartialPath(legacy))
+		paths = append(paths, legacy, backupPartialPath(legacy), rangePartialPath(legacy), rangeJournalPath(legacy))
 	}
 	release, err := beginPathActivity(b.scope, true, paths...)
 	if err != nil {
@@ -249,6 +251,21 @@ func uploadBackupMedia(b *backupSession, source *os.File, target, legacy string,
 			return "", e
 		}
 	}
+	if b.ranges && size >= rangeMinimumSplitSize {
+		if err = copyBackupRanges(b, source, target, before, modifiedMillis); err != nil {
+			return "", err
+		}
+		if err = setModified(rangePartialPath(target)); err != nil {
+			return "", err
+		}
+		if err = b.fs.Rename(rangePartialPath(target), target); err != nil {
+			return "", err
+		}
+		if cleanup, ok := b.fs.(interface{ Remove(string) error }); ok {
+			_ = cleanup.Remove(rangeJournalPath(target))
+		}
+		return encode(map[string]any{"skipped": false, "path": strings.ReplaceAll(target, "\\", "/")}), nil
+	}
 	partial := backupPartialPath(target)
 	destination, err := b.fs.OpenFile(partial, os.O_CREATE|os.O_RDWR, 0600)
 	if err != nil {
@@ -275,7 +292,11 @@ func uploadBackupMedia(b *backupSession, source *os.File, target, legacy string,
 		return "", err
 	}
 	b.done.Store(offset)
-	count, err := io.CopyBuffer(backupWriter{destination}, &backupReader{reader: io.LimitReader(source, size-offset), done: &b.done}, make([]byte, 1024*1024))
+	ctx := b.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	count, err := copySequentialLimited(ctx, backupWriter{destination}, &backupReader{reader: io.LimitReader(source, size-offset), done: &b.done})
 	if err != nil {
 		return "", err
 	}

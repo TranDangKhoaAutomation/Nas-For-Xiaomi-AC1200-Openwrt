@@ -569,27 +569,46 @@ func DownloadFD(remotePath string, fd int64) error {
 	if share == nil {
 		return errors.New("Chưa kết nối NAS")
 	}
-	ctx, cancel := beginTransfer()
+	groupCtx, finish := beginTransfer()
+	defer finish()
+	ctx, cancel := context.WithCancel(groupCtx)
 	defer cancel()
+	stopClosing := context.AfterFunc(ctx, func() { _ = out.Close() })
+	defer stopClosing()
 	in, err := share.WithContext(ctx).Open(p)
 	if err != nil {
-		return connectionError(ctx, err)
+		return connectionError(groupCtx, err)
 	}
 	defer in.Close()
 	info, err := in.Stat()
 	if err != nil {
-		return connectionError(ctx, err)
+		return connectionError(groupCtx, err)
 	}
 	if info.IsDir() {
 		return errors.New("Hãy mở thư mục để chọn các tệp cần tải")
 	}
 	transferTotal.Add(info.Size())
-	copied, err := io.CopyBuffer(counterWriter{out}, io.LimitReader(in, info.Size()), make([]byte, 1024*1024))
+	var copied int64
+	if _, seekErr := out.Seek(0, io.SeekCurrent); seekErr == nil {
+		err = copyFileRanges(ctx, out, in, 0, info.Size(), transferParallelism(), func(n int64) { transferred.Add(n) }, cancel)
+		if err == nil {
+			copied = info.Size()
+		}
+	} else {
+		copied, err = copySequentialLimited(ctx, counterWriter{out}, io.LimitReader(in, info.Size()))
+	}
 	if err != nil {
-		return connectionError(ctx, err)
+		return connectionError(groupCtx, err)
 	}
 	if copied != info.Size() {
 		return io.ErrUnexpectedEOF
+	}
+	after, err := in.Stat()
+	if err != nil {
+		return connectionError(groupCtx, err)
+	}
+	if after.Size() != info.Size() || !after.ModTime().Equal(info.ModTime()) {
+		return errors.New("Tệp NAS đã thay đổi khi tải xuống. Hãy thử lại")
 	}
 	err = out.Close()
 	closed = true
@@ -656,7 +675,9 @@ func Download(remotePath, destination string) error {
 	if err != nil {
 		return err
 	}
-	ctx, cancel := beginTransfer()
+	groupCtx, finish := beginTransfer()
+	defer finish()
+	ctx, cancel := context.WithCancel(groupCtx)
 	defer cancel()
 	in, err := share.WithContext(ctx).Open(p)
 	if err != nil {
@@ -674,9 +695,14 @@ func Download(remotePath, destination string) error {
 	}
 	// Bound reads to the file-size snapshot and hide File.WriteTo, which would
 	// otherwise bypass our streaming buffer and request multi-megabyte reads.
-	copied, copyErr := io.CopyBuffer(counterWriter{out}, io.LimitReader(in, stat.Size()), make([]byte, 1024*1024))
-	if copyErr == nil && copied != stat.Size() {
-		copyErr = io.ErrUnexpectedEOF
+	copyErr := copyFileRanges(ctx, out, in, 0, stat.Size(), transferParallelism(), func(n int64) { transferred.Add(n) }, cancel)
+	if copyErr == nil {
+		after, e := in.Stat()
+		if e != nil {
+			copyErr = e
+		} else if after.Size() != stat.Size() || !after.ModTime().Equal(stat.ModTime()) {
+			copyErr = errors.New("Tệp NAS đã thay đổi khi tải xuống. Hãy thử lại")
+		}
 	}
 	closeErr := out.Close()
 	if copyErr != nil {
@@ -700,7 +726,9 @@ func Upload(source, remotePath string) error {
 		return err
 	}
 	defer in.Close()
-	ctx, cancel := beginTransfer()
+	groupCtx, finish := beginTransfer()
+	defer finish()
+	ctx, cancel := context.WithCancel(groupCtx)
 	defer cancel()
 	info, err := in.Stat()
 	if err != nil {
@@ -732,16 +760,13 @@ func Upload(source, remotePath string) error {
 	}()
 	// Hide os.File.WriteTo, whose generic fallback would ignore this buffer and
 	// send 32 KiB writes, paying a network round trip for every tiny block.
-	copied, copyErr := io.CopyBuffer(counterWriter{out}, io.LimitReader(in, info.Size()), make([]byte, 1024*1024))
-	if copyErr == nil && copied != info.Size() {
-		copyErr = io.ErrUnexpectedEOF
-	}
+	copyErr := copyFileRanges(ctx, out, in, 0, info.Size(), transferParallelism(), func(n int64) { transferred.Add(n) }, cancel)
 	if copyErr == nil {
 		copyErr = out.Sync()
 	}
 	closeErr := out.Close()
 	if copyErr != nil {
-		return connectionError(ctx, copyErr)
+		return connectionError(groupCtx, copyErr)
 	}
 	if closeErr != nil {
 		return closeErr
