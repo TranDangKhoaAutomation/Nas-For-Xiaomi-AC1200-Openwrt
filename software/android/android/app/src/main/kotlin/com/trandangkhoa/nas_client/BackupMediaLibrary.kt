@@ -15,7 +15,7 @@ object BackupMediaPolicy {
         .containsMatchIn(path.replace('\\', '/').trimStart('/'))
 }
 
-data class BackupMediaItem(val uri: Uri, val name: String, val size: Long, val modified: Long, val taken: Long)
+data class BackupMediaItem(val uri: Uri, val name: String, val size: Long, val modified: Long, val taken: Long, val duration: Long = 0)
 
 /** Read the system's shared photo/video library, never another app's private data. */
 object BackupMediaLibrary {
@@ -50,7 +50,7 @@ object BackupMediaLibrary {
         if (p.optBoolean("videos", true)) types.add(MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO)
         if (types.isEmpty()) return
         val location = if (Build.VERSION.SDK_INT >= 29) MediaStore.MediaColumns.RELATIVE_PATH else MediaStore.MediaColumns.DATA
-        val projection = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.SIZE, MediaStore.MediaColumns.DATE_MODIFIED, location, MediaStore.Files.FileColumns.MEDIA_TYPE, MediaStore.Images.ImageColumns.DATE_TAKEN)
+        val projection = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.SIZE, MediaStore.MediaColumns.DATE_MODIFIED, location, MediaStore.Files.FileColumns.MEDIA_TYPE, MediaStore.Images.ImageColumns.DATE_TAKEN, MediaStore.Video.VideoColumns.DURATION)
         val conditions = mutableListOf("${MediaStore.MediaColumns.SIZE}>0", "${MediaStore.Files.FileColumns.MEDIA_TYPE} IN (${types.joinToString(",")})")
         if (Build.VERSION.SDK_INT >= 29) conditions.add("${MediaStore.MediaColumns.IS_PENDING}=0")
         if (Build.VERSION.SDK_INT >= 30) conditions.add("${MediaStore.MediaColumns.IS_TRASHED}=0")
@@ -60,7 +60,7 @@ object BackupMediaLibrary {
                     check()
                     if (!BackupMediaPolicy.allowedPath(cursor.getString(4) ?: "")) continue
                     val collection = if (cursor.getInt(5) == MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE) MediaStore.Images.Media.EXTERNAL_CONTENT_URI else MediaStore.Video.Media.EXTERNAL_CONTENT_URI
-                    consume(BackupMediaItem(ContentUris.withAppendedId(collection, cursor.getLong(0)), cursor.getString(1) ?: "media", cursor.getLong(2), cursor.getLong(3) * 1000, if (cursor.isNull(6)) 0 else cursor.getLong(6)))
+                    consume(BackupMediaItem(ContentUris.withAppendedId(collection, cursor.getLong(0)), cursor.getString(1) ?: "media", cursor.getLong(2), cursor.getLong(3) * 1000, if (cursor.isNull(6)) 0 else cursor.getLong(6), if (cursor.isNull(7)) 0 else cursor.getLong(7)))
                 }
         } ?: throw IllegalStateException("Chưa đọc được thư viện ảnh/video")
     }

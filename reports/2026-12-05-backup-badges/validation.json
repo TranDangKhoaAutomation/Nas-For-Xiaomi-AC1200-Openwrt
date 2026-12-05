@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-05",
+  "version": "2.4.26+35",
+  "flutter": 125,
+  "focusedUi": 12,
+  "sqlite": 4,
+  "device": {
+    "version": "2.4.26",
+    "id": "57e3dd89",
+    "prefix": "MYNAS_QA_2426_57e3dd89",
+    "phoneFolder": "/sdcard/Pictures/MYNAS_QA_2426_57e3dd89",
+    "backupOriginalEnabled": true,
+    "timeoutOriginalMs": 30000,
+    "installed": true,
+    "versionCode": 2035,
+    "sha256": "fc083f5c0c437f3de2c4da21023c725a937349506f7eb30310c60488c966e326",
+    "localLibraryVisible": true,
+    "firstTwoSavedBadges": true,
+    "firstTwoNas": [
+      {
+        "path": "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2426_57e3dd89_01_3dec7c68dc8267b083a89b8f.jpg",
+        "sha256": "b99362080c4d3190fd59771a274d97c2fb9f61682b2717af677a9f88d0c45f76"
+      },
+      {
+        "path": "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2426_57e3dd89_02_708b6a0209cf5c9fea927de1.jpg",
+        "sha256": "199b8cffd5cae8b35d4834af82a4a647c74034497779bbe5d3b0152b94219113"
+      }
+    ],
+    "thirdAddedInBackground": true,
+    "featureTestedSha256": "9a64e4d3e78f81d0f101231d060dbde65255e60a08ba121214f0c9f11d6f0af7",
+    "allThreeNas": [
+      {
+        "path": "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2426_57e3dd89_01_3dec7c68dc8267b083a89b8f.jpg",
+        "sha256": "b99362080c4d3190fd59771a274d97c2fb9f61682b2717af677a9f88d0c45f76"
+      },
+      {
+        "path": "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2426_57e3dd89_02_708b6a0209cf5c9fea927de1.jpg",
+        "sha256": "199b8cffd5cae8b35d4834af82a4a647c74034497779bbe5d3b0152b94219113"
+      },
+      {
+        "path": "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2426_57e3dd89_03_d1da8bdd2d370dae61c117e9.jpg",
+        "sha256": "4f645a4611e12ee2692e30c01235135318a05b13a7dd3635e5d4b9c2aa0586fb"
+      }
+    ],
+    "backgroundAutoUploadVerified": true,
+    "backupStillEnabled": true,
+    "rescanRequested": true,
+    "rescanNoDuplicates": true,
+    "rescanNasSnapshot": [
+      {
+        "path": "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2426_57e3dd89_01_3dec7c68dc8267b083a89b8f.jpg",
+        "sha256": "b99362080c4d3190fd59771a274d97c2fb9f61682b2717af677a9f88d0c45f76"
+      },
+      {
+        "path": "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2426_57e3dd89_02_708b6a0209cf5c9fea927de1.jpg",
+        "sha256": "199b8cffd5cae8b35d4834af82a4a647c74034497779bbe5d3b0152b94219113"
+      },
+      {
+        "path": "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2426_57e3dd89_03_d1da8bdd2d370dae61c117e9.jpg",
+        "sha256": "4f645a4611e12ee2692e30c01235135318a05b13a7dd3635e5d4b9c2aa0586fb"
+      }
+    ],
+    "screenPolicyCandidateSha256": "fc083f5c0c437f3de2c4da21023c725a937349506f7eb30310c60488c966e326",
+    "finalInstalledSha256Verified": true,
+    "finalThreeSavedBadges": true,
+    "timeoutRestoredMs": 30000,
+    "foregroundIdleStartedUnix": 1796438200.9156122,
+    "keepScreenOnForeground": {
+      "systemTimeoutMs": 30000,
+      "elapsedSeconds": 53.6,
+      "heldByMyNas": true,
+      "keyguardShowing": false,
+      "systemStayOnWhilePlugged": "0"
+    },
+    "qaSearchCleared": true,
+    "keepScreenReleasedOnHome": true,
+    "fourthAddedInBackgroundFinalBuild": true,
+    "finalFourNas": [
+      {
+        "path": "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2426_57e3dd89_01_3dec7c68dc8267b083a89b8f.jpg",
+        "sha256": "b99362080c4d3190fd59771a274d97c2fb9f61682b2717af677a9f88d0c45f76"
+      },
+      {
+        "path": "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2426_57e3dd89_02_708b6a0209cf5c9fea927de1.jpg",
+        "sha256": "199b8cffd5cae8b35d4834af82a4a647c74034497779bbe5d3b0152b94219113"
+      },
+      {
+        "path": "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2426_57e3dd89_03_d1da8bdd2d370dae61c117e9.jpg",
+        "sha256": "4f645a4611e12ee2692e30c01235135318a05b13a7dd3635e5d4b9c2aa0586fb"
+      },
+      {
+        "path": "/mnt/dangkhoa/Anh-sao-luu/MYNAS_QA_2426_57e3dd89_04_63f876f93a8a42ef928b5783.jpg",
+        "sha256": "47c80d8e668ab816c80c3fe7b101afadc501db841a940272aa95cc9636da2451"
+      }
+    ],
+    "finalBackgroundAutoUploadVerified": true,
+    "cleanup": "Own MediaStore rows and marker removed, directory removed; exact NAS paths/hashes verified before deleting four fixture files",
+    "backupServicePresentAfterBackground": true,
+    "powerAsleepObservedAtCleanup": false
+  },
+  "nativeDependencyTestNote": "The broad root Gradle test task included video_player_android Robolectric API 36 tests, which require Java 21+; the initial Java 17 run failed before those test bodies. App-only JVM tests are recorded separately.",
+  "kotlinApp": {
+    "passed": 27,
+    "failed": 0,
+    "skipped": 0
+  },
+  "analyze": "No issues found (lib test)",
+  "goBackup": {
+    "passed": 3,
+    "loopbackFixtureSkipped": 1
+  },
+  "distributionWindows": {
+    "passed": 5,
+    "linuxOnlySkipped": 9
+  },
+  "emulatorUsed": false,
+  "personalMediaModified": false,
+  "screenshotSha256": "f0c347579f26a418193b7460f5e30f65077f38e5b329ebe0ebf1ef68afb27b3a"
+}

@@ -8,6 +8,27 @@ SOURCE = Path(__file__).parent / 'android/app/src/main/kotlin/com/trandangkhoa/n
 
 
 class BackupIndexMigrationTests(unittest.TestCase):
+    def test_v3_to_v4_keeps_every_completion_and_adds_target_lookup(self):
+        source = SOURCE.read_text(encoding='utf-8')
+        create = source.split('override fun onCreate', 1)[1].split('override fun onUpgrade', 1)[0]
+        with sqlite3.connect(':memory:') as db:
+            for sql in re.findall(r'db.execSQL\("([^\"]+)"\)', create): db.execute(sql)
+            db.execute('DROP INDEX completed_target')
+            for n in range(700):
+                db.execute('INSERT INTO completed(version,finished,destination,target,bytes,modified) VALUES (?,?,?,?,?,?)',
+                           (str(n), n, 'nas', f'Photos/{n}.jpg', 1024, 1796400000123))
+            sql = re.search(r'if \(old < 4\) db.execSQL\("([^\"]+)"\)', source).group(1)
+            db.execute(sql)
+            self.assertEqual(db.execute('SELECT COUNT(*),MIN(finished),MAX(finished) FROM completed').fetchone(), (700, 0, 699))
+            predicate = re.search(r'"(SELECT 1 FROM completed[^\"]+)"', source).group(1)
+            def saved(destination='nas', path='Photos/0.jpg', size=1024, modified=1796400000000):
+                return db.execute(predicate, (destination, path, size, modified)).fetchone() is not None
+            self.assertTrue(saved())  # The oldest record, outside the 50-item history page.
+            self.assertFalse(saved(destination='another-nas'))
+            self.assertFalse(saved(path='Other/0.jpg'))
+            self.assertFalse(saved(size=1025))
+            self.assertFalse(saved(modified=1796400010000))
+
     def test_history_search_schema_handles_literal_wildcards_and_pages(self):
         source = SOURCE.read_text(encoding='utf-8')
         create = source.split('override fun onCreate', 1)[1].split('override fun onUpgrade', 1)[0]

@@ -1,5 +1,7 @@
 # Trạng thái hệ thống — 05/12/2026
 
+**05/12/2026 — 2.4.26:** [trạng thái sao lưu từng ảnh điện thoại, tự gửi tệp mới, dùng lại khóa chỉ mục cũ](../reports/2026-12-05-backup-badges/README.md).
+
 **05/12/2026:** Android **My Nas 2.4.25** đã cài và kiểm tra trên Samsung: giao diện Ảnh · Bộ sưu tập · Tạo theo tham chiếu Google Photos, thùng rác/khôi phục, yêu thích, tìm lịch sử sao lưu. [Hướng dẫn và phạm vi](../reports/2026-12-04-google-photos-design/README.md).
 
 Trong bản **2.4.13** trước đó, Samsung A15 đã xác minh khôi phục trang duyệt tệp dọc/ngang sau khi xoay và đóng video, bỏ khóa tạm khi thay đổi thiết lập xoay Android, chạm lần đầu chỉ hiện nút và lần sau mới phát, cùng vòng kết nối/ngắt/kết nối lại dùng một nút. 27 kiểm thử trình phát/kết nối và analyzer đạt. [Ảnh và kết quả](../reports/2026-12-02-orientation-and-connection/README.md). Giữ timeout HTTP Range Media3 60 giây; [phép thử đệm 2.4.10](../reports/2026-12-02-video-buffering/README.md) chỉ xác nhận clip mẫu. Không cam kết mọi mạng đều hết đệm.

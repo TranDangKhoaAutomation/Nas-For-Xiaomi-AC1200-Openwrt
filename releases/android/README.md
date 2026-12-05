@@ -1,4 +1,6 @@
-# My Nas 2.4.25 — Android
+# My Nas 2.4.26 — Android
+
+**2.4.26:** trạng thái sao lưu trên từng ảnh điện thoại, tự nhận ảnh mới và giữ chỉ mục chống gửi lại. [Cách dùng và kiểm thử](../../reports/2026-12-05-backup-badges/README.md).
 
 © Trần Đăng Khoa.
 
@@ -20,5 +22,5 @@ Android tối thiểu 8.0/API 26. Samsung dùng **arm64-v8a**. Cài đè cùng c
 
 | APK | Bytes | SHA-256 |
 |---|---:|---|
-| [KhoaNAS-v2.4.25-arm64-v8a.apk](KhoaNAS-v2.4.25-arm64-v8a.apk) | 44600949 | `2f31c34c81534c07b5f63ff3f0aa3a28d579fe80899078a2606cbb3dd985b103` |
-| [KhoaNAS-v2.4.25-x86_64.apk](KhoaNAS-v2.4.25-x86_64.apk) | 47734757 | `0350743f98ff1568a21572ba6eb1d59f9eba62aff00f0c2f317e8bdf886abe5e` |
+| [KhoaNAS-v2.4.26-arm64-v8a.apk](KhoaNAS-v2.4.26-arm64-v8a.apk) | 44601769 | `fc083f5c0c437f3de2c4da21023c725a937349506f7eb30310c60488c966e326` |
+| [KhoaNAS-v2.4.26-x86_64.apk](KhoaNAS-v2.4.26-x86_64.apk) | 47801117 | `5844af7d98473cf84431158f7ac727e47b28efb0706309aaf884efd5f9bbed20` |

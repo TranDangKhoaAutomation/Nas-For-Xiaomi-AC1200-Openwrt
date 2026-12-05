@@ -1,3 +1,11 @@
+**My Nas 2026.12.05.2 — Android 2.4.26: trạng thái sao lưu từng ảnh.**
+
+- Thư viện ảnh điện thoại có Đã sao lưu / Chưa sao lưu / Đang gửi trên từng ô, bộ lọc, tìm tên và xem ảnh tại máy; đọc trạng thái khi NAS ngoại tuyến. Nguồn/quyền chưa xác minh không gán dấu xanh.
+- Cùng dùng mã phiên bản với bộ gửi, giữ khóa cũ và lịch sử khi nâng chỉ mục; phiên bản đã xong không gửi lại. Giữ theo dõi ảnh mới, tự gửi và tiếp tục tệp dở theo thiết lập sao lưu.
+- Kiểm tra lại phiên bản MediaStore theo lô, nhận thay đổi/xóa ngoài trang đầu. Ảnh NAS đối chiếu biên nhận theo tài khoản/đường dẫn/kích thước/ngày sửa; tệp NAS khác ghi Trên NAS.
+- Giữ màn hình sáng khi My Nas ở phía trước; chuyển sang app khác trả lại chính sách màn hình của Android.
+- Cài đè giữ dữ liệu. [Hướng dẫn và kiểm thử](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/reports/2026-12-05-backup-badges/README.md).
+
 **My Nas 2026.12.05.1 — Android 2.4.25: thiết kế lại giao diện ảnh.**
 
 - Sau khi dùng Google Photos trực tiếp trên Samsung: bố cục Ảnh · Bộ sưu tập · Tạo, thanh điều hướng nổi, tìm kiếm riêng, lưới bốn cột, chọn nhiều và thao tác phía dưới. Quản trị NAS/Tailscale/sao lưu từ ảnh đại diện.

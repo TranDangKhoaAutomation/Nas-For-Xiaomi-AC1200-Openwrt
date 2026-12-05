@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'app_notice.dart';
+import 'backup_badge.dart';
 import 'file_browser.dart' show filterNasEntries;
 import 'media_library.dart';
 import 'media_view.dart';
@@ -59,6 +60,8 @@ class _NasPhotosHomeState extends State<NasPhotosHome> {
   final query = TextEditingController();
   Map<String, dynamic> backup = {}, status = {};
   Timer? timer;
+  Set<String> nasBacked = {};
+  bool checkingNasStates = false;
   String get scope => jsonEncode([
     widget.service.connection?.host,
     widget.service.connection?.username,
@@ -104,6 +107,45 @@ class _NasPhotosHomeState extends State<NasPhotosHome> {
     if (mounted) setState(() => selected.retainAll(photos.map((e) => e.name)));
   }
 
+  Future<void> readNasStates() async {
+    if (checkingNasStates) return;
+    checkingNasStates = true;
+    final requestedFolder = folder, requestedScope = scope;
+    try {
+      final found = <String>{};
+      final connection = widget.service.connection;
+      if (connection == null) return;
+      final mediaItems = entries.where(media).toList();
+      for (var i = 0; i < mediaItems.length; i += 500) {
+        final raw = await NasService.channel.invokeMethod<String>(
+          'backupNasStates',
+          {
+            'host': connection.host,
+            'user': connection.username,
+            'remote': connection.remote,
+            'share': widget.share,
+            'items': [
+              for (final e in mediaItems.skip(i).take(500))
+                {
+                  'path': child(e.name),
+                  'size': e.size,
+                  'modified': e.modified.millisecondsSinceEpoch,
+                },
+            ],
+          },
+        );
+        found.addAll((jsonDecode(raw ?? '[]') as List).cast<String>());
+      }
+      if (mounted && folder == requestedFolder && scope == requestedScope) {
+        setState(() => nasBacked = found);
+      }
+    } catch (_) {
+      if (mounted) setState(() => nasBacked = {});
+    } finally {
+      checkingNasStates = false;
+    }
+  }
+
   Future<void> readBackup() async {
     try {
       final raw = await NasService.channel.invokeMethod<String>('backupGet');
@@ -114,6 +156,7 @@ class _NasPhotosHomeState extends State<NasPhotosHome> {
           status = Map<String, dynamic>.from(data['status'] as Map? ?? {});
         });
       }
+      if (mounted) await readNasStates();
     } catch (_) {
       /* A failed status read never disables the photo library. */
     }
@@ -162,6 +205,7 @@ class _NasPhotosHomeState extends State<NasPhotosHome> {
         entries = [...widget.rootEntries];
         loading = false;
       });
+      unawaited(readNasStates());
     } else {
       await load();
     }
@@ -187,6 +231,7 @@ class _NasPhotosHomeState extends State<NasPhotosHome> {
             .toList();
         selected.retainAll(photos.map((e) => e.name));
       });
+      unawaited(readNasStates());
     } catch (e) {
       if (mounted && token == generation) {
         setState(() => error = readableError(e, operation: UserOperation.list));
@@ -327,6 +372,11 @@ class _NasPhotosHomeState extends State<NasPhotosHome> {
               ),
               const SizedBox(height: 12),
               for (final item in [
+                (
+                  Icons.photo_library_outlined,
+                  'Ảnh trên điện thoại',
+                  'devicePhotos',
+                ),
                 (Icons.link, 'Kết nối NAS', 'connection'),
                 (Icons.cloud_upload_outlined, 'Sao lưu', 'backup'),
                 (Icons.storage_outlined, 'Quản lý ổ đĩa', 'disks'),
@@ -371,7 +421,8 @@ class _NasPhotosHomeState extends State<NasPhotosHome> {
     final checked = selected.contains(e.name);
     final selecting = selected.isNotEmpty;
     return Semantics(
-      label: e.name,
+      label:
+          '${e.name}\n${nasBacked.contains(child(e.name)) ? 'Đã sao lưu' : 'Trên NAS'}',
       selected: checked,
       button: true,
       enabled: !widget.busy,
@@ -399,6 +450,17 @@ class _NasPhotosHomeState extends State<NasPhotosHome> {
                   ),
                 ),
               ),
+              if (!selecting)
+                Positioned(
+                  top: 3,
+                  right: 3,
+                  child: PhotoBackupBadge(
+                    nasBacked.contains(child(e.name))
+                        ? PhotoBackupState.backedUp
+                        : PhotoBackupState.onNas,
+                    compact: true,
+                  ),
+                ),
               if (selecting)
                 Positioned(
                   top: 3,
@@ -789,6 +851,13 @@ class _NasPhotosHomeState extends State<NasPhotosHome> {
         ),
         const SizedBox(height: 16),
         ListTile(
+          leading: const Icon(Icons.photo_library_outlined),
+          title: const Text('Ảnh trên điện thoại'),
+          subtitle: const Text('Đã sao lưu và đang chờ'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => widget.onManage('devicePhotos'),
+        ),
+        ListTile(
           leading: const Icon(Icons.cloud_upload_outlined),
           title: const Text('Sao lưu điện thoại'),
           trailing: const Icon(Icons.chevron_right),
@@ -963,6 +1032,12 @@ class _NasPhotosHomeState extends State<NasPhotosHome> {
           actions: selecting
               ? []
               : [
+                  if (!searching)
+                    IconButton(
+                      tooltip: 'Ảnh trên điện thoại',
+                      onPressed: () => widget.onManage('devicePhotos'),
+                      icon: const Icon(Icons.photo_library_outlined),
+                    ),
                   if (!searching)
                     IconButton(
                       tooltip: 'Tạo',

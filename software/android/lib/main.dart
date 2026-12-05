@@ -18,6 +18,7 @@ import 'document_view.dart';
 import 'playback_options.dart';
 import 'network_startup.dart';
 import 'backup_page.dart';
+import 'device_photos.dart';
 import 'disk_view.dart';
 import 'app_notice.dart';
 import 'media_library.dart';
@@ -38,7 +39,7 @@ void main() {
 const brand = Color(0xff1a73e8);
 const appVersion = String.fromEnvironment(
   'FLUTTER_BUILD_NAME',
-  defaultValue: '2.4.25',
+  defaultValue: '2.4.26',
 );
 
 ThemeData appTheme(Brightness brightness) => ThemeData(
@@ -641,6 +642,13 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
 
   void managePhotos(String action) {
     if (busy) return;
+    if (action == 'devicePhotos') {
+      Navigator.push<void>(
+        context,
+        MaterialPageRoute(builder: (_) => const DevicePhotosPage()),
+      );
+      return;
+    }
     if (action == 'help') {
       showHelp();
       return;
@@ -1609,6 +1617,10 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
                         tooltip: 'Quản lý NAS',
                         onSelected: managePhotos,
                         itemBuilder: (_) => const [
+                          PopupMenuItem(
+                            value: 'devicePhotos',
+                            child: Text('Ảnh trên điện thoại'),
+                          ),
                           PopupMenuItem(
                             value: 'connection',
                             child: Text('Kết nối NAS'),

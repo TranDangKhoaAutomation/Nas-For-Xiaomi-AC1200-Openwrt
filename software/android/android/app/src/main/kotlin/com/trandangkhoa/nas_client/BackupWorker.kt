@@ -174,8 +174,9 @@ object BackupStore {
         BackupWorker.sessionID.takeIf { it.isNotEmpty() }?.let { Nasnet.backupStop(it) }
         status(c, "Đã dừng • tự sao lưu đã tắt", "", 0)
     }
-    fun status(c: Context, message: String, file: String, count: Int) {
-        val status = JSONObject().put("message", message).put("file", file).put("count", count).put("time", System.currentTimeMillis())
+    fun itemStatus(c: Context) = JSONObject(prefs(c).getString("status", "{}")!!).optString("item")
+    fun status(c: Context, message: String, file: String, count: Int, item: String = "") {
+        val status = JSONObject().put("message", message).put("item", item).put("file", file).put("count", count).put("time", System.currentTimeMillis())
         prefs(c).edit().putString("status", status.toString()).apply()
     }
     fun hash(value: String) = MessageDigest.getInstance("SHA-256").digest(value.toByteArray()).joinToString("") { "%02x".format(it) }
@@ -236,8 +237,8 @@ object BackupSweep {
             while (true) { check();val n=stream.read(buffer);if(n<0)break;digest.update(buffer,0,n) }
             digest.digest().joinToString("") { b -> "%02x".format(b) }
         }
-        val version = BackupStore.hash("${source}\n$id\n$size\n$revision")
-        val scope = BackupStore.hash("${p.getString("host")}\n${p.getString("share")}\n${p.getString("path")}\n$version")
+        val version = BackupIdentity.version(source, id, size, revision)
+        val scope = BackupIdentity.scope(p.getString("host"), p.getString("share"), p.getString("path"), version)
         val safeName = name.replace(Regex("[<>:\"/\\\\|?*\u0000-\u001f]"),"_").trim('.',' ').take(100).ifEmpty { "media" }
         val dot = safeName.lastIndexOf('.')
         val stem=if(dot>0)safeName.substring(0,dot) else safeName
@@ -255,7 +256,7 @@ object BackupSweep {
         }
         val ownSession = session()
         check()
-        BackupStore.status(c,"Đang sao lưu",name,count)
+        BackupStore.status(c,"Đang sao lưu",name,count,scope)
         val result = c.contentResolver.openFileDescriptor(uri,"r")!!.use { descriptor ->
             val fd = ParcelFileDescriptor.dup(descriptor.fileDescriptor).detachFd()
             JSONObject(Nasnet.backupUploadMediaFD(ownSession,fd.toLong(),target,legacy,size,modified))

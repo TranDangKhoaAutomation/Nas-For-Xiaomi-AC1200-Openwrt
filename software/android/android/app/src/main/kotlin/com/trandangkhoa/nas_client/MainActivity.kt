@@ -35,6 +35,7 @@ import java.io.ByteArrayOutputStream
 
 class MainActivity : FlutterActivity() {
     private val workers = Executors.newCachedThreadPool()
+    private val localPreviews = ThreadPoolExecutor(2, 2, 0L, TimeUnit.SECONDS, ArrayBlockingQueue<Runnable>(48))
     private val previews = ThreadPoolExecutor(1, 1, 0L, TimeUnit.SECONDS, ArrayBlockingQueue<Runnable>(12))
     private val previewGeneration = AtomicInteger()
     @Volatile private var previewReader: PreviewRangeReader? = null
@@ -100,6 +101,23 @@ class MainActivity : FlutterActivity() {
                 if (mediaPermissionResult != null) { result.error("BUSY", "Đang cấp quyền ảnh/video", null); return@setMethodCallHandler }
                 mediaPermissionResult = result
                 requestPermissions(BackupMediaLibrary.permissions(), 6221)
+                return@setMethodCallHandler
+            }
+            if (call.method == "deviceMediaThumbnail") {
+                try { localPreviews.execute {
+                    try {
+                        val bytes = DevicePhotos.thumbnail(applicationContext, text("uri"), args["large"] == true)
+                        main.post { result.success(bytes) }
+                    } catch (_: Exception) { main.post { result.error("MEDIA", "Chưa đọc được ảnh xem trước trên điện thoại", null) } }
+                } } catch (_: Exception) { result.success(null) }
+                return@setMethodCallHandler
+            }
+            if (call.method == "deviceMediaOpen") {
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(DevicePhotos.mediaUri(text("uri")), if (args["video"] == true) "video/*" else "image/*")
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                    result.success(null)
+                } catch (_: Exception) { result.error("MEDIA", "Chưa có ứng dụng mở loại tệp này trên điện thoại", null) }
                 return@setMethodCallHandler
             }
             if (call.method == "backupContinuousStart") {
@@ -186,6 +204,9 @@ class MainActivity : FlutterActivity() {
                         "networkState" -> Nasnet.state()
                         "networkHasSession" -> File(filesDir, "tailnet/tailscaled.state").isFile
                         "backupGet" -> BackupStore.publicState(applicationContext)
+                        "deviceMediaPage" -> DevicePhotos.page(applicationContext, (args["beforeModified"] as? Number)?.toLong() ?: 0L, (args["beforeId"] as? Number)?.toLong() ?: 0L, (args["limit"] as? Number)?.toInt() ?: 80)
+                        "deviceMediaStates" -> DevicePhotos.states(applicationContext, text("signature"), args["items"] as? List<*> ?: emptyList<Any>())
+                        "backupNasStates" -> DevicePhotos.nasStates(applicationContext, text("host"), text("user"), text("share"), args["remote"] == true, args["items"] as? List<*> ?: emptyList<Any>())
                         "backupHistory" -> BackupStore.history(applicationContext, text("query"), (args["offset"] as? Number)?.toInt() ?: 0,
                             (args["snapshot"] as? Number)?.toLong() ?: System.currentTimeMillis())
                         "backupSave" -> { BackupStore.save(applicationContext, text("profile")); null }
@@ -264,8 +285,14 @@ class MainActivity : FlutterActivity() {
 
     override fun onResume() {
         super.onResume()
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         workers.execute { BackupContinuousService.resumeIfEnabled(applicationContext) }
         workers.execute { try { Nasnet.updateInterfaces(interfaces()) } catch (_: Exception) {} }
+    }
+
+    override fun onPause() {
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        super.onPause()
     }
 
     private fun cachedPreview(cacheKey: String): Map<String, Any> {
@@ -417,6 +444,7 @@ class MainActivity : FlutterActivity() {
         playbackChannel = null
         stopService(Intent(this, PlaybackService::class.java))
         previews.shutdownNow()
+        localPreviews.shutdownNow()
         pdfs.closeAll()
         networkCallback?.let { try { (getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager).unregisterNetworkCallback(it) } catch (_: Exception) {} }
         super.onDestroy()

@@ -1,8 +1,10 @@
-# My Nas 2.4.25 — Android
+# My Nas 2.4.26 — Android
+
+**2.4.26:** trạng thái sao lưu trên từng ảnh điện thoại, tự nhận ảnh mới và giữ chỉ mục chống gửi lại. [Cách dùng và kiểm thử](../../reports/2026-12-05-backup-badges/README.md).
 
 © Trần Đăng Khoa. Tên mới được dùng ở biểu tượng ứng dụng, màn khởi động, tiêu đề, thông báo và Giới thiệu. Cài đè giữ tài khoản, Tailscale và thiết lập sao lưu cũ.
 
-**2.4.25:** giao diện **Ảnh · Bộ sưu tập · Tạo**, thanh điều hướng nổi, tìm kiếm riêng, chọn nhiều và trình xem ảnh mới, sau khi dùng trực tiếp Google Photos trên Samsung. Chạm ảnh đại diện để vào Kết nối, Sao lưu và Ổ đĩa. Có thùng rác, khôi phục, yêu thích và lịch sử sao lưu có tìm kiếm. [Hướng dẫn và kiểm thử có hình](../../reports/2026-12-04-google-photos-design/README.md).
+**2.4.26:** giao diện **Ảnh · Bộ sưu tập · Tạo**, thanh điều hướng nổi, tìm kiếm riêng, chọn nhiều và trình xem ảnh mới, sau khi dùng trực tiếp Google Photos trên Samsung. Chạm ảnh đại diện để vào Kết nối, Sao lưu và Ổ đĩa. Có thùng rác, khôi phục, yêu thích và lịch sử sao lưu có tìm kiếm. [Hướng dẫn và kiểm thử có hình](../../reports/2026-12-04-google-photos-design/README.md).
 
 **2.4.23:** dọn phiên SMB khi dừng và hết lượt sao lưu: gửi lệnh đóng thư mục chia sẻ, kết thúc phiên rồi mới đóng kết nối; xóa phiên hết hạn khỏi danh sách. [Nguyên nhân, số liệu và ảnh kiểm thử Samsung](../../reports/2026-12-04-smb-session-cleanup/README.md).
 

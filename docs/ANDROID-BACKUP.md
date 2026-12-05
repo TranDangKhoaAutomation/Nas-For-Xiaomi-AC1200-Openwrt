@@ -1,4 +1,6 @@
-# Ảnh, video và sao lưu trong My Nas 2.4.25
+# Ảnh, video và sao lưu trong My Nas 2.4.26
+
+**Trạng thái từng ảnh (2.4.26):** mở **Ảnh trên điện thoại** trong màn Ảnh/Sao lưu để thấy Đã sao lưu, Chưa sao lưu hoặc Đang gửi. Cùng dùng chỉ mục của bộ sao lưu; bản đã hoàn tất không gửi lại khi quét. [Hướng dẫn](../reports/2026-12-05-backup-badges/README.md).
 
 Từ **2.4.25**, mở **ảnh đại diện → Sao lưu**, hoặc **Bộ sưu tập → Sao lưu điện thoại**. Lịch sử có tìm kiếm toàn bộ chỉ mục và Xem thêm; giao diện ảnh mới không thay đổi thiết lập sao lưu đã lưu.
 

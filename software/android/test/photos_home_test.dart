@@ -84,11 +84,36 @@ void main() {
   }
 
   testWidgets(
+    'NAS badge uses receipt lookup with account, path, size and revision',
+    (tester) async {
+      Map<dynamic, dynamic>? lookup;
+      messenger.setMockMethodCallHandler(NasService.channel, (call) async {
+        if (call.method == 'backupNasStates') {
+          lookup = call.arguments as Map;
+          return jsonEncode(['a.jpg']);
+        }
+        return call.method == 'mediaCachedPreview' ||
+                call.method == 'mediaPreview'
+            ? <String, dynamic>{}
+            : jsonEncode({'profile': {}, 'status': {}});
+      });
+      await open(tester);
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('a.jpg\nĐã sao lưu'), findsOneWidget);
+      expect(find.bySemanticsLabel('b.jpg\nTrên NAS'), findsOneWidget);
+      expect(lookup?['user'], 'fixture');
+      expect((lookup?['items'] as List).first['size'], 100);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
     'Photo-first home uses floating navigation, real media and four columns; long press selects',
     (tester) async {
       await open(tester);
       final semantics = tester.ensureSemantics();
-      final video = tester.getSemantics(find.bySemanticsLabel('clip.mp4'));
+      final video = tester.getSemantics(
+        find.bySemanticsLabel('clip.mp4\nTrên NAS'),
+      );
       expect(video.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
       expect(
         video.getSemanticsData().hasAction(SemanticsAction.longPress),

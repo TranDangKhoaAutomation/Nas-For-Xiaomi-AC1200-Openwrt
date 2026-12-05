@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'smb_service.dart';
 import 'backup_history.dart';
+import 'device_photos.dart';
 import 'app_notice.dart';
 
 String rememberedBackupPassword(
@@ -285,6 +286,16 @@ class _BackupPageState extends State<BackupPage> {
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: 8),
       children: [
+        ListTile(
+          leading: const Icon(Icons.photo_library_outlined),
+          title: const Text('Ảnh trên điện thoại'),
+          subtitle: const Text('Xem trạng thái từng ảnh và video'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.push<void>(
+            context,
+            MaterialPageRoute(builder: (_) => const DevicePhotosPage()),
+          ),
+        ),
         SwitchListTile(
           title: const Text('Tự động sao lưu'),
           subtitle: Text(

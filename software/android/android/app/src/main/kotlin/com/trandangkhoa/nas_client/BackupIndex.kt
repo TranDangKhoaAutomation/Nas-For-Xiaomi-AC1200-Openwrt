@@ -10,11 +10,12 @@ import org.json.JSONObject
 /** Completion is recorded only after upload, timestamp and atomic rename succeed. */
 // SQLiteOpenHelper only implements AutoCloseable on newer Android versions.
 // Explicit Closeable keeps Kotlin use() compatible with the minimum API 26.
-internal class BackupIndex(c: Context) : SQLiteOpenHelper(c, "backup-index.db", null, 3), java.io.Closeable {
+internal class BackupIndex(c: Context) : SQLiteOpenHelper(c, "backup-index.db", null, 4), java.io.Closeable {
     init { setWriteAheadLoggingEnabled(true) }
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE completed (version TEXT PRIMARY KEY, finished INTEGER NOT NULL, destination TEXT, name TEXT, target TEXT, bytes INTEGER, modified INTEGER, taken INTEGER, search TEXT NOT NULL DEFAULT '')")
         db.execSQL("CREATE INDEX completed_destination ON completed(destination, finished)")
+        db.execSQL("CREATE INDEX completed_target ON completed(destination, target)")
     }
     override fun onUpgrade(db: SQLiteDatabase, old: Int, new: Int) {
         if (old < 2) {
@@ -32,11 +33,16 @@ internal class BackupIndex(c: Context) : SQLiteOpenHelper(c, "backup-index.db", 
                 }
             }
         }
+        if (old < 4) db.execSQL("CREATE INDEX IF NOT EXISTS completed_target ON completed(destination, target)")
     }
     // null = not completed; empty = legacy record awaiting metadata enrichment.
     fun target(key: String): String? = readableDatabase.rawQuery("SELECT target FROM completed WHERE version=?", arrayOf(key)).use {
         if (!it.moveToFirst()) null else if (it.isNull(0)) "" else it.getString(0)
     }
+    fun matchesTarget(destination: String, path: String, size: Long, modified: Long): Boolean = readableDatabase.rawQuery(
+        "SELECT 1 FROM completed WHERE destination=? AND target=? AND bytes=? AND ABS(modified-?)<=2000 LIMIT 1",
+        arrayOf(destination, path, size.toString(), modified.toString())
+    ).use { it.moveToFirst() }
     fun record(key: String, destination: String, name: String, target: String, size: Long, modified: Long, taken: Long, enrichOnly: Boolean = false) {
         val values = ContentValues().apply {
             put("destination", destination); put("name", name); put("target", target)
