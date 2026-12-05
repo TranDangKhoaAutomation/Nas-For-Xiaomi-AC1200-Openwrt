@@ -1,3 +1,4 @@
+import 'photos_test_nav.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -169,7 +170,7 @@ void main() {
     );
     expect(smb.obscureText, isTrue);
     expect(find.text('Nhớ đăng nhập'), findsOneWidget);
-    await tester.tap(find.text('Ổ đĩa'));
+    await openManage(tester, 'Quản lý ổ đĩa');
     await tester.pumpAndSettle();
     expect(find.text('Nhập địa chỉ router trong Kết nối.'), findsOneWidget);
     expect(tester.takeException(), isNull);

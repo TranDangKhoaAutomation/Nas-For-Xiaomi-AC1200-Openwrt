@@ -1,6 +1,8 @@
-# My Nas 2.4.23 — Android
+# My Nas 2.4.25 — Android
 
 © Trần Đăng Khoa. Tên mới được dùng ở biểu tượng ứng dụng, màn khởi động, tiêu đề, thông báo và Giới thiệu. Cài đè giữ tài khoản, Tailscale và thiết lập sao lưu cũ.
+
+**2.4.25:** giao diện **Ảnh · Bộ sưu tập · Tạo**, thanh điều hướng nổi, tìm kiếm riêng, chọn nhiều và trình xem ảnh mới, sau khi dùng trực tiếp Google Photos trên Samsung. Chạm ảnh đại diện để vào Kết nối, Sao lưu và Ổ đĩa. Có thùng rác, khôi phục, yêu thích và lịch sử sao lưu có tìm kiếm. [Hướng dẫn và kiểm thử có hình](../../reports/2026-12-04-google-photos-design/README.md).
 
 **2.4.23:** dọn phiên SMB khi dừng và hết lượt sao lưu: gửi lệnh đóng thư mục chia sẻ, kết thúc phiên rồi mới đóng kết nối; xóa phiên hết hạn khỏi danh sách. [Nguyên nhân, số liệu và ảnh kiểm thử Samsung](../../reports/2026-12-04-smb-session-cleanup/README.md).
 
@@ -13,7 +15,7 @@
 **Video:** giữ bộ đệm SMB thích ứng từ 64 KiB lên tối đa 1 MiB; đặt timeout đọc HTTP Media3 thành 60 giây để chờ phản hồi Range chậm qua NAS/Tailscale thay vì lỗi sau timeout mặc định khoảng 8 giây. Flutter vẫn giới hạn khởi tạo và tích đủ đệm trong 60 giây; hiển thị tiến trình trong lúc chờ. Toàn màn hình ẩn điều khiển sau 3 giây không thao tác khi đang phát, tạm dừng hoặc đã kết thúc, chạm một lần hiện nút, chạm lần sau phát/tạm dừng; chạm đúp tua ±10 giây. Khi thoát toàn màn hình trả về hướng của trang trước đó; đóng video khôi phục hướng duyệt tệp theo chế độ khóa/tự xoay của Android. [Hướng dẫn video](../../docs/ANDROID-VIDEO.md).
 
 Ứng dụng Material 3 bằng Flutter, dùng logo GitHub của TranDangKhoaAutomation.
-Các tab dùng bố cục danh sách và thanh công cụ Material, sáng/tối theo hệ thống; chọn thiết bị bằng hộp thoại Android quen thuộc. Trang Sao lưu có một công tắc chính, không yêu cầu mở các thẻ lớn để bật/tắt.
+Ảnh dùng lưới, Bộ sưu tập và Tạo dùng thẻ/nút Material, sáng/tối theo hệ thống; chọn thiết bị bằng hộp thoại Android quen thuộc. Trang Sao lưu có một công tắc chính, không yêu cầu mở các thẻ lớn để bật/tắt.
 Tailscale và SMB nằm trong tiến trình ứng dụng qua Go/gomobile; không cần cài ứng dụng
 Tailscale riêng, không tạo Android VPN và không chuyển lưu lượng của ứng dụng khác.
 

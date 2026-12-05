@@ -1,3 +1,11 @@
+**My Nas 2026.12.05.1 — Android 2.4.25: thiết kế lại giao diện ảnh.**
+
+- Sau khi dùng Google Photos trực tiếp trên Samsung: bố cục Ảnh · Bộ sưu tập · Tạo, thanh điều hướng nổi, tìm kiếm riêng, lưới bốn cột, chọn nhiều và thao tác phía dưới. Quản trị NAS/Tailscale/sao lưu từ ảnh đại diện.
+- Trình xem ảnh nền đen: vuốt, phóng to, yêu thích, tải xuống, chỉnh sửa, thông tin, xóa; chạm ẩn/hiện điều khiển. Đổi thư mục nguồn trong Bộ sưu tập; thư mục nguồn cũ mất sẽ mở về gốc NAS với giải thích rõ.
+- Thùng rác/Hoàn tác/Khôi phục trên đúng share, xác nhận riêng khi xóa vĩnh viễn; từ chối ghi đè mục trùng tên. Giữ bản gốc trên điện thoại.
+- Tìm toàn bộ lịch sử sao lưu, phân trang và giữ chỉ mục cũ. Khóa bộ lọc khi chọn; nối lại một lần cho lệnh đọc hết hạn, không tự lặp lệnh ghi/xóa.
+- Cài đè giữ dữ liệu và tài khoản. [Hướng dẫn, phạm vi và kiểm thử](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/reports/2026-12-04-google-photos-design/README.md).
+
 **My Nas 2026.12.04.6 — an toàn trình tự dừng/khởi động NAS.**
 
 - Chặn cron/hotplug và gắn trực tiếp khi dịch vụ đang tháo ổ để tắt máy; chờ thao tác gắn đang giữ khóa tối đa 15 lần, mỗi lần một giây; báo lỗi ổ bận thay vì bỏ qua. Khởi động dịch vụ cho phép tự gắn trở lại.

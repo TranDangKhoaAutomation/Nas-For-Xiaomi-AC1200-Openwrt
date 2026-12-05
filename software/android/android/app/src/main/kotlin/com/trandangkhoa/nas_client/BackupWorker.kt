@@ -68,6 +68,11 @@ object BackupStore {
         return JSONObject().put("profile", profile).put("status", status).put("completed", completed).toString()
     }
     fun destination(p: JSONObject) = hash("${p.getString("host")}\n${p.getString("share")}\n${p.getString("path")}")
+    fun history(c: Context, query: String, offset: Int, snapshot: Long): String {
+        val profile = read(c)
+        if (profile.optString("id").isEmpty()) return JSONObject().put("items", JSONArray()).put("count", 0).put("total", 0).put("next", -1).toString()
+        return BackupIndex(c).use { it.summary(destination(profile), query, offset, snapshot) }.toString()
+    }
     fun save(c: Context, value: String) {
         require(!BackupWorker.busy.get()) { "Dừng sao lưu trước khi sửa thiết lập" }
         val p = JSONObject(value)

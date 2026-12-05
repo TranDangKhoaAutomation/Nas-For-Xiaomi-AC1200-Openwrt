@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ucrop_crop">Cắt</string>
+    <string name="ucrop_menu_crop">Cắt</string>
+    <string name="ucrop_label_edit_photo">Chỉnh sửa ảnh</string>
+    <string name="ucrop_label_original">Gốc</string>
+    <string name="ucrop_rotate">Xoay</string>
+    <string name="ucrop_scale">Thu phóng</string>
+</resources>

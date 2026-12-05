@@ -109,12 +109,12 @@ void main() {
     final pending = Completer<String>();
     await open(tester, pending: pending);
     expect(find.byType(NetworkStartupView), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byTooltip('Trợ giúp'), findsNothing);
     await capture(tester, '05-restoring-tailscale-illustration');
     pending.complete('{"state":"Running"}');
     await tester.pumpAndSettle();
     expect(find.byType(NetworkStartupView), findsNothing);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byTooltip('Trợ giúp'), findsOneWidget);
     await close(tester);
   });
 
@@ -130,7 +130,7 @@ void main() {
           calls: calls,
         );
         await tester.pumpAndSettle();
-        expect(find.byType(NavigationBar), findsOneWidget);
+        expect(find.byTooltip('Trợ giúp'), findsOneWidget);
         expect(calls, isNot(contains('networkStart')));
         await close(tester);
       }
@@ -149,7 +149,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(calls, contains('networkStart'));
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byTooltip('Trợ giúp'), findsOneWidget);
       expect(find.text('Cần đăng nhập'), findsOneWidget);
       await close(tester);
     },
@@ -159,7 +159,7 @@ void main() {
     final calls = <String>[];
     await open(tester, remote: false, calls: calls);
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byTooltip('Trợ giúp'), findsOneWidget);
     expect(calls, isNot(contains('networkStart')));
     await close(tester);
   });
@@ -177,7 +177,7 @@ void main() {
       expect(calls.where((method) => method == 'networkState').length, 1);
       await tester.tap(find.text('Vào ứng dụng'));
       await tester.pumpAndSettle();
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byTooltip('Trợ giúp'), findsOneWidget);
       pending.complete('{"state":"Running"}');
       await tester.pump();
       expect(find.byType(NetworkStartupView), findsNothing);

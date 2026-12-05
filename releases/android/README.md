@@ -1,6 +1,10 @@
-# My Nas 2.4.23 — Android
+# My Nas 2.4.25 — Android
 
 © Trần Đăng Khoa.
+
+**2.4.25:** thiết kế lại sau khi dùng trực tiếp Google Photos trên Samsung: Ảnh · Bộ sưu tập · Tạo, điều hướng nổi, tìm kiếm riêng, chọn nhiều và trình xem ảnh mới. Kết nối/ổ đĩa/sao lưu nằm trong menu tài khoản. [Hướng dẫn và ảnh kiểm thử](../../reports/2026-12-04-google-photos-design/README.md).
+
+**2.4.24:** thêm Thư viện ảnh, yêu thích, vuốt/phóng to ảnh, sắp xếp và tìm ngày trong thư mục; xóa qua Thùng rác có hoàn tác/khôi phục; tìm toàn bộ lịch sử sao lưu. Sửa chọn mục bị ẩn bởi bộ lọc và phục hồi phiên đọc hết hạn. [Hướng dẫn, so sánh và kiểm thử Samsung](../../reports/2026-12-04-photos-exploration/README.md).
 
 **2.4.23:** sửa dọn phiên SMB khi dừng hoặc hết lượt sao lưu: gửi lệnh đóng thư mục chia sẻ và kết thúc phiên trước khi đóng kết nối. Không để phiên hết hạn tích tụ trong bộ nhớ. [Nguyên nhân, kiểm thử và ảnh Samsung](../../reports/2026-12-04-smb-session-cleanup/README.md).
 
@@ -16,5 +20,5 @@ Android tối thiểu 8.0/API 26. Samsung dùng **arm64-v8a**. Cài đè cùng c
 
 | APK | Bytes | SHA-256 |
 |---|---:|---|
-| [KhoaNAS-v2.4.23-arm64-v8a.apk](KhoaNAS-v2.4.23-arm64-v8a.apk) | 44225029 | `eee733ef25016ae19086e12632373488540d644b33487c04686759eb128f0281` |
-| [KhoaNAS-v2.4.23-x86_64.apk](KhoaNAS-v2.4.23-x86_64.apk) | 47420377 | `2dd0047f6ed04c96945aea6098401cbdc7069deee1723e51ea17488b13f53d9f` |
+| [KhoaNAS-v2.4.25-arm64-v8a.apk](KhoaNAS-v2.4.25-arm64-v8a.apk) | 44600949 | `2f31c34c81534c07b5f63ff3f0aa3a28d579fe80899078a2606cbb3dd985b103` |
+| [KhoaNAS-v2.4.25-x86_64.apk](KhoaNAS-v2.4.25-x86_64.apk) | 47734757 | `0350743f98ff1568a21572ba6eb1d59f9eba62aff00f0c2f317e8bdf886abe5e` |

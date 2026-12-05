@@ -8,6 +8,9 @@ enum UserOperation {
   createFolder,
   rename,
   delete,
+  trash,
+  restore,
+  purge,
   upload,
   download,
   edit,
@@ -31,6 +34,9 @@ String _failureTitle(UserOperation operation) => switch (operation) {
   UserOperation.createFolder => 'Chưa tạo được thư mục.',
   UserOperation.rename => 'Chưa đổi được tên.',
   UserOperation.delete => 'Chưa xóa xong mục đã chọn.',
+  UserOperation.trash => 'Chưa chuyển được mục vào thùng rác.',
+  UserOperation.restore => 'Chưa khôi phục được mục.',
+  UserOperation.purge => 'Chưa xóa vĩnh viễn được mục.',
   UserOperation.upload => 'Chưa tải tệp lên NAS.',
   UserOperation.download => 'Chưa lưu được tệp về điện thoại.',
   UserOperation.edit => 'Chưa lưu được ảnh đã chỉnh sửa.',
@@ -243,9 +249,12 @@ String readableError(
     'file exists',
     'object_name_collision',
     'đã tồn tại với kích thước khác',
+    'đã có mục cùng tên ở vị trí cũ',
   ])) {
     return explain(
-      'Đã có tệp hoặc thư mục trùng tên ở nơi lưu. Dữ liệu cũ được giữ nguyên; hãy đổi tên hoặc chọn thư mục khác.',
+      operation == UserOperation.restore
+          ? 'Vị trí cũ đã có mục trùng tên. Cả hai bản được giữ nguyên; đổi tên mục hiện tại rồi khôi phục lại.'
+          : 'Đã có tệp hoặc thư mục trùng tên ở nơi lưu. Dữ liệu cũ được giữ nguyên; hãy đổi tên hoặc chọn thư mục khác.',
     );
   }
   if (has(['corrupt disk', 'corrupt file', 'disk_corrupt', 'file_corrupt'])) {
@@ -406,6 +415,17 @@ String readableError(
     'đường dẫn vượt ngoài': 'Đường dẫn nằm ngoài thư mục chia sẻ. Quay về thư mục gốc rồi chọn lại.',
     'đường dẫn không hợp lệ':
         'Đường dẫn không hợp lệ. Làm mới thư mục rồi chọn lại tệp.',
+    'thông tin khôi phục không hợp lệ': 'Mục này có thông tin khôi phục bị lỗi. Dữ liệu vẫn được giữ trong Thùng rác; chưa tự xóa.',
+    'chưa đọc được thông tin khôi phục': 'Chưa đọc được thông tin khôi phục của mục này. Làm mới Thùng rác rồi thử lại; dữ liệu vẫn được giữ.',
+    'thông tin thùng rác quá lớn': 'Thông tin khôi phục của mục này bị lỗi hoặc vượt giới hạn. Dữ liệu vẫn được giữ trên NAS.',
+    'mục thùng rác không hợp lệ': 'Mục thùng rác không còn hoặc không đủ thông tin. Làm mới Thùng rác trước khi thử lại.',
+    'mục này đã bắt đầu xóa vĩnh viễn': 'Mục đã bắt đầu xóa vĩnh viễn và có thể chỉ còn một phần dữ liệu. Tiếp tục xóa hoặc xem Thông tin mục để kiểm tra phần còn lại trên NAS.',
+    'thư mục .mynas-trash đã có dữ liệu khác': 'Thư mục dành cho Thùng rác đã có dữ liệu chưa nhận diện. Dữ liệu được giữ nguyên; kiểm tra thư mục trên NAS trước khi dùng.',
+    'thư mục thùng rác chưa có định dạng': 'Chưa nhận diện được thông tin Thùng rác trên NAS. Dữ liệu được giữ nguyên; kiểm tra thư mục trên NAS.',
+    'dùng trang thùng rác':
+        'Mở Thêm → Thùng rác để khôi phục hoặc xóa vĩnh viễn mục này.',
+    'vị trí thùng rác không hợp lệ':
+        'Chưa tải được trang Thùng rác này. Nhấn Làm mới rồi thử lại.',
     'đích sao lưu': 'Thư mục đích sao lưu không hợp lệ. Chọn lại nơi lưu trong mục Sao lưu.',
     'thư mục đích không hợp lệ': 'Tên thư mục sao lưu không hợp lệ. Không dùng dấu .. hoặc ký tự đặc biệt; sửa lại trong mục Sao lưu.',
     'tên tệp không hợp lệ': 'Tên tệp không hợp lệ. Dùng tên khác, không có dấu /, \\ hoặc ký tự điều khiển.',

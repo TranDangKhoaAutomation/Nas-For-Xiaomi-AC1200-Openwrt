@@ -1,0 +1,1164 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import 'app_notice.dart';
+import 'file_browser.dart' show filterNasEntries;
+import 'media_library.dart';
+import 'media_view.dart';
+import 'smb_service.dart';
+
+/// Photo-first navigation. Every tile refers to a real file on the selected NAS.
+class NasPhotosHome extends StatefulWidget {
+  const NasPhotosHome({
+    super.key,
+    required this.service,
+    required this.library,
+    required this.share,
+    required this.rootEntries,
+    required this.busy,
+    required this.onManage,
+    required this.onBrowse,
+    required this.onOpen,
+    required this.onRemove,
+    required this.onDownload,
+    required this.onTrash,
+    this.initialFolder,
+    this.available,
+    this.total,
+    this.loadFolder,
+  });
+  final NasService service;
+  final MediaLibrary library;
+  final String share;
+  final List<NasEntry> rootEntries;
+  final bool busy;
+  final String? initialFolder;
+  final num? available, total;
+  final ValueChanged<String> onManage;
+  final Future<bool> Function(String) onBrowse;
+  final Future<void> Function(String, NasEntry, List<NasEntry>) onOpen;
+  final Future<void> Function(String, List<NasEntry>) onRemove, onDownload;
+  final Future<void> Function() onTrash;
+  final Future<Map<String, dynamic>> Function(String)? loadFolder;
+  @override
+  State<NasPhotosHome> createState() => _NasPhotosHomeState();
+}
+
+class _NasPhotosHomeState extends State<NasPhotosHome> {
+  static const storage = FlutterSecureStorage();
+  int section = 0, generation = 0;
+  bool loading = true, searching = false;
+  String folder = '', kind = 'all';
+  String? error;
+  String? sourceNotice;
+  List<NasEntry> entries = [];
+  final selected = <String>{};
+  final query = TextEditingController();
+  Map<String, dynamic> backup = {}, status = {};
+  Timer? timer;
+  String get scope => jsonEncode([
+    widget.service.connection?.host,
+    widget.service.connection?.username,
+    widget.service.connection?.remote,
+    widget.share,
+  ]);
+  String get sourceKey => 'photos-source-v1:$scope';
+  String child(String name) => folder.isEmpty ? name : '$folder/$name';
+  bool media(NasEntry e) =>
+      !e.isDirectory && (isImage(e.name) || isVideo(e.name));
+  bool favorite(NasEntry e) => widget.library.contains(
+    mediaIdentity(widget.service, widget.share, child(e.name), e),
+  );
+  List<NasEntry> get photos => sortMediaEntries(
+    filterNasEntries(entries, query.text, 'all').where(
+      (e) =>
+          media(e) &&
+          (kind != 'favorite' || favorite(e)) &&
+          (kind != 'video' || isVideo(e.name)),
+    ),
+    MediaSort.newest,
+  );
+  List<NasEntry> get picked =>
+      photos.where((e) => selected.contains(e.name)).toList();
+  @override
+  void initState() {
+    super.initState();
+    widget.library.addListener(changed);
+    unawaited(start());
+    timer = Timer.periodic(const Duration(seconds: 10), (_) => readBackup());
+  }
+
+  @override
+  void dispose() {
+    generation++;
+    timer?.cancel();
+    query.dispose();
+    widget.library.removeListener(changed);
+    super.dispose();
+  }
+
+  void changed() {
+    if (mounted) setState(() => selected.retainAll(photos.map((e) => e.name)));
+  }
+
+  Future<void> readBackup() async {
+    try {
+      final raw = await NasService.channel.invokeMethod<String>('backupGet');
+      final data = jsonDecode(raw ?? '{}') as Map<String, dynamic>;
+      if (mounted) {
+        setState(() {
+          backup = Map<String, dynamic>.from(data['profile'] as Map? ?? {});
+          status = Map<String, dynamic>.from(data['status'] as Map? ?? {});
+        });
+      }
+    } catch (_) {
+      /* A failed status read never disables the photo library. */
+    }
+  }
+
+  Future<void> start() async {
+    await readBackup();
+    if (!mounted) return;
+    String? remembered;
+    try {
+      remembered = await storage.read(key: sourceKey);
+    } catch (_) {}
+    if (!mounted) return;
+    final connection = widget.service.connection;
+    final matches =
+        backup['host'] == connection?.host &&
+        backup['user'] == connection?.username &&
+        backup['remote'] == connection?.remote &&
+        backup['share'] == widget.share;
+    folder =
+        widget.initialFolder ??
+        remembered ??
+        (matches ? backup['path'] as String? ?? '' : '');
+    if (folder.isNotEmpty) {
+      final first = folder.replaceAll('\\', '/').split('/').first.toLowerCase();
+      if (!widget.rootEntries.any(
+        (e) => e.isDirectory && e.name.toLowerCase() == first,
+      )) {
+        folder = '';
+        sourceNotice = 'Thư mục cũ không còn. Đang xem gốc NAS.';
+        if (remembered != null) {
+          try {
+            await storage.write(key: sourceKey, value: '');
+          } catch (_) {}
+        }
+      }
+    }
+    if (widget.initialFolder != null) {
+      try {
+        await storage.write(key: sourceKey, value: folder);
+      } catch (_) {}
+    }
+    if (!mounted) return;
+    if (folder.isEmpty) {
+      setState(() {
+        entries = [...widget.rootEntries];
+        loading = false;
+      });
+    } else {
+      await load();
+    }
+  }
+
+  Future<void> load() async {
+    final token = ++generation;
+    final requestedScope = scope;
+    setState(() {
+      loading = true;
+      error = null;
+    });
+    try {
+      final data =
+          await (widget.loadFolder?.call(folder) ??
+              widget.service.list(folder));
+      if (!mounted || token != generation || requestedScope != scope) {
+        return;
+      }
+      setState(() {
+        entries = (data['entries'] as List? ?? [])
+            .map((e) => NasEntry.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList();
+        selected.retainAll(photos.map((e) => e.name));
+      });
+    } catch (e) {
+      if (mounted && token == generation) {
+        setState(() => error = readableError(e, operation: UserOperation.list));
+      }
+    } finally {
+      if (mounted && token == generation) setState(() => loading = false);
+    }
+  }
+
+  void choose(int value) {
+    if (widget.busy) return;
+    setState(() {
+      section = value;
+      searching = false;
+      query.clear();
+      selected.clear();
+      kind = 'all';
+    });
+  }
+
+  void filter(String value) {
+    setState(() {
+      section = 0;
+      kind = value;
+      searching = false;
+      query.clear();
+      selected.clear();
+    });
+  }
+
+  void toggle(NasEntry e) {
+    if (!widget.busy) {
+      setState(() {
+        if (!selected.add(e.name)) selected.remove(e.name);
+      });
+    }
+  }
+
+  Future<void> batch(bool remove) async {
+    final items = [...picked];
+    if (items.isEmpty || widget.busy) return;
+    if (remove) {
+      await widget.onRemove(folder, items);
+      if (mounted) {
+        setState(selected.clear);
+        await load();
+      }
+    } else {
+      await widget.onDownload(folder, items);
+    }
+  }
+
+  Future<void> star() async {
+    try {
+      await widget.library.toggleAll(
+        picked.map(
+          (e) => mediaIdentity(widget.service, widget.share, child(e.name), e),
+        ),
+      );
+    } catch (e) {
+      if (mounted) showAppNotice(context, readableError(e), error: true);
+    }
+  }
+
+  void back() {
+    if (widget.busy) return;
+    setState(() {
+      if (selected.isNotEmpty) {
+        selected.clear();
+      } else if (searching) {
+        searching = false;
+        query.clear();
+      } else {
+        section = 0;
+        kind = 'all';
+      }
+    });
+  }
+
+  String day(DateTime date) {
+    final now = DateTime.now();
+    final d = DateTime(date.year, date.month, date.day);
+    if (d == DateTime(now.year, now.month, now.day)) return 'Hôm nay';
+    if (d ==
+        DateTime(
+          now.year,
+          now.month,
+          now.day,
+        ).subtract(const Duration(days: 1))) {
+      return 'Hôm qua';
+    }
+    return MaterialLocalizations.of(context).formatMediumDate(d);
+  }
+
+  String get backupLabel => status['running'] == true
+      ? 'Đang sao lưu'
+      : backup['enabled'] == true
+      ? 'Tự sao lưu bật'
+      : 'Sao lưu đang tắt';
+  Future<void> account() => showDialog<void>(
+    context: context,
+    builder: (dialog) => Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  IconButton(
+                    onPressed: () => Navigator.pop(dialog),
+                    tooltip: 'Đóng',
+                    icon: const Icon(Icons.close),
+                  ),
+                  const Expanded(
+                    child: Center(
+                      child: Text('My Nas', style: TextStyle(fontSize: 22)),
+                    ),
+                  ),
+                  const SizedBox(width: 48),
+                ],
+              ),
+              const SizedBox(height: 12),
+              CircleAvatar(
+                radius: 28,
+                backgroundImage: const AssetImage('assets/github-avatar.png'),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                widget.service.connection?.username ?? '',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              Text(
+                widget.service.connection?.host ?? '',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 12),
+              for (final item in [
+                (Icons.link, 'Kết nối NAS', 'connection'),
+                (Icons.cloud_upload_outlined, 'Sao lưu', 'backup'),
+                (Icons.storage_outlined, 'Quản lý ổ đĩa', 'disks'),
+                (Icons.help_outline, 'Trợ giúp', 'help'),
+              ])
+                ListTile(
+                  leading: Icon(item.$1),
+                  title: Text(item.$2),
+                  onTap: () {
+                    Navigator.pop(dialog);
+                    widget.onManage(item.$3);
+                  },
+                ),
+              const Divider(),
+              const Padding(
+                padding: EdgeInsets.all(8),
+                child: Text('© Trần Đăng Khoa', style: TextStyle(fontSize: 12)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+  Widget thumbnail(NasEntry e) => NasPreview(
+    service: widget.service,
+    entry: e,
+    path: child(e.name),
+    large: true,
+  );
+  Future<void> openTile(NasEntry e) async {
+    if (widget.busy) return;
+    if (selected.isNotEmpty) {
+      toggle(e);
+      return;
+    }
+    await widget.onOpen(folder, e, photos);
+    if (mounted) await load();
+  }
+
+  Widget tile(NasEntry e) {
+    final checked = selected.contains(e.name);
+    final selecting = selected.isNotEmpty;
+    return Semantics(
+      label: e.name,
+      selected: checked,
+      button: true,
+      enabled: !widget.busy,
+      excludeSemantics: true,
+      onTap: widget.busy ? null : () => openTile(e),
+      onLongPress: widget.busy ? null : () => toggle(e),
+      child: Tooltip(
+        message: e.name,
+        child: InkWell(
+          onLongPress: widget.busy ? null : () => toggle(e),
+          onTap: widget.busy ? null : () => openTile(e),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              AnimatedPadding(
+                duration: const Duration(milliseconds: 140),
+                padding: EdgeInsets.all(checked ? 8 : 0),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(checked ? 18 : 0),
+                  child: ColoredBox(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerHighest,
+                    child: thumbnail(e),
+                  ),
+                ),
+              ),
+              if (selecting)
+                Positioned(
+                  top: 3,
+                  left: 3,
+                  child: Icon(
+                    checked ? Icons.check_circle : Icons.circle_outlined,
+                    color: checked
+                        ? Theme.of(context).colorScheme.primary
+                        : Colors.white,
+                    size: 24,
+                    shadows: const [
+                      Shadow(blurRadius: 3, color: Colors.black54),
+                    ],
+                  ),
+                ),
+              if (!selecting && favorite(e))
+                const Positioned(
+                  left: 5,
+                  bottom: 5,
+                  child: Icon(
+                    Icons.star,
+                    color: Colors.white,
+                    size: 16,
+                    shadows: [Shadow(blurRadius: 3, color: Colors.black54)],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget timeline() {
+    final data = photos;
+    if (error != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(error!, textAlign: TextAlign.center),
+              TextButton(onPressed: load, child: const Text('Thử lại')),
+              TextButton(
+                onPressed: () => widget.onBrowse(''),
+                child: const Text('Chọn thư mục khác'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    if (loading && entries.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (data.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                kind == 'favorite'
+                    ? Icons.star_border
+                    : Icons.photo_library_outlined,
+                size: 56,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                query.text.isNotEmpty
+                    ? 'Không tìm thấy ảnh hoặc video'
+                    : kind == 'favorite'
+                    ? 'Chưa có mục yêu thích'
+                    : 'Thư mục này chưa có ảnh hoặc video',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => widget.onBrowse(folder),
+                child: const Text('Chọn thư mục trên NAS'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    final groups = <DateTime, List<NasEntry>>{};
+    for (final e in data) {
+      final d = e.modified.toLocal();
+      (groups[DateTime(d.year, d.month, d.day)] ??= []).add(e);
+    }
+    return RefreshIndicator(
+      onRefresh: load,
+      child: CustomScrollView(
+        key: PageStorageKey('photos:$scope:$folder:$kind'),
+        slivers: [
+          if (!searching && kind == 'all')
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 4, bottom: 12),
+                child: SizedBox(
+                  height: 196,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    children: [
+                      moment('Gần đây', data.first, () => filter('all')),
+                      if (data.any((e) => isVideo(e.name)))
+                        moment(
+                          'Video',
+                          data.firstWhere((e) => isVideo(e.name)),
+                          () => filter('video'),
+                        ),
+                      if (data.any(favorite))
+                        moment(
+                          'Yêu thích',
+                          data.firstWhere(favorite),
+                          () => filter('favorite'),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          for (final group in groups.entries) ...[
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 8, 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            day(group.key),
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          Text(
+                            'Ngày sửa',
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Chọn ngày ${day(group.key)}',
+                      onPressed: widget.busy
+                          ? null
+                          : () => setState(() {
+                              final all = group.value.every(
+                                (e) => selected.contains(e.name),
+                              );
+                              for (final e in group.value) {
+                                if (all) {
+                                  selected.remove(e.name);
+                                } else {
+                                  selected.add(e.name);
+                                }
+                              }
+                            }),
+                      icon: Icon(
+                        group.value.every((e) => selected.contains(e.name))
+                            ? Icons.check_circle
+                            : Icons.check_circle_outline,
+                        size: 20,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SliverLayoutBuilder(
+              builder: (context, c) => SliverGrid(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: (c.crossAxisExtent / 90).floor().clamp(3, 8),
+                  mainAxisSpacing: 2,
+                  crossAxisSpacing: 2,
+                ),
+                delegate: SliverChildBuilderDelegate(
+                  (_, i) => tile(group.value[i]),
+                  childCount: group.value.length,
+                ),
+              ),
+            ),
+          ],
+          const SliverToBoxAdapter(child: SizedBox(height: 120)),
+        ],
+      ),
+    );
+  }
+
+  Widget moment(String title, NasEntry e, VoidCallback onTap) => Padding(
+    padding: const EdgeInsets.only(right: 8),
+    child: SizedBox(
+      width: 154,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(22),
+        child: InkWell(
+          onTap: widget.busy ? null : onTap,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              thumbnail(e),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.transparent, Colors.black54],
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 12,
+                right: 8,
+                bottom: 12,
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 18,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+  Widget collectionCard(IconData icon, String title, VoidCallback onTap) =>
+      InkWell(
+        onTap: widget.busy ? null : onTap,
+        borderRadius: BorderRadius.circular(24),
+        child: Container(
+          width: 124,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerHigh,
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircleAvatar(
+                radius: 33,
+                backgroundColor: Theme.of(context).colorScheme.surface,
+                child: Icon(
+                  icon,
+                  size: 28,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+            ],
+          ),
+        ),
+      );
+  Widget collections() {
+    final directories = widget.rootEntries
+        .where((e) => e.isDirectory && !e.name.startsWith('.'))
+        .toList();
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 120),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
+          child: Text('Đã ghim', style: Theme.of(context).textTheme.titleLarge),
+        ),
+        SizedBox(
+          height: 160,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            children: [
+              collectionCard(
+                Icons.star_border,
+                'Yêu thích',
+                () => filter('favorite'),
+              ),
+              const SizedBox(width: 6),
+              collectionCard(
+                Icons.video_library_outlined,
+                'Video',
+                () => filter('video'),
+              ),
+              const SizedBox(width: 6),
+              collectionCard(Icons.delete_outline, 'Thùng rác', () async {
+                await widget.onTrash();
+                if (mounted) await load();
+              }),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 26, 16, 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Trên NAS',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+              TextButton(
+                onPressed: () => widget.onBrowse(''),
+                child: const Text('Xem tất cả'),
+              ),
+            ],
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.photo_library_outlined),
+          title: const Text('Thư viện ảnh'),
+          subtitle: Text(
+            '${widget.share}/${folder.isEmpty ? '' : folder}',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => widget.onBrowse(folder),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: LayoutBuilder(
+            builder: (context, c) => GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: directories.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: c.maxWidth > 650 ? 4 : 2,
+                childAspectRatio: .95,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+              ),
+              itemBuilder: (_, i) {
+                final e = directories[i];
+                return InkWell(
+                  onTap: widget.busy ? null : () => widget.onBrowse(e.name),
+                  borderRadius: BorderRadius.circular(24),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: Center(
+                            child: Icon(
+                              Icons.folder_outlined,
+                              size: 64,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          e.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 6),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        ListTile(
+          leading: const Icon(Icons.cloud_upload_outlined),
+          title: const Text('Sao lưu điện thoại'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => widget.onManage('backup'),
+        ),
+        ListTile(
+          leading: const Icon(Icons.storage_outlined),
+          title: const Text('Ổ đĩa và BitLocker'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => widget.onManage('disks'),
+        ),
+      ],
+    );
+  }
+
+  Widget create() => ListView(
+    padding: const EdgeInsets.fromLTRB(24, 24, 24, 120),
+    children: [
+      Text('Tạo', style: Theme.of(context).textTheme.headlineLarge),
+      const SizedBox(height: 8),
+      const Text('Thêm ảnh và sắp xếp dữ liệu trên NAS.'),
+      const SizedBox(height: 24),
+      for (final item in [
+        (
+          Icons.upload_outlined,
+          'Tải lên NAS',
+          'Chọn tệp từ điện thoại',
+          'upload',
+        ),
+        (
+          Icons.create_new_folder_outlined,
+          'Tạo thư mục',
+          'Sắp xếp ảnh và tài liệu',
+          'folder',
+        ),
+        (Icons.crop_rotate, 'Chỉnh sửa ảnh', 'Mở ảnh để cắt và xoay', 'photos'),
+        (
+          Icons.add_to_photos_outlined,
+          'Sao lưu tự động',
+          'Gửi ảnh và video mới từ điện thoại',
+          'backup',
+        ),
+      ])
+        Card.filled(
+          margin: const EdgeInsets.only(bottom: 12),
+          child: ListTile(
+            contentPadding: const EdgeInsets.all(18),
+            leading: Icon(item.$1, size: 28),
+            title: Text(item.$2),
+            subtitle: Text(item.$3),
+            onTap: widget.busy
+                ? null
+                : () async {
+                    if (item.$4 == 'photos') {
+                      choose(0);
+                    } else if (item.$4 == 'upload' || item.$4 == 'folder') {
+                      final manage = widget.onManage;
+                      final reached = await widget.onBrowse(folder);
+                      if (reached) manage(item.$4);
+                    } else {
+                      widget.onManage(item.$4);
+                    }
+                  },
+          ),
+        ),
+    ],
+  );
+  Widget selectionBar() => SafeArea(
+    top: false,
+    child: Container(
+      padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          action(Icons.download_outlined, 'Tải xuống', () => batch(false)),
+          action(
+            Icons.star_border,
+            picked.every(favorite) ? 'Bỏ yêu thích' : 'Yêu thích',
+            star,
+          ),
+          action(Icons.delete_outline, 'Xóa', () => batch(true)),
+        ],
+      ),
+    ),
+  );
+  Widget action(IconData icon, String label, VoidCallback tap) => Flexible(
+    child: TextButton(
+      onPressed: widget.busy ? null : tap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 28),
+          const SizedBox(height: 8),
+          Text(label, textAlign: TextAlign.center),
+        ],
+      ),
+    ),
+  );
+  @override
+  Widget build(BuildContext context) {
+    final selecting = selected.isNotEmpty;
+    return PopScope(
+      canPop: section == 0 && !searching && !selecting,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) back();
+      },
+      child: Scaffold(
+        extendBody: true,
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          backgroundColor: Theme.of(context).colorScheme.surface,
+          title: selecting
+              ? Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton.tonalIcon(
+                    onPressed: widget.busy
+                        ? null
+                        : () => setState(selected.clear),
+                    icon: const Icon(Icons.close),
+                    label: Text('${selected.length}'),
+                  ),
+                )
+              : searching
+              ? TextField(
+                  controller: query,
+                  autofocus: true,
+                  onChanged: (_) => setState(() {}),
+                  decoration: const InputDecoration(
+                    hintText: 'Tìm ảnh, video hoặc ngày',
+                    border: InputBorder.none,
+                  ),
+                )
+              : InkWell(
+                  onTap: () => widget.onManage('backup'),
+                  borderRadius: BorderRadius.circular(30),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          status['running'] == true
+                              ? Icons.cloud_upload_outlined
+                              : Icons.cloud_done_outlined,
+                          size: 22,
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            backupLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+          leading: searching
+              ? IconButton(
+                  tooltip: 'Quay lại',
+                  onPressed: back,
+                  icon: const Icon(Icons.arrow_back),
+                )
+              : null,
+          actions: selecting
+              ? []
+              : [
+                  if (!searching)
+                    IconButton(
+                      tooltip: 'Tạo',
+                      onPressed: () => choose(2),
+                      icon: const Icon(Icons.add),
+                    ),
+                  IconButton(
+                    tooltip: 'Tài khoản và cài đặt',
+                    onPressed: account,
+                    icon: const CircleAvatar(
+                      radius: 18,
+                      backgroundImage: AssetImage('assets/github-avatar.png'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+        ),
+        body: Column(
+          children: [
+            if (loading || widget.busy)
+              const LinearProgressIndicator(minHeight: 2),
+            if (sourceNotice != null)
+              Padding(
+                padding: const EdgeInsets.only(left: 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        sourceNotice!,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Chọn thư mục',
+                      onPressed: () => widget.onBrowse(''),
+                      icon: const Icon(Icons.folder_open),
+                    ),
+                    IconButton(
+                      tooltip: 'Ẩn thông báo',
+                      onPressed: () => setState(() => sourceNotice = null),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ],
+                ),
+              ),
+            if (kind != 'all' && !searching)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        kind == 'favorite' ? 'Yêu thích' : 'Video',
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Xem tất cả ảnh',
+                      onPressed: () => filter('all'),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ],
+                ),
+              ),
+            Expanded(
+              child: searching || section == 0
+                  ? timeline()
+                  : section == 1
+                  ? collections()
+                  : create(),
+            ),
+          ],
+        ),
+        bottomNavigationBar: selecting
+            ? selectionBar()
+            : searching
+            ? null
+            : PhotosNavigation(
+                selected: section,
+                onSelected: choose,
+                onSearch: () => setState(() {
+                  searching = true;
+                  section = 0;
+                  kind = 'all';
+                }),
+              ),
+      ),
+    );
+  }
+}
+
+class PhotosNavigation extends StatelessWidget {
+  const PhotosNavigation({
+    super.key,
+    required this.selected,
+    required this.onSelected,
+    required this.onSearch,
+  });
+  final int selected;
+  final ValueChanged<int> onSelected;
+  final VoidCallback onSearch;
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Material(
+                color: c.surfaceContainerHigh,
+                elevation: 3,
+                shadowColor: Colors.black26,
+                shape: const StadiumBorder(),
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Row(
+                    children: [
+                      for (final item in [
+                        (Icons.photo_outlined, 'Ảnh'),
+                        (Icons.collections_bookmark_outlined, 'Bộ sưu tập'),
+                        (Icons.add, 'Tạo'),
+                      ].asMap().entries)
+                        Expanded(
+                          flex: item.key == 1 ? 5 : 3,
+                          child: Semantics(
+                            selected: selected == item.key,
+                            button: true,
+                            label: item.value.$2,
+                            child: InkWell(
+                              onTap: () => onSelected(item.key),
+                              customBorder: const StadiumBorder(),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 150),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 14,
+                                ),
+                                decoration: ShapeDecoration(
+                                  shape: const StadiumBorder(),
+                                  color: selected == item.key
+                                      ? c.secondaryContainer
+                                      : Colors.transparent,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    if (selected == item.key) ...[
+                                      Icon(
+                                        item.value.$1,
+                                        size: 20,
+                                        color: c.onSecondaryContainer,
+                                      ),
+                                      const SizedBox(width: 6),
+                                    ],
+                                    Flexible(
+                                      child: Text(
+                                        item.value.$2,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          color: selected == item.key
+                                              ? c.onSecondaryContainer
+                                              : c.onSurface,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Material(
+              elevation: 3,
+              color: c.surfaceContainerHigh,
+              shape: const CircleBorder(),
+              child: IconButton(
+                tooltip: 'Tìm kiếm',
+                onPressed: onSearch,
+                icon: const Icon(Icons.search, size: 27),
+                padding: const EdgeInsets.all(16),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,4 +1,6 @@
-# Ảnh, video và sao lưu trong My Nas 2.4.18
+# Ảnh, video và sao lưu trong My Nas 2.4.25
+
+Từ **2.4.25**, mở **ảnh đại diện → Sao lưu**, hoặc **Bộ sưu tập → Sao lưu điện thoại**. Lịch sử có tìm kiếm toàn bộ chỉ mục và Xem thêm; giao diện ảnh mới không thay đổi thiết lập sao lưu đã lưu.
 
 ## Xem ảnh và video
 
@@ -18,11 +20,11 @@ Bản chỉnh sửa là JPEG chất lượng 95; ảnh có thể mất độ tro
 
 Tab **Sao lưu** hiển thị **Điện thoại → NAS · Giữ bản gốc**. Đây là sao lưu một chiều, không đồng bộ xóa hai chiều.
 
-1. Mở tab **Sao lưu**, chọn **Toàn bộ ảnh và video** rồi **Cấp quyền ảnh và video**. Chọn cho phép tất cả trong Android để quét toàn bộ thư viện, gồm ảnh chụp, ảnh màn hình và video trên bộ nhớ chung được Android lập chỉ mục. Không đọc dữ liệu riêng của app khác, `Android/data` hoặc `Android/obb`. Ảnh/video mới tự được thêm vào hàng đợi, không cần chọn lại từng tệp. Nếu chỉ cấp quyền một số mục, app hiển thị rõ và chỉ đọc những mục đó. [Quyền truy cập thư viện Android](https://developer.android.com/about/versions/14/changes/partial-photo-video-access).
+1. Mở **ảnh đại diện → Sao lưu**, chọn **Toàn bộ ảnh và video** rồi **Cấp quyền ảnh và video**. Chọn cho phép tất cả trong Android để quét toàn bộ thư viện, gồm ảnh chụp, ảnh màn hình và video trên bộ nhớ chung được Android lập chỉ mục. Không đọc dữ liệu riêng của app khác, `Android/data` hoặc `Android/obb`. Ảnh/video mới tự được thêm vào hàng đợi, không cần chọn lại từng tệp. Nếu chỉ cấp quyền một số mục, app hiển thị rõ và chỉ đọc những mục đó. [Quyền truy cập thư viện Android](https://developer.android.com/about/versions/14/changes/partial-photo-video-access).
    Nếu chỉ muốn một số thư mục, chọn **Thư mục tự chọn**, bấm thêm và cấp quyền Camera/Screenshots hoặc thư mục mong muốn. Tối đa 16 thư mục, gồm thư mục con. Hồ sơ cũ giữ nguồn thư mục cho tới khi đổi và lưu.
 2. Chọn **Ảnh**, **Video** hoặc cả hai.
 3. Mở **Thiết lập sao lưu**, nhập IP router, tên chia sẻ SMB, thư mục đích và tài khoản SMB. Có thể để trống mật khẩu nếu app đã nhớ đăng nhập đúng IP, tài khoản và chế độ LAN/Tailscale đó; nếu chưa, nhập mật khẩu SMB. Thông số chỉ lưu khi bạn bấm **Lưu thiết lập**.
-4. Chọn kết nối từ xa qua Tailscale hoặc LAN. Với từ xa, đăng nhập Tailscale trong tab **Kết nối** trước.
+4. Chọn kết nối từ xa qua Tailscale hoặc LAN. Với từ xa, đăng nhập Tailscale trong **ảnh đại diện → Kết nối NAS** trước.
 5. Chọn **Liên tục** để giữ phiên sao lưu nền và nhận thay đổi ảnh/video. **Theo lịch** dành cho lượt kiểm tra 15 phút / 1 giờ / 6 giờ / 1 ngày. Chọn điều kiện Wi-Fi không tính phí và đang sạc theo nhu cầu. Mặc định chỉ mạng không tính phí, yêu cầu pin không yếu, tự sao lưu **tắt**; hồ sơ cũ giữ chế độ theo lịch cho đến khi bạn đổi và lưu.
 6. Bật **Tự động sao lưu** và bấm **Lưu thiết lập**. Ở chế độ liên tục, cho phép thông báo để thấy trạng thái kết nối nền. Hoặc giữ tự động tắt rồi bấm **Sao lưu ngay** sau khi lưu để chạy một lượt.
 

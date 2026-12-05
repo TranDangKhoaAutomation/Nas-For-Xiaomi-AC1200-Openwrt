@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-05",
+  "version": "2.4.25+34",
+  "reference": {
+    "app": "Google Photos",
+    "version": "8.2.1.1030128190",
+    "device": "Samsung A15",
+    "pixels": "1080x2340",
+    "densityDpi": 450,
+    "readOnlyObservation": true,
+    "personalScreenshotsPublished": false
+  },
+  "flutterPassed": 118,
+  "analyze": "No issues found (lib test)",
+  "deviceTest": {
+    "version": "2.4.25",
+    "versionCode": 2034,
+    "device": "Samsung SM-A155F",
+    "installed": true,
+    "accountPreserved": true,
+    "photoGridFourColumns": true,
+    "longPressSelection": true,
+    "searchByName": true,
+    "collectionsAndFilesNavigation": true,
+    "photoInformationBottomAndMenu": true,
+    "createAndAccountMenus": true,
+    "editedCopyOnSameNasFolder": true,
+    "originalImageSha256": "47c14e722398fb5f1d80962db1e97b7103194cf64e58ca0f5d97c195a227f052",
+    "videoFinalBuild": {
+      "clip": "video-test.mp4",
+      "completedUi": "0:30 / 0:30",
+      "sizeBytes": 291385
+    },
+    "finalArtifactInstall": "verified by on-device APK SHA-256",
+    "backupRestore": "pending ADB reconnection",
+    "qaCleanup": "own marker and exact allowlist verified; NAS test files removed",
+    "photoTrashRestoreHashMatched": true,
+    "nativeEditorVietnamese": true,
+    "sha256": "2f31c34c81534c07b5f63ff3f0aa3a28d579fe80899078a2606cbb3dd985b103",
+    "videoTileNamedTapAction": true
+  },
+  "testedDates": [
+    "2026-12-04",
+    "2026-12-05"
+  ],
+  "emulatorUsed": false,
+  "personalMediaModified": false,
+  "kotlin": {
+    "passed": 22,
+    "failed": 0
+  },
+  "go": {
+    "topLevelPassed": 38,
+    "skipped": 1,
+    "signedLoopbackSessionCycles": 20
+  },
+  "sqliteMigrationAndSearchTests": 3,
+  "distributionWindows": {
+    "passed": 5,
+    "linuxOnlySkipped": 9
+  },
+  "screenTimeoutRestore": "pending ADB reconnection; target 30000 ms",
+  "screenshotPrivacy": "Opaque cover over personal chat notification only; see screenshots.json"
+}

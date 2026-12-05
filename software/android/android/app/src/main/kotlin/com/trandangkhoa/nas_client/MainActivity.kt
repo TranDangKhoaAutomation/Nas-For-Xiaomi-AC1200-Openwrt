@@ -174,7 +174,7 @@ class MainActivity : FlutterActivity() {
                 batchDownloads.begin(args["items"] as? List<*> ?: emptyList<Any>(), result)
                 return@setMethodCallHandler
             }
-            if (call.method in setOf("connect", "mount", "disconnect", "cancelConnection", "networkLogout", "remove", "removeTree", "rename")) {
+            if (call.method in setOf("connect", "mount", "disconnect", "cancelConnection", "networkLogout", "remove", "removeTree", "rename", "trash", "trashRestore", "trashPurge")) {
                 previewGeneration.incrementAndGet()
                 val reader = previewReader
                 workers.execute { reader?.close() }
@@ -186,6 +186,8 @@ class MainActivity : FlutterActivity() {
                         "networkState" -> Nasnet.state()
                         "networkHasSession" -> File(filesDir, "tailnet/tailscaled.state").isFile
                         "backupGet" -> BackupStore.publicState(applicationContext)
+                        "backupHistory" -> BackupStore.history(applicationContext, text("query"), (args["offset"] as? Number)?.toInt() ?: 0,
+                            (args["snapshot"] as? Number)?.toLong() ?: System.currentTimeMillis())
                         "backupSave" -> { BackupStore.save(applicationContext, text("profile")); null }
                         "backupRun" -> { BackupStore.run(applicationContext, true); null }
                         "backupStop" -> { BackupStore.stop(applicationContext); null }
@@ -219,10 +221,15 @@ class MainActivity : FlutterActivity() {
                         "disconnect" -> { Nasnet.disconnect(); null }
                         "mount" -> Nasnet.mount(text("share"))
                         "list" -> Nasnet.list(text("path"))
+                        "probeFile" -> { Nasnet.probeFile(text("path")); null }
                         "mkdir" -> { Nasnet.mkdir(text("path")); null }
                         "rename" -> { Nasnet.rename(text("from"), text("to")); null }
                         "remove" -> { Nasnet.remove(text("path")); null }
                         "removeTree" -> { Nasnet.removeTree(text("path")); null }
+                        "trash" -> Nasnet.trash(text("path"))
+                        "trashList" -> Nasnet.trashList((args["offset"] as? Number)?.toLong() ?: 0L)
+                        "trashRestore" -> Nasnet.trashRestore(text("id"))
+                        "trashPurge" -> { Nasnet.trashPurge(text("id")); null }
                         "upload" -> { Nasnet.upload(text("source"), text("path")); null }
                         "download" -> {
                             val file = File(text("destination")).canonicalFile
@@ -236,6 +243,9 @@ class MainActivity : FlutterActivity() {
                     }
                     main.post { result.success(value) }
                 } catch (error: Exception) {
+                    // Trash-list diagnostics contain only the internal metadata path,
+                    // never the connection arguments or authentication material.
+                    if (call.method == "trashList") android.util.Log.w("MyNasTrash", error.message ?: "trashList failed")
                     // Do not log call arguments, credentials, auth URLs or node state.
                     main.post { result.error("NAS", error.message ?: "Chưa hoàn tất thao tác", null) }
                 }

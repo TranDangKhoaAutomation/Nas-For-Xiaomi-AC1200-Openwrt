@@ -20,6 +20,10 @@ import 'network_startup.dart';
 import 'backup_page.dart';
 import 'disk_view.dart';
 import 'app_notice.dart';
+import 'media_library.dart';
+import 'photo_gallery.dart';
+import 'trash_page.dart';
+import 'photos_home.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,12 +38,24 @@ void main() {
 const brand = Color(0xff1a73e8);
 const appVersion = String.fromEnvironment(
   'FLUTTER_BUILD_NAME',
-  defaultValue: '2.4.23',
+  defaultValue: '2.4.25',
 );
 
 ThemeData appTheme(Brightness brightness) => ThemeData(
   useMaterial3: true,
-  colorScheme: ColorScheme.fromSeed(seedColor: brand, brightness: brightness),
+  colorScheme: ColorScheme.fromSeed(seedColor: brand, brightness: brightness)
+      .copyWith(
+        surface: brightness == Brightness.dark ? Colors.black : Colors.white,
+        surfaceContainerHigh: brightness == Brightness.dark
+            ? const Color(0xff303134)
+            : const Color(0xfff1f3f4),
+        surfaceContainerHighest: brightness == Brightness.dark
+            ? const Color(0xff3c4043)
+            : const Color(0xffe8eaed),
+        secondaryContainer: brightness == Brightness.dark
+            ? const Color(0xff3f465a)
+            : const Color(0xffd3e3fd),
+      ),
   inputDecorationTheme: const InputDecorationTheme(
     border: OutlineInputBorder(),
   ),
@@ -73,6 +89,7 @@ class NasHome extends StatefulWidget {
 
 class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
   final service = NasService();
+  final library = MediaLibrary();
   late final NetworkStartup startup;
   bool restoringPreferences = true;
   static const signedOutKey = 'tailscale-signed-out-v1';
@@ -94,6 +111,8 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
 
   List<String> shares = [];
   List<NasEntry> entries = [];
+  List<NasEntry> sharedRootEntries = [];
+  String? photosFolderOverride;
   Map<String, dynamic>? files, disks;
   double? progress;
   String? transferRate;
@@ -108,6 +127,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     startup = NetworkStartup(service)..addListener(startupChanged);
+    unawaited(library.ready);
     unawaited(restore());
     NasService.channel.setMethodCallHandler((call) async {
       if (call.method == 'incomingLink') receiveLink(call.arguments as String?);
@@ -129,6 +149,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     networkTimer?.cancel();
     startup.removeListener(startupChanged);
     startup.dispose();
+    library.dispose();
     transferTimer?.cancel();
     NasService.channel.setMethodCallHandler(null);
     for (final c in [host, user, password, adminUser, adminPassword]) {
@@ -564,19 +585,138 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     }
     checkConnection(generation);
     if (!remember) password.clear();
-    if (mounted) setState(() => tab = 0);
+    if (mounted) {
+      setState(() {
+        tab = 4;
+        photosFolderOverride = null;
+      });
+    }
   }
 
   void parseFiles() {
     entries = ((files?['entries'] as List?) ?? [])
         .map((e) => NasEntry.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList();
+    if (path.isEmpty) sharedRootEntries = [...entries];
+  }
+
+  Future<void> browsePhotosFolder(String target) => task(() async {
+    if (path == target) {
+      setState(() => tab = 0);
+      return;
+    }
+    files = await readWithRecovery(() => service.list(target));
+    path = target;
+    setState(() {
+      parseFiles();
+      tab = 0;
+    });
+  }, operation: UserOperation.list);
+
+  Future<bool> selectPhotosFolder(String target) async {
+    if (busy || !service.isConnected) return false;
+    if (path != target) {
+      await task(() async {
+        final result = await readWithRecovery(() => service.list(target));
+        files = result;
+        path = target;
+        setState(parseFiles);
+      }, operation: UserOperation.list);
+    }
+    return mounted && service.isConnected && path == target;
+  }
+
+  Future<void> openTimeline(
+    String folder,
+    NasEntry entry,
+    List<NasEntry> ordered,
+  ) async {
+    if (!await selectPhotosFolder(folder)) return;
+    if (isImage(entry.name)) {
+      await openPhotos(entry, ordered.where((e) => isImage(e.name)).toList());
+    } else {
+      await openEntry(entry);
+    }
+  }
+
+  void managePhotos(String action) {
+    if (busy) return;
+    if (action == 'help') {
+      showHelp();
+      return;
+    }
+    if (action == 'upload') {
+      unawaited(upload());
+      return;
+    }
+    if (action == 'folder') {
+      unawaited(newFolder());
+      return;
+    }
+    setState(
+      () => tab = switch (action) {
+        'backup' => 3,
+        'disks' => 1,
+        'photos' => 4,
+        _ => 2,
+      },
+    );
   }
 
   Future<void> reloadFiles() async {
-    files = await service.list(path);
+    files = await readWithRecovery(() => service.list(path));
     if (mounted) setState(parseFiles);
   }
+
+  Future<void>? restoringFiles;
+  Future<T> readWithRecovery<T>(Future<T> Function() read) =>
+      retryNasConnection(
+        read,
+        beforeRetry: () => restoringFiles ??= reconnectFiles().whenComplete(
+          () => restoringFiles = null,
+        ),
+      );
+  Future<void> reconnectFiles() async {
+    final previous = service.connection;
+    final selectedShare = share;
+    if (previous == null ||
+        previous.host != host.text.trim() ||
+        previous.username != user.text.trim() ||
+        previous.remote != remote ||
+        password.text.isEmpty) {
+      try {
+        await service.disconnect();
+      } catch (_) {}
+      if (mounted) {
+        clearFileSelection();
+        setState(() => tab = 2);
+      }
+      throw UserMessage(
+        'Mất kết nối NAS. Mở Kết nối và nhập lại tài khoản để tiếp tục.',
+      );
+    }
+    final names = await service.connect(
+      NasConnection(
+        host: previous.host,
+        username: previous.username,
+        password: password.text,
+        domain: previous.domain,
+        remote: previous.remote,
+      ),
+    );
+    if (!names.contains(selectedShare)) {
+      throw UserMessage(
+        'Thư mục chia sẻ không còn trên NAS. Mở Kết nối và chọn lại thư mục.',
+      );
+    }
+    await service.mount(selectedShare);
+    if (mounted) setState(() => shares = names);
+  }
+
+  Future<String> photoUrl(NasEntry entry) => readWithRecovery(() async {
+    await service.probeFile(child(entry.name));
+    return service.mediaUrl(child(entry.name));
+  });
 
   Future<void> reloadAfterChange(String completed) async {
     try {
@@ -591,7 +731,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
   String child(String name) => path.isEmpty ? name : '$path/$name';
   Future<void> openFolder(NasEntry entry) => navigateFolder(child(entry.name));
   Future<void> navigateFolder(String next) => task(() async {
-    final result = await service.list(next);
+    final result = await readWithRecovery(() => service.list(next));
     path = next;
     files = result;
     if (mounted) setState(parseFiles);
@@ -621,7 +761,24 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     if (name == null || name == entry.name) return;
     await task(() async {
       await service.rename(child(entry.name), child(name));
+      var favoriteFailed = false;
+      try {
+        await library.renamePrefix(
+          service,
+          share,
+          child(entry.name),
+          child(name),
+        );
+      } catch (_) {
+        favoriteFailed = true;
+      }
       await reloadAfterChange('Đã đổi tên.');
+      if (favoriteFailed) {
+        notify(
+          'Đã đổi tên trên NAS; chưa cập nhật được mục yêu thích trên điện thoại.',
+          error: true,
+        );
+      }
     }, operation: UserOperation.rename);
   }
 
@@ -642,12 +799,12 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     final yes = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Xóa khỏi NAS?'),
+        title: const Text('Chuyển vào thùng rác?'),
         content: Text(
           '${selected.take(5).map((e) => e.name).join('\n')}'
           '${selected.length > 5 ? '\n… và ${selected.length - 5} mục khác' : ''}'
-          '${directoryCount > 0 ? '\n\nXóa cả dữ liệu bên trong $directoryCount thư mục.' : ''}'
-          '\n\nKhông thể hoàn tác thao tác này.',
+          '${directoryCount > 0 ? '\n\nBao gồm dữ liệu bên trong $directoryCount thư mục.' : ''}'
+          '\n\nCó thể khôi phục từ Thùng rác trên NAS. Giữ nguyên tệp trên điện thoại.',
         ),
         actions: [
           TextButton(
@@ -656,28 +813,25 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Xóa'),
+            child: const Text('Chuyển vào thùng rác'),
           ),
         ],
       ),
     );
     if (yes != true) return;
     if (path != base) return;
+    final connection = service.connection;
+    final originalShare = share;
     await task(() async {
       var removed = 0;
+      final moved = <String>[];
       Object? failure;
-      var folderIncomplete = false;
       try {
         for (final entry in selected) {
           final target = base.isEmpty ? entry.name : '$base/${entry.name}';
-          if (entry.isDirectory) {
-            folderIncomplete = true;
-            await service.removeTree(target);
-          } else {
-            await service.remove(target);
-          }
+          final result = await service.trash(target);
+          moved.add('${result['id']}');
           removed++;
-          folderIncomplete = false;
         }
       } catch (error) {
         failure = error;
@@ -688,21 +842,82 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
       } catch (_) {
         if (failure == null) {
           throw UserMessage(
-            'Đã xóa xong $removed mục đã chọn. Chưa cập nhật được danh sách; nhấn Làm mới để kiểm tra kết quả.',
+            'Đã chuyển $removed mục vào thùng rác. Chưa cập nhật được danh sách; nhấn Làm mới để kiểm tra kết quả.',
           );
         }
       }
       if (failure != null) {
         throw UserMessage(
-          deleteFailureMessage(
-            failure,
-            completed: removed,
-            total: selected.length,
-            folderIncomplete: folderIncomplete,
-          ),
+          'Đã chuyển $removed/${selected.length} mục vào thùng rác. ${readableError(failure, operation: UserOperation.trash)}',
         );
       }
-    }, operation: UserOperation.delete);
+      if (mounted) {
+        showAppNotice(
+          context,
+          'Đã chuyển $removed mục vào thùng rác.',
+          actionLabel: 'Hoàn tác',
+          onAction: () {
+            unawaited(
+              task(() async {
+                final current = service.connection;
+                if (connection == null ||
+                    current == null ||
+                    current.host != connection.host ||
+                    current.username != connection.username ||
+                    current.domain != connection.domain ||
+                    current.remote != connection.remote ||
+                    share != originalShare) {
+                  throw UserMessage(
+                    'Kết nối đã thay đổi. Mở đúng NAS và Thùng rác để khôi phục.',
+                  );
+                }
+                for (final id in moved) {
+                  await service.trashRestore(id);
+                }
+                await reloadAfterChange('Đã khôi phục các mục.');
+                notify('Đã khôi phục các mục về vị trí cũ.');
+              }, operation: UserOperation.restore),
+            );
+          },
+        );
+      }
+    }, operation: UserOperation.trash);
+  }
+
+  Future<void> openTrash() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => NasTrashPage(service: service, share: share),
+      ),
+    );
+    if (mounted && service.isConnected) {
+      await task(reloadFiles, operation: UserOperation.list);
+    }
+  }
+
+  Future<void> openPhotos(NasEntry entry, List<NasEntry> ordered) async {
+    if (ordered.isEmpty) return;
+    final widgetPath = path;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => NasPhotoGallery(
+          service: service,
+          share: share,
+          folder: path,
+          entries: ordered,
+          initial: entry.name,
+          library: library,
+          resolveUrl: photoUrl,
+          download: download,
+          edit: editEntry,
+          remove: (entry) async {
+            await remove(entry);
+            return path == widgetPath &&
+                !entries.any((e) => e.name == entry.name);
+          },
+        ),
+      ),
+    );
   }
 
   Future<void> downloadEntries(List<NasEntry> selected) => task(
@@ -792,6 +1007,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     String? url;
     if (kind != FilePreviewKind.unsupported) {
       await task(() async {
+        await readWithRecovery(() => service.probeFile(child(entry.name)));
         url = await service.mediaUrl(child(entry.name));
       }, operation: UserOperation.preview);
       if (!mounted || url == null || url!.isEmpty) return;
@@ -845,7 +1061,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
         uiSettings: [
           AndroidUiSettings(
             toolbarTitle: 'Cắt và xoay ảnh',
-            toolbarColor: brand,
+            toolbarColor: Colors.black,
             toolbarWidgetColor: Colors.white,
             lockAspectRatio: false,
           ),
@@ -1191,13 +1407,15 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
       );
     }
     return PopScope<Object?>(
-      canPop: path.isEmpty && !selectingFiles,
+      canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop && !busy) {
           if (selectingFiles) {
             clearFileSelection();
           } else if (path.isNotEmpty) {
             unawaited(goUp());
+          } else {
+            setState(() => tab = 4);
           }
         }
       },
@@ -1217,6 +1435,13 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
           setState(parseFiles);
         }, operation: UserOperation.list),
         onOpen: openEntry,
+        library: library,
+        onOpenPhotos: openPhotos,
+        onTrash: openTrash,
+        onUsePhotoFolder: () => setState(() {
+          photosFolderOverride = path;
+          tab = 4;
+        }),
         onDownload: download,
         onRename: rename,
         onRemove: remove,
@@ -1302,6 +1527,23 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     );
   }
 
+  void showHelp() => showAboutDialog(
+    context: context,
+    applicationName: 'My Nas',
+    applicationLegalese: '© Trần Đăng Khoa',
+    applicationVersion: appVersion,
+    applicationIcon: Image.asset(
+      'assets/github-avatar.png',
+      width: 48,
+      height: 48,
+    ),
+    children: const [
+      Text(
+        'Ảnh hiển thị thư viện trên NAS. Chọn thư mục trong Bộ sưu tập, rồi dùng “Thư viện ảnh ở đây” để đổi nguồn. Tài khoản và cài đặt có Kết nối, Sao lưu và quản lý ổ đĩa.',
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) => restoringPreferences || startup.blocking
       ? NetworkStartupView(
@@ -1311,144 +1553,180 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
           retry: () => startup.begin(remote: remote, signedOut: false),
           enterApp: startup.enterApp,
         )
-      : Scaffold(
-          appBar: AppBar(
-            leading: tab == 0 && selectingFiles
-                ? IconButton(
-                    tooltip: 'Bỏ chọn',
-                    onPressed: busy ? null : clearFileSelection,
-                    icon: const Icon(Icons.close),
-                  )
-                : tab == 0 && service.isConnected && path.isNotEmpty
-                ? IconButton(
-                    tooltip: 'Quay lại thư mục cha',
-                    onPressed: busy ? null : goUp,
-                    icon: const Icon(Icons.arrow_back),
-                  )
-                : null,
-            title: tab == 0 && service.isConnected && path.isNotEmpty
-                ? Text(
-                    path.split('/').last,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  )
-                : Row(
-                    children: [
-                      Image.asset(
-                        'assets/github-avatar.png',
-                        width: 28,
-                        height: 28,
+      : PopScope(
+          canPop: tab == 4 || tab == 0,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && !busy && tab != 0) setState(() => tab = 4);
+          },
+          child: Scaffold(
+            appBar: tab == 4
+                ? null
+                : AppBar(
+                    leading: tab == 0 && selectingFiles
+                        ? IconButton(
+                            tooltip: 'Bỏ chọn',
+                            onPressed: busy ? null : clearFileSelection,
+                            icon: const Icon(Icons.close),
+                          )
+                        : tab == 0 && service.isConnected && path.isNotEmpty
+                        ? IconButton(
+                            tooltip: 'Quay lại thư mục cha',
+                            onPressed: busy ? null : goUp,
+                            icon: const Icon(Icons.arrow_back),
+                          )
+                        : IconButton(
+                            tooltip: 'Quay lại thư viện',
+                            onPressed: busy
+                                ? null
+                                : () => setState(() => tab = 4),
+                            icon: const Icon(Icons.arrow_back),
+                          ),
+                    title: tab == 0 && service.isConnected && path.isNotEmpty
+                        ? Text(
+                            path.split('/').last,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          )
+                        : Row(
+                            children: [
+                              Image.asset(
+                                'assets/github-avatar.png',
+                                width: 28,
+                                height: 28,
+                              ),
+                              const SizedBox(width: 10),
+                              const Flexible(
+                                child: Text(
+                                  'My Nas',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                    actions: [
+                      PopupMenuButton<String>(
+                        tooltip: 'Quản lý NAS',
+                        onSelected: managePhotos,
+                        itemBuilder: (_) => const [
+                          PopupMenuItem(
+                            value: 'connection',
+                            child: Text('Kết nối NAS'),
+                          ),
+                          PopupMenuItem(
+                            value: 'backup',
+                            child: Text('Sao lưu'),
+                          ),
+                          PopupMenuItem(
+                            value: 'disks',
+                            child: Text('Quản lý ổ đĩa'),
+                          ),
+                          PopupMenuItem(
+                            value: 'photos',
+                            child: Text('Thư viện ảnh'),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 10),
-                      const Flexible(
-                        child: Text(
-                          'My Nas',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                      IconButton(
+                        tooltip: 'Trợ giúp',
+                        onPressed: showHelp,
+                        icon: const Icon(Icons.help_outline),
                       ),
                     ],
                   ),
-            actions: [
-              IconButton(
-                tooltip: 'Trợ giúp',
-                onPressed: () => showAboutDialog(
-                  context: context,
-                  applicationName: 'My Nas',
-                  applicationLegalese: '© Trần Đăng Khoa',
-                  applicationVersion: appVersion,
-                  applicationIcon: Image.asset(
-                    'assets/github-avatar.png',
-                    width: 48,
-                    height: 48,
-                  ),
-                  children: const [
-                    Text(
-                      'Dùng SMB để mở tệp; tài khoản router dành cho mục Ổ đĩa. Tailscale hoạt động ngay trong app.\n\nTrong thư mục con, Quay lại lùi một cấp. Sao lưu tự quét ảnh/video được cấp quyền và có thể tiếp tục khi app ở nền.',
-                    ),
-                  ],
-                ),
-                icon: const Icon(Icons.help_outline),
-              ),
-            ],
-          ),
-          body: Column(
-            children: [
-              if (busy) LinearProgressIndicator(value: progress),
-              if (connecting)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          connectionStage,
-                          style: const TextStyle(fontSize: 12),
+            body: Column(
+              children: [
+                if (busy) LinearProgressIndicator(value: progress),
+                if (connecting)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            connectionStage,
+                            style: const TextStyle(fontSize: 12),
+                          ),
                         ),
-                      ),
-                      TextButton(
-                        onPressed: cancelConnect,
-                        child: const Text('Hủy kết nối'),
-                      ),
-                    ],
-                  ),
-                ),
-              if (busy && transferRate != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Text(
-                    transferRate!,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Colors.blueGrey,
+                        TextButton(
+                          onPressed: cancelConnect,
+                          child: const Text('Hủy kết nối'),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              if (transferTimer?.isActive == true)
-                TextButton(
-                  onPressed: service.cancelTransfer,
-                  child: const Text('Hủy truyền tệp'),
-                ),
-              Expanded(
-                child: switch (tab) {
-                  0 => fileBrowser(),
-                  1 => diskManager(),
-                  3 => BackupPage(
-                    host: host.text.trim(),
-                    user: user.text.trim(),
-                    share: share,
-                    remote: remote,
+                if (busy && transferRate != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Text(
+                      transferRate!,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.blueGrey,
+                      ),
+                    ),
                   ),
-                  _ => connections(),
-                },
-              ),
-            ],
-          ),
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: tab,
-            onDestinationSelected: (value) => setState(() {
-              tab = value;
-              selectingFiles = false;
-              clearFileSelectionToken++;
-            }),
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.folder_outlined),
-                selectedIcon: Icon(Icons.folder),
-                label: 'Tệp',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.storage_outlined),
-                selectedIcon: Icon(Icons.storage),
-                label: 'Ổ đĩa',
-              ),
-              NavigationDestination(icon: Icon(Icons.link), label: 'Kết nối'),
-              NavigationDestination(
-                icon: Icon(Icons.backup_outlined),
-                selectedIcon: Icon(Icons.backup),
-                label: 'Sao lưu',
-              ),
-            ],
+                if (transferTimer?.isActive == true)
+                  TextButton(
+                    onPressed: service.cancelTransfer,
+                    child: const Text('Hủy truyền tệp'),
+                  ),
+                Expanded(
+                  child: switch (tab) {
+                    4 =>
+                      service.isConnected && files != null
+                          ? NasPhotosHome(
+                              key: ValueKey(
+                                '${service.connection?.host}|${service.connection?.username}|${service.connection?.remote}|$share|$photosFolderOverride',
+                              ),
+                              service: service,
+                              library: library,
+                              share: share,
+                              initialFolder: photosFolderOverride,
+                              rootEntries: sharedRootEntries,
+                              busy: busy,
+                              available: files?['available'] as num?,
+                              total: files?['total'] as num?,
+                              onManage: managePhotos,
+                              onBrowse: (folder) async {
+                                await browsePhotosFolder(folder);
+                                return service.isConnected &&
+                                    path == folder &&
+                                    tab == 0;
+                              },
+                              loadFolder: (folder) =>
+                                  readWithRecovery(() => service.list(folder)),
+                              onOpen: openTimeline,
+                              onTrash: openTrash,
+                              onRemove: (folder, selected) async {
+                                if (await selectPhotosFolder(folder)) {
+                                  await removeEntries(selected);
+                                }
+                              },
+                              onDownload: (folder, selected) async {
+                                if (await selectPhotosFolder(folder)) {
+                                  await downloadEntries(selected);
+                                }
+                              },
+                            )
+                          : empty(
+                              'Ảnh của bạn',
+                              'Kết nối NAS để xem ảnh và video đã sao lưu.',
+                              Icons.photo_library_outlined,
+                            ),
+                    0 => fileBrowser(),
+                    1 => diskManager(),
+                    3 => BackupPage(
+                      host: host.text.trim(),
+                      user: user.text.trim(),
+                      share: share,
+                      remote: remote,
+                    ),
+                    _ => connections(),
+                  },
+                ),
+              ],
+            ),
           ),
         );
 }

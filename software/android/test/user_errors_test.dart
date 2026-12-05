@@ -1,3 +1,4 @@
+import 'photos_test_nav.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -168,7 +169,7 @@ void main() {
     },
   );
   testWidgets(
-    'Real delete flow renders friendly cause and partial-folder warning',
+    'Trash failure renders friendly cause and confirmed count without claiming partial deletion',
     (tester) async {
       final evidence = Platform.environment['MYNAS_ERROR_REPORT'];
       final captureKey = GlobalKey();
@@ -215,7 +216,7 @@ void main() {
             ],
           });
         }
-        if (call.method == 'removeTree') {
+        if (call.method == 'trash') {
           throw PlatformException(
             code: 'NAS',
             message: 'remove private/photo.jpg: A file cannot be opened because the share access flags are incompatible.',
@@ -245,15 +246,18 @@ void main() {
       );
       await tester.tap(find.widgetWithText(FilledButton, 'Kết nối NAS'));
       await tester.pumpAndSettle();
+      await openFiles(tester);
       await tester.tap(find.byTooltip('Thao tác'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Xóa'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Xóa'));
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Chuyển vào thùng rác'),
+      );
       await tester.pumpAndSettle();
       expect(find.textContaining('đang được sử dụng'), findsOneWidget);
       expect(
-        find.textContaining('một số tệp bên trong có thể đã bị xóa'),
+        find.textContaining('Đã chuyển 0/1 mục vào thùng rác'),
         findsOneWidget,
       );
       expect(find.textContaining('share access flags'), findsNothing);
@@ -283,7 +287,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(
-        find.textContaining('một số tệp bên trong có thể đã bị xóa'),
+        find.textContaining('Đã chuyển 0/1 mục vào thùng rác'),
         findsOneWidget,
       );
       await tester.tap(find.text('Đóng'));

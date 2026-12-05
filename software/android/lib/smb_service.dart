@@ -114,9 +114,27 @@ class NasService {
   Future<void> disconnect() async {
     _connectionEpoch++;
     _previews.clear();
-    await channel.invokeMethod<void>('disconnect');
-    connection = null;
+    try {
+      await channel.invokeMethod<void>('disconnect');
+    } finally {
+      connection = null;
+    }
   }
+
+  Future<Map<String, dynamic>> trash(String path) async {
+    _previews.clear();
+    return _json('trash', {'path': path});
+  }
+
+  Future<void> probeFile(String path) =>
+      channel.invokeMethod<void>('probeFile', {'path': path});
+
+  Future<Map<String, dynamic>> trashList({int offset = 0}) =>
+      _json('trashList', {'offset': offset});
+  Future<Map<String, dynamic>> trashRestore(String id) =>
+      _json('trashRestore', {'id': id});
+  Future<void> trashPurge(String id) =>
+      channel.invokeMethod<void>('trashPurge', {'id': id});
 
   Future<Map<String, dynamic>> mount(String share) async {
     final epoch = _connectionEpoch;

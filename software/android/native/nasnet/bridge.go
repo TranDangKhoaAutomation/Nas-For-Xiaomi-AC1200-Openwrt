@@ -383,6 +383,9 @@ func listLocked(p string, ctx context.Context) (string, error) {
 		if item.Name() == "." || item.Name() == ".." {
 			continue
 		}
+		if p == "" && strings.EqualFold(item.Name(), trashRoot) && (trashStore{smbTrashFilesystem{fs}}).owned() {
+			continue
+		}
 		entries = append(entries, map[string]any{"name": item.Name(), "directory": item.IsDir(), "size": item.Size(), "modified": item.ModTime().Unix()})
 	}
 	sort.Slice(entries, func(i, j int) bool {
@@ -406,6 +409,24 @@ func List(p string) (string, error) {
 	ctx, c := context.WithTimeout(context.Background(), 20*time.Second)
 	defer c()
 	return listLocked(p, ctx)
+}
+
+// A bounded metadata read detects an expired foreground session before opening
+// a viewer. Retrying this probe never repeats a write or deletion.
+func ProbeFile(p string) error {
+	filesMu.Lock()
+	defer filesMu.Unlock()
+	if share == nil {
+		return errors.New("Chưa kết nối NAS")
+	}
+	p, err := cleanPath(p, false)
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+	defer cancel()
+	_, err = share.WithContext(ctx).Stat(p)
+	return err
 }
 
 func Mkdir(p string) error {

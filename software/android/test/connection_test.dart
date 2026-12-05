@@ -1,3 +1,7 @@
+import 'photos_test_nav.dart';
+
+import 'package:nas_client/photos_home.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -113,7 +117,7 @@ void main() {
     final pending = await startPending(tester, calls);
     pending.complete('{"shares":["PHOTOS"]}');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Kết nối'));
+    await openManage(tester, 'Kết nối NAS');
     await tester.pumpAndSettle();
     final disconnect = find.widgetWithText(FilledButton, 'Ngắt kết nối');
     await tester.ensureVisible(disconnect);
@@ -147,6 +151,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(calls.where((c) => c == 'connect'), hasLength(2));
       expect(calls.where((c) => c == 'mount'), hasLength(1));
+      await openFiles(tester);
       expect(find.byType(NasFileBrowser), findsOneWidget);
       expect(find.textContaining('i/o timeout'), findsNothing);
       await tester.pumpWidget(const SizedBox());
@@ -154,7 +159,7 @@ void main() {
   );
 
   testWidgets(
-    'Android Back clears selection at the share root before exiting',
+    'Android Back clears selection and returns to Photos at the share root',
     (tester) async {
       final pending = await startPending(
         tester,
@@ -163,6 +168,7 @@ void main() {
       );
       pending.complete('{"shares":["PHOTOS"]}');
       await tester.pumpAndSettle();
+      await openFiles(tester);
       await tester.longPress(find.text('one.txt'));
       await tester.pumpAndSettle();
       expect(find.text('1 đã chọn'), findsOneWidget);
@@ -170,10 +176,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(NasFileBrowser), findsOneWidget);
       expect(find.text('1 đã chọn'), findsNothing);
-      expect(
-        tester.widget<PopScope<Object?>>(find.byType(PopScope<Object?>)).canPop,
-        isTrue,
-      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(NasPhotosHome), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     },
   );
@@ -216,6 +221,7 @@ void main() {
       );
       pending.complete('{"shares":["PHOTOS"]}');
       await tester.pumpAndSettle();
+      await openFiles(tester);
       await tester.tap(find.text('Album'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Day'));
@@ -242,10 +248,9 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(browser().path, isEmpty);
-      expect(
-        tester.widget<PopScope<Object?>>(find.byType(PopScope<Object?>)).canPop,
-        isTrue,
-      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(NasPhotosHome), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     },

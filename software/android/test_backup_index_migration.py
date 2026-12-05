@@ -8,6 +8,24 @@ SOURCE = Path(__file__).parent / 'android/app/src/main/kotlin/com/trandangkhoa/n
 
 
 class BackupIndexMigrationTests(unittest.TestCase):
+    def test_history_search_schema_handles_literal_wildcards_and_pages(self):
+        source = SOURCE.read_text(encoding='utf-8')
+        create = source.split('override fun onCreate', 1)[1].split('override fun onUpgrade', 1)[0]
+        predicate = re.search(r'val predicate = "(.*?)"', source).group(1).replace('\\\\', '\\')
+        with sqlite3.connect(':memory:') as db:
+            for sql in re.findall(r'db.execSQL\("([^"]+)"\)', create): db.execute(sql)
+            for n in range(130):
+                db.execute('INSERT INTO completed(version,finished,destination,name,target,search) VALUES (?,?,?,?,?,?)',
+                           (str(n), n, 'nas', f'photo-{n}.jpg', f'Photos/{n}.jpg', f'photo-{n}.jpg'))
+            db.execute('INSERT INTO completed(version,finished,destination,name,target,search) VALUES (?,?,?,?,?,?)',
+                       ('literal', 131, 'nas', '100%_dep.jpg', 'Photos/100%_dep.jpg', '100%_dep.jpg'))
+            rows = db.execute('SELECT version FROM completed WHERE '+predicate+' ORDER BY finished DESC,version LIMIT 50 OFFSET ?',
+                              ('nas', '130', '%photo%', '50')).fetchall()
+            self.assertEqual(len(rows), 50)
+            self.assertEqual(rows[0], ('79',))
+            literal = db.execute('SELECT version FROM completed WHERE '+predicate, ('nas', '200', '%100\\%\\_dep%')).fetchall()
+            self.assertEqual(literal, [('literal',)])
+
     def test_upgrade_preserves_completion_keys_and_timestamps(self):
         source = SOURCE.read_text(encoding='utf-8')
         upgrade = source.split('override fun onUpgrade', 1)[1].split('fun target(', 1)[0]

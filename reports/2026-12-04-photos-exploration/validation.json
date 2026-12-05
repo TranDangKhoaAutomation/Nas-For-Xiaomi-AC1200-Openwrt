@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-04",
+  "app": "My Nas",
+  "version": "2.4.24+33",
+  "samsungVersionCode": 2033,
+  "flutterFull": 113,
+  "flutterPostTrashChecks": 4,
+  "analyze": "No issues found (lib test)",
+  "kotlin": {
+    "tests": 22,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "goTopLevelPassed": 38,
+  "goTopLevelSkipped": 1,
+  "goSignedLoopbackSessionCycles": 20,
+  "sqliteMigrationAndSearchTests": 3,
+  "distributionWindows": {
+    "passed": 5,
+    "linuxOnlySkipped": 9
+  },
+  "deviceTesting": "completed core 2.4.24 flows; video/crop not repeated in this cycle",
+  "emulatorUsed": false,
+  "personalMediaModified": false,
+  "samsungChecks": {
+    "hiddenSelectionReproduced": true,
+    "externalRefreshPassedAfterReconnect": true,
+    "originalBackupEnabled": true,
+    "selectionFiltersDisabled": true,
+    "photoNavigationAndInfo": true,
+    "restoreConflictPreserved": true,
+    "trashMarkerReadFixedOnNas": true,
+    "nestedFolderRestoreHashMatched": true,
+    "trashUndoVerified": true,
+    "purgeAndCancelVerified": true,
+    "historySearchAndMigrationRetained657": true
+  },
+  "backupRestored": "Restored after 2.4.24 phase; paused again for 2.4.25. See later report for current state.",
+  "timeoutRestoredMs": 30000,
+  "qaFixtures": "Removed 2026-12-05 after 2.4.25 tests; owner marker and exact allowlist verified"
+}

@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'media_view.dart';
 import 'smb_service.dart';
+import 'media_library.dart';
+import 'app_notice.dart';
 
 class NasFileBrowser extends StatefulWidget {
   const NasFileBrowser({
@@ -29,6 +33,10 @@ class NasFileBrowser extends StatefulWidget {
     this.clearSelectionToken = 0,
     this.available,
     this.total,
+    this.library,
+    this.onOpenPhotos,
+    this.onTrash,
+    this.onUsePhotoFolder,
   });
   final NasService service;
   final List<String> shares;
@@ -44,12 +52,17 @@ class NasFileBrowser extends StatefulWidget {
   final ValueChanged<List<NasEntry>>? onDownloadSelection, onRemoveSelection;
   final ValueChanged<bool>? onSelectionMode;
   final int clearSelectionToken;
+  final MediaLibrary? library;
+  final void Function(NasEntry, List<NasEntry>)? onOpenPhotos;
+  final VoidCallback? onTrash, onUsePhotoFolder;
   @override
   State<NasFileBrowser> createState() => _NasFileBrowserState();
 }
 
 class _NasFileBrowserState extends State<NasFileBrowser> {
   bool grid = true;
+  bool photoMode = false;
+  MediaSort order = MediaSort.name;
   bool selecting = false;
   final selected = <String>{};
   final search = TextEditingController();
@@ -59,12 +72,101 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
   @override
   void initState() {
     super.initState();
+    widget.library?.addListener(libraryChanged);
+    unawaited(widget.library?.ready);
+    Future.wait([
+          storage.read(key: 'file-photo-mode'),
+          storage.read(key: 'file-sort'),
+        ])
+        .then((values) {
+          if (mounted) {
+            setState(() {
+              photoMode = values[0] == 'true';
+              order =
+                  MediaSort.values
+                      .where((e) => e.name == values[1])
+                      .firstOrNull ??
+                  MediaSort.name;
+            });
+          }
+        })
+        .catchError((_) {});
     storage
         .read(key: 'file-grid')
         .then((value) {
           if (mounted) setState(() => grid = value != 'false');
         })
         .catchError((_) {});
+  }
+
+  void libraryChanged() {
+    if (!mounted) return;
+    final hadSelection = selected.isNotEmpty;
+    setState(() {
+      selected.retainAll(visible.map((e) => e.name));
+      if (hadSelection && selected.isEmpty) selecting = false;
+    });
+    if (hadSelection && !selecting) widget.onSelectionMode?.call(false);
+  }
+
+  String identity(NasEntry e) =>
+      mediaIdentity(widget.service, widget.share, child(e.name), e);
+  bool favorite(NasEntry e) => widget.library?.contains(identity(e)) ?? false;
+  bool media(NasEntry e) =>
+      !e.isDirectory && (isImage(e.name) || isVideo(e.name));
+  Future<void> favorites(List<NasEntry> entries) async {
+    try {
+      await widget.library?.toggleAll(entries.where(media).map(identity));
+    } catch (e) {
+      if (mounted) showAppNotice(context, readableError(e), error: true);
+    }
+  }
+
+  void sortBy(MediaSort next) {
+    setState(() => order = next);
+    unawaited(
+      storage.write(key: 'file-sort', value: next.name).catchError((_) {}),
+    );
+  }
+
+  Future<void> chooseSort() => showDialog<void>(
+    context: context,
+    builder: (dialog) => SimpleDialog(
+      title: const Text('Sắp xếp'),
+      children: [
+        for (final e in mediaSortNames.entries)
+          SimpleDialogOption(
+            onPressed: () {
+              sortBy(e.key);
+              Navigator.pop(dialog);
+            },
+            child: Row(
+              children: [
+                Expanded(child: Text(e.value)),
+                if (e.key == order) const Icon(Icons.check),
+              ],
+            ),
+          ),
+      ],
+    ),
+  );
+
+  void photoView() {
+    setState(() {
+      photoMode = !photoMode;
+      if (photoMode) {
+        grid = true;
+        order = MediaSort.newest;
+      }
+    });
+    unawaited(
+      storage
+          .write(key: 'file-photo-mode', value: '$photoMode')
+          .catchError((_) {}),
+    );
+    unawaited(
+      storage.write(key: 'file-sort', value: order.name).catchError((_) {}),
+    );
   }
 
   void changeView(bool next) {
@@ -75,6 +177,12 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
   @override
   void didUpdateWidget(covariant NasFileBrowser oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final hadSelection = selected.isNotEmpty;
+    if (oldWidget.library != widget.library) {
+      oldWidget.library?.removeListener(libraryChanged);
+      widget.library?.addListener(libraryChanged);
+      unawaited(widget.library?.ready);
+    }
     if (oldWidget.clearSelectionToken != widget.clearSelectionToken ||
         oldWidget.path != widget.path ||
         oldWidget.share != widget.share) {
@@ -88,7 +196,13 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
         });
       }
     }
-    selected.retainAll(widget.entries.map((e) => e.name));
+    selected.retainAll(visible.map((e) => e.name));
+    if (hadSelection && selected.isEmpty && selecting) {
+      selecting = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onSelectionMode?.call(false);
+      });
+    }
     if (oldWidget.path != widget.path) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && crumbs.hasClients) {
@@ -100,6 +214,7 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
 
   @override
   void dispose() {
+    widget.library?.removeListener(libraryChanged);
     crumbs.dispose();
     search.dispose();
     super.dispose();
@@ -191,13 +306,28 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
 
   void openEntry(NasEntry entry) {
     FocusScope.of(context).unfocus();
-    widget.onOpen(entry);
+    if (isImage(entry.name) && widget.onOpenPhotos != null) {
+      widget.onOpenPhotos!(
+        entry,
+        visible.where((e) => !e.isDirectory && isImage(e.name)).toList(),
+      );
+    } else {
+      widget.onOpen(entry);
+    }
   }
 
   List<NasEntry> get picked =>
-      widget.entries.where((e) => selected.contains(e.name)).toList();
-  List<NasEntry> get visible =>
-      filterNasEntries(widget.entries, search.text, kind);
+      visible.where((e) => selected.contains(e.name)).toList();
+  List<NasEntry> get visible => sortMediaEntries(
+    filterNasEntries(
+      widget.entries,
+      search.text,
+      kind == 'favorite' ? 'all' : kind,
+    ).where(
+      (e) => (!photoMode || media(e)) && (kind != 'favorite' || favorite(e)),
+    ),
+    order,
+  );
   Widget preview(NasEntry entry, {bool large = false}) => NasPreview(
     service: widget.service,
     entry: entry,
@@ -212,6 +342,7 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
       if (value == 'download') widget.onDownload(entry);
       if (value == 'rename') widget.onRename(entry);
       if (value == 'delete') widget.onRemove(entry);
+      if (value == 'favorite') unawaited(favorites([entry]));
     },
     itemBuilder: (_) => [
       if (!entry.isDirectory &&
@@ -219,6 +350,11 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
         const PopupMenuItem(value: 'open', child: Text('Xem trực tuyến')),
       if (!entry.isDirectory)
         const PopupMenuItem(value: 'download', child: Text('Tải xuống')),
+      if (media(entry) && widget.library != null)
+        PopupMenuItem(
+          value: 'favorite',
+          child: Text(favorite(entry) ? 'Bỏ yêu thích' : 'Yêu thích'),
+        ),
       const PopupMenuItem(value: 'rename', child: Text('Đổi tên')),
       const PopupMenuItem(value: 'delete', child: Text('Xóa')),
     ],
@@ -249,70 +385,86 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
             : menu(entry),
       );
     }
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: widget.busy
-            ? null
-            : () => selecting ? toggle(entry) : openEntry(entry),
-        onLongPress: widget.busy ? null : () => toggle(entry),
-        child: Column(
-          children: [
-            Expanded(
-              child: Container(
-                color: Theme.of(context).colorScheme.surfaceContainerLow,
-                width: double.infinity,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    preview(entry, large: true),
-                    if (selecting)
-                      Positioned(
-                        top: 0,
-                        right: 0,
-                        child: Checkbox(
-                          value: selected.contains(entry.name),
-                          onChanged: widget.busy ? null : (_) => toggle(entry),
+    return Semantics(
+      label: photoMode ? entry.name : null,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: widget.busy
+              ? null
+              : () => selecting ? toggle(entry) : openEntry(entry),
+          onLongPress: widget.busy ? null : () => toggle(entry),
+          child: Column(
+            children: [
+              Expanded(
+                child: Container(
+                  color: Theme.of(context).colorScheme.surfaceContainerLow,
+                  width: double.infinity,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      preview(entry, large: true),
+                      if (favorite(entry))
+                        const Positioned(
+                          left: 6,
+                          bottom: 6,
+                          child: Icon(
+                            Icons.favorite,
+                            size: 18,
+                            color: Colors.white,
+                          ),
                         ),
-                      ),
-                  ],
+                      if (selecting)
+                        Positioned(
+                          top: 0,
+                          right: 0,
+                          child: Checkbox(
+                            value: selected.contains(entry.name),
+                            onChanged: widget.busy
+                                ? null
+                                : (_) => toggle(entry),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 6, 0, 6),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          entry.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodyMedium,
+              if (!photoMode)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 6, 0, 6),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              entry.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              entry.isDirectory
+                                  ? 'Thư mục'
+                                  : formatBytes(entry.size),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                                  ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 3),
-                        Text(
-                          entry.isDirectory
-                              ? 'Thư mục'
-                              : formatBytes(entry.size),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
-                              ),
-                        ),
-                      ],
-                    ),
+                      ),
+                      if (!selecting) SizedBox(width: 32, child: menu(entry)),
+                    ],
                   ),
-                  if (!selecting) SizedBox(width: 32, child: menu(entry)),
-                ],
-              ),
-            ),
-          ],
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -366,8 +518,22 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
               ),
             ),
             IconButton(
+              tooltip: photoMode ? 'Duyệt tệp' : 'Thư viện ảnh',
+              onPressed: widget.busy || selecting ? null : photoView,
+              icon: Icon(
+                photoMode
+                    ? Icons.folder_outlined
+                    : Icons.photo_library_outlined,
+              ),
+            ),
+            IconButton(
               tooltip: grid ? 'Danh sách' : 'Lưới',
-              onPressed: () => changeView(!grid),
+              onPressed: () {
+                if (photoMode) {
+                  photoView();
+                }
+                changeView(!grid);
+              },
               icon: Icon(grid ? Icons.view_list_outlined : Icons.grid_view),
             ),
             IconButton(
@@ -377,16 +543,30 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
             ),
             PopupMenuButton<String>(
               tooltip: 'Thêm',
-              enabled: !widget.busy,
+              enabled: !widget.busy && !selecting,
               onSelected: (value) {
                 if (value == 'folder') widget.onNewFolder();
                 if (value == 'upload') widget.onUpload();
                 if (value == 'select') selectionMode(true);
+                if (value == 'trash') widget.onTrash?.call();
+                if (value == 'photos-here') widget.onUsePhotoFolder?.call();
+                if (value == 'sort') unawaited(chooseSort());
               },
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'folder', child: Text('Tạo thư mục')),
-                PopupMenuItem(value: 'upload', child: Text('Tải lên')),
-                PopupMenuItem(value: 'select', child: Text('Chọn nhiều')),
+              itemBuilder: (_) => [
+                const PopupMenuItem(
+                  value: 'folder',
+                  child: Text('Tạo thư mục'),
+                ),
+                const PopupMenuItem(value: 'upload', child: Text('Tải lên')),
+                const PopupMenuItem(value: 'select', child: Text('Chọn nhiều')),
+                const PopupMenuItem(value: 'sort', child: Text('Sắp xếp')),
+                if (widget.onUsePhotoFolder != null)
+                  const PopupMenuItem(
+                    value: 'photos-here',
+                    child: Text('Thư viện ảnh ở đây'),
+                  ),
+                if (widget.onTrash != null)
+                  const PopupMenuItem(value: 'trash', child: Text('Thùng rác')),
               ],
             ),
           ],
@@ -396,11 +576,12 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
         child: TextField(
           controller: search,
-            readOnly: selecting,
-            canRequestFocus: !selecting,
+          readOnly: selecting,
+          canRequestFocus: !selecting,
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
             labelText: 'Tìm trong thư mục',
+            hintText: 'Tên tệp hoặc dd/mm/yyyy',
             prefixIcon: const Icon(Icons.search),
             suffixIcon: Row(
               mainAxisSize: MainAxisSize.min,
@@ -408,11 +589,12 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
                 if (search.text.isNotEmpty)
                   IconButton(
                     tooltip: 'Xóa tìm kiếm',
-                    onPressed: () => setState(search.clear),
+                    onPressed: selecting ? null : () => setState(search.clear),
                     icon: const Icon(Icons.close),
                   ),
                 PopupMenuButton<String>(
                   tooltip: 'Lọc loại tệp',
+                  enabled: !selecting && !widget.busy,
                   initialValue: kind,
                   onSelected: (value) => setState(() => kind = value),
                   icon: Icon(
@@ -455,11 +637,19 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
                 ),
               Expanded(
                 child: Text(
-                  '${selected.length} đã chọn',
+                  '${chosen.length} đã chọn',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              if (widget.library != null && chosen.any(media))
+                IconButton(
+                  tooltip: chosen.where(media).every(favorite)
+                      ? 'Bỏ yêu thích các mục đã chọn'
+                      : 'Yêu thích các mục đã chọn',
+                  onPressed: widget.busy ? null : () => favorites(chosen),
+                  icon: const Icon(Icons.favorite_border),
+                ),
               IconButton(
                 tooltip: 'Chọn tất cả mục đang hiển thị',
                 onPressed: widget.busy || displayed.isEmpty
@@ -513,7 +703,9 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
           )
         : RefreshIndicator(
             onRefresh: widget.onRefresh,
-            child: grid
+            child: photoMode
+                ? photoListing(displayed)
+                : grid
                 ? GridView.builder(
                     key: PageStorageKey(
                       'nas-grid:${widget.share}:${widget.path}',
@@ -570,6 +762,59 @@ class _NasFileBrowserState extends State<NasFileBrowser> {
       },
     );
   }
+
+  Widget photoListing(List<NasEntry> entries) {
+    if (order == MediaSort.name || order == MediaSort.size) {
+      return GridView.builder(
+        key: PageStorageKey('nas-photos:${widget.share}:${widget.path}'),
+        padding: const EdgeInsets.all(4),
+        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 140,
+          crossAxisSpacing: 3,
+          mainAxisSpacing: 3,
+        ),
+        itemCount: entries.length,
+        itemBuilder: (_, i) => item(entries[i]),
+      );
+    }
+    final groups = <DateTime, List<NasEntry>>{};
+    for (final e in entries) {
+      final d = e.modified.toLocal();
+      final day = DateTime(d.year, d.month, d.day);
+      (groups[day] ??= []).add(e);
+    }
+    return CustomScrollView(
+      key: PageStorageKey('nas-photos:${widget.share}:${widget.path}'),
+      slivers: [
+        for (final group in groups.entries) ...[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+              child: Text(
+                'Sửa: ${MaterialLocalizations.of(context).formatFullDate(group.key)}',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            sliver: SliverGrid(
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 140,
+                crossAxisSpacing: 3,
+                mainAxisSpacing: 3,
+              ),
+              delegate: SliverChildBuilderDelegate(
+                (_, i) => item(group.value[i]),
+                childCount: group.value.length,
+              ),
+            ),
+          ),
+        ],
+        const SliverToBoxAdapter(child: SizedBox(height: 16)),
+      ],
+    );
+  }
 }
 
 const fileKinds = {
@@ -579,6 +824,7 @@ const fileKinds = {
   'audio': 'Âm thanh',
   'document': 'Tài liệu',
   'folder': 'Thư mục',
+  'favorite': 'Yêu thích',
 };
 final _searchAccents = <String, RegExp>{
   'a': RegExp('[àáạảãâầấậẩẫăằắặẳẵ]'),
@@ -604,7 +850,14 @@ List<NasEntry> filterNasEntries(
 ) {
   final needle = _searchName(query.trim());
   return entries.where((entry) {
-    if (!_searchName(entry.name).contains(needle)) return false;
+    final date = entry.modified.toLocal();
+    String two(int n) => n.toString().padLeft(2, '0');
+    final dates = date.year > 1970
+        ? '${date.year}-${two(date.month)}-${two(date.day)} ${two(date.day)}/${two(date.month)}/${date.year}'
+        : '';
+    if (!_searchName(entry.name).contains(needle) && !dates.contains(needle)) {
+      return false;
+    }
     if (kind == 'all') return true;
     if (kind == 'folder') return entry.isDirectory;
     if (entry.isDirectory) return false;

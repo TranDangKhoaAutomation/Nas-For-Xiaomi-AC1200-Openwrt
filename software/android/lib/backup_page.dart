@@ -357,8 +357,17 @@ class _BackupPageState extends State<BackupPage> {
           trailing: const Icon(Icons.chevron_right),
           onTap: () => showDialog<void>(
             context: context,
-            builder: (_) =>
-                BackupHistoryDialog(items: completed, count: completedCount),
+            builder: (_) => BackupHistoryDialog(
+              items: completed,
+              count: completedCount,
+              loadPage: (query, offset, snapshot) async {
+                final raw = await NasService.channel.invokeMethod<String>(
+                  'backupHistory',
+                  {'query': query, 'offset': offset, 'snapshot': snapshot},
+                );
+                return jsonDecode(raw ?? '{}') as Map<String, dynamic>;
+              },
+            ),
           ),
         ),
         const Divider(height: 24),

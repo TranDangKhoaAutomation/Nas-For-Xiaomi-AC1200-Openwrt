@@ -1,3 +1,4 @@
+import 'photos_test_nav.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -252,6 +253,7 @@ void main() {
       await tester.ensureVisible(connect);
       await tester.tap(connect);
       await tester.pumpAndSettle();
+      await openFiles(tester);
       await tester.tap(find.text('archive.zip'));
       await tester.pumpAndSettle();
       expect(

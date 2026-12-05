@@ -1,0 +1,104 @@
+[
+  {
+    "file": "images/photos.png",
+    "sourceSha256": "4504fabdd20fec7fb5223ae6f8147a76a4baa8a4dff1164ae79077fed7e860d9",
+    "sha256": "9a4b69281baf1846c2d98e305bcf8affb01376bede092180e5ea814babfa8d87",
+    "privacyRedactionBounds": [
+      0,
+      270,
+      178,
+      485
+    ],
+    "uiReconstructed": false
+  },
+  {
+    "file": "images/selection.png",
+    "sourceSha256": "dc5597395cd80951cf645eb4fc833ffa2f78d6afcb0fbbc0425b4cca8d5f9cde",
+    "sha256": "54d7d7c46a09b5d5fc56f445ccdb4fc932454f3cbf392897f453e413ebf2db62",
+    "privacyRedactionBounds": null,
+    "uiReconstructed": false
+  },
+  {
+    "file": "images/search.png",
+    "sourceSha256": "dd71ef3719837a7a1336e5e7973ccffc77b6dda4f1b65d478354339fd309d20b",
+    "sha256": "09ebbb175f6796b9184a821145fe051ab29dbe30c2a3a075ff16aa19ade314b7",
+    "privacyRedactionBounds": null,
+    "uiReconstructed": false
+  },
+  {
+    "file": "images/collections.png",
+    "sourceSha256": "c8537588090d462d559bbe16b31cda05e747ba78cca5aca42eefb8838e273614",
+    "sha256": "9ecefa87d5a3cf4f00da7807dbad52ca355b080d773f08f1eef7ffeeb6617906",
+    "privacyRedactionBounds": [
+      0,
+      270,
+      178,
+      485
+    ],
+    "uiReconstructed": false
+  },
+  {
+    "file": "images/create.png",
+    "sourceSha256": "9c2dae9bec085d2d40b7ebb810833847cabd25f12085777e492a806b0ac68eda",
+    "sha256": "985988d9b988e32fec4ec03472abd8ae77cfedee6ea14f762a4bce04ff28b0db",
+    "privacyRedactionBounds": [
+      0,
+      270,
+      178,
+      485
+    ],
+    "uiReconstructed": false
+  },
+  {
+    "file": "images/account.png",
+    "sourceSha256": "d272ca7429890e8a2a37e711794d713ce5a8437da955d8a4abbdd35b8a95d49e",
+    "sha256": "3f0818bdb398b24f8746be72060ab4bb835d81567f9b24041c8196cd743d47f8",
+    "privacyRedactionBounds": [
+      0,
+      270,
+      178,
+      485
+    ],
+    "uiReconstructed": false
+  },
+  {
+    "file": "images/viewer.png",
+    "sourceSha256": "44630d0431bde2e07c0aee2eecb80924242912c409aa0dfd432c5c8b78769e4a",
+    "sha256": "f5875a96d35655a9f8ad52f0ac13137627ee03094ee6d099a2a505de0fb796d8",
+    "privacyRedactionBounds": null,
+    "uiReconstructed": false
+  },
+  {
+    "file": "images/info.png",
+    "sourceSha256": "abebf96085177fa966b4c0dcd813e3a635af2e6b3a5c7039214ab247a66b28dd",
+    "sha256": "e40f40581e106bf25c946584bd337d73cd4d873d9571654b4cac5d7ffa8808eb",
+    "privacyRedactionBounds": null,
+    "uiReconstructed": false
+  },
+  {
+    "file": "images/editor.png",
+    "sourceSha256": "95b2e3e698c118cd7b1d783b85160d1a294c91caef48c1c0438a96e968a3816f",
+    "sha256": "9d5261c18d31420d4804449f8e9cccd2f356b39e52e486fc6063c82f840fe43c",
+    "privacyRedactionBounds": null,
+    "uiReconstructed": false
+  },
+  {
+    "file": "images/trash.png",
+    "sourceSha256": "31eeab3a541cace049e8e38cadc57f200eea71393cf1beed636546d818839e6c",
+    "sha256": "73b8c65962b5df02bbba7ccb0bf011437818c40db00e9a5fd550aed11bc88efe",
+    "privacyRedactionBounds": [
+      0,
+      270,
+      178,
+      485
+    ],
+    "uiReconstructed": false
+  },
+  {
+    "file": "images/video.png",
+    "sourceSha256": "a43480c2c527fc6160c9426fdc50a9d6a20858558cd603a7578cdde34d590531",
+    "sha256": "dc1861e1e8d215fc774ef4e2cb7d158b7c0806c4ecf2bdf52fa1a0ae6f3c5924",
+    "privacyRedactionBounds": null,
+    "uiReconstructed": false
+  }
+]

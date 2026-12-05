@@ -10,10 +10,10 @@ import org.json.JSONObject
 /** Completion is recorded only after upload, timestamp and atomic rename succeed. */
 // SQLiteOpenHelper only implements AutoCloseable on newer Android versions.
 // Explicit Closeable keeps Kotlin use() compatible with the minimum API 26.
-internal class BackupIndex(c: Context) : SQLiteOpenHelper(c, "backup-index.db", null, 2), java.io.Closeable {
+internal class BackupIndex(c: Context) : SQLiteOpenHelper(c, "backup-index.db", null, 3), java.io.Closeable {
     init { setWriteAheadLoggingEnabled(true) }
     override fun onCreate(db: SQLiteDatabase) {
-        db.execSQL("CREATE TABLE completed (version TEXT PRIMARY KEY, finished INTEGER NOT NULL, destination TEXT, name TEXT, target TEXT, bytes INTEGER, modified INTEGER, taken INTEGER)")
+        db.execSQL("CREATE TABLE completed (version TEXT PRIMARY KEY, finished INTEGER NOT NULL, destination TEXT, name TEXT, target TEXT, bytes INTEGER, modified INTEGER, taken INTEGER, search TEXT NOT NULL DEFAULT '')")
         db.execSQL("CREATE INDEX completed_destination ON completed(destination, finished)")
     }
     override fun onUpgrade(db: SQLiteDatabase, old: Int, new: Int) {
@@ -22,6 +22,15 @@ internal class BackupIndex(c: Context) : SQLiteOpenHelper(c, "backup-index.db", 
                 db.execSQL("ALTER TABLE completed ADD COLUMN $column")
             }
             db.execSQL("CREATE INDEX completed_destination ON completed(destination, finished)")
+        }
+        if (old < 3) {
+            db.execSQL("ALTER TABLE completed ADD COLUMN search TEXT NOT NULL DEFAULT ''")
+            db.rawQuery("SELECT version,name,target FROM completed", null).use { cursor ->
+                while (cursor.moveToNext()) {
+                    val values = ContentValues().apply { put("search", BackupSearch.fold((cursor.getString(1) ?: "") + "\n" + (cursor.getString(2) ?: ""))) }
+                    db.update("completed", values, "version=?", arrayOf(cursor.getString(0)))
+                }
+            }
         }
     }
     // null = not completed; empty = legacy record awaiting metadata enrichment.
@@ -32,6 +41,7 @@ internal class BackupIndex(c: Context) : SQLiteOpenHelper(c, "backup-index.db", 
         val values = ContentValues().apply {
             put("destination", destination); put("name", name); put("target", target)
             put("bytes", size); put("modified", modified); put("taken", taken)
+            put("search", BackupSearch.fold(name + "\n" + target))
         }
         if (enrichOnly) {
             // Upgrade old rows in place; keep their original completion timestamp.
@@ -41,13 +51,20 @@ internal class BackupIndex(c: Context) : SQLiteOpenHelper(c, "backup-index.db", 
             check(writableDatabase.insertWithOnConflict("completed", null, values, SQLiteDatabase.CONFLICT_REPLACE) != -1L) { "Chưa ghi được chỉ mục sao lưu" }
         }
     }
-    fun summary(destination: String): JSONObject {
-        val count = readableDatabase.rawQuery("SELECT COUNT(*) FROM completed WHERE destination=?", arrayOf(destination)).use { it.moveToFirst(); it.getLong(0) }
+    fun summary(destination: String, query: String = "", offset: Int = 0, snapshot: Long = System.currentTimeMillis()): JSONObject {
+        val position = offset.coerceAtLeast(0)
+        val bound = snapshot.coerceAtLeast(0).toString()
+        val total = readableDatabase.rawQuery("SELECT COUNT(*) FROM completed WHERE destination=? AND finished<=?", arrayOf(destination, bound)).use { it.moveToFirst(); it.getLong(0) }
+        val predicate = "destination=? AND finished<=? AND search LIKE ? ESCAPE '\\'"
+        val params = arrayOf(destination, bound, BackupSearch.pattern(query))
+        val count = readableDatabase.rawQuery("SELECT COUNT(*) FROM completed WHERE $predicate", params).use { it.moveToFirst(); it.getLong(0) }
         val items = JSONArray()
-        readableDatabase.rawQuery("SELECT name,target,bytes,modified,taken,finished FROM completed WHERE destination=? ORDER BY finished DESC LIMIT 50", arrayOf(destination)).use {
-            while (it.moveToNext()) items.put(JSONObject().put("name", it.getString(0)).put("path", it.getString(1))
-                .put("size", it.getLong(2)).put("modified", it.getLong(3)).put("taken", it.getLong(4)).put("finished", it.getLong(5)))
+        readableDatabase.rawQuery("SELECT name,target,bytes,modified,taken,finished,version FROM completed WHERE $predicate ORDER BY finished DESC,version LIMIT 50 OFFSET ?", params + position.toString()).use {
+            while (it.moveToNext()) items.put(JSONObject().put("name", it.getString(0) ?: "Mục sao lưu cũ").put("path", it.getString(1) ?: "")
+                .put("size", it.getLong(2)).put("modified", it.getLong(3)).put("taken", it.getLong(4)).put("finished", it.getLong(5)).put("id", it.getString(6)))
         }
-        return JSONObject().put("count", count).put("items", items)
+        val end = position.toLong() + items.length()
+        return JSONObject().put("count", count).put("total", total).put("items", items)
+            .put("next", if (end < count) end else -1).put("snapshot", snapshot)
     }
 }
