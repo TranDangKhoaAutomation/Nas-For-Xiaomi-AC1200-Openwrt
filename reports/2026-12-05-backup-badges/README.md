@@ -53,3 +53,7 @@ My Nas đặt `FLAG_KEEP_SCREEN_ON` khi màn chính ở phía trước và bỏ 
 Dữ liệu thử là bốn JPEG riêng có dấu sở hữu và tên ngẫu nhiên. Đã xóa đúng các hàng MediaStore/tệp mẫu trên điện thoại và đối chiếu hash trước khi xóa bốn bản NAS. Giữ mọi ảnh cá nhân; công tắc sao lưu liên tục vẫn bật. Trả thời gian tắt màn hình về 30 giây và bỏ từ khóa tìm QA. Các biên nhận của lượt thử vẫn là lịch sử truyền đã hoàn tất.
 
 Một lệnh Gradle phạm vi toàn module ban đầu còn chạy bộ Robolectric API 36 của plugin video bằng Java 17 nên bị chặn bởi yêu cầu Java 21+. Bộ **`:app:testDebugUnitTest`** chạy đúng phạm vi ứng dụng đạt 27/27; không thay đổi plugin video trong bản này. Nhật ký và bằng chứng máy đọc được tóm tắt trong [validation.json](validation.json). Không dùng giả lập.
+
+## Phát hành
+
+Đã cập nhật main và [bản 2026.12.05.2](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/tag/khoanas-2026.12.05.2). GitHub Actions thành công; đủ bảy tệp tải xuống. APK, EXE, gói router và trình cài khớp checksum của các tệp đã kiểm tra tại máy; APK ARM64 cũng khớp bản cài trên Samsung. ZIP được đối chiếu digest/checksum xuất từ CI, không tải lại toàn ZIP. [Bằng chứng phát hành](publication.json).

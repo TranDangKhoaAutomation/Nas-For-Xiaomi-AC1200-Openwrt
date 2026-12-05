@@ -115,5 +115,6 @@
   },
   "emulatorUsed": false,
   "personalMediaModified": false,
-  "screenshotSha256": "f0c347579f26a418193b7460f5e30f65077f38e5b329ebe0ebf1ef68afb27b3a"
+  "screenshotSha256": "f0c347579f26a418193b7460f5e30f65077f38e5b329ebe0ebf1ef68afb27b3a",
+  "publication": "publication.json"
 }
