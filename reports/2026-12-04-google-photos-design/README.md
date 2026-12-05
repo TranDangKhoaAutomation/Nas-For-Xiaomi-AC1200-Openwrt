@@ -86,4 +86,8 @@ Các sửa lỗi nền, thùng rác và nâng cấp chỉ mục trước khi thi
 
 Ảnh gốc trước/sau thao tác sửa và khôi phục được đối chiếu SHA-256. Chỉ xóa dữ liệu QA sau khi kiểm tra dấu sở hữu và danh sách tên chính xác; thư mục thử đã được dọn ngày 05/12. Cả hai phân vùng NAS vẫn gắn đọc/ghi.
 
-**Hoàn nguyên sau kiểm thử:** kết nối ADB bị ngắt sau lượt kiểm tra cuối; còn chờ nối lại để bật lại sao lưu tự động đã tạm dừng và trả thời gian tắt màn hình về 30 giây. Đây là thiết lập tạm trên máy thử, không phải mặc định khi cài APK. Nếu tự làm: ảnh đại diện → Sao lưu → bật Tự động sao lưu, lưu nếu có nút Lưu; Cài đặt Samsung → Màn hình → Thời gian sáng màn hình → 30 giây. Kết quả hoàn nguyên cuối cùng được cập nhật trong validation.json.
+**Hoàn nguyên sau kiểm thử:** đã nối lại ADB và trả thời gian tắt màn hình Samsung về **30 giây**. Còn chờ mở khóa để bật lại sao lưu tự động đã tạm dừng trong lúc thử. Đây là thiết lập tạm trên máy thử, không phải mặc định cài APK. Có thể tự bật ở **ảnh đại diện → Sao lưu → Tự động sao lưu** (lưu nếu có nút Lưu). Trạng thái cuối được ghi trong validation.json.
+
+## Xác minh phát hành
+
+Đã đẩy lên main và tag [2026.12.05.1](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/tag/khoanas-2026.12.05.1). [GitHub Actions](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/actions/runs/47463095968) hoàn tất thành công. Kiểm tra đủ bảy tệp phát hành, mã SHA-256 do GitHub cung cấp khớp bảng checksum; APK, EXE, gói router và trình cài khớp từng byte với gói đã kiểm tra tại máy. APK ARM64 cũng khớp APK cài trên Samsung. Không tải lại toàn bộ ZIP lớn; tính toàn vẹn của ZIP được đối chiếu digest/checksum do CI xuất. Bằng chứng máy đọc: [publication.json](publication.json).

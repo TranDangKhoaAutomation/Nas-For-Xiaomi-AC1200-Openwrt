@@ -32,12 +32,13 @@
       "sizeBytes": 291385
     },
     "finalArtifactInstall": "verified by on-device APK SHA-256",
-    "backupRestore": "pending ADB reconnection",
+    "backupRestore": "pending manual screen unlock; ADB reconnected",
     "qaCleanup": "own marker and exact allowlist verified; NAS test files removed",
     "photoTrashRestoreHashMatched": true,
     "nativeEditorVietnamese": true,
     "sha256": "2f31c34c81534c07b5f63ff3f0aa3a28d579fe80899078a2606cbb3dd985b103",
-    "videoTileNamedTapAction": true
+    "videoTileNamedTapAction": true,
+    "timeoutRestoredMs": 30000
   },
   "testedDates": [
     "2026-12-04",
@@ -59,6 +60,7 @@
     "passed": 5,
     "linuxOnlySkipped": 9
   },
-  "screenTimeoutRestore": "pending ADB reconnection; target 30000 ms",
-  "screenshotPrivacy": "Opaque cover over personal chat notification only; see screenshots.json"
+  "screenshotPrivacy": "Opaque cover over personal chat notification only; see screenshots.json",
+  "screenTimeoutRestoredMs": 30000,
+  "publication": "publication.json"
 }
