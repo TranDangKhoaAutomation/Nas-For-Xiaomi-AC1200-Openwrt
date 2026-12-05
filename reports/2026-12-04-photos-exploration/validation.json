@@ -36,7 +36,8 @@
     "purgeAndCancelVerified": true,
     "historySearchAndMigrationRetained657": true
   },
-  "backupRestored": "Restored after 2.4.24 phase; paused again for 2.4.25. See later report for current state.",
+  "backupRestored": true,
   "timeoutRestoredMs": 30000,
-  "qaFixtures": "Removed 2026-12-05 after 2.4.25 tests; owner marker and exact allowlist verified"
+  "qaFixtures": "Removed 2026-12-05 after 2.4.25 tests; owner marker and exact allowlist verified",
+  "backupRestoreNote": "Restored after 2.4.24 and again after 2.4.25; continuous backup resumed on Samsung 2026-12-05"
 }

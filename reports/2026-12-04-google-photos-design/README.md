@@ -86,7 +86,7 @@ Các sửa lỗi nền, thùng rác và nâng cấp chỉ mục trước khi thi
 
 Ảnh gốc trước/sau thao tác sửa và khôi phục được đối chiếu SHA-256. Chỉ xóa dữ liệu QA sau khi kiểm tra dấu sở hữu và danh sách tên chính xác; thư mục thử đã được dọn ngày 05/12. Cả hai phân vùng NAS vẫn gắn đọc/ghi.
 
-**Hoàn nguyên sau kiểm thử:** đã nối lại ADB và trả thời gian tắt màn hình Samsung về **30 giây**. Còn chờ mở khóa để bật lại sao lưu tự động đã tạm dừng trong lúc thử. Đây là thiết lập tạm trên máy thử, không phải mặc định cài APK. Có thể tự bật ở **ảnh đại diện → Sao lưu → Tự động sao lưu** (lưu nếu có nút Lưu). Trạng thái cuối được ghi trong validation.json.
+**Hoàn nguyên sau kiểm thử:** đã bật lại **sao lưu tự động liên tục** trên Samsung, thấy lượt gửi tệp tiếp tục chạy và xác nhận lại công tắc vẫn bật sau khi trang tự làm mới. Giữ nguyên nguồn, tài khoản và đích sao lưu cũ. Thời gian tắt màn hình đã trả về **30 giây**. Không còn thiết lập sao lưu tạm dừng từ lượt QA này.
 
 ## Xác minh phát hành
 

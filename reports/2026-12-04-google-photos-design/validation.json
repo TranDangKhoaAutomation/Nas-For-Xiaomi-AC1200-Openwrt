@@ -32,13 +32,16 @@
       "sizeBytes": 291385
     },
     "finalArtifactInstall": "verified by on-device APK SHA-256",
-    "backupRestore": "pending manual screen unlock; ADB reconnected",
+    "backupRestore": "completed on Samsung after manual unlock",
     "qaCleanup": "own marker and exact allowlist verified; NAS test files removed",
     "photoTrashRestoreHashMatched": true,
     "nativeEditorVietnamese": true,
     "sha256": "2f31c34c81534c07b5f63ff3f0aa3a28d579fe80899078a2606cbb3dd985b103",
     "videoTileNamedTapAction": true,
-    "timeoutRestoredMs": 30000
+    "timeoutRestoredMs": 30000,
+    "backupEnabled": true,
+    "backupMode": "continuous",
+    "backupResumeObserved": "uploading resumed; enabled state confirmed on a second UI read"
   },
   "testedDates": [
     "2026-12-04",
