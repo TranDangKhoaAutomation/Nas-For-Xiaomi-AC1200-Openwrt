@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-05",
+  "sourceCommit": "6143554acebb59ecc9b87415de656edf4a71c891",
+  "tag": "khoanas-2026.12.05.4",
+  "releaseUrl": "https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/tag/khoanas-2026.12.05.4",
+  "workflow": {
+    "id": 47536562032,
+    "url": "https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/actions/runs/47536562032",
+    "conclusion": "success"
+  },
+  "assetCount": 7,
+  "checksumsFileDownloadedAndVerified": true,
+  "allAssetDigestsMatchPublishedChecksums": true,
+  "nonZipAssetsMatchLocalValidatedBytes": true,
+  "readyZipDownloaded": false,
+  "latestReleaseVerified": true,
+  "assets": [
+    {
+      "name": "Cai-NAS.cmd",
+      "bytes": 2072,
+      "digest": "sha256:8705e58a101de7f89a85766c07bfeb2662c011334059dbf65f9c06e99e505659",
+      "url": "https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/download/khoanas-2026.12.05.4/Cai-NAS.cmd"
+    },
+    {
+      "name": "KhoaNAS-Android-x86_64.apk",
+      "bytes": 47864189,
+      "digest": "sha256:a5ffe4b5d3b2d513ff556d243c25cbba5a9163dcfe686ce0dba12b51fe25f4a9",
+      "url": "https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/download/khoanas-2026.12.05.4/KhoaNAS-Android-x86_64.apk"
+    },
+    {
+      "name": "KhoaNAS-Android.apk",
+      "bytes": 44659561,
+      "digest": "sha256:99bb46074a10ac3a6723b0be1db43c96b17d97789c4cdcf217ab8fddaa95451f",
+      "url": "https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/download/khoanas-2026.12.05.4/KhoaNAS-Android.apk"
+    },
+    {
+      "name": "KhoaNAS-Open.exe",
+      "bytes": 49113934,
+      "digest": "sha256:acc840a7818f068ab38c65129d8b5a649656a1945ce6f5b539475c65be20a933",
+      "url": "https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/download/khoanas-2026.12.05.4/KhoaNAS-Open.exe"
+    },
+    {
+      "name": "KhoaNAS-Ready.zip",
+      "bytes": 67562773,
+      "digest": "sha256:befff678b401f94128adf6b20928882c19c383e63db3faea847545fe13907689",
+      "url": "https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/download/khoanas-2026.12.05.4/KhoaNAS-Ready.zip"
+    },
+    {
+      "name": "KhoaNAS-Router.tar.gz",
+      "bytes": 46641,
+      "digest": "sha256:4203bc30cd77296406dc28655fc15472904d8d4ac3a9413086acb596acac0177",
+      "url": "https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/download/khoanas-2026.12.05.4/KhoaNAS-Router.tar.gz"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 512,
+      "digest": "sha256:640bceb8c4a8f11f53b98b2096bc2a1601c84e381db3c6d72e985a33050e881c",
+      "url": "https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/download/khoanas-2026.12.05.4/SHA256SUMS.txt"
+    }
+  ]
+}

@@ -7,5 +7,6 @@
   "physicalDevice": "Samsung Galaxy A15",
   "settingsLaneCount": 4,
   "backupPausedForUserHddRemoval": true,
-  "nasSpeedTestStatus": "Waiting for user to reconnect HDD"
+  "nasSpeedTestStatus": "Waiting for user to reconnect HDD",
+  "screenTimeoutRestored": true
 }

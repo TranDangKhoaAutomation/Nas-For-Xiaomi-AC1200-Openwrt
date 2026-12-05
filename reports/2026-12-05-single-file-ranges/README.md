@@ -44,3 +44,12 @@ Mức tăng tốc phụ thuộc RTT, đường direct/relay của Tailscale, Wi-
 ![Chọn số luồng trên Samsung](images/samsung-4-lanes.png)
 
 Phép đo tốc độ với NAS thật đang chờ người dùng cắm HDD trở lại. Tự sao lưu đã tạm dừng để cô lập phép đo và vì người dùng đang tháo ổ. Chưa có kết luận tốc độ một tệp trên NAS Xiaomi trong lượt này. [Bằng chứng cài đặt](samsung.json).
+
+## Bản phát hành đã xác minh
+
+Mã nguồn đã lên `main`; tag **khoanas-2026.12.05.4** phát hành Android **2.4.29**, Windows giữ **1.1.0**. GitHub Actions thành công; 7 tài sản phát hành có digest khớp tệp checksum. Các tài sản ngoài ZIP khớp byte/hash bản đã kiểm tra cục bộ. ZIP được đối chiếu digest công bố; không tải lại toàn bộ ZIP trong lượt xác minh này. [Bằng chứng phát hành](publication.json).
+
+- [APK cho Samsung/ARM64](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/download/khoanas-2026.12.05.4/KhoaNAS-Android.apk)
+- [Bộ tải về đầy đủ](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/tag/khoanas-2026.12.05.4)
+
+Thời gian tắt màn hình Samsung đã trả về giá trị trước lượt đo. Tự sao lưu vẫn tạm dừng trong thời gian người dùng tháo HDD; cần kiểm tra lại mount đọc/ghi rồi bật lại hồ sơ **Albums** sau khi ổ được cắm trở lại. Chưa dọn tệp mẫu dành cho phép đo đang chờ.
