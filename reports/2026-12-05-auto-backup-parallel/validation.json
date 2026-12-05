@@ -270,5 +270,7 @@
   "oldQaFilesInUserTrashPreserved": true,
   "activeNasQaImagesRemoved": 2,
   "unusedTransferFixtureRemoved": true,
-  "screenTimeoutRestoredMs": 30000
+  "screenTimeoutRestoredMs": 30000,
+  "installedBaseApkSha256": "20b63414300a0f38b0e4cb552f38828f3b6510c59f4ec5692ef81f64c0a97aef",
+  "installedBaseApkMatchesPinnedRelease": true
 }

@@ -89,3 +89,10 @@ Bộ kiểm thử JVM được chạy lại trên đúng nguồn cuối và đ�
 Đã xóa đúng các ảnh QA còn hoạt động trên điện thoại và hai bản cuối trong Albums, sau khi đối chiếu hash; dọn thư mục/tệp tạm do bộ thử tạo và thư mục thử truyền chưa dùng. Không xóa ảnh/video cá nhân. Nhóm sao lưu cũ đã được chuyển vào thùng rác trong thời gian kiểm thử, nên giữ nguyên nhóm thùng rác đó, gồm những ảnh QA cũ bên trong; không tự xóa vĩnh viễn hoặc sửa cấu trúc thùng rác của người dùng. Biên nhận các lượt thử đã hoàn tất vẫn là lịch sử truyền.
 
 Sao lưu tự động được bật lại với nguồn/đích hiện tại và mức 4 tệp; thời gian tắt màn hình Android trả về **30 giây**. Cờ giữ sáng khi đang xem trong My Nas được giữ theo chức năng đã có. APK, hướng dẫn và cấu hình phát hành đã được ghim checksum trong `distribution/release.json`.
+
+
+## Phát hành
+
+Đã cập nhật main và phát hành [2026.12.05.3 — My Nas 2.4.28](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/tag/khoanas-2026.12.05.3). [GitHub Actions](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/actions/runs/47481828803) thành công; đủ bảy tệp, bản này là latest. Digest công bố khớp SHA256SUMS; các tệp ngoài ZIP khớp bytes/checksum bộ đã xác minh tại máy. APK base đang cài trên Samsung cũng được đọc hash trực tiếp và khớp APK ARM64 ghim phát hành.
+
+ZIP được đối chiếu digest/checksum xuất từ CI, không tải lại toàn ZIP trong lượt này. Xem [bằng chứng phát hành](publication.json) và [kết quả kiểm thử](validation.json). Windows 1.1.0 giữ checksum bản đã phát hành; thay đổi của lượt này tập trung Android và tài liệu, không triển khai lại cấu hình router.
