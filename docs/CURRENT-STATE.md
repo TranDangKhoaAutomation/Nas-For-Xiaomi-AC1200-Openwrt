@@ -1,4 +1,6 @@
-# Trạng thái hệ thống — 06/12/2026
+# Trạng thái hệ thống — 07/12/2026
+
+**07/12/2026, khoảng 06:36 GMT+7:** [đã khôi phục ghi BitLocker từ xa bằng ntfsfix và sửa quyền riêng thư mục Downloads](../reports/2026-12-07-remote-ntfs-repair/README.md). Người dùng xác nhận bản sao độc lập trước sửa; hai kiểm tra sau sửa/clean unmount đạt, Windows SMB gửi/đọc lại 1 MiB khớp hash và xóa mẫu thành công. `DANGKHOA/HDD/Downloads` thiếu quyền ghi cho owner (0500); đã đổi riêng thư mục thành 0700, tạo/ghi/đọc/xóa mẫu qua Windows đạt. **Cả DANGKHOA và BitLocker hiện RW**, share cho phép ghi, SMB và reconcile mỗi phút hoạt động; không ghi nhận lỗi storage mới trong lượt sửa/kiểm tra. BitLocker vẫn mã hóa. Không reboot, không kiểm tra toàn bộ NTFS hoặc phần cứng; ntfsfix có phạm vi giới hạn. Trạng thái chỉ đọc ngày 06/12 bên dưới là lịch sử.
 
 **06/12/2026:** [kiểm thử 2.4.29 trên Samsung và NAS thật](../reports/2026-12-05-single-file-ranges/follow-up-2026-12-06.md): tải lên/tải xuống khớp hash; một tệp 8 MiB ở 1/4 luồng mất 16,391/16,266 giây, chưa tăng tốc đáng kể. Đã bật lại sao lưu Albums và dọn mẫu. Ảnh mới giữa lượt gửi nhiều video có thể chờ lâu; mẫu lên sau khi khởi động lại lượt. **DANGKHOA đang đọc/ghi; BitLocker chỉ đọc vì NTFS3 báo dirty và yêu cầu CHKDSK**. Kết quả đọc/ghi BitLocker ngày 30/11 bên dưới là lịch sử.
 
