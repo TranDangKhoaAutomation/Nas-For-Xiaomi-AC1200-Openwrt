@@ -43,3 +43,9 @@ Công cụ sao chép dùng cùng kiểu điều khiển. Biểu mẫu và trạn
 ## Phạm vi
 
 Lượt này xác minh giao diện, thiết lập, shortcut/khởi động, IPC và đóng gói. Đã kiểm tra màu sáng trên Windows 11; chưa đổi Windows sang màu tối/high contrast. Không đăng nhập router hoặc chạy sao chép dữ liệu thật trong lượt sửa giao diện. EXE chưa ký số.
+
+## Phát hành đã xác minh
+
+[My Nas 2026.12.06.1](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/tag/khoanas-2026.12.06.1) có Windows **1.2.0**, Android giữ **2.4.29**. GitHub Actions thành công; 7 tài sản phát hành có digest khớp checksum. Các tài sản ngoài ZIP khớp bản đã kiểm tra cục bộ. ZIP được đối chiếu digest công bố, không tải lại toàn bộ ZIP trong lượt xác minh này. [Bằng chứng phát hành](publication.json).
+
+[Tải EXE](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/download/khoanas-2026.12.06.1/KhoaNAS-Open.exe).
