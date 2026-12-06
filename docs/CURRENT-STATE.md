@@ -1,4 +1,6 @@
-# Trạng thái hệ thống — 05/12/2026
+# Trạng thái hệ thống — 06/12/2026
+
+**06/12/2026:** [kiểm thử 2.4.29 trên Samsung và NAS thật](../reports/2026-12-05-single-file-ranges/follow-up-2026-12-06.md): tải lên/tải xuống khớp hash; một tệp 8 MiB ở 1/4 luồng mất 16,391/16,266 giây, chưa tăng tốc đáng kể. Đã bật lại sao lưu Albums và dọn mẫu. Ảnh mới giữa lượt gửi nhiều video có thể chờ lâu; mẫu lên sau khi khởi động lại lượt. **DANGKHOA đang đọc/ghi; BitLocker chỉ đọc vì NTFS3 báo dirty và yêu cầu CHKDSK**. Kết quả đọc/ghi BitLocker ngày 30/11 bên dưới là lịch sử.
 
 **2.4.29:** chia một tệp thành các đoạn truyền song song, dùng chung giới hạn 1–4 luồng cho sao lưu, tải lên và tải xuống. [Cách dùng và kiểm thử](../reports/2026-12-05-single-file-ranges/README.md).
 

@@ -1,0 +1,66 @@
+{
+  "version": "2.4.29+38",
+  "installedVersion": "2.4.29",
+  "installedSha256": "99bb46074a10ac3a6723b0be1db43c96b17d97789c4cdcf217ab8fddaa95451f",
+  "rounds": [
+    {
+      "direction": "upload",
+      "lanes": 1,
+      "files": 1,
+      "bytes": 8388801,
+      "secondsFromPickerSelection": 16.391,
+      "MiBpsIncludingPickerAndPolling": 0.488,
+      "sha256": "7406a1afc81dd35256bd25d6f02c4e406e069d5261c4a3ac48aff2ff5ae96305",
+      "nasPath": "/mnt/dangkhoa/000_MYNAS_RANGE_QA_f97dc2b9/one-1.bin"
+    },
+    {
+      "direction": "upload",
+      "lanes": 4,
+      "files": 1,
+      "bytes": 8388801,
+      "secondsFromPickerSelection": 16.266,
+      "MiBpsIncludingPickerAndPolling": 0.492,
+      "sha256": "7406a1afc81dd35256bd25d6f02c4e406e069d5261c4a3ac48aff2ff5ae96305",
+      "nasPath": "/mnt/dangkhoa/000_MYNAS_RANGE_QA_f97dc2b9/one-4.bin"
+    }
+  ],
+  "downloadRoundTrip": {
+    "lanes": 4,
+    "sha256": "7406a1afc81dd35256bd25d6f02c4e406e069d5261c4a3ac48aff2ff5ae96305",
+    "bytes": 8388801,
+    "phonePath": "/sdcard/Download/000_MYNAS_RANGE_QA_f97dc2b9/roundtrip-4.bin"
+  },
+  "backupRestored": true,
+  "backupDestinationVerified": "Albums",
+  "backupRestartSmoke": {
+    "enabledRestored": true,
+    "existingSegmentedCheckpointCount": 4,
+    "reason": "New photo arrived during a large existing cursor snapshot; restart verifies resumed backup and discovers current newest item."
+  },
+  "qaFixturesCleaned": true,
+  "screenTimeoutRestored": true,
+  "date": "2026-12-06",
+  "photoBackup": {
+    "bytes": 8457749,
+    "sha256": "1b70852085853d4ef7ea2e1a33fd2cdb0ec8cc4d8ed521b502f7885f68fd0210",
+    "nasPath": "/mnt/dangkhoa/Albums/MYNAS_RANGE_QA_f97dc2b9_auto-new_c3ea5f184210f1cd604cf6b9.jpg",
+    "hashVerified": true,
+    "secondsAfterBackupRestart": 49.578
+  },
+  "newPhotoDuringExistingSweep": "Not observed for at least 238 seconds while existing videos were uploading; completed after the backup run was manually restarted.",
+  "storage": {
+    "DANGKHOA": "rw",
+    "BitLocker": "ro",
+    "configuredReadonly": false,
+    "basicMainAndMirrorVolumeInformationFlags": 0,
+    "kernelReadWriteMountFailure": "volume is dirty and force flag is not set; use chkdsk",
+    "filesystemRepairPerformed": false
+  },
+  "measurementLimits": [
+    "One measured upload per setting; one file of identical bytes.",
+    "Elapsed time includes picker handling, source staging, app work and SSH observation.",
+    "No controlled direct-versus-relay or cellular measurement; no significant speed gain established.",
+    "Existing private videos were not read back or hash-verified.",
+    "New photo success required a fresh backup run; immediate preemption of an existing backlog was not established."
+  ]
+}

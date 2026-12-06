@@ -1,6 +1,8 @@
 # My Nas 2.4.29 — truyền nhiều đoạn trong một tệp
 
-Ngày kiểm thử: 05/12/2026 (GMT+7). © Trần Đăng Khoa.
+Ngày kiểm thử: 05–06/12/2026 (GMT+7). © Trần Đăng Khoa.
+
+**06/12:** [đã thử trên Samsung và HDD thật](follow-up-2026-12-06.md): tải lên/tải xuống khớp hash; 1 và 4 luồng có tốc độ gần nhau; bật lại sao lưu Albums, ghi nhận độ trễ ảnh mới giữa lượt lớn. BitLocker hiện chỉ đọc vì NTFS3 báo cần CHKDSK.
 
 Một tệp có thể dùng 1–4 luồng truyền dữ liệu đồng thời. Giới hạn dùng chung giữa sao lưu và tải tệp, tránh nhân số luồng khi nhiều tệp cùng chạy. Cài đè giữ tài khoản, Tailscale, hồ sơ và chỉ mục sao lưu.
 
@@ -43,7 +45,7 @@ Mức tăng tốc phụ thuộc RTT, đường direct/relay của Tailscale, Wi-
 
 ![Chọn số luồng trên Samsung](images/samsung-4-lanes.png)
 
-Phép đo tốc độ với NAS thật đang chờ người dùng cắm HDD trở lại. Tự sao lưu đã tạm dừng để cô lập phép đo và vì người dùng đang tháo ổ. Chưa có kết luận tốc độ một tệp trên NAS Xiaomi trong lượt này. [Bằng chứng cài đặt](samsung.json).
+Ngày 05/12 đã tạm dừng đo khi người dùng tháo HDD. Ngày 06/12 đã đo lại: 1 luồng 16,391 giây, 4 luồng 16,266 giây cho cùng 8 MiB; chưa thấy tăng tốc đáng kể. [Chi tiết, ảnh và giới hạn phép đo](follow-up-2026-12-06.md). [Bằng chứng cài đặt](samsung.json).
 
 ## Bản phát hành đã xác minh
 
@@ -52,4 +54,4 @@ Mã nguồn đã lên `main`; tag **khoanas-2026.12.05.4** phát hành Android *
 - [APK cho Samsung/ARM64](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/download/khoanas-2026.12.05.4/KhoaNAS-Android.apk)
 - [Bộ tải về đầy đủ](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/tag/khoanas-2026.12.05.4)
 
-Thời gian tắt màn hình Samsung đã trả về giá trị trước lượt đo. Tự sao lưu vẫn tạm dừng trong thời gian người dùng tháo HDD; cần kiểm tra lại mount đọc/ghi rồi bật lại hồ sơ **Albums** sau khi ổ được cắm trở lại. Chưa dọn tệp mẫu dành cho phép đo đang chờ.
+Ngày 06/12 đã bật lại tự sao lưu **Albums**, giữ 4 luồng, trả thời gian tắt màn hình và dọn tệp mẫu. DANGKHOA đọc/ghi; BitLocker chỉ đọc, cần CHKDSK. [Kết quả cập nhật](follow-up-2026-12-06.md).

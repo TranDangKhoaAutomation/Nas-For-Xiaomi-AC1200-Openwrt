@@ -6,7 +6,9 @@
   "sourceSha256": "7406a1afc81dd35256bd25d6f02c4e406e069d5261c4a3ac48aff2ff5ae96305",
   "physicalDevice": "Samsung Galaxy A15",
   "settingsLaneCount": 4,
-  "backupPausedForUserHddRemoval": true,
-  "nasSpeedTestStatus": "Waiting for user to reconnect HDD",
-  "screenTimeoutRestored": true
+  "backupPausedForUserHddRemoval": false,
+  "nasSpeedTestStatus": "Completed 2026-12-06; no significant speed gain observed",
+  "screenTimeoutRestored": true,
+  "backupRestored": true,
+  "followUp": "follow-up-2026-12-06.json"
 }
