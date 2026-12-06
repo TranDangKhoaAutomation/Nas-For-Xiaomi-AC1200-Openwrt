@@ -91,6 +91,31 @@ class SettingsTests(unittest.TestCase):
             self.assertEqual(open_nas.launch_arguments('--background'),[str(actual.parent.resolve()/'KhoaNAS-Open.exe'),'--background'])
 
 
+
+class ShortcutOwnershipTests(unittest.TestCase):
+    def test_upgrade_replaces_only_its_own_old_shortcut(self):
+        # Real shell-link files in a disposable roaming folder; no registry/Run edits.
+        with tempfile.TemporaryDirectory(prefix='mynas-shortcut-') as temporary:
+            root = Path(temporary)
+            folder = root/'Microsoft/Windows/Start Menu/Programs'
+            folder.mkdir(parents=True)
+            own = root/'installed/KhoaNAS-Open.exe'
+            old = folder/'Khoa NAS.lnk'
+            environment = dict(os.environ, MYNAS_TEST_LINK=str(old))
+            powershell = Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe'
+            for target, removed in [(str(own), True), (str(root/'other.exe'), False)]:
+                environment['MYNAS_TEST_TARGET'] = target
+                subprocess.run([str(powershell), '-NoProfile', '-NonInteractive', '-Command',
+                    '$s=New-Object -ComObject WScript.Shell; '
+                    '$l=$s.CreateShortcut($env:MYNAS_TEST_LINK); '
+                    '$l.TargetPath=$env:MYNAS_TEST_TARGET; $l.Arguments="--settings"; $l.Save()'],
+                    env=environment, check=True, creationflags=subprocess.CREATE_NO_WINDOW,
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                with patch.dict(os.environ, APPDATA=str(root)), patch.object(open_nas, 'install_dir', return_value=own.parent), patch.object(open_nas, 'launch_arguments', return_value=[str(own), '--settings']):
+                    open_nas.register_shortcut()
+                self.assertTrue((folder/'My Nas.lnk').is_file())
+                self.assertEqual(old.exists(), not removed)
+
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 from PySide6.QtWidgets import QCheckBox, QLabel, QLineEdit, QPushButton
 from setup_ui import application, create_setup
@@ -116,6 +141,23 @@ class DialogTests(unittest.TestCase):
             self.assertEqual(calls[-1],(['192.168.1.1'],False))
             self.assertFalse(window.findChild(QLineEdit).isReadOnly())
             window.close();window.deleteLater();self.app.processEvents()
+
+    def test_enter_in_address_saves_instead_of_opening_help(self):
+        from PySide6.QtCore import Qt
+        from PySide6.QtTest import QTest
+        with tempfile.TemporaryDirectory() as directory, patch('setup_ui.QMessageBox.information') as help_dialog:
+            calls = []
+            window = create_setup(lambda hosts, startup: calls.append((hosts, startup)), lambda: Path(directory), open_nas.valid_host, open_nas.asset, lambda: False)
+            window.show()
+            address = window.findChild(QLineEdit)
+            address.setText('192.168.1.1')
+            address.setFocus()
+            self.app.processEvents()
+            QTest.keyClick(address, Qt.Key.Key_Return)
+            self.app.processEvents()
+            self.assertEqual(calls, [(['192.168.1.1'], False)])
+            help_dialog.assert_not_called()
+            window.close(); window.deleteLater(); self.app.processEvents()
 
     def test_failed_save_remains_editable_and_displays_error(self):
         def failed(*args):raise ValueError('Kiểm thử lỗi lưu')

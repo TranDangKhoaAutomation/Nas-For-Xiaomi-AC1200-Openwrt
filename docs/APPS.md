@@ -20,7 +20,7 @@ Mã nguồn: [`software/android`](../software/android). APK arm64 dành cho Sams
 
 [Tải KhoaNAS-Open.exe](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/KhoaNAS-Open.exe) · [Hướng dẫn Qt 6](../software/windows-open-nas/README.md).
 
-Tiện ích Windows **1.1.0** mở thư mục NAS bằng File Explorer từ nút trên router. Có một bản cài cố định và tùy chọn Khởi động cùng Windows. Windows dùng phiên SMB và Tailscale của máy tính khi truy cập từ xa.
+Tiện ích Windows **1.2.0** mở thư mục NAS bằng File Explorer từ nút trên router. Có một bản cài cố định, giao diện Qt chuẩn Windows và tùy chọn Khởi động cùng Windows. [Ảnh và kiểm thử](../reports/2026-12-06-windows-native/README.md). Windows dùng phiên SMB và Tailscale của máy tính khi truy cập từ xa.
 
 ## Bản lịch sử
 

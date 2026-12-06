@@ -1,3 +1,10 @@
+**My Nas 2026.12.06.1 — Windows 1.2.0: giao diện chuẩn Windows.**
+
+- Qt Windows 11 style, màu hệ thống, Kết nối / Chung / Giới thiệu và Chi tiết thu gọn.
+- My Nas, © Trần Đăng Khoa và logo GitHub. Giữ IP, lựa chọn khởi động và một phiên ứng dụng.
+- 17 kiểm thử đạt; đã cài/kiểm tra trên Windows 11. Mã nhúng trong EXE khớp mã nguồn. [Ảnh và kiểm thử](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/reports/2026-12-06-windows-native/README.md).
+- Android giữ bản 2.4.29.
+
 **My Nas 2026.12.05.4 — Android 2.4.29: nhiều luồng trong một tệp.**
 
 - Chia một tệp thành các đoạn đọc/ghi song song qua SMB. Chọn **ảnh đại diện → Sao lưu → Luồng truyền dữ liệu → 1–4 luồng**, mặc định 2. Dùng chung giới hạn giữa các tệp và các lượt sao lưu/tải lên/tải xuống; không nhân thành 16 luồng khi chọn 4 tệp.

@@ -51,7 +51,7 @@ def relocate(link, background):
     if changed:
         response = relay({'action': 'quit-for-update'})
         if response is not None and not response.get('ok'):
-            raise ValueError('Đóng cửa sổ cài đặt Khoa NAS rồi chạy lại bản cập nhật.')
+            raise ValueError('Đóng cửa sổ cài đặt My Nas rồi chạy lại bản cập nhật.')
         if response:
             time.sleep(0.6)
         backend.copy_installed_files()
@@ -117,7 +117,7 @@ class DesktopRuntime:
             return
         if self.tray is None:
             self.tray = QSystemTrayIcon(QIcon(str(backend.asset('khoa-nas.ico'))), self.app)
-            self.tray.setToolTip('Khoa NAS · Mở nhanh NAS')
+            self.tray.setToolTip('My Nas · Mở nhanh NAS')
             self.tray.activated.connect(lambda reason: self.settings() if reason == QSystemTrayIcon.ActivationReason.DoubleClick else None)
         self.menu = QMenu()
         self.menu.addAction('Cài đặt…', self.settings)
@@ -196,18 +196,18 @@ def run(link=None, background=False):
             # Validate before forwarding. Receiver also repeats allowlist validation.
             host, _unc = backend.parse_link(link)
             if host not in backend.load_hosts():
-                raise ValueError('IP này chưa được cho phép. Mở Khoa NAS để cập nhật IP router.')
+                raise ValueError('IP này chưa được cho phép. Mở My Nas để cập nhật IP router.')
         response = relay(request, timeout=250)
         if response is not None:
             if not response.get('ok'):
-                raise ValueError('Khoa NAS chưa hoàn tất thao tác. Hãy thử lại.')
+                raise ValueError('My Nas chưa hoàn tất thao tác. Hãy thử lại.')
             return 0
         runtime = DesktopRuntime(app)
         if not runtime.start():
             response = relay(request, timeout=1200)
             if response and response.get('ok'):
                 return 0
-            raise ValueError('Khoa NAS đang khởi động. Hãy mở lại sau giây lát.')
+            raise ValueError('My Nas đang khởi động. Hãy mở lại sau giây lát.')
         runtime.update_tray()
         if link:
             backend.open_link(link)

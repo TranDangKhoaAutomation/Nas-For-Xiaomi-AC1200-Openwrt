@@ -11,7 +11,7 @@ import uuid
 from urllib.parse import parse_qs, urlsplit
 
 SCHEME = 'khoanas'
-APP_VERSION = '1.1.0'
+APP_VERSION = '1.2.0'
 RUN_KEY = r'Software\Microsoft\Windows\CurrentVersion\Run'
 RUN_NAME = 'KhoaNAS-Open'
 NETWORKS = tuple(ipaddress.ip_network(s) for s in (
@@ -105,14 +105,14 @@ def copy_installed_files():
                 shutil.copy2(sys.executable, temporary)
                 os.replace(temporary, target)
             except PermissionError:
-                raise ValueError('Đóng Khoa NAS ở khay hệ thống rồi chạy lại bản cập nhật.') from None
+                raise ValueError('Đóng My Nas ở khay hệ thống rồi chạy lại bản cập nhật.') from None
             finally:
                 temporary.unlink(missing_ok=True)
     else:
         target = destination / 'open_nas.py'
         if Path(__file__).resolve() != target.resolve():
             shutil.copy2(__file__, target)
-        for name in ('setup_ui.py', 'desktop_runtime.py'):
+        for name in ('setup_ui.py', 'desktop_runtime.py', 'transfer_ui.py', 'safe_backup.py'):
             source_ui = Path(__file__).resolve().parent / name
             if source_ui.is_file() and source_ui.resolve() != (destination / name).resolve():
                 shutil.copy2(source_ui, destination / name)
@@ -129,7 +129,8 @@ def register_shortcut():
     folder.mkdir(parents=True, exist_ok=True)
     args = launch_arguments('--settings')
     environment = os.environ.copy()
-    environment.update(KHOANAS_SHORTCUT=str(folder / 'Khoa NAS.lnk'),
+    environment.update(KHOANAS_SHORTCUT=str(folder / 'My Nas.lnk'),
+                       KHOANAS_OLD_SHORTCUT=str(folder / 'Khoa NAS.lnk'),
                        KHOANAS_TARGET=args[0],
                        KHOANAS_ARGS=subprocess.list2cmdline(args[1:]),
                        KHOANAS_DIRECTORY=str(install_dir()),
@@ -139,7 +140,11 @@ def register_shortcut():
               '$link=$shell.CreateShortcut($env:KHOANAS_SHORTCUT); '
               '$link.TargetPath=$env:KHOANAS_TARGET; $link.Arguments=$env:KHOANAS_ARGS; '
               '$link.WorkingDirectory=$env:KHOANAS_DIRECTORY; $link.IconLocation=$env:KHOANAS_ICON; '
-              '$link.Description="Khoa NAS"; $link.Save()')
+              '$link.Description="My Nas"; $link.Save(); '
+              'if (Test-Path -LiteralPath $env:KHOANAS_OLD_SHORTCUT) { '
+              '$old=$shell.CreateShortcut($env:KHOANAS_OLD_SHORTCUT); '
+              'if ($old.TargetPath -eq $env:KHOANAS_TARGET -and $old.Arguments -eq $env:KHOANAS_ARGS) { '
+              'Remove-Item -LiteralPath $env:KHOANAS_OLD_SHORTCUT } }')
     subprocess.run([str(powershell), '-NoProfile', '-NonInteractive', '-Command', script],
                    check=True, timeout=20, env=environment,
                    creationflags=subprocess.CREATE_NO_WINDOW,
@@ -193,7 +198,7 @@ def show_setup():
 def open_link(link):
     host, unc = parse_link(link)
     if host not in load_hosts():
-        raise ValueError('IP này chưa được cho phép. Mở Khoa NAS để cập nhật IP router.')
+        raise ValueError('IP này chưa được cho phép. Mở My Nas để cập nhật IP router.')
     os.startfile(unc, 'explore')
 
 

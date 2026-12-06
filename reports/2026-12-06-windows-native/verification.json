@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-06",
+  "version": "1.2.0",
+  "installedSha256": "df50eac683f6b446d348ac7434e212568f27407c52403d4ac1ac508688eb151c",
+  "savedAddressesPreserved": true,
+  "startupValuePreserved": true,
+  "testsPassed": 17,
+  "embeddedModulesMatchSource": true,
+  "liveUiChecked": [
+    "Kết nối",
+    "Chung",
+    "Giới thiệu",
+    "Sao chép",
+    "Chi tiết"
+  ],
+  "realNasTransferPerformed": false,
+  "bytes": 49346764,
+  "distributionTestsPassed": 5,
+  "distributionTestsSkippedWindows": 9,
+  "backupIndexMigrationTestsPassed": 5,
+  "startMenuShortcut": "My Nas.lnk"
+}

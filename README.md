@@ -1,5 +1,7 @@
 # NAS trên Xiaomi Mi Router 3G — OpenWrt và Tailscale
 
+**Windows 1.2.0:** Qt chuẩn Windows, ba tab cài đặt và Chi tiết thu gọn; cập nhật giữ IP/khởi động. [Ảnh và kiểm thử](reports/2026-12-06-windows-native/README.md).
+
 **2.4.29:** chia một tệp thành các đoạn truyền song song, dùng chung giới hạn 1–4 luồng cho sao lưu, tải lên và tải xuống. [Cách dùng và kiểm thử](reports/2026-12-05-single-file-ranges/README.md).
 
 **2.4.26:** trạng thái sao lưu trên từng ảnh điện thoại, tự nhận ảnh mới và giữ chỉ mục chống gửi lại. [Cách dùng và kiểm thử](reports/2026-12-05-backup-badges/README.md).

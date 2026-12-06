@@ -1,168 +1,194 @@
-"""Qt 6 setup window for the Windows NAS opener."""
+"""Windows-style Qt settings. Let the platform draw controls and colours."""
 import json
 import sys
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QFont, QIcon, QPixmap
+from PySide6.QtGui import QFont, QIcon, QPalette, QPixmap
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel, QLineEdit,
-    QMessageBox, QPushButton, QVBoxLayout,
+    QApplication, QCheckBox, QDialog, QDialogButtonBox, QFormLayout,
+    QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton,
+    QSizePolicy, QStyle, QStyleFactory, QTabWidget, QVBoxLayout, QWidget,
 )
 
 
 def application(icon):
-    app = QApplication.instance() or QApplication(sys.argv[:1])
-    app.setApplicationName('Khoa NAS')
-    app.setOrganizationName('Trần Đăng Khoa Automation')
-    app.setFont(QFont('Segoe UI', 10))
+    app = QApplication.instance()
+    if app is None:
+        app = QApplication(sys.argv[:1])
+        if sys.platform == 'win32':
+            available = QStyleFactory.keys()
+            for style in ('windows11', 'windowsvista', 'Windows'):
+                if style in available:
+                    app.setStyle(style)
+                    break
+    app.setApplicationName('My Nas')
+    app.setOrganizationName('Trần Đăng Khoa')
     app.setWindowIcon(QIcon(str(icon)))
     return app
 
 
+def hint(text):
+    label = QLabel(text)
+    label.setWordWrap(True)
+    label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+    label.setForegroundRole(QPalette.ColorRole.PlaceholderText)
+    return label
+
+
 def show_error(text, icon):
-    app = application(icon)
-    QMessageBox.warning(None, 'Khoa NAS', text)
+    application(icon)
+    QMessageBox.warning(None, 'My Nas', text)
 
 
 def create_setup(install, install_dir, valid_host, asset, startup_enabled, on_saved=None):
-    app = application(asset('khoa-nas.ico'))
+    application(asset('khoa-nas.ico'))
     window = QDialog()
-    window.setWindowTitle('Khoa NAS · Cài đặt')
+    window.setWindowTitle('My Nas · Cài đặt')
     window.setWindowFlag(Qt.WindowType.WindowContextHelpButtonHint, False)
-    window.setFixedWidth(500)
-    window.setStyleSheet('''
-        QDialog { background: #f5f8fa; color: #163a46; }
-        QLabel { background: transparent; color: #163a46; }
-        QLabel#brand { color: #07898d; font-size: 12px; font-weight: 600; letter-spacing: 1px; }
-        QLabel#title { font-size: 24px; font-weight: 600; }
-        QLabel#subtitle, QLabel#hint, QLabel#footer { color: #647982; }
-        QLabel#subtitle { font-size: 14px; }
-        QLabel#cardTitle { font-size: 15px; font-weight: 600; }
-        QFrame#card { background: white; border: 1px solid #dbe5e9; border-radius: 12px; }
-        QLineEdit { background: #ffffff; color: #163a46; border: 1px solid #b9ced5;
-            border-radius: 7px; padding: 9px; font-size: 14px; selection-background-color: #c9edec; }
-        QLineEdit:focus { border: 2px solid #07898d; padding: 8px; }
-        QLineEdit:read-only { background: #f5f8fa; }
-        QCheckBox { color: #163a46; spacing: 9px; padding: 5px 0; font-size: 14px; }
-        QLabel#notice { background: #e7f3f1; color: #256f64; border-radius: 8px; padding: 10px; }
-        QLabel#notice[error="true"] { background: #fff0ed; color: #9c3829; }
-        QPushButton { background: #ffffff; color: #385965; border: 1px solid #cfdee3;
-            border-radius: 7px; padding: 9px 18px; font-size: 14px; }
-        QPushButton:hover { background: #edf4f6; border-color: #9ebfc9; }
-        QPushButton:focus { border: 2px solid #07898d; padding: 8px 17px; }
-        QPushButton#primary { background: #07898d; color: white; border-color: #07898d; font-weight: 600; }
-        QPushButton#primary:hover { background: #08777b; }
-        QPushButton:disabled { color: #90a3ab; background: #eff3f5; border-color: #e1e9ed; }
-    ''')
+    window.setMinimumSize(540, 360)
+    window.resize(600, 390)
     layout = QVBoxLayout(window)
-    layout.setContentsMargins(20, 18, 20, 18)
-    layout.setSpacing(14)
+    layout.setContentsMargins(18, 16, 18, 16)
+    layout.setSpacing(12)
 
     header = QHBoxLayout()
-    header.setSpacing(12)
     logo = QLabel()
     logo.setPixmap(QPixmap(str(asset('github-avatar.png'))).scaled(
-        56, 56, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
-    logo.setFixedSize(58, 58)
-    logo.setAccessibleName('Logo Trần Đăng Khoa Automation')
+        36, 36, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
+    logo.setAccessibleName('Logo Trần Đăng Khoa')
     header.addWidget(logo)
-    heading = QVBoxLayout()
-    heading.setSpacing(5)
-    brand = QLabel('KHOA NAS')
-    brand.setObjectName('brand')
-    title = QLabel('Kết nối NAS')
-    title.setObjectName('title')
-    heading.addWidget(brand)
-    heading.addWidget(title)
-    header.addLayout(heading, 1)
+    title = QLabel('My Nas')
+    font = QFont(title.font())
+    font.setPointSize(17)
+    font.setWeight(QFont.Weight.DemiBold)
+    title.setFont(font)
+    header.addWidget(title)
+    header.addStretch()
     layout.addLayout(header)
 
-    card = QFrame()
-    card.setObjectName('card')
-    fields = QVBoxLayout(card)
-    fields.setContentsMargins(16, 14, 16, 14)
-    fields.setSpacing(8)
-    card_title = QLabel('Địa chỉ router')
-    card_title.setObjectName('cardTitle')
-    fields.addWidget(card_title)
+    tabs = QTabWidget()
+    tabs.setObjectName('settingsTabs')
+    layout.addWidget(tabs, 1)
+    connection = QWidget()
+    connect_layout = QVBoxLayout(connection)
+    connect_layout.setContentsMargins(16, 18, 16, 16)
+    connect_layout.setSpacing(12)
+    group = QGroupBox('Router NAS')
+    form = QFormLayout(group)
+    form.setContentsMargins(14, 16, 14, 14)
+    form.setVerticalSpacing(10)
+    form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.ExpandingFieldsGrow)
     address = QLineEdit()
+    address.setObjectName('hosts')
     address.setAccessibleName('Địa chỉ IP router được phép')
-    address.setPlaceholderText('IP LAN hoặc Tailscale của router')
+    address.setPlaceholderText('IP LAN hoặc Tailscale')
     address.setClearButtonEnabled(True)
-    address.setMinimumHeight(40)
     try:
         saved = json.loads((install_dir() / 'allowed-hosts.json').read_text(encoding='utf-8'))
         address.setText(', '.join(valid_host(host) for host in saved))
     except (OSError, ValueError, TypeError):
         pass
-    fields.addWidget(address)
-    hint = QLabel('IP LAN / Tailscale · Nhiều IP cách nhau bằng dấu phẩy')
-    hint.setObjectName('hint')
-    hint.setWordWrap(True)
-    fields.addWidget(hint)
-    layout.addWidget(card)
+    form.addRow('Địa chỉ IP:', address)
+    form.addRow('', hint('Nhiều địa chỉ cách nhau bằng dấu phẩy.'))
+    connect_layout.addWidget(group)
+    connect_layout.addWidget(hint('Lưu địa chỉ một lần, sau đó dùng nút Mở thư mục NAS trên giao diện router.'))
+    connect_layout.addStretch()
+    tabs.addTab(connection, 'Kết nối')
 
+    general = QWidget()
+    general_layout = QVBoxLayout(general)
+    general_layout.setContentsMargins(16, 18, 16, 16)
+    general_layout.setSpacing(16)
+    startup_group = QGroupBox('Khởi động')
+    startup_layout = QVBoxLayout(startup_group)
+    startup_layout.setContentsMargins(14, 16, 14, 14)
     startup = QCheckBox('Khởi động cùng Windows')
     startup.setObjectName('startup')
     startup.setChecked(startup_enabled())
     startup.setAccessibleName('Khởi động cùng Windows')
-    layout.addWidget(startup)
-    startup_hint = QLabel('Chạy nền ở khay hệ thống khi đăng nhập.')
-    startup_hint.setObjectName('hint')
-    layout.addWidget(startup_hint)
+    startup_layout.addWidget(startup)
+    startup_layout.addWidget(hint('Chạy ở khay hệ thống khi đăng nhập Windows.'))
+    general_layout.addWidget(startup_group)
+    tools = QGroupBox('Công cụ')
+    tools_layout = QVBoxLayout(tools)
+    tools_layout.setContentsMargins(14, 16, 14, 14)
+    transfer = QPushButton('Sao chép và giám sát NAS…')
+    transfer.setObjectName('transfer')
+    transfer.setAutoDefault(False)
+    def open_transfer():
+        from transfer_ui import TransferDialog
+        hosts = [h.strip() for h in address.text().split(',') if h.strip()]
+        TransferDialog(window, hosts).exec()
+    transfer.clicked.connect(open_transfer)
+    tools_layout.addWidget(transfer, 0, Qt.AlignmentFlag.AlignLeft)
+    general_layout.addWidget(tools)
+    general_layout.addStretch()
+    tabs.addTab(general, 'Chung')
 
+    about = QWidget()
+    about_layout = QVBoxLayout(about)
+    about_layout.setContentsMargins(20, 20, 20, 20)
+    from open_nas import APP_VERSION
+    version = QLabel('My Nas ' + APP_VERSION)
+    version_font = QFont(version.font())
+    version_font.setPointSize(14)
+    version_font.setWeight(QFont.Weight.DemiBold)
+    version.setFont(version_font)
+    about_layout.addWidget(version)
+    about_layout.addWidget(QLabel('© Trần Đăng Khoa.'))
+    about_layout.addWidget(hint('Mở thư mục NAS từ router và quản lý tác vụ sao chép trên Windows.'))
+    about_layout.addStretch()
+    tabs.addTab(about, 'Giới thiệu')
+
+    status = QHBoxLayout()
+    status_icon = QLabel()
+    status_icon.hide()
     notice = QLabel()
     notice.setObjectName('notice')
     notice.setWordWrap(True)
     notice.setAccessibleName('Trạng thái thiết lập')
-    layout.addWidget(notice)
     notice.hide()
+    status.addWidget(status_icon, 0, Qt.AlignmentFlag.AlignTop)
+    status.addWidget(notice, 1)
+    layout.addLayout(status)
 
-    buttons = QHBoxLayout()
-    buttons.setSpacing(10)
-    help_button = QPushButton('Trợ giúp')
-    help_button.setFlat(True)
-    help_button.clicked.connect(lambda: QMessageBox.information(window, 'Kết nối NAS',
-        'Lấy IP trong trang Hướng dẫn kết nối của router.\n'
-        'Cài một lần, sau đó bấm Mở thư mục NAS trên router.\n'
-        'Khởi động cùng Windows: chạy nền, không mở cửa sổ hay tự mở ổ.\n'
-        'Mở lại cài đặt từ Start Menu hoặc biểu tượng ở khay hệ thống.\n'
-        'Khi truy cập từ xa, giữ Tailscale kết nối.'))
-    buttons.addWidget(help_button)
-    buttons.addStretch(1)
-    cancel = QPushButton('Đóng')
-    cancel.clicked.connect(window.reject)
-    primary = QPushButton('Lưu thiết lập')
+    buttons = QDialogButtonBox()
+    help_button = buttons.addButton('Trợ giúp', QDialogButtonBox.ButtonRole.HelpRole)
+    close = buttons.addButton('Đóng', QDialogButtonBox.ButtonRole.RejectRole)
+    primary = buttons.addButton('Lưu thiết lập', QDialogButtonBox.ButtonRole.AcceptRole)
     primary.setObjectName('primary')
+    help_button.setAutoDefault(False)
+    close.setAutoDefault(False)
+    primary.setAutoDefault(True)
     primary.setDefault(True)
-    buttons.addWidget(cancel)
-    buttons.addWidget(primary)
-    layout.addLayout(buttons)
+    close.clicked.connect(window.reject)
+    help_button.clicked.connect(lambda: QMessageBox.information(window, 'My Nas · Trợ giúp',
+        'Kết nối: lấy IP trong trang Hướng dẫn kết nối của router.\n\n'
+        'Chung: chọn chạy ở khay hệ thống hoặc mở công cụ sao chép.\n\n'
+        'Khi truy cập từ xa, Tailscale cần đang kết nối.'))
+    layout.addWidget(buttons)
+
+    def notify(text, failed=False):
+        notice.setText(text)
+        notice.setProperty('error', failed)
+        notice.show()
+        standard = QStyle.StandardPixmap.SP_MessageBoxWarning if failed else QStyle.StandardPixmap.SP_DialogApplyButton
+        status_icon.setPixmap(window.style().standardIcon(standard).pixmap(18, 18))
+        status_icon.show()
+
     def submit():
         try:
             install([host.strip() for host in address.text().split(',') if host.strip()], startup.isChecked())
         except Exception as exc:
-            notice.show()
-            notice.setText(str(exc))
-            notice.setProperty('error', True)
-            notice.style().unpolish(notice)
-            notice.style().polish(notice)
+            notify(str(exc), True)
+            tabs.setCurrentWidget(connection)
             address.setFocus()
-            window.adjustSize()
             return
-        notice.setProperty('error', False)
-        notice.style().unpolish(notice)
-        notice.style().polish(notice)
-        notice.setText('Đã lưu. Sẽ chạy nền khi đăng nhập Windows.' if startup.isChecked()
-                       else 'Đã lưu. Khởi động cùng Windows đang tắt.')
-        notice.show()
+        notify('Đã lưu thiết lập.')
         if on_saved:
             on_saved()
-        window.adjustSize()
-
     primary.clicked.connect(submit)
     address.setFocus()
-    window.adjustSize()
     return window
 
 
