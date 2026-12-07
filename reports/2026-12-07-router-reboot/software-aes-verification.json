@@ -1,0 +1,103 @@
+{
+  "verified_at": "2026-12-07T07:52:22.530221+07:00",
+  "hardware_eip93_loaded": false,
+  "software_aes_driver": "cbc(ecb(aes-generic))",
+  "autoload_disabled": true,
+  "bitlocker_cipher_unchanged": "aes-cbc-eboiv",
+  "bitlocker_key_bits": 128,
+  "decrypted_boot_4k_before_after_sha256_matches": true,
+  "decrypted_boot_4k_sha256": "7032b52424bb358092923096ea3cc1de68f9ac3fb7ef03c3688477f409ec3824",
+  "first_software_boot_id": "67664f6b-d8fb-448f-b60d-d4249ceb3d50",
+  "post_write_reboot_boot_id": "612162d3-db23-4eec-ad07-fc5ef0df728e",
+  "both_volumes_auto_mounted_rw_after_post_write_reboot": true,
+  "both_shares_read_only": false,
+  "planned_reboots": 2,
+  "unexpected_reboots_observed_during_software_trial": 0,
+  "temporary_ssh_timeout_during_metadata_repair_observed": true,
+  "metadata_repair": {
+    "bitlocker": {
+      "exit_code": 0,
+      "post_repair_no_action_exit_code": 0,
+      "post_clean_unmount_no_action_exit_code": 0,
+      "create_read_delete": true
+    },
+    "dangkhoa": {
+      "exit_code": 0,
+      "post_repair_no_action_exit_code": 0,
+      "post_clean_unmount_no_action_exit_code": 0,
+      "create_read_delete": true
+    }
+  },
+  "smb_concurrent_test": {
+    "concurrent_files": 4,
+    "bytes_written": 33554432,
+    "all_sha256_matches": true,
+    "results": [
+      {
+        "volume": "dangkhoa",
+        "file_index": 2,
+        "bytes": 8388608,
+        "write_seconds": 56.953,
+        "total_seconds": 101.922,
+        "sha256_matches": true
+      },
+      {
+        "volume": "dangkhoa",
+        "file_index": 1,
+        "bytes": 8388608,
+        "write_seconds": 57.031,
+        "total_seconds": 103.25,
+        "sha256_matches": true
+      },
+      {
+        "volume": "bitlocker",
+        "file_index": 2,
+        "bytes": 8388608,
+        "write_seconds": 57.469,
+        "total_seconds": 104.516,
+        "sha256_matches": true
+      },
+      {
+        "volume": "bitlocker",
+        "file_index": 1,
+        "bytes": 8388608,
+        "write_seconds": 56.906,
+        "total_seconds": 105.453,
+        "sha256_matches": true
+      }
+    ],
+    "tcp_samples": 49,
+    "tcp_connection_checks": 147,
+    "tcp_failures": 0,
+    "fixtures_removed": true
+  },
+  "post_reboot_smb": {
+    "at": "2026-12-07T07:49:57.605645+07:00",
+    "shares": [
+      {
+        "share": "BITLOCKER",
+        "bytes": 1048576,
+        "sha256_matches": true
+      },
+      {
+        "share": "DANGKHOA",
+        "bytes": 1048576,
+        "sha256_matches": true
+      }
+    ],
+    "downloads_create_write_read_delete": true,
+    "fixtures_removed": true
+  },
+  "luci_unauthenticated_http": {
+    "responded": true,
+    "status": 403,
+    "content_type": "text/html; charset=UTF-8",
+    "password_input_present": true,
+    "login_fields_present": true
+  },
+  "kernel_storage_errors_observed_in_final_boot": false,
+  "full_filesystem_integrity_verified": false,
+  "root_cause_proven": false,
+  "real_power_loss_tested": false,
+  "long_duration_stability_proven": false
+}

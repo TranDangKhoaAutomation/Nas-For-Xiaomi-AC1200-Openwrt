@@ -1,8 +1,8 @@
 # Khôi phục ghi NTFS từ xa và quyền thư mục Downloads — 07/12/2026
 
-**Cập nhật sau đó:** router khởi động lại bất thường hai lần; hai volume trở về RO. Kết quả thành công 06:36 bên dưới là lịch sử. Xem [sự cố sau reboot và bước xử lý đang chờ](../2026-12-07-router-reboot/README.md).
+**Cập nhật sau đó:** router khởi động lại bất thường hai lần, hai volume trở về RO; [lượt AES phần mềm bổ sung](../2026-12-07-router-reboot/software-aes-verification.md) đã khôi phục RW và qua kiểm tra SMB/reboot sạch. Kết quả 06:36 bên dưới là lịch sử. Xem [diễn biến sự cố](../2026-12-07-router-reboot/README.md).
 
-## Kết quả hiện tại
+## Kết quả lượt sửa 06:36
 
 Đến khoảng **06:36 GMT+7 ngày 07/12/2026**, cả DANGKHOA và BITLOCKER đang gắn **đọc/ghi**, KSMBD đang chạy, hai share có `read_only=no`. Đã kiểm tra qua SMB trên Windows bằng dữ liệu mẫu riêng, rồi xóa mẫu. Không cần chuyển ổ sang Windows trong lượt này; không reboot hoặc rút USB để thử.
 

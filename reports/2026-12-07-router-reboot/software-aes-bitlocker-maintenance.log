@@ -1,0 +1,63 @@
+Mon Dec  7 00:39:50 UTC 2026
+( 1/11) Installing libgcc1 (14.3.0-r5)
+( 2/11) Installing libc (1.2.5-r5)
+( 3/11) Installing libgpg-error (1.55-r1)
+( 4/11) Installing libgcrypt (1.11.1-r1)
+( 5/11) Installing libpthread (1.2.5-r5)
+( 6/11) Installing librt (1.2.5-r5)
+( 7/11) Installing libuuid1 (2.41.5-r1)
+( 8/11) Installing kernel (6.12.112~aa81475ddbdbcc69877f69037ae40cd8-r1)
+( 9/11) Installing kmod-fuse (6.12.112-r1)
+(10/11) Installing ntfs-3g (2022.10.3-r1)
+(11/11) Installing ntfs-3g-utils (2022.10.3-r1)
+OK: 3052 KiB in 11 packages
+UNMOUNTED_WITHOUT_FORCE
+PARTIAL_METADATA_BACKUP_SAVED_NOT_A_FULL_VOLUME_OR_JOURNAL_BACKUP
+Mounting volume... $MFTMirr does not match $MFT (record 3).
+FAILED
+Attempting to correct errors...
+Processing $MFT and $MFTMirr...
+Reading $MFT... OK
+Reading $MFTMirr... OK
+Comparing $MFTMirr to $MFT... FAILED
+Correcting differences in $MFTMirr record 3...OK
+Processing of $MFT and $MFTMirr completed successfully.
+Setting required flags on partition... OK
+Going to empty the journal ($LogFile)... OK
+$MFTMirr does not match $MFT (record 3).
+Remount failed: I/O error
+EXPECTED_RECORD3_STATUS_OR_USA_MISMATCH_REVIEWED_NOT_A_PASS
+REPAIR_BEGIN_NTFSFIX_CLEAR_DIRTY_UNMOUNTED
+Mounting volume... $MFTMirr does not match $MFT (record 3).
+FAILED
+Attempting to correct errors...
+Processing $MFT and $MFTMirr...
+Reading $MFT... OK
+Reading $MFTMirr... OK
+Comparing $MFTMirr to $MFT... FAILED
+Correcting differences in $MFTMirr record 3...OK
+Processing of $MFT and $MFTMirr completed successfully.
+Setting required flags on partition... OK
+Going to empty the journal ($LogFile)... OK
+Checking the alternate boot sector... OK
+NTFS volume version is 3.1.
+NTFS partition /dev/mapper/nasd_v_1a518101_853b_45d0_ae99_beac1d47c63a was processed successfully.
+POST_REPAIR_CHECK_1
+Mounting volume... OK
+Processing of $MFT and $MFTMirr completed successfully.
+Checking the alternate boot sector... OK
+NTFS volume version is 3.1.
+NTFS partition /dev/mapper/nasd_v_1a518101_853b_45d0_ae99_beac1d47c63a was processed successfully.
+CREATE_READ_DELETE_OK
+POST_CLEAN_UNMOUNT_CHECK_2
+Mounting volume... OK
+Processing of $MFT and $MFTMirr completed successfully.
+Checking the alternate boot sector... OK
+NTFS volume version is 3.1.
+NTFS partition /dev/mapper/nasd_v_1a518101_853b_45d0_ae99_beac1d47c63a was processed successfully.
+REMOTE_REPAIR_AND_RW_CHECK_FINISHED_BITLOCKER_RETAINED
+running
+Mon Dec  7 00:40:30 UTC 2026
+/dev/sda2 /mnt/dangkhoa ntfs3 ro,nosuid,nodev,noexec,relatime,uid=1000,gid=1000,dmask=0077,fmask=0077,iocharset=utf8 0 0
+/dev/mapper/nasd_v_1a518101_853b_45d0_ae99_beac1d47c63a /mnt/bitlocker ntfs3 rw,nosuid,nodev,noexec,relatime,uid=1000,gid=1000,dmask=0077,fmask=0077,iocharset=utf8 0 0
+MAINTENANCE_EXIT=0 REPAIR_VERIFIED=1

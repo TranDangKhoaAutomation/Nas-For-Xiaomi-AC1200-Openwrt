@@ -1,6 +1,8 @@
 # Mất kết nối NAS kèm khởi động lại bất thường — 07/12/2026
 
-## Trạng thái xác minh gần nhất
+**Cập nhật 07:52 GMT+7:** [phép thử AES phần mềm đã hoàn tất](software-aes-verification.md). Đã khôi phục RW cả hai phân vùng, kiểm tra SMB khớp hash và reboot sạch sau ghi; hai volume tự gắn lại RW. Phần RO và kế hoạch chưa áp dụng bên dưới mô tả giai đoạn trước phép thử.
+
+## Trạng thái trước phép thử AES
 
 **Khoảng 07:24 GMT+7:** SSH và dịch vụ Tailscale/SMB đã hoạt động trở lại, nhưng **DANGKHOA và BitLocker đều chỉ đọc** sau các lần khởi động lại. Chưa khôi phục ghi thành công trong lượt tiếp theo này. Kết quả RW lúc 06:36 trong [báo cáo bảo trì trước](../2026-12-07-remote-ntfs-repair/README.md) là lịch sử, không phải trạng thái sau reboot.
 
@@ -43,12 +45,12 @@ Sau khi đối chiếu sai khác đúng cờ trạng thái và xác nhận bản
 
 Cơ chế lấy từ [init script OpenWrt](https://raw.githubusercontent.com/openwrt/openwrt/openwrt-25.12/package/system/ubox/files/log.init) và [logread](https://raw.githubusercontent.com/openwrt/ubox/master/log/logread.c). File có xoay vòng, không phải nơi lưu lịch sử vô hạn. Mất nguồn hoặc treo bus vẫn có thể khiến thông báo cuối không được ghi. Log đầy đủ chứa thông tin mạng nên được giữ riêng, không đưa vào Git.
 
-## Phép thử tiếp theo đã chuẩn bị, chưa áp dụng
+## Chuẩn bị trước khi thử AES phần mềm
 
 Router có AES-CBC EIP93 ưu tiên 1500 và AES-CBC phần mềm ưu tiên 100; BitLocker dùng `aes-cbc-eboiv`, khóa 128 bit. Reset thứ hai xảy ra trong lúc ghi journal qua mapper BitLocker. Đây là lý do kiểm tra đường tăng tốc mã hóa, **chưa xác nhận EIP93 là nguyên nhân**; lỗi nguồn/USB/phần cứng hoặc lỗi kernel khác chưa được loại trừ.
 
 Đã chuẩn bị bản thử có hoàn tác: sao lưu autoload EIP93 và checksum, xác minh AES phần mềm sẵn có, giữ hash boot sector giải mã để so sánh, kiểm tra cú pháp script. Bước áp dụng sẽ dừng SMB, tháo gắn/khóa ổ bình thường, tạm vô hiệu hóa autoload EIP93 rồi reboot có kiểm soát. Không thay key, thuật toán BitLocker, đăng nhập hoặc firewall. Nếu thao tác trước reboot thất bại, khôi phục autoload và chỉ mở SMB khi các mount đã trở lại.
 
-**Đang chờ người dùng xác nhận phép thử vì cần reboot router ở xa, gián đoạn mạng/NAS khoảng 1–3 phút. Chưa sửa autoload, chưa unload module và chưa gửi lệnh reboot có kiểm soát.** Không coi kế hoạch này là bản sửa đã xác minh.
+**Sau đó người dùng đã phê duyệt và phép thử được thực hiện.** Đã giữ AES phần mềm trên router và xác minh hai volume RW, gồm lượt reboot sạch sau ghi. [Kết quả, số liệu và giới hạn](software-aes-verification.md).
 
 [Trạng thái hệ thống](../../docs/CURRENT-STATE.md) · [Hướng dẫn khôi phục Tailscale qua LAN](../../docs/RECOVER-TAILSCALE.md).
