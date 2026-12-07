@@ -1,0 +1,19 @@
+BOOT_ID=612162d3-db23-4eec-ad07-fc5ef0df728e
+UPTIME=50767.08 198490.38
+CURRENT_IO_LIMITS
+	server signing = auto
+	smb2 max read = 256K
+	smb2 max write = 256K
+	smb2 max trans = 1M
+MOUNTS
+/mnt/dangkhoa ntfs3 rw,nosuid,nodev,noexec,relatime,uid=1000,gid=1000,dmask=0077,fmask=0077,iocharset=utf8
+/mnt/bitlocker ntfs3 rw,nosuid,nodev,noexec,relatime,uid=1000,gid=1000,dmask=0077,fmask=0077,iocharset=utf8
+MEMORY
+MemAvailable:     108228 kB
+STORAGE_ERRORS
+SMB_SEND_ERRORS
+[49613.363575] ksmbd: Failed to send message: -11
+[49620.217292] ksmbd: Failed to send message: -131
+INIT_PROFILE_COUNTS
+1
+1

@@ -1,0 +1,178 @@
+{
+  "started_at": "2026-12-07T21:33:38.308291+07:00",
+  "api": "Windows CopyFileW + directory enumeration",
+  "smb_hostname": "openwrt",
+  "verified_ipv4": "100.114.53.95",
+  "bytes_per_file": 4194304,
+  "cache_expiry_wait_seconds": 12,
+  "file_handles_closed_between_operations": true,
+  "existing_smb_session_disconnected": false,
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-07T21:33:39.111874+07:00",
+      "directory_listing": [
+        {
+          "pass": 1,
+          "entries": 421,
+          "seconds": 3.6706
+        },
+        {
+          "pass": 2,
+          "entries": 421,
+          "seconds": 0.0014
+        },
+        {
+          "pass": 3,
+          "entries": 421,
+          "seconds": 0.0013
+        }
+      ],
+      "copies": [
+        {
+          "share": "DANGKHOA",
+          "round": 1,
+          "upload_seconds": 41.1109
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "type": "OSError",
+      "message": "[WinError 59] An unexpected network error occurred."
+    }
+  ],
+  "tcp_445": {
+    "checks": 24,
+    "failures": 3,
+    "samples": [
+      {
+        "at": "2026-12-07T21:33:38.310814+07:00",
+        "ok": true,
+        "seconds": 0.1547
+      },
+      {
+        "at": "2026-12-07T21:33:40.477230+07:00",
+        "ok": true,
+        "seconds": 0.113
+      },
+      {
+        "at": "2026-12-07T21:33:42.594320+07:00",
+        "ok": true,
+        "seconds": 0.0646
+      },
+      {
+        "at": "2026-12-07T21:33:44.669596+07:00",
+        "ok": true,
+        "seconds": 0.2038
+      },
+      {
+        "at": "2026-12-07T21:33:46.879656+07:00",
+        "ok": true,
+        "seconds": 0.0761
+      },
+      {
+        "at": "2026-12-07T21:33:48.965624+07:00",
+        "ok": true,
+        "seconds": 0.0643
+      },
+      {
+        "at": "2026-12-07T21:33:51.035318+07:00",
+        "ok": false,
+        "error": "timed out",
+        "seconds": 3.0037
+      },
+      {
+        "at": "2026-12-07T21:33:56.049575+07:00",
+        "ok": true,
+        "seconds": 1.1215
+      },
+      {
+        "at": "2026-12-07T21:33:59.184310+07:00",
+        "ok": true,
+        "seconds": 0.4462
+      },
+      {
+        "at": "2026-12-07T21:34:01.644777+07:00",
+        "ok": true,
+        "seconds": 0.3651
+      },
+      {
+        "at": "2026-12-07T21:34:04.025292+07:00",
+        "ok": true,
+        "seconds": 0.3774
+      },
+      {
+        "at": "2026-12-07T21:34:06.407153+07:00",
+        "ok": true,
+        "seconds": 0.765
+      },
+      {
+        "at": "2026-12-07T21:34:09.176410+07:00",
+        "ok": false,
+        "error": "timed out",
+        "seconds": 3.002
+      },
+      {
+        "at": "2026-12-07T21:34:14.187161+07:00",
+        "ok": true,
+        "seconds": 1.0437
+      },
+      {
+        "at": "2026-12-07T21:34:17.237284+07:00",
+        "ok": true,
+        "seconds": 1.499
+      },
+      {
+        "at": "2026-12-07T21:34:20.742804+07:00",
+        "ok": true,
+        "seconds": 2.041
+      },
+      {
+        "at": "2026-12-07T21:34:24.792741+07:00",
+        "ok": true,
+        "seconds": 2.6015
+      },
+      {
+        "at": "2026-12-07T21:34:29.407540+07:00",
+        "ok": false,
+        "error": "timed out",
+        "seconds": 3.0128
+      },
+      {
+        "at": "2026-12-07T21:34:34.423980+07:00",
+        "ok": true,
+        "seconds": 1.5781
+      },
+      {
+        "at": "2026-12-07T21:34:38.002507+07:00",
+        "ok": true,
+        "seconds": 0.8286
+      },
+      {
+        "at": "2026-12-07T21:34:40.843919+07:00",
+        "ok": true,
+        "seconds": 0.5316
+      },
+      {
+        "at": "2026-12-07T21:34:43.388726+07:00",
+        "ok": true,
+        "seconds": 0.8076
+      },
+      {
+        "at": "2026-12-07T21:34:46.201646+07:00",
+        "ok": true,
+        "seconds": 0.4425
+      },
+      {
+        "at": "2026-12-07T21:34:48.655043+07:00",
+        "ok": true,
+        "seconds": 0.4743
+      }
+    ]
+  },
+  "completed_at": "2026-12-07T21:34:49.327768+07:00",
+  "fixtures_removed": true,
+  "success": false
+}

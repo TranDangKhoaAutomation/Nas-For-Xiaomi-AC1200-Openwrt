@@ -1,0 +1,13 @@
+{
+  "EnableBandwidthThrottling": false,
+  "FileInfoCacheEntriesMax": 4096,
+  "DirectoryCacheEntriesMax": 128,
+  "DirectoryCacheEntrySizeMax": 262144,
+  "FileInfoCacheLifetime": 10,
+  "DirectoryCacheLifetime": 10,
+  "FileNotFoundCacheLifetime": 5,
+  "EnableLargeMtu": true,
+  "EnableMultiChannel": true,
+  "RequireSecuritySignature": false,
+  "EnableSecuritySignature": true
+}

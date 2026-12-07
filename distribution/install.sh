@@ -40,7 +40,7 @@ dmsetup targets | grep -q '^zero[[:space:]]' || fail 'The dm-zero target is unav
 if [ "$need_group" = 1 ]; then groupadd -g 1000 khoanas_data; fi
 backup="/root/khoanas-setup-$(date +%Y%m%d-%H%M%S)"
 mkdir "$backup"
-for file in /etc/config/firewall /etc/ksmbd/ksmbd.conf.template; do
+for file in /etc/config/firewall /etc/ksmbd/ksmbd.conf.template /etc/init.d/ksmbd; do
     [ ! -f "$file" ] || cp -p "$file" "$backup/$(echo "$file" | tr / _)"
 done
 # Preserve an existing tailnet firewall policy. A fresh install uses device-based
@@ -70,6 +70,8 @@ if ! grep -q tailscale0 /etc/ksmbd/ksmbd.conf.template; then
 fi
 sh "$DIR/payload/luci/install.sh"
 . "$DIR/service-helper.sh"
+nas_tune_ksmbd_remote_io || fail "Could not tune KSMBD I/O. Original init script is in $backup."
+[ "$NAS_KSMBD_IO_CHANGED" = 0 ] || sharing_changed=1
 if [ "$sharing_changed" = 1 ]; then /etc/init.d/ksmbd enable; /etc/init.d/ksmbd restart;
 else nas_start_if_stopped /etc/init.d/ksmbd; fi
 nas_start_if_stopped /etc/init.d/tailscale tailscaled

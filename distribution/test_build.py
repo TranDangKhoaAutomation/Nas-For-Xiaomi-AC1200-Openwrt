@@ -50,6 +50,48 @@ nas_start_if_stopped service tailscaled
         for name in payload:
             self.assertFalse(any(bad in name for bad in ('/keys/','ksmbdpwd.db','tailscaled.state','etc/config','id_ed25519')))
 
+    def test_remote_smb_io_profile_preserves_limits_and_repeated_install(self):
+        shell = shutil.which('bash') or ('C:/Program Files/Git/bin/bash.exe' if os.name == 'nt' else None)
+        if not shell: self.skipTest('bash unavailable')
+        helper = Path(__file__).with_name('service-helper.sh').read_text()
+        profile = r'''config_get_ram() {
+    ramsize="$1"
+    if [ "$ramsize" -lt 134073 ];then
+        printf 'smb2 max read = 128K\nsmb2 max write = 128K\nsmb2 max trans = 128K\n'
+    elif [ "$ramsize" -lt 262146 ];then
+        printf 'smb2 max read = 1M\n'
+        printf 'smb2 max write = 1M\n'
+        printf 'smb2 max trans = 1M\n'
+    fi
+    printf 'server signing = auto\n'
+}
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init = root/'ksmbd.init'
+            init.write_text(profile, newline='\n')
+            script = helper + r'''
+set -eu
+nas_tune_ksmbd_remote_io ksmbd.init
+[ "$NAS_KSMBD_IO_CHANGED" = 1 ]
+. ./ksmbd.init
+config_get_ram 131072 > low
+config_get_ram 248560 > remote
+nas_tune_ksmbd_remote_io ksmbd.init
+[ "$NAS_KSMBD_IO_CHANGED" = 0 ]
+'''
+            (root/'test.sh').write_text(script, newline='\n')
+            subprocess.run([shell,'test.sh'],cwd=root,check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+            self.assertEqual((root/'low').read_text(), 'smb2 max read = 128K\nsmb2 max write = 128K\nsmb2 max trans = 128K\nserver signing = auto\n')
+            self.assertEqual((root/'remote').read_text(), 'smb2 max read = 256K\nsmb2 max write = 256K\nsmb2 max trans = 1M\nserver signing = auto\n')
+            for fixture, expected_code in [(profile.replace('= 1M', '= 2M'), 0), ('if broken\n'+profile, 1)]:
+                init.write_text(fixture, newline='\n')
+                (root/'test.sh').write_text(helper+'\nnas_tune_ksmbd_remote_io ksmbd.init\n', newline='\n')
+                completed = subprocess.run([shell,'test.sh'],cwd=root,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+                self.assertEqual(completed.returncode, expected_code)
+                self.assertEqual(init.read_text(), fixture)
+                self.assertEqual(list(root.glob('*.mynas-io.*')), [])
+
     def test_archive_roundtrip_is_deterministic(self):
         data={'install.sh':b'echo ok\n','payload/a':b'test'}
         blob=make_tar(data)

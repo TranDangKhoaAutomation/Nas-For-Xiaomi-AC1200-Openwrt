@@ -1,0 +1,11 @@
+--- a/etc/init.d/ksmbd
++++ b/etc/init.d/ksmbd
+@@ -29,6 +29,6 @@
+ 		printf "\tcache trans buffers = no\n"
+ 	elif [ "$ramsize" -lt 262146 ];then
+-		printf "\tsmb2 max read = 1M\n"
+-		printf "\tsmb2 max write = 1M\n"
++		printf "\tsmb2 max read = 256K\n"
++		printf "\tsmb2 max write = 256K\n"
+ 		printf "\tsmb2 max trans = 1M\n"
+ 	fi

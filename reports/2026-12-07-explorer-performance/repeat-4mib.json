@@ -1,0 +1,358 @@
+{
+  "started_at": "2026-12-07T21:40:39.408464+07:00",
+  "api": "Windows CopyFileW + directory enumeration",
+  "smb_hostname": "openwrt",
+  "verified_ipv4": "100.114.53.95",
+  "bytes_per_file": 4194304,
+  "cache_expiry_wait_seconds": 12,
+  "file_handles_closed_between_operations": true,
+  "existing_smb_session_disconnected": false,
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-07T21:40:40.185229+07:00",
+      "directory_listing": [
+        {
+          "pass": 1,
+          "entries": 421,
+          "seconds": 0.5398
+        },
+        {
+          "pass": 2,
+          "entries": 421,
+          "seconds": 0.0007
+        },
+        {
+          "pass": 3,
+          "entries": 421,
+          "seconds": 0.0006
+        }
+      ],
+      "copies": [
+        {
+          "share": "DANGKHOA",
+          "round": 1,
+          "upload_seconds": 4.7815,
+          "download_seconds": 4.6623,
+          "sha256_matches": true
+        },
+        {
+          "share": "BITLOCKER",
+          "round": 1,
+          "upload_seconds": 5.7064,
+          "download_seconds": 5.2706,
+          "sha256_matches": true
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "at": "2026-12-07T21:41:13.796709+07:00",
+      "directory_listing": [
+        {
+          "pass": 1,
+          "entries": 421,
+          "seconds": 0.6748
+        },
+        {
+          "pass": 2,
+          "entries": 421,
+          "seconds": 0.0013
+        },
+        {
+          "pass": 3,
+          "entries": 421,
+          "seconds": 0.0119
+        }
+      ],
+      "copies": [
+        {
+          "share": "DANGKHOA",
+          "round": 2,
+          "upload_seconds": 11.6983,
+          "download_seconds": 4.3445,
+          "sha256_matches": true
+        },
+        {
+          "share": "BITLOCKER",
+          "round": 2,
+          "upload_seconds": 5.3806,
+          "download_seconds": 4.3256,
+          "sha256_matches": true
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "at": "2026-12-07T21:41:52.696304+07:00",
+      "directory_listing": [
+        {
+          "pass": 1,
+          "entries": 421,
+          "seconds": 0.5087
+        },
+        {
+          "pass": 2,
+          "entries": 421,
+          "seconds": 0.0017
+        },
+        {
+          "pass": 3,
+          "entries": 421,
+          "seconds": 0.0016
+        }
+      ],
+      "copies": [
+        {
+          "share": "DANGKHOA",
+          "round": 3,
+          "upload_seconds": 5.4845,
+          "download_seconds": 4.2201,
+          "sha256_matches": true
+        },
+        {
+          "share": "BITLOCKER",
+          "round": 3,
+          "upload_seconds": 4.8184,
+          "download_seconds": 4.8128,
+          "sha256_matches": true
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "tcp_445": {
+    "checks": 45,
+    "failures": 0,
+    "samples": [
+      {
+        "at": "2026-12-07T21:40:39.410478+07:00",
+        "ok": true,
+        "seconds": 0.0888
+      },
+      {
+        "at": "2026-12-07T21:40:41.511260+07:00",
+        "ok": true,
+        "seconds": 0.2718
+      },
+      {
+        "at": "2026-12-07T21:40:43.790403+07:00",
+        "ok": true,
+        "seconds": 0.5576
+      },
+      {
+        "at": "2026-12-07T21:40:46.358432+07:00",
+        "ok": true,
+        "seconds": 0.0741
+      },
+      {
+        "at": "2026-12-07T21:40:48.444885+07:00",
+        "ok": true,
+        "seconds": 0.1016
+      },
+      {
+        "at": "2026-12-07T21:40:50.558949+07:00",
+        "ok": true,
+        "seconds": 0.0609
+      },
+      {
+        "at": "2026-12-07T21:40:52.624753+07:00",
+        "ok": true,
+        "seconds": 0.1744
+      },
+      {
+        "at": "2026-12-07T21:40:54.805885+07:00",
+        "ok": true,
+        "seconds": 0.0803
+      },
+      {
+        "at": "2026-12-07T21:40:56.898500+07:00",
+        "ok": true,
+        "seconds": 0.0612
+      },
+      {
+        "at": "2026-12-07T21:40:58.967009+07:00",
+        "ok": true,
+        "seconds": 0.0968
+      },
+      {
+        "at": "2026-12-07T21:41:01.073361+07:00",
+        "ok": true,
+        "seconds": 0.0909
+      },
+      {
+        "at": "2026-12-07T21:41:03.165795+07:00",
+        "ok": true,
+        "seconds": 0.0766
+      },
+      {
+        "at": "2026-12-07T21:41:05.256713+07:00",
+        "ok": true,
+        "seconds": 0.0607
+      },
+      {
+        "at": "2026-12-07T21:41:07.319507+07:00",
+        "ok": true,
+        "seconds": 0.0778
+      },
+      {
+        "at": "2026-12-07T21:41:09.399177+07:00",
+        "ok": true,
+        "seconds": 0.079
+      },
+      {
+        "at": "2026-12-07T21:41:11.492440+07:00",
+        "ok": true,
+        "seconds": 0.0663
+      },
+      {
+        "at": "2026-12-07T21:41:13.567020+07:00",
+        "ok": true,
+        "seconds": 0.0739
+      },
+      {
+        "at": "2026-12-07T21:41:15.645034+07:00",
+        "ok": true,
+        "seconds": 0.0987
+      },
+      {
+        "at": "2026-12-07T21:41:17.753437+07:00",
+        "ok": true,
+        "seconds": 0.3394
+      },
+      {
+        "at": "2026-12-07T21:41:20.107694+07:00",
+        "ok": true,
+        "seconds": 0.0915
+      },
+      {
+        "at": "2026-12-07T21:41:22.210435+07:00",
+        "ok": true,
+        "seconds": 0.2388
+      },
+      {
+        "at": "2026-12-07T21:41:24.455458+07:00",
+        "ok": true,
+        "seconds": 0.0764
+      },
+      {
+        "at": "2026-12-07T21:41:26.544040+07:00",
+        "ok": true,
+        "seconds": 0.0666
+      },
+      {
+        "at": "2026-12-07T21:41:28.619343+07:00",
+        "ok": true,
+        "seconds": 0.0698
+      },
+      {
+        "at": "2026-12-07T21:41:30.698804+07:00",
+        "ok": true,
+        "seconds": 0.0592
+      },
+      {
+        "at": "2026-12-07T21:41:32.769708+07:00",
+        "ok": true,
+        "seconds": 0.0649
+      },
+      {
+        "at": "2026-12-07T21:41:34.839366+07:00",
+        "ok": true,
+        "seconds": 0.0857
+      },
+      {
+        "at": "2026-12-07T21:41:36.930268+07:00",
+        "ok": true,
+        "seconds": 0.0958
+      },
+      {
+        "at": "2026-12-07T21:41:39.026476+07:00",
+        "ok": true,
+        "seconds": 0.0638
+      },
+      {
+        "at": "2026-12-07T21:41:41.098258+07:00",
+        "ok": true,
+        "seconds": 0.0574
+      },
+      {
+        "at": "2026-12-07T21:41:43.163908+07:00",
+        "ok": true,
+        "seconds": 0.0594
+      },
+      {
+        "at": "2026-12-07T21:41:45.228133+07:00",
+        "ok": true,
+        "seconds": 0.077
+      },
+      {
+        "at": "2026-12-07T21:41:47.318907+07:00",
+        "ok": true,
+        "seconds": 0.0568
+      },
+      {
+        "at": "2026-12-07T21:41:49.380969+07:00",
+        "ok": true,
+        "seconds": 0.0551
+      },
+      {
+        "at": "2026-12-07T21:41:51.439460+07:00",
+        "ok": true,
+        "seconds": 0.0563
+      },
+      {
+        "at": "2026-12-07T21:41:53.500190+07:00",
+        "ok": true,
+        "seconds": 0.0655
+      },
+      {
+        "at": "2026-12-07T21:41:55.567174+07:00",
+        "ok": true,
+        "seconds": 0.1005
+      },
+      {
+        "at": "2026-12-07T21:41:57.680195+07:00",
+        "ok": true,
+        "seconds": 0.0875
+      },
+      {
+        "at": "2026-12-07T21:41:59.774397+07:00",
+        "ok": true,
+        "seconds": 0.0752
+      },
+      {
+        "at": "2026-12-07T21:42:01.850536+07:00",
+        "ok": true,
+        "seconds": 0.0688
+      },
+      {
+        "at": "2026-12-07T21:42:03.926781+07:00",
+        "ok": true,
+        "seconds": 0.0809
+      },
+      {
+        "at": "2026-12-07T21:42:06.014600+07:00",
+        "ok": true,
+        "seconds": 0.0885
+      },
+      {
+        "at": "2026-12-07T21:42:08.107065+07:00",
+        "ok": true,
+        "seconds": 0.0585
+      },
+      {
+        "at": "2026-12-07T21:42:10.170376+07:00",
+        "ok": true,
+        "seconds": 0.0614
+      },
+      {
+        "at": "2026-12-07T21:42:12.238012+07:00",
+        "ok": true,
+        "seconds": 0.0709
+      }
+    ]
+  },
+  "completed_at": "2026-12-07T21:42:13.318292+07:00",
+  "fixtures_removed": true,
+  "success": true
+}

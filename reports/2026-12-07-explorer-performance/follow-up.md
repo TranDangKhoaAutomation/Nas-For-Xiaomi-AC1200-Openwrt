@@ -2,6 +2,8 @@
 
 Ngày **07/12/2026, khoảng 19:40–19:43 GMT+7**, kiểm tra lại theo yêu cầu tốc độ khi dùng lần sau.
 
+**Cập nhật sau đó:** đã xác minh Windows đăng nhập qua `openwrt`, trỏ đúng NAS; thử lại, phát hiện lỗi gửi SMB và điều chỉnh kích thước I/O. [Kết quả các lượt kiểm thử tiếp theo](repeat-verification.md) thay thế trạng thái chờ đăng nhập dưới đây đối với đường truy cập qua tên máy. Địa chỉ IP vẫn có kết quả xác thực khác.
+
 ## Cấu hình Windows
 
 Các giá trị tối ưu vẫn được giữ: bandwidth throttling tắt, cache file 4096 mục, cache thư mục 128 mục và tối đa 262144 byte/mục. DirectoryCacheLifetime vẫn 10 giây; Large MTU và multichannel vẫn bật. Bản sao cấu hình gốc còn trong `%LOCALAPPDATA%\MyNas\ExplorerSMB\before.json`.
