@@ -1,4 +1,6 @@
-# Trạng thái hệ thống — 07/12/2026
+# Trạng thái hệ thống — 08/12/2026
+
+**08/12/2026, đầu ngày:** [đã thử tạo đường Tailscale trực tiếp](../reports/2026-12-08-tailscale-direct/README.md), **chưa đạt**. Hai đầu báo mapping thay đổi theo đích; NAS nằm sau TP-Link WAN `192.168.1.3` và một thiết bị upstream. Đã thử lease UDP 41641 trên TP-Link, restun và 15 ping nhưng vẫn DERP Hong Kong; ánh xạ thử đã gỡ. Đã tiếp cận upstream `192.168.1.1` qua WAN, nhận trang Login HTTP 401; chưa xác minh WAN modem có IP công cộng hay CGNAT, đang cần thông tin quyền quản trị modem. Các thiết lập chẩn đoán tạm đã hoàn tác, công cụ tạm đã dọn; NAS giữ cùng boot ID, hai phân vùng RW, KSMBD 256 KiB giữ nguyên. Không có thay đổi modem hoặc cải thiện băng thông trực tiếp được xác nhận trong lượt này.
 
 **Tối 07/12/2026:** [đã kiểm thử lại Explorer qua kết nối `openwrt` và điều chỉnh KSMBD](../reports/2026-12-07-explorer-performance/repeat-verification.md). Tên máy trỏ đúng NAS; IP vẫn từ chối thông tin đăng nhập trong phiên Windows hiện tại. Lượt đầu gặp WinError 59 và lỗi gửi SMB, router không reboot. Giảm đọc/ghi từ 1 MiB xuống 256 KiB, giữ transaction 1 MiB; sau restart riêng SMB, Windows kết nối lại và 3 vòng 4 MiB trên cả hai share đều khớp hash, 45/45 kiểm tra cổng đạt. Thư mục 421 mục liệt kê đầu vòng 0,51–0,67 giây, mở lại dưới 0,02 giây; tốc độ truyền vẫn dao động. Cấu hình đã lưu trong init trên router và mã nguồn bộ cài main, có backup/hoàn tác. Chưa bảo đảm ổn định lâu dài hoặc đường Tailscale trực tiếp; các gói release cũ chưa đổi theo mã nguồn mới.
 

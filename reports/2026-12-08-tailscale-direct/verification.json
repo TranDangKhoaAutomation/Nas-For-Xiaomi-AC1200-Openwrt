@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Bangkok",
+  "recorded_at": "2026-12-08T00:43:06.058844+07:00",
+  "result": "direct_not_established_upstream_modem_access_required",
+  "tailscale_versions": {
+    "windows": "1.106.3",
+    "nas": "1.104.1"
+  },
+  "netcheck": {
+    "windows": {
+      "udp": true,
+      "mapping_varies_by_destination": true,
+      "ipv6_usable": false,
+      "port_mapping_detected": false
+    },
+    "nas": {
+      "udp": true,
+      "mapping_varies_by_destination": true,
+      "ipv6_usable": false,
+      "upnp_detected": true
+    }
+  },
+  "topology": {
+    "nas_wan": "192.168.0.100",
+    "nas_gateway": "192.168.0.1",
+    "tplink_wan_reported_by_igd": "192.168.1.3",
+    "upstream_login_address": "192.168.1.1",
+    "nas_lan": "192.168.1.1/24",
+    "upstream_wan_public_or_cgnat": "not_verified"
+  },
+  "trial_mapping": {
+    "protocol": "UDP",
+    "external_port": 41641,
+    "internal_client": "192.168.0.100",
+    "internal_port": 41641,
+    "lease_seconds": 600,
+    "before": "NoSuchEntryInArray (714)",
+    "created_and_read_back": true,
+    "removed_after_trial": true,
+    "after": "NoSuchEntryInArray (714)"
+  },
+  "restun_exit_code": 0,
+  "ping_count": 15,
+  "ping_samples": [
+    {
+      "relay": "hkg",
+      "milliseconds": 58
+    },
+    {
+      "relay": "hkg",
+      "milliseconds": 56
+    },
+    {
+      "relay": "hkg",
+      "milliseconds": 56
+    },
+    {
+      "relay": "hkg",
+      "milliseconds": 58
+    },
+    {
+      "relay": "hkg",
+      "milliseconds": 60
+    },
+    {
+      "relay": "hkg",
+      "milliseconds": 60
+    },
+    {
+      "relay": "hkg",
+      "milliseconds": 57
+    },
+    {
+      "relay": "hkg",
+      "milliseconds": 56
+    },
+    {
+      "relay": "hkg",
+      "milliseconds": 59
+    },
+    {
+      "relay": "hkg",
+      "milliseconds": 57
+    },
+    {
+      "relay": "hkg",
+      "milliseconds": 55
+    },
+    {
+      "relay": "hkg",
+      "milliseconds": 59
+    },
+    {
+      "relay": "hkg",
+      "milliseconds": 56
+    },
+    {
+      "relay": "hkg",
+      "milliseconds": 57
+    },
+    {
+      "relay": "hkg",
+      "milliseconds": 56
+    }
+  ],
+  "direct_endpoint_present_after_trial": false,
+  "upstream_probes": {
+    "login_http_status": 401,
+    "login_title": "Login",
+    "ssdp_responses": 0,
+    "natpmp_external_address_query": "timeout after 3 seconds",
+    "common_igd_description_ports_timed_out": [
+      1900,
+      49152,
+      5000
+    ]
+  },
+  "cleanup": {
+    "trial_mapping_absent": true,
+    "wan_accept_local": 0,
+    "all_accept_local": 0,
+    "own_probe_binary_removed": true
+  },
+  "nas_health": {
+    "same_boot_as_software_aes_reboot": true,
+    "uptime_seconds_at_final_check": 60697.04,
+    "dangkhoa_rw": true,
+    "bitlocker_rw": true,
+    "ksmbd_max_read": "256K",
+    "ksmbd_max_write": "256K",
+    "ksmbd_max_trans": "1M",
+    "storage_errors_in_checked_kernel_log": false,
+    "router_or_tailscale_or_smb_restarted_for_trial": false
+  },
+  "pending": "Confirm administrator access to the modem/router upstream of TP-Link; no password requested in chat",
+  "throughput_improvement_verified": false
+}

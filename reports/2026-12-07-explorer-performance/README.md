@@ -2,6 +2,8 @@
 
 Kiểm tra ngày **07/12/2026, GMT+7**, trên Windows đang truy cập NAS qua Tailscale. Đã áp dụng cấu hình SMB client cho toàn Windows; File Explorer và ổ mạng dùng cấu hình này mà không cần mở ứng dụng My Nas.
 
+**08/12/2026:** [đã thử chuyển Tailscale sang direct](../2026-12-08-tailscale-direct/README.md). Ánh xạ thử trên TP-Link vẫn chưa vượt lớp NAT phía trước; cần quyền quản trị modem để kiểm tra WAN. Hiện vẫn relay, chưa xác nhận tăng băng thông do đường trực tiếp.
+
 **Cập nhật buổi tối:** [đã kiểm thử lại, phát hiện lỗi gửi SMB và thử giới hạn I/O 256 KiB](repeat-verification.md). Các lượt 4/16 MiB sau điều chỉnh khớp hash, 78 kiểm tra cổng đạt; router giữ cùng phiên khởi động. Nội dung bên dưới là phép đo trước điều chỉnh NAS.
 
 ## Duyệt thư mục
