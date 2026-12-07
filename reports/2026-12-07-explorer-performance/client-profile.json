@@ -1,0 +1,32 @@
+{
+  "success": true,
+  "action": "apply",
+  "at": "2026-12-07T08:24:14.5136297+07:00",
+  "before": {
+    "EnableBandwidthThrottling": true,
+    "FileInfoCacheEntriesMax": 64,
+    "DirectoryCacheEntriesMax": 16,
+    "DirectoryCacheEntrySizeMax": 65536,
+    "FileInfoCacheLifetime": 10,
+    "DirectoryCacheLifetime": 10,
+    "FileNotFoundCacheLifetime": 5,
+    "EnableLargeMtu": true,
+    "EnableMultiChannel": true,
+    "RequireSecuritySignature": false,
+    "EnableSecuritySignature": true
+  },
+  "after": {
+    "EnableBandwidthThrottling": false,
+    "FileInfoCacheEntriesMax": 4096,
+    "DirectoryCacheEntriesMax": 128,
+    "DirectoryCacheEntrySizeMax": 262144,
+    "FileInfoCacheLifetime": 10,
+    "DirectoryCacheLifetime": 10,
+    "FileNotFoundCacheLifetime": 5,
+    "EnableLargeMtu": true,
+    "EnableMultiChannel": true,
+    "RequireSecuritySignature": false,
+    "EnableSecuritySignature": true
+  },
+  "restarted_services": false
+}

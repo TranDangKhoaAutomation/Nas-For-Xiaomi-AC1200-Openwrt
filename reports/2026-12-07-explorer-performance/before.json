@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-07T08:15:14.019802+07:00",
+  "api": "CopyFileW",
+  "bytes": 4194304,
+  "upload_seconds": 14.2529,
+  "download_seconds": 6.5937,
+  "sha256_matches": true,
+  "downloads_listing": [
+    {
+      "pass": 1,
+      "entries": 421,
+      "seconds": 3.8928
+    },
+    {
+      "pass": 2,
+      "entries": 421,
+      "seconds": 2.5117
+    },
+    {
+      "pass": 3,
+      "entries": 421,
+      "seconds": 2.4362
+    }
+  ],
+  "fixtures_removed": true
+}

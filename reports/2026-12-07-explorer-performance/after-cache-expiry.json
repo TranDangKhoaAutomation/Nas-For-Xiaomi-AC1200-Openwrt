@@ -1,0 +1,21 @@
+{
+  "at": "2026-12-07T08:31:33.615853+07:00",
+  "seconds_since_previous_benchmark": 412.4,
+  "listing": [
+    {
+      "pass": 1,
+      "entries": 421,
+      "seconds": 1.0722
+    },
+    {
+      "pass": 2,
+      "entries": 421,
+      "seconds": 0.0008
+    },
+    {
+      "pass": 3,
+      "entries": 421,
+      "seconds": 0.0008
+    }
+  ]
+}
