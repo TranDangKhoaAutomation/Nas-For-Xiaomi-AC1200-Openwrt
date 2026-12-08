@@ -65,10 +65,9 @@
     "installation_verification_artifact": {
       "path": "work/mynas-windows-integrated-130/installation-verification.json",
       "installed_version": "1.3.0",
-      "installed_sha256": "be95e190d5acdd659547d103eb6098855c45e4ad5048733c6b56e3cd4dd2aefd",
-      "installed_hash_matches_final_build_hash": false,
-      "final_exe_update_deferred": true,
-      "update_defer_reason": "Visible My Nas process refused quit-for-update",
+      "installed_sha256": "94926cfcc4c07df09e98342efe3aa6df2ff380ffac6b752424d38ce937288d2c",
+      "installed_hash_matches_final_build_hash": true,
+      "final_exe_update_deferred": false,
       "allowed_hosts_preserved": true,
       "startup_choice_preserved": true,
       "legacy_startup_migrated_to_canonical": true,
@@ -78,10 +77,13 @@
       "legacy_hidden_runtime_closed": true,
       "windows_adapters_and_tailscale_service_unchanged": true,
       "current_status": {
-        "tailnet": "NeedsLogin",
+        "version": "1.3.0",
         "connected": false,
-        "mounted": false
-      }
+        "mounted": false,
+        "tailnet": "NeedsLogin"
+      },
+      "installation_verified_at": "2026-12-08T19:36:51.355171+00:00",
+      "post_pc_reboot_upgrade": true
     },
     "video_http_smoke_artifact": {
       "path": "work/mynas-video-http-smoke-20261208.json",

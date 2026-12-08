@@ -30,9 +30,9 @@ Bản build cuối được ghi trong `work/mynas-windows-integrated-130/build-v
 
 ## Bản cài đã kiểm tra
 
-`work/mynas-windows-integrated-130/installation-verification.json` mô tả ứng dụng đang cài với EXE SHA-256 `be95e190d5acdd659547d103eb6098855c45e4ad5048733c6b56e3cd4dd2aefd` — bản build trước đó, không phải EXE cuối `94926c…`. Đối chiếu lệnh khởi động với đường dẫn EXE đã cài xác nhận cấu hình khởi động chuẩn và chuyển cấu hình cũ; danh sách host, lựa chọn khởi động, Windows adapters và Tailscale service được giữ nguyên. Có một shortcut Start Menu và runtime ẩn cũ đã đóng.
+Bản EXE cuối SHA-256 `94926cfcc4c07df09e98342efe3aa6df2ff380ffac6b752424d38ce937288d2c` đã được cài trên PC lúc **02:36 ngày 09/12/2026 (GMT+7)**, sau khi Windows khởi động lại. Hash của EXE đã cài trùng bản build và đường tải trên main. Ứng dụng chấp nhận đóng an toàn trước cập nhật; danh sách host, lựa chọn khởi động, Windows adapters và Tailscale service được giữ nguyên. Đối chiếu lệnh khởi động xác nhận đường dẫn cài chuẩn, một shortcut Start Menu và thiết lập chạy cùng Windows vẫn bật.
 
-Việc thay EXE cuối `94926c…` trên máy đã được trì hoãn vì My Nas đang mở và từ chối đóng để cập nhật. Trạng thái cài đặt hiện tại là `NeedsLogin`, chưa kết nối và chưa mount. SMB end-to-end qua private tailnet với NAS thật chưa được kiểm chứng; đăng nhập Tailscale tùy chọn còn chờ.
+Bản ghi `work/mynas-windows-integrated-130/installation-verification.json` lưu kết quả cập nhật này. Trạng thái ghi nhận là `NeedsLogin`, chưa kết nối và chưa mount. SMB end-to-end qua private tailnet với NAS thật chưa được kiểm chứng; lần đăng nhập Tailscale của người dùng vẫn còn chờ.
 
 ## Video và phạm vi còn lại
 
