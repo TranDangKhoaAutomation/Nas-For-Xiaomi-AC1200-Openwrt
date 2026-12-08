@@ -1,0 +1,89 @@
+#!/bin/sh
+# My Nas - Copyright (c) Trần Đăng Khoa.
+# Recover an exited legacy SMB daemon, never a slow network or a user stop.
+NAS_GUARD_STATE="${NAS_GUARD_STATE:-/tmp/nas-service-guard}"
+
+nas_guard_enabled() { [ -x "/etc/init.d/$1" ] && "/etc/init.d/$1" enabled >/dev/null 2>&1; }
+nas_guard_start() { "/etc/init.d/$1" start; }
+nas_guard_wait() { sleep "$1"; }
+nas_guard_log() { logger -t nas-service-guard "$*"; }
+nas_guard_now() { cut -d. -f1 /proc/uptime; }
+
+nas_guard_state() {
+    local snapshot running managed
+    snapshot="$(ubus call service list "{\"name\":\"$1\"}" 2>/dev/null)" || { echo unknown; return; }
+    running="$(printf '%s' "$snapshot" | jsonfilter -e "@[\"$1\"].instances.*.running" 2>/dev/null)" || running=
+    [ -n "$running" ] || { echo absent; return; }
+    if printf '%s\n' "$running" | grep -q '^true$'; then echo running; return; fi
+    if printf '%s\n' "$running" | grep -qv '^false$'; then echo unknown; return; fi
+    managed="$(printf '%s' "$snapshot" | jsonfilter -e "@[\"$1\"].instances.*.respawn" 2>/dev/null)" || managed=
+    [ -z "$managed" ] || { echo managed; return; }
+    echo dead
+}
+
+nas_guard_one() {
+    local service="$1" state now file last window attempts
+    case "$service" in ''|.|..|*[!A-Za-z0-9_.-]*) return 1;; esac
+    nas_guard_enabled "$service" || return 0
+    state="$(nas_guard_state "$service")"
+    [ "$state" = dead ] || return 0
+    # A planned stop removes its instance; native procd backoff owns managed ones.
+    nas_guard_wait 5
+    nas_guard_enabled "$service" || return 0
+    [ "$(nas_guard_state "$service")" = dead ] || return 0
+
+    now="$(nas_guard_now)" || return 1
+    case "$now" in ''|*[!0-9]*) return 1;; esac
+    file="$NAS_GUARD_STATE/$service.state"
+    [ ! -L "$file" ] && [ ! -L "$file.new.$$" ] || return 1
+    last=0; window=0; attempts=0
+    if [ -f "$file" ]; then
+        read -r last window attempts < "$file" || return 1
+        case "$last:$window:$attempts" in *[!0-9:]*|::*|*::*) return 1;; esac
+        [ -n "$last" ] && [ -n "$window" ] && [ -n "$attempts" ] || return 1
+    fi
+    if [ "$last" -gt 0 ] && [ "$now" -ge "$last" ] && [ $((now-last)) -lt 300 ]; then return 0; fi
+    if [ "$window" -eq 0 ] || [ "$now" -lt "$window" ] || [ $((now-window)) -ge 3600 ]; then
+        window="$now"; attempts=0
+    fi
+    [ "$attempts" -lt 3 ] || return 0
+    attempts=$((attempts+1))
+    umask 077
+    printf '%s %s %s\n' "$now" "$window" "$attempts" > "$file.new.$$" || return 1
+    if ! mv "$file.new.$$" "$file"; then rm -f "$file.new.$$"; return 1; fi
+    nas_guard_log "SMB đã thoát ngoài dự kiến; đang khởi động lại dịch vụ ($attempts/3 trong cửa sổ một giờ)."
+    if ! nas_guard_start "$service"; then
+        nas_guard_log 'Chưa khởi động lại được SMB; lần thử tiếp theo cách ít nhất 5 phút.'
+        return 1
+    fi
+    nas_guard_wait 1
+    if [ "$(nas_guard_state "$service")" = running ]; then
+        nas_guard_log 'SMB đã chạy trở lại.'
+        return 0
+    fi
+    nas_guard_log 'Đã gửi yêu cầu khởi động SMB; dịch vụ chưa báo sẵn sàng.'
+    return 1
+}
+
+nas_guard_main() {
+    local required owner
+    [ "$(id -u)" = 0 ] || return 1
+    for required in ubus jsonfilter flock; do
+        command -v "$required" >/dev/null 2>&1 || {
+            nas_guard_log "Chưa giám sát được SMB: thiếu chương trình $required."
+            return 1
+        }
+    done
+    umask 077
+    [ ! -L "$NAS_GUARD_STATE" ] || return 1
+    mkdir -p "$NAS_GUARD_STATE" || return 1
+    owner="$(ls -nd "$NAS_GUARD_STATE" | awk '{print $3}')"
+    [ "$owner" = 0 ] || return 1
+    chmod 700 "$NAS_GUARD_STATE" || return 1
+    [ ! -L "$NAS_GUARD_STATE/guard.lock" ] || return 1
+    exec 9>"$NAS_GUARD_STATE/guard.lock" || return 1
+    flock -n 9 || return 0
+    nas_guard_one ksmbd
+}
+
+if [ "${NAS_SERVICE_GUARD_LIBRARY:-0}" != 1 ]; then nas_guard_main; fi

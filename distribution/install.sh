@@ -12,7 +12,8 @@ fail() { echo "ERROR: $*" >&2; exit 1; }
 [ "${DISTRIB_TARGET:-}" = ramips/mt7621 ] || fail 'This build requires ramips/mt7621.'
 [ "$(uname -r)" = 6.12.112 ] || fail 'Kernel mismatch: do not force the bundled kernel module.'
 sha256sum -c SHA256SUMS >/dev/null || fail 'Bundle checksum mismatch.'
-packages='block-mount cryptsetup lvm2 rpcd-mod-ucode ucode-mod-digest shadow-useradd ksmbd-server luci-app-ksmbd kmod-fs-ksmbd kmod-fs-ntfs3 kmod-usb-storage kmod-usb-xhci-hcd kmod-usb-xhci-mtk kmod-usb3 tailscale luci-app-tailscale-community luci-i18n-base-vi luci-i18n-ksmbd-vi'
+packages='block-mount cryptsetup lvm2 jsonfilter rpcd-mod-ucode ucode-mod-digest shadow-useradd ksmbd-server luci-app-ksmbd kmod-fs-ksmbd kmod-fs-ntfs3 kmod-usb-storage kmod-usb-xhci-hcd kmod-usb-xhci-mtk kmod-usb3 tailscale luci-app-tailscale-community luci-i18n-base-vi luci-i18n-ksmbd-vi'
+command -v flock >/dev/null 2>&1 || fail 'This OpenWrt build requires BusyBox flock support for NAS service supervision.'
 [ -d /usr/share/luci/menu.d ] || packages="$packages luci"
 missing=''
 for pkg in $packages; do apk info -e "$pkg" >/dev/null 2>&1 || missing="$missing $pkg"; done

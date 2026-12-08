@@ -1,0 +1,369 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Bangkok",
+  "overall_stability_verified": false,
+  "installed": {
+    "bounded_smb_guard": true,
+    "cron_lines": 1,
+    "minimum_retry_seconds": 300,
+    "maximum_attempts_per_hour": 3,
+    "live_smb_restarted_during_deployment": false,
+    "native_smb_respawn_activated": false,
+    "guard_sha256": "d559e9dc9f31571894f722794d2ac0c03bcb8671b2de10b2d5cd66df54a8bae9"
+  },
+  "automated_tests": {
+    "passed": 10
+  },
+  "isolated_live_procd_fixture_tests": {
+    "passed": 5,
+    "remaining_registered_fixtures_after_reboot": 0,
+    "real_smb_process_killed": false
+  },
+  "pre_incident_transfer_window": {
+    "started_at": "2026-12-08T11:20:07.126443+07:00",
+    "completed_at": "2026-12-08T11:22:38.353310+07:00",
+    "success_for_this_window_only": true,
+    "phases": [
+      {
+        "name": "before_pause",
+        "started_at": "2026-12-08T11:20:09.330694+07:00",
+        "completed_at": "2026-12-08T11:21:08.008308+07:00",
+        "copies": [
+          {
+            "share": "DANGKHOA",
+            "round": 1,
+            "upload_seconds": 18.0163,
+            "download_seconds": 12.5614,
+            "sha256_matches": true
+          },
+          {
+            "share": "BITLOCKER",
+            "round": 1,
+            "upload_seconds": 5.1585,
+            "download_seconds": 4.634,
+            "sha256_matches": true
+          }
+        ],
+        "directory_listing": [
+          {
+            "pass": 1,
+            "entries": 421,
+            "seconds": 5.7224
+          },
+          {
+            "pass": 2,
+            "entries": 421,
+            "seconds": 0.0011
+          },
+          {
+            "pass": 3,
+            "entries": 421,
+            "seconds": 0.0007
+          }
+        ],
+        "tcp_445_checks": 29,
+        "tcp_445_failures": 0,
+        "fixtures_removed": true
+      },
+      {
+        "name": "after_pause",
+        "started_at": "2026-12-08T11:22:08.269266+07:00",
+        "completed_at": "2026-12-08T11:22:37.181587+07:00",
+        "copies": [
+          {
+            "share": "DANGKHOA",
+            "round": 1,
+            "upload_seconds": 4.9569,
+            "download_seconds": 4.2736,
+            "sha256_matches": true
+          },
+          {
+            "share": "BITLOCKER",
+            "round": 1,
+            "upload_seconds": 5.241,
+            "download_seconds": 4.9089,
+            "sha256_matches": true
+          }
+        ],
+        "directory_listing": [
+          {
+            "pass": 1,
+            "entries": 421,
+            "seconds": 0.4432
+          },
+          {
+            "pass": 2,
+            "entries": 421,
+            "seconds": 0.0012
+          },
+          {
+            "pass": 3,
+            "entries": 421,
+            "seconds": 0.0011
+          }
+        ],
+        "tcp_445_checks": 14,
+        "tcp_445_failures": 0,
+        "fixtures_removed": true
+      }
+    ],
+    "pause_seconds": 60.0,
+    "pause_tcp_checks": 12,
+    "pause_tcp_failures": 0,
+    "same_boot": true,
+    "same_smb_pid": true,
+    "cron_observed": true,
+    "guard_recovery_attempts": 0,
+    "both_rw": true
+  },
+  "subsequent_incident": {
+    "first_persisted_rcu_stall_at": "2026-12-08T11:29:11+07:00",
+    "affected_logical_cpu": 3,
+    "recurring_rcu_stalls": true,
+    "timer_wakeup_warning": true,
+    "boot_id_changed": true,
+    "agent_issued_reboot": false,
+    "root_cause_confirmed": false,
+    "physical_io_error_logged": false,
+    "oom_kill_logged": false,
+    "clocksource": "GIC",
+    "eip93_loaded": false,
+    "both_ntfs_dirty_after_reboot": true,
+    "forced_readwrite": false,
+    "automatic_ntfsfix_added": false
+  },
+  "post_reboot_read_only_checks": {
+    "started_at": "2026-12-08T11:42:29.258510+07:00",
+    "tcp": [
+      {
+        "port": 22,
+        "ok": true,
+        "seconds": 0.075
+      },
+      {
+        "port": 80,
+        "ok": true,
+        "seconds": 0.073
+      },
+      {
+        "port": 445,
+        "ok": true,
+        "seconds": 0.085
+      },
+      {
+        "port": 22,
+        "ok": true,
+        "seconds": 0.06
+      },
+      {
+        "port": 80,
+        "ok": true,
+        "seconds": 0.057
+      },
+      {
+        "port": 445,
+        "ok": true,
+        "seconds": 0.058
+      },
+      {
+        "port": 22,
+        "ok": true,
+        "seconds": 0.058
+      },
+      {
+        "port": 80,
+        "ok": true,
+        "seconds": 0.058
+      },
+      {
+        "port": 445,
+        "ok": true,
+        "seconds": 0.057
+      },
+      {
+        "port": 22,
+        "ok": true,
+        "seconds": 0.062
+      },
+      {
+        "port": 80,
+        "ok": true,
+        "seconds": 0.059
+      },
+      {
+        "port": 445,
+        "ok": true,
+        "seconds": 0.062
+      },
+      {
+        "port": 22,
+        "ok": true,
+        "seconds": 0.056
+      },
+      {
+        "port": 80,
+        "ok": true,
+        "seconds": 0.058
+      },
+      {
+        "port": 445,
+        "ok": true,
+        "seconds": 0.058
+      },
+      {
+        "port": 22,
+        "ok": true,
+        "seconds": 0.059
+      },
+      {
+        "port": 80,
+        "ok": true,
+        "seconds": 0.063
+      },
+      {
+        "port": 445,
+        "ok": true,
+        "seconds": 0.063
+      },
+      {
+        "port": 22,
+        "ok": true,
+        "seconds": 0.061
+      },
+      {
+        "port": 80,
+        "ok": true,
+        "seconds": 0.058
+      },
+      {
+        "port": 445,
+        "ok": true,
+        "seconds": 0.06
+      },
+      {
+        "port": 22,
+        "ok": true,
+        "seconds": 0.071
+      },
+      {
+        "port": 80,
+        "ok": true,
+        "seconds": 0.06
+      },
+      {
+        "port": 445,
+        "ok": true,
+        "seconds": 0.071
+      },
+      {
+        "port": 22,
+        "ok": true,
+        "seconds": 0.06
+      },
+      {
+        "port": 80,
+        "ok": true,
+        "seconds": 0.059
+      },
+      {
+        "port": 445,
+        "ok": true,
+        "seconds": 0.058
+      },
+      {
+        "port": 22,
+        "ok": true,
+        "seconds": 0.066
+      },
+      {
+        "port": 80,
+        "ok": true,
+        "seconds": 0.06
+      },
+      {
+        "port": 445,
+        "ok": true,
+        "seconds": 0.066
+      },
+      {
+        "port": 22,
+        "ok": true,
+        "seconds": 0.092
+      },
+      {
+        "port": 80,
+        "ok": true,
+        "seconds": 0.068
+      },
+      {
+        "port": 445,
+        "ok": true,
+        "seconds": 0.092
+      },
+      {
+        "port": 22,
+        "ok": true,
+        "seconds": 0.065
+      },
+      {
+        "port": 80,
+        "ok": true,
+        "seconds": 0.065
+      },
+      {
+        "port": 445,
+        "ok": true,
+        "seconds": 0.062
+      }
+    ],
+    "directory_checks": [
+      {
+        "share": "DANGKHOA",
+        "ok": true,
+        "entries": 12,
+        "seconds": 0.239
+      },
+      {
+        "share": "BITLOCKER",
+        "ok": true,
+        "entries": 4,
+        "seconds": 0.274
+      },
+      {
+        "share": "DANGKHOA",
+        "ok": true,
+        "entries": 12,
+        "seconds": 0.001
+      },
+      {
+        "share": "BITLOCKER",
+        "ok": true,
+        "entries": 4,
+        "seconds": 0.242
+      }
+    ],
+    "final_health_exit": 0,
+    "final_health": {
+      "BOOT_ID": "e7bfb118-238e-4b83-a6ad-ca58f61c3f23",
+      "UPTIME": "412.76 1476.07",
+      "DATE": "2026-12-08T11:43:34+07:00",
+      "DANGKHOA_MODE": "ro",
+      "BITLOCKER_MODE": "ro",
+      "CURRENT_RCU_STALLS": "0",
+      "CURRENT_STORAGE_IO_ERRORS": "0",
+      "UNEXPECTED_SMB_RECOVERY": "0",
+      "BITLOCKER_TYPE": "BitLocker",
+      "NATIVE_RESPAWN_DECLARATIONS": "0",
+      "SERVICE_GUARD_SHA256": "d559e9dc9f31571894f722794d2ac0c03bcb8671b2de10b2d5cd66df54a8bae9"
+    },
+    "completed_at": "2026-12-08T11:43:27.021312+07:00",
+    "success": true
+  },
+  "network": {
+    "path": "DERP",
+    "relay": "hkg",
+    "direct_verified": false,
+    "new_bandwidth_gain_verified": false
+  },
+  "release_binary_bundle_rebuilt": false
+}

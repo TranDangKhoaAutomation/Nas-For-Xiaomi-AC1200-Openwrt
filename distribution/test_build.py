@@ -47,6 +47,7 @@ nas_start_if_stopped service tailscaled
         payload=router_payload({'version':'test'})
         self.assertIn('payload/luci/nas-smb.uc',payload)
         self.assertIn('payload/luci/nas-accounts.js',payload)
+        self.assertIn('payload/luci/nas-service-guard',payload)
         for name in payload:
             self.assertFalse(any(bad in name for bad in ('/keys/','ksmbdpwd.db','tailscaled.state','etc/config','id_ed25519')))
 

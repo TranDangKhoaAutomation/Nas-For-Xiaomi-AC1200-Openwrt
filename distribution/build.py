@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HERE = ROOT / 'distribution'
 CORE = ROOT / 'router/luci-disk-manager'
 FILES = (
-    'install.sh nas-disks-manager nas-disks-job nas-disks-scan nas-disks.init '
+    'install.sh nas-disks-manager nas-disks-job nas-disks-scan nas-service-guard nas-disks.init '
     '96-nas-disks disks.uc nas-smb.uc acl.json menu.json nas-disks.js nas-connect.js '
     'nas-accounts.js nas-smb-dialog.js nas-disks.vi.lmo nas-disks.en.lmo '
     'material-layout-fix.css patch-material.uc patch-nas-menu.uc '
