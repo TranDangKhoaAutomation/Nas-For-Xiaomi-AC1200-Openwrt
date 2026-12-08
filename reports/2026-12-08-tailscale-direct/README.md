@@ -2,6 +2,8 @@
 
 Ngày **08/12/2026, từ khoảng 00:18 GMT+7**. **Chưa thiết lập được kết nối trực tiếp**. Đã thử ánh xạ UDP 41641 trên TP-Link phía trước NAS và yêu cầu Tailscale dò lại; 15 ping vẫn qua DERP Hong Kong. Phần cần tiếp tục là modem/router nằm trước TP-Link, hiện yêu cầu đăng nhập quản trị.
 
+**Cập nhật sáng 08/12:** người dùng không có quyền quản trị modem. [Đã kiểm tra hướng không cần quyền modem và so sánh Hong Kong/Singapore](no-modem-access.md); Singapore chậm hơn, cả hai đầu đã trả về tự chọn Hong Kong. Cần mạng khác ở đầu khách để thử direct, hoặc một phương án hạ tầng khác được người dùng lựa chọn.
+
 ## Kết quả kiểm tra hai đầu
 
 | Thành phần | Windows | NAS OpenWrt |
@@ -61,7 +63,7 @@ Cần cố định/đặt DHCP reservation cho các IP đích để ánh xạ kh
 
 Nếu WAN modem vẫn nằm sau NAT của nhà mạng, một rule trên modem có thể chưa đủ. Khi đó cần xử lý phía nhà mạng để có đường nhận kết nối phù hợp, hoặc xem khả năng IPv6 ở cả hai đầu. Không tự mua dịch vụ, đổi bridge/AP hoặc thay cấu hình WAN khi chưa kiểm tra trạng thái modem.
 
-**Thông tin đang cần:** người dùng có quyền đăng nhập quản trị modem phía trước TP-Link hay không. Đã hỏi bằng lựa chọn có/không; không yêu cầu gửi mật khẩu vào chat. Chưa đăng nhập hoặc thay cấu hình trên modem.
+Trong lượt chẩn đoán đầu ngày đã hỏi quyền quản trị modem; **người dùng sau đó xác nhận không có quyền**. Chưa đăng nhập hoặc thay cấu hình modem. Các lựa chọn và phép thử tiếp theo được ghi trong [báo cáo cập nhật](no-modem-access.md).
 
 ## Trạng thái và hoàn tác cuối lượt
 

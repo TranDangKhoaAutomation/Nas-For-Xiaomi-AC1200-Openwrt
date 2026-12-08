@@ -1,0 +1,31 @@
+{
+  "started_at": "2026-12-08T07:03:33.437233+07:00",
+  "errors": [],
+  "before": {
+    "windows_home": "hkg",
+    "nas_home": "hkg",
+    "direct_endpoint_present": false
+  },
+  "selected_before_test": {
+    "windows_home": "sin",
+    "nas_home": "sin",
+    "direct_endpoint_present": false
+  },
+  "selected_after_test": {
+    "windows_home": "sin",
+    "nas_home": "sin",
+    "direct_endpoint_present": false
+  },
+  "test_completed": true,
+  "nas_restored_to_auto": true,
+  "windows_restored_to_auto": true,
+  "after_rollback": {
+    "windows_home": "hkg",
+    "nas_home": "hkg",
+    "direct_endpoint_present": false
+  },
+  "completed_at": "2026-12-08T07:04:15.015010+07:00",
+  "user_has_modem_admin_access": false,
+  "configured_peer_relay_servers": 0,
+  "next_direct_test": "Alternative client network, if available; user asked about availability"
+}

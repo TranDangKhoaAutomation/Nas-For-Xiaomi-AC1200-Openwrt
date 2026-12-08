@@ -1,0 +1,109 @@
+{
+  "started_at": "2026-12-08T06:53:55.023745+07:00",
+  "api": "Windows CopyFileW + directory enumeration",
+  "smb_hostname": "openwrt",
+  "verified_ipv4": "100.114.53.95",
+  "bytes_per_file": 4194304,
+  "cache_expiry_wait_seconds": 12,
+  "file_handles_closed_between_operations": true,
+  "existing_smb_session_disconnected": false,
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-08T06:53:55.517289+07:00",
+      "directory_listing": [
+        {
+          "pass": 1,
+          "entries": 421,
+          "seconds": 0.4994
+        },
+        {
+          "pass": 2,
+          "entries": 421,
+          "seconds": 0.0007
+        },
+        {
+          "pass": 3,
+          "entries": 421,
+          "seconds": 0.0006
+        }
+      ],
+      "copies": [
+        {
+          "share": "DANGKHOA",
+          "round": 1,
+          "upload_seconds": 4.5812,
+          "download_seconds": 4.5075,
+          "sha256_matches": true
+        },
+        {
+          "share": "BITLOCKER",
+          "round": 1,
+          "upload_seconds": 4.8997,
+          "download_seconds": 5.1772,
+          "sha256_matches": true
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "tcp_445": {
+    "checks": 10,
+    "failures": 0,
+    "samples": [
+      {
+        "at": "2026-12-08T06:53:55.025182+07:00",
+        "ok": true,
+        "seconds": 0.0739
+      },
+      {
+        "at": "2026-12-08T06:53:57.110770+07:00",
+        "ok": true,
+        "seconds": 0.3897
+      },
+      {
+        "at": "2026-12-08T06:53:59.509479+07:00",
+        "ok": true,
+        "seconds": 0.6023
+      },
+      {
+        "at": "2026-12-08T06:54:02.118335+07:00",
+        "ok": true,
+        "seconds": 0.0816
+      },
+      {
+        "at": "2026-12-08T06:54:04.209886+07:00",
+        "ok": true,
+        "seconds": 0.0923
+      },
+      {
+        "at": "2026-12-08T06:54:06.306458+07:00",
+        "ok": true,
+        "seconds": 0.2612
+      },
+      {
+        "at": "2026-12-08T06:54:08.580593+07:00",
+        "ok": true,
+        "seconds": 0.0757
+      },
+      {
+        "at": "2026-12-08T06:54:10.656839+07:00",
+        "ok": true,
+        "seconds": 0.079
+      },
+      {
+        "at": "2026-12-08T06:54:12.750875+07:00",
+        "ok": true,
+        "seconds": 0.0836
+      },
+      {
+        "at": "2026-12-08T06:54:14.836288+07:00",
+        "ok": true,
+        "seconds": 0.0758
+      }
+    ]
+  },
+  "completed_at": "2026-12-08T06:54:15.931407+07:00",
+  "fixtures_removed": true,
+  "success": true
+}

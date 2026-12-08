@@ -1,0 +1,134 @@
+{
+  "started_at": "2026-12-08T07:03:36.693217+07:00",
+  "api": "Windows CopyFileW + directory enumeration",
+  "smb_hostname": "openwrt",
+  "verified_ipv4": "100.114.53.95",
+  "bytes_per_file": 4194304,
+  "cache_expiry_wait_seconds": 12,
+  "file_handles_closed_between_operations": true,
+  "existing_smb_session_disconnected": false,
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-12-08T07:03:37.620706+07:00",
+      "directory_listing": [
+        {
+          "pass": 1,
+          "entries": 421,
+          "seconds": 0.9477
+        },
+        {
+          "pass": 2,
+          "entries": 421,
+          "seconds": 0.0007
+        },
+        {
+          "pass": 3,
+          "entries": 421,
+          "seconds": 0.0005
+        }
+      ],
+      "copies": [
+        {
+          "share": "DANGKHOA",
+          "round": 1,
+          "upload_seconds": 7.9852,
+          "download_seconds": 7.1025,
+          "sha256_matches": true
+        },
+        {
+          "share": "BITLOCKER",
+          "round": 1,
+          "upload_seconds": 7.8527,
+          "download_seconds": 5.5513,
+          "sha256_matches": true
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "tcp_445": {
+    "checks": 15,
+    "failures": 0,
+    "samples": [
+      {
+        "at": "2026-12-08T07:03:36.694217+07:00",
+        "ok": true,
+        "seconds": 0.1324
+      },
+      {
+        "at": "2026-12-08T07:03:38.837674+07:00",
+        "ok": true,
+        "seconds": 0.1126
+      },
+      {
+        "at": "2026-12-08T07:03:40.957824+07:00",
+        "ok": true,
+        "seconds": 0.1126
+      },
+      {
+        "at": "2026-12-08T07:03:43.082025+07:00",
+        "ok": true,
+        "seconds": 0.1527
+      },
+      {
+        "at": "2026-12-08T07:03:45.244162+07:00",
+        "ok": true,
+        "seconds": 0.14
+      },
+      {
+        "at": "2026-12-08T07:03:47.391476+07:00",
+        "ok": true,
+        "seconds": 0.1393
+      },
+      {
+        "at": "2026-12-08T07:03:49.530833+07:00",
+        "ok": true,
+        "seconds": 0.1237
+      },
+      {
+        "at": "2026-12-08T07:03:51.667414+07:00",
+        "ok": true,
+        "seconds": 0.1131
+      },
+      {
+        "at": "2026-12-08T07:03:53.790391+07:00",
+        "ok": true,
+        "seconds": 0.125
+      },
+      {
+        "at": "2026-12-08T07:03:55.930254+07:00",
+        "ok": true,
+        "seconds": 0.121
+      },
+      {
+        "at": "2026-12-08T07:03:58.061170+07:00",
+        "ok": true,
+        "seconds": 0.1393
+      },
+      {
+        "at": "2026-12-08T07:04:00.210015+07:00",
+        "ok": true,
+        "seconds": 0.1176
+      },
+      {
+        "at": "2026-12-08T07:04:02.328227+07:00",
+        "ok": true,
+        "seconds": 0.1242
+      },
+      {
+        "at": "2026-12-08T07:04:04.466319+07:00",
+        "ok": true,
+        "seconds": 0.1369
+      },
+      {
+        "at": "2026-12-08T07:04:06.616845+07:00",
+        "ok": true,
+        "seconds": 0.1121
+      }
+    ]
+  },
+  "completed_at": "2026-12-08T07:04:08.580274+07:00",
+  "fixtures_removed": true,
+  "success": true
+}
