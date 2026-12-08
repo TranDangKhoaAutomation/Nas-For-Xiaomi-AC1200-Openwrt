@@ -13,17 +13,17 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QMenu, QSystemTrayIcon
 
 import open_nas as backend
-from setup_ui import application, create_setup, show_error
+from setup_ui import application, show_error
 
 
-def server_name():
-    key = str(backend.install_dir().resolve()).casefold().encode('utf-8')
+def server_name(directory=None):
+    key = str((Path(directory) if directory is not None else backend.install_dir()).resolve()).casefold().encode('utf-8')
     return 'KhoaNAS-Open-' + hashlib.sha256(key).hexdigest()[:24]
 
 
-def relay(message, timeout=700):
+def relay(message, timeout=700, directory=None):
     client = QLocalSocket()
-    client.connectToServer(server_name())
+    client.connectToServer(server_name(directory))
     if not client.waitForConnected(timeout):
         return None
     data = json.dumps(message).encode('utf-8') + b'\n'
@@ -48,6 +48,14 @@ def relocate(link, background):
     if source.resolve() == target.resolve():
         return False
     changed = not target.is_file() or hashlib.sha256(source.read_bytes()).digest() != hashlib.sha256(target.read_bytes()).digest()
+    legacy = backend.registered_startup_directory()
+    legacy_hosts = backend.load_hosts_from(legacy) if legacy is not None else []
+    if legacy is not None and legacy.resolve() != backend.install_dir().resolve():
+        response = relay({'action': 'quit-for-update'}, directory=legacy)
+        if response is not None and not response.get('ok'):
+            raise ValueError('Đóng cửa sổ My Nas cũ rồi mở lại bản cập nhật.')
+        if response:
+            time.sleep(0.6)
     if changed:
         response = relay({'action': 'quit-for-update'})
         if response is not None and not response.get('ok'):
@@ -55,12 +63,14 @@ def relocate(link, background):
         if response:
             time.sleep(0.6)
         backend.copy_installed_files()
-    hosts = backend.load_hosts()
+    hosts = sorted(set(backend.load_hosts() + legacy_hosts))
     if hosts and changed:
         # Preserve the existing startup choice. Only saving the checkbox changes it.
-        backend.install(hosts)
+        backend.install(hosts, startup=True if legacy is not None else None)
     else:
         backend.register_shortcut()
+        if changed and legacy is not None:
+            backend.set_startup(True)
     args = ['--background'] if background else [link] if link else ['--settings']
     subprocess.Popen([str(target), *args], creationflags=subprocess.CREATE_NO_WINDOW)
     return True
@@ -85,30 +95,35 @@ class DesktopRuntime:
         return self.lock.tryLock(0) and self.server.listen(server_name())
 
     def cleanup(self):
+        if self.window is not None and hasattr(self.window, 'shutdown'):
+            self.window.shutdown()
         if self.tray:
             self.tray.hide()
         self.server.close()
         self.lock.unlock()
 
     def settings(self):
-        if self.window is not None and self.window.isVisible():
+        if self.window is not None:
             self.window.showNormal()
             self.window.raise_()
             self.window.activateWindow()
             return
-        self.window = create_setup(backend.install, backend.install_dir, backend.valid_host,
-                                   backend.asset, backend.startup_enabled, self.update_tray)
+        from main_window import MainWindow
+        self.window = MainWindow(on_saved=self.update_tray)
         self.window.finished.connect(self.closed)
+        self.window.background_changed.connect(self.update_tray)
         self.window.show()
         self.window.raise_()
         self.window.activateWindow()
 
     def closed(self, _result):
-        if not backend.startup_enabled() or self.tray is None or not self.tray.isVisible():
+        self.update_tray()
+        if self.tray is None or not self.tray.isVisible():
             self.app.quit()
 
     def update_tray(self):
-        enabled = backend.startup_enabled()
+        enabled = backend.startup_enabled() or bool(self.window and
+            (self.window.connected or self.window.background_required()))
         if not enabled:
             if self.tray:
                 self.tray.hide()
@@ -117,17 +132,17 @@ class DesktopRuntime:
             return
         if self.tray is None:
             self.tray = QSystemTrayIcon(QIcon(str(backend.asset('khoa-nas.ico'))), self.app)
-            self.tray.setToolTip('My Nas · Mở nhanh NAS')
+            self.tray.setToolTip('My Nas')
             self.tray.activated.connect(lambda reason: self.settings() if reason == QSystemTrayIcon.ActivationReason.DoubleClick else None)
         self.menu = QMenu()
-        self.menu.addAction('Cài đặt…', self.settings)
+        self.menu.addAction('Mở My Nas', self.settings)
         hosts = backend.load_hosts()
         if hosts:
             self.menu.addSeparator()
             for host in hosts:
-                self.menu.addAction('Mở NAS · ' + host, lambda checked=False, h=host: os.startfile('\\\\' + h, 'explore'))
+                self.menu.addAction('Mở NAS · ' + host, lambda checked=False, h=host: self.open_host(h))
         self.menu.addSeparator()
-        self.menu.addAction('Thoát', self.app.quit)
+        self.menu.addAction('Thoát', self.quit)
         self.tray.setContextMenu(self.menu)
         self.tray.show()
 
@@ -158,6 +173,7 @@ class DesktopRuntime:
         if b'\n' not in client._buffer:
             return
         ok = False
+        status = None
         try:
             message = json.loads(bytes(client._buffer).decode('utf-8'))
             if not isinstance(message, dict) or set(message) - {'action', 'link'}:
@@ -168,18 +184,50 @@ class DesktopRuntime:
                 ok = True
             elif action == 'background':
                 ok = True
-            elif action == 'open' and isinstance(message.get('link'), str):
-                backend.open_link(message['link'])
+            elif action == 'status':
+                # Read-only diagnostics, never credentials, addresses or auth URLs.
+                window = self.window
+                status = {'version': backend.APP_VERSION,
+                    'connected': bool(window and getattr(window, 'connected', False)),
+                    'mounted': bool(window and getattr(getattr(window, 'files', None), '_mounted_share', '')),
+                    'tailnet': getattr(window, '_last_state', None) if window else None}
                 ok = True
-            elif action == 'quit-for-update' and not (self.window and self.window.isVisible()):
+            elif action == 'open' and isinstance(message.get('link'), str):
+                self.open_link(message['link'])
+                ok = True
+            elif action == 'quit-for-update' and not (self.window and
+                    (self.window.isVisible() or self.window.has_active_jobs())):
                 ok = True
                 QTimer.singleShot(150, self.app.quit)
         except (ValueError, OSError, TypeError):
             # Never display or execute untrusted IPC fields as a command.
             pass
-        client.write(json.dumps({'ok': ok}).encode() + b'\n')
+        reply = {'ok': ok}
+        if status is not None:
+            reply['status'] = status
+        client.write(json.dumps(reply).encode() + b'\n')
         client.flush()
         client.disconnectFromServer()
+
+    def open_link(self, link):
+        host, _unc = backend.parse_link(link)
+        if host not in backend.load_hosts():
+            raise ValueError('IP này chưa được cho phép. Mở My Nas để cập nhật IP router.')
+        self.settings()
+        self.window.open_nas_link(link)
+
+    def open_host(self, host):
+        self.settings()
+        self.window.host.setEditText(backend.valid_host(host))
+        self.window.restore_password()
+        self.window.tabs.setCurrentIndex(2)
+
+    def quit(self):
+        if self.window and self.window.has_active_jobs():
+            self.settings()
+            self.window.notify('Dừng tác vụ đang chạy trước khi thoát My Nas.')
+            return
+        self.app.quit()
 
 
 def run(link=None, background=False):
@@ -210,10 +258,14 @@ def run(link=None, background=False):
             raise ValueError('My Nas đang khởi động. Hãy mở lại sau giây lát.')
         runtime.update_tray()
         if link:
-            backend.open_link(link)
-            if not backend.startup_enabled():
-                runtime.cleanup()
-                return 0
+            runtime.open_link(link)
+        elif background:
+            # One private node supplies in-app connectivity and scheduled backup.
+            # Creating the window does not display it for a logon launch.
+            from main_window import MainWindow
+            runtime.window = MainWindow(on_saved=runtime.update_tray)
+            runtime.window.finished.connect(runtime.closed)
+            runtime.window.background_changed.connect(runtime.update_tray)
         elif not background:
             runtime.settings()
         if background and (not runtime.tray or not runtime.tray.isVisible()):

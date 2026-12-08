@@ -101,6 +101,28 @@ func lockConnection(ctx context.Context) error {
 	}
 }
 
+// lockFilesRead respects the operation deadline even when RWMutex has a
+// waiting writer, because Go's RWMutex blocks new readers behind writers.
+func lockFilesRead(ctx context.Context) error {
+	for {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if filesMu.TryRLock() {
+			if err := ctx.Err(); err != nil {
+				filesMu.RUnlock()
+				return err
+			}
+			return nil
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(20 * time.Millisecond):
+		}
+	}
+}
+
 func connectionError(ctx context.Context, err error) error {
 	if errors.Is(ctx.Err(), context.Canceled) {
 		return errors.New("Đã hủy kết nối NAS")

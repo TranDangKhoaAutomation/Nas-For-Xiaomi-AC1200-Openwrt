@@ -1,3 +1,12 @@
+**My Nas 2026.12.09.1 — Windows 1.3.0: NAS, sao lưu và Tailscale trong một ứng dụng.**
+
+- Một EXE Qt 6 với bốn mục Tệp tin, Sao lưu, Kết nối và Cài đặt; không cần cài Tailscale riêng để dùng My Nas.
+- Duyệt share, tìm tệp, tải lên/xuống, xem ảnh, văn bản, PDF và phát âm thanh/video trong app. File Explorer vẫn dùng đường mạng của Windows.
+- Sao lưu tăng dần từ thư mục Windows, chọn 1/2/4 luồng; tệp đã gửi được đối chiếu lại, bản thiếu trên NAS được gửi bù. Lịch tự động chạy khi My Nas còn mở và đã kết nối; không ghi đè hoặc xóa tệp nguồn.
+- Nhớ mật khẩu tùy chọn bằng Windows Credential Manager, tách theo danh tính Tailscale; giữ lựa chọn khởi động Windows và danh sách IP cũ khi cập nhật.
+- 78 kiểm thử Windows và hai gói Go đạt; EXE đã kiểm tra mã nhúng, PDF, Qt Multimedia và vòng đời engine riêng. Kết nối private tailnet thật đang chờ người dùng đăng nhập. [Ảnh, hướng dẫn và giới hạn kiểm chứng](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/reports/2026-12-08-windows-integrated/README.md).
+- Android giữ bản 2.4.29. Hồ sơ router Samba/AES phần mềm vẫn đang qua gate 30 giờ; chưa kết luận ổn định dài hạn từ các phép thử ngắn.
+
 **My Nas 2026.12.08.1 — hồ sơ SMB ngoài kernel và giữ cấu hình khi cập nhật.**
 
 - Router đã chọn Samba giữ backend, tài khoản/quyền share, UUID và khóa BitLocker khi chạy lại bộ cài. Không dỡ KSMBD đang chạy hoặc tự di chuyển máy đang dùng backend cũ.

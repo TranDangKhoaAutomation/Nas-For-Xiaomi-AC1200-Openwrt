@@ -175,5 +175,13 @@
   "Download Khoa NAS for Android": "Tải Khoa NAS cho Android",
   "Install Khoa NAS once, then use Open NAS folder. Remote access uses Tailscale inside the app, without a separate VPN app.": "Cài Khoa NAS một lần rồi nhấn Mở thư mục NAS. Tailscale đã tích hợp trong app, không cần ứng dụng VPN riêng.",
   "In Khoa NAS, choose Remote and sign in to Tailscale, or choose Home network when at home.": "Trong Khoa NAS, chọn Từ xa và đăng nhập Tailscale; khi ở nhà có thể chọn Trong nhà.",
-  "Check the router address, enter your SMB account and password, then connect. Select the shared folder from the list.": "Kiểm tra IP router, nhập tài khoản và mật khẩu SMB rồi kết nối. Chọn thư mục chia sẻ trong danh sách."
+  "Check the router address, enter your SMB account and password, then connect. Select the shared folder from the list.": "Kiểm tra IP router, nhập tài khoản và mật khẩu SMB rồi kết nối. Chọn thư mục chia sẻ trong danh sách.",
+  "My Nas for Windows and Android includes Tailscale. Sign in inside the app to a tailnet allowed to reach this router; keep the router online.": "My Nas trên Windows và Android đã tích hợp Tailscale. Đăng nhập trong app vào mạng có quyền truy cập router và giữ router trực tuyến.",
+  "Download My Nas for Windows": "Tải My Nas cho Windows",
+  "Install My Nas once. It includes Tailscale, file browsing and backup. Allow this router address in Settings, then use Open NAS folder to open the share inside My Nas.": "Cài My Nas một lần để kết nối Tailscale, duyệt tệp và sao lưu. Cho phép địa chỉ router trong Cài đặt, rồi bấm Mở thư mục NAS để mở chia sẻ trong My Nas.",
+  "Use File Explorer instead": "Dùng File Explorer",
+  "File Explorer needs a Windows network route to the NAS, through LAN or Tailscale installed on Windows. The Tailscale connection inside My Nas is for the app only.": "File Explorer dùng kết nối mạng của Windows qua LAN hoặc Tailscale đã cài trên Windows. Tailscale tích hợp trong My Nas chỉ phục vụ app.",
+  "Download My Nas for Android": "Tải My Nas cho Android",
+  "Install My Nas once, then use Open NAS folder. Remote access uses Tailscale inside the app, without a separate VPN app.": "Cài My Nas một lần, rồi bấm Mở thư mục NAS. Truy cập từ xa dùng Tailscale tích hợp trong app, không cần cài app VPN riêng.",
+  "In My Nas, choose Remote and sign in to Tailscale, or choose Home network when at home.": "Trong My Nas, chọn Từ xa và đăng nhập Tailscale, hoặc chọn Mạng nhà khi ở nhà."
 }

@@ -2,7 +2,7 @@
 
 **08/12/2026 — ổn định NAS:** đã chuyển SMB ra Samba ngoài kernel, giữ AES phần mềm; hai phân vùng đọc/ghi và tự mở lại sau reboot sạch. Hai lượt tải trước/sau reboot đạt 64 cặp hash và 684 probe; đang xác minh dài hạn trước khi chốt nhãn ổn định. [Báo cáo và bằng chứng](reports/2026-12-08-userspace-smb/README.md) · [Vận hành hồ sơ SMB](docs/SMB-USERSPACE.md).
 
-**Windows 1.2.0:** Qt chuẩn Windows, ba tab cài đặt và Chi tiết thu gọn; cập nhật giữ IP/khởi động. [Ảnh và kiểm thử](reports/2026-12-06-windows-native/README.md).
+**Windows My Nas 1.3.0:** một ứng dụng có bốn mục Tệp tin, Sao lưu, Kết nối và Cài đặt; xem trước tệp, sao lưu tăng dần 1/2/4 luồng và lịch chạy khi ứng dụng đang hoạt động. Tailscale tích hợp dùng trong My Nas, không cần cài app Tailscale riêng cho các chức năng này; Explorer vẫn cần đường mạng Windows tới NAS. [Tải EXE từ main](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/windows-open-nas/KhoaNAS-Open.exe) · [Hướng dẫn tải/cài](docs/INSTALL.md) · [Báo cáo build và kiểm chứng](reports/2026-12-08-windows-integrated/README.md). Chưa có tag phát hành Windows mới.
 
 **2.4.29:** chia một tệp thành các đoạn truyền song song, dùng chung giới hạn 1–4 luồng cho sao lưu, tải lên và tải xuống. [Cách dùng và kiểm thử](reports/2026-12-05-single-file-ranges/README.md).
 
@@ -26,11 +26,11 @@ Cập nhật **01/12/2026**: OpenWrt 25.12.6, kernel 6.12.112. Router có trang 
 
 ## Bắt đầu sử dụng
 
-Android **2.4.29** dùng bảng cài đặt nổi trên video, mở từ nút bánh răng, không trượt từ đáy màn hình. Tốc độ, phụ đề, phát nền và Thông tin tệp nằm trong bảng này; mục ít dùng gom ở Cài đặt khác. Giữ thumbnail/thời lượng, mở một chạm và bộ đệm SMB thích ứng và timeout Range Media3 60 giây để chờ phản hồi NAS chậm; điều khiển tự ẩn sau 3 giây khi video đang phát, tạm dừng hoặc đã kết thúc. Khi nút đang ẩn, chạm lần đầu chỉ hiện nút; thoát trình phát trả lại chế độ xoay bình thường. [Hướng dẫn](docs/ANDROID-VIDEO.md) · [Kiểm thử Samsung và router](reports/2026-12-02-hls-transcoding/README.md). Windows giữ tiện ích mở NAS và Khởi động cùng Windows; NAS không cần Windows để phục vụ tệp.
+Android **2.4.29** dùng bảng cài đặt nổi trên video, mở từ nút bánh răng, không trượt từ đáy màn hình. Tốc độ, phụ đề, phát nền và Thông tin tệp nằm trong bảng này; mục ít dùng gom ở Cài đặt khác. Giữ thumbnail/thời lượng, mở một chạm và bộ đệm SMB thích ứng và timeout Range Media3 60 giây để chờ phản hồi NAS chậm; điều khiển tự ẩn sau 3 giây khi video đang phát, tạm dừng hoặc đã kết thúc. Khi nút đang ẩn, chạm lần đầu chỉ hiện nút; thoát trình phát trả lại chế độ xoay bình thường. [Hướng dẫn](docs/ANDROID-VIDEO.md) · [Kiểm thử Samsung và router](reports/2026-12-02-hls-transcoding/README.md). Windows có ứng dụng My Nas tích hợp Tailscale riêng cho duyệt, xem trước và sao lưu; NAS không cần Windows để phục vụ tệp.
 
 Giao diện NAS đã gộp thành một mục **Các dịch vụ → NAS** với bốn tab **Ổ đĩa · Chia sẻ · Tài khoản SMB · Hướng dẫn kết nối**. Tab tài khoản có nút thêm user, chọn thư mục được phép và đổi mật khẩu. Đường dẫn cũ vẫn hoạt động qua alias. Xem [kiểm thử bổ sung và ảnh giao diện](reports/2026-10-30-nas-consolidation/README.md).
 
-- **[Truy cập NAS từ xa trên Windows và Android](docs/REMOTE-ACCESS.md)**: cài/kết nối Tailscale, map ổ vào This PC, thêm SMB trên Android và xử lý lỗi kết nối.
+- **[Truy cập NAS từ xa trên Windows và Android](docs/REMOTE-ACCESS.md)**: dùng My Nas tích hợp Tailscale, dùng Explorer với route Windows, map ổ vào This PC, thêm SMB trên Android và xử lý lỗi kết nối.
 - **[My Nas 2.4.29 cho Android](software/android/README.md)**: quản lý tệp và ổ đĩa, tích hợp Tailscale ngay trong app.
 - **[Báo cáo kiểm thử cuối và hướng dẫn có hình](reports/2026-10-30-final-verification/README.md)**: PDF 11 trang, ảnh thực tế, ma trận kết quả và phạm vi chưa xác minh.
 - **[Hướng dẫn quản lý ổ đĩa trong LuCI](router/luci-disk-manager/README.md)**: quét ổ, tùy chỉnh mount, mở khóa/tự mở và cài lại giao diện.

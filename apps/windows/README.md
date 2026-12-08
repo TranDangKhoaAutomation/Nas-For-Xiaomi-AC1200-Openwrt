@@ -1,23 +1,5 @@
-# Khoa NAS - Windows
+# Ứng dụng NAS cho Windows
 
-Source hiện tại:
+Dùng ứng dụng hiện hành **My Nas**. Hướng dẫn, chức năng và cách build nằm trong [software/windows-open-nas/README.md](../../software/windows-open-nas/README.md).
 
-    src/khoa_nas_pc.py
-
-Release:
-
-    ../../releases/Khoa-NAS-PC.exe
-
-App dùng Windows WNet API để map SMB share vào This PC.
-
-Chức năng:
-- host mặc định 100.91.1.101;
-- share NAS1, NAS2, PRIVATE;
-- map persistent thành ổ mạng;
-- tự nhận mapping cũ;
-- chỉ gỡ khỏi This PC khi người dùng bấm Xóa khỏi This PC;
-- upload/download/create/rename/delete;
-- timeout và watchdog chống treo UI;
-- nhận mã lỗi Windows rõ ràng cho credential/session conflict.
-
-EXE hiện unsigned. Smart App Control có thể chặn. Khi đó chạy source Python hoặc tự code-sign bản build.
+Mã PC cũ vẫn được giữ tại [`src/khoa_nas_pc.py`](src/khoa_nas_pc.py) để tham khảo; người dùng không cần cài ứng dụng đó để dùng My Nas. Mã nguồn hiện hành ở `software/windows-open-nas/`.

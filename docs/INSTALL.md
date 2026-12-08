@@ -1,6 +1,6 @@
-# Cài và cập nhật Khoa NAS
+# Cài và cập nhật My Nas
 
-**Hồ sơ router Samba ngày 08/12 đang xác minh dài hạn:** tải [Cai-NAS.cmd từ main](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/router/Cai-NAS.cmd) và đối chiếu [checksum hiện tại](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/releases/router/SHA256SUMS.txt). Tải thêm [KhoaNAS-Router.tar.gz](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/router/KhoaNAS-Router.tar.gz) vào cùng thư mục với CMD rồi chạy CMD. Gói `Ready.zip` ở liên kết `latest` hiện vẫn thuộc bản phát hành trước; nhãn ổn định mới sẽ được cập nhật sau gate theo dõi 30 giờ. Android/Windows giữ nguyên bản đã pin, không cần cài lại app cho thay đổi này.
+**Hồ sơ router Samba ngày 08/12 đang xác minh dài hạn:** tải [Cai-NAS.cmd từ main](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/router/Cai-NAS.cmd) và đối chiếu [checksum hiện tại](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/releases/router/SHA256SUMS.txt). Tải thêm [KhoaNAS-Router.tar.gz](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/router/KhoaNAS-Router.tar.gz) vào cùng thư mục với CMD rồi chạy CMD. Gói `Ready.zip` ở liên kết `latest` vẫn thuộc bản phát hành trước; nhãn ổn định mới sẽ được cập nhật sau gate theo dõi 30 giờ. Phiên bản Windows 1.3.0 có hướng dẫn và liên kết tải riêng bên dưới; gói router không thay đổi các app.
 
 Tải [KhoaNAS-Ready.zip](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/KhoaNAS-Ready.zip), giải nén toàn bộ rồi mở `BAT-DAU.txt`. Không cần sửa mã nguồn.
 
@@ -8,7 +8,7 @@ Tải [KhoaNAS-Ready.zip](https://github.com/TranDangKhoaAutomation/Nas-For-Xiao
 |---|---|
 | Cai-NAS.cmd + KhoaNAS-Router.tar.gz | Cài/cập nhật giao diện và dịch vụ NAS trên router |
 | KhoaNAS-Android.apk | Android ARM64, gồm Samsung Galaxy A15 |
-| KhoaNAS-Open.exe | Tiện ích Qt 6 mở thư mục NAS từ trình duyệt Windows |
+| KhoaNAS-Open.exe | My Nas cho Windows; bản 1.3.0 tải riêng từ main ở mục Windows bên dưới |
 | SHA256SUMS.txt | Đối chiếu tính toàn vẹn của các tệp |
 
 **Phạm vi hỗ trợ router:** OpenWrt 25.12.6, ramips/mt7621, kernel 6.12.112. Đây là gói phần mềm bổ sung, không phải firmware Sysupgrade. Sai phiên bản thì bộ cài dừng; không ép cài module khác kernel. Cài dependency trên máy mới cần Internet và kho APK của firmware tương ứng.
@@ -40,8 +40,12 @@ Kiểm tra không thay đổi cấu hình: giải nén gói trên router rồi c
 
 ## Windows
 
-Chạy `KhoaNAS-Open.exe`, khai báo IP router được phép. App chuyển về một bản cài cố định và tạo mục **Khoa NAS** trong Start Menu. Muốn chạy nền khi đăng nhập, mở cài đặt, tích **Khởi động cùng Windows** rồi **Lưu thiết lập**. Bỏ tích để tắt; mặc định tắt. App không tự mở ổ hoặc bật cửa sổ lúc đăng nhập. Có thể mở lại cài đặt từ biểu tượng khay hệ thống.
+Tải [My Nas 1.3.0 cho Windows x64 từ nhánh main](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/windows-open-nas/KhoaNAS-Open.exe). Đây là liên kết trực tiếp tới mã nguồn main, chưa phải bản gắn tag; gói `Ready.zip`/`latest` chưa được cập nhật theo bản Windows này. Xem [báo cáo build và kiểm chứng](../reports/2026-12-08-windows-integrated/README.md).
 
-Trong LuCI mở **NAS → Hướng dẫn kết nối → Windows → Mở thư mục NAS**. Nếu chưa cài tiện ích, sao chép đường dẫn UNC vào File Explorer. Truy cập từ xa cần Tailscale trên Windows. Hướng dẫn [kết nối và đổi mật khẩu SMB](REMOTE-ACCESS.md).
+Chạy `KhoaNAS-Open.exe`; app cài vào hồ sơ Windows hiện tại và tạo shortcut **My Nas** trong Start Menu. Trong **Kết nối**, nhập IP router và tài khoản SMB. Chế độ **Từ xa · Tailscale trong My Nas** yêu cầu đăng nhập danh tính Tailscale riêng của app lần đầu qua trình duyệt; không cần cài app Tailscale, Windows service hay VPN adapter để dùng các chức năng bên trong My Nas. Chế độ **Mạng nội bộ · LAN** dùng kết nối LAN.
+
+Các mục **Tệp tin** và **Sao lưu** dùng kết nối riêng của My Nas; có duyệt/xem trước tệp, tải lên/xuống, sao lưu tăng dần với 1, 2 hoặc 4 luồng và lịch 5/15/30 phút khi My Nas còn chạy. Bật **Khởi động cùng Windows** trong **Cài đặt** để app ở khay hệ thống sau khi đăng nhập; mặc định tắt. [Hướng dẫn truy cập từ xa](REMOTE-ACCESS.md).
+
+**Mở trong File Explorer** dùng kết nối SMB của Windows. Windows cần đường mạng tới NAS: LAN tại nhà hoặc ứng dụng Tailscale Windows đã cài và kết nối. Tailscale tích hợp trong My Nas không thêm route hệ thống nên không tự làm UNC/Explorer hoạt động.
 
 Bộ cài công khai không chứa mật khẩu, SSH private key, khóa BitLocker hoặc trạng thái Tailscale. Máy mới vẫn cần đăng nhập và chọn đúng ổ bằng thông tin riêng của bạn.

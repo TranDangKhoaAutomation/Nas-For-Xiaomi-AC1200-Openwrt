@@ -72,9 +72,8 @@ return view.extend({
                 ]),
                 value(_('Router address'), host || _('Not available'), !!host),
                 E('p', {}, [method === 'remote' ?
-                    _('On Windows, connect Tailscale. Khoa NAS for Android has Tailscale built in. Sign in to a tailnet allowed to reach this router; the router must also be online.') :
+                    _('My Nas for Windows and Android includes Tailscale. Sign in inside the app to a tailnet allowed to reach this router; keep the router online.') :
                     _('Connect the computer or phone to this router’s home network. This LAN address is not for access over mobile data or another network.')]),
-                method === 'remote' ? E('p', {}, [E('a', {'href':'https://tailscale.com/download','target':'_blank','rel':'noopener noreferrer'}, [_('Download Tailscale')])]) : ''
             ])];
             if (!host) nodes.push(E('p', {'class':'alert-message warning'}, [method === 'remote' ?
                 _('No Tailscale IPv4 address is available. Check Tailscale in Services, connect the router, then refresh this page.') :
@@ -99,22 +98,24 @@ return view.extend({
                         E('a', {'class':'cbi-button cbi-button-action',
                             'href':'khoanas://open?host=' + encodeURIComponent(host) + '&share=' + encodeURIComponent(share.name)}, [_('Open NAS folder')]),
                         E('a', {'class':'cbi-button',
-                            'href':'https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/windows-open-nas/KhoaNAS-Open.exe'}, [_('Download Windows NAS opener')])
+                            'href':'https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/windows-open-nas/KhoaNAS-Open.exe'}, [_('Download My Nas for Windows')])
                     ]),
-                    E('p', {}, [_('On Windows, install the NAS opener once and allow this router’s IP addresses. Your browser may ask before opening File Explorer.')]),
+                    E('p', {}, [_('Install My Nas once. It includes Tailscale, file browsing and backup. Allow this router address in Settings, then use Open NAS folder to open the share inside My Nas.')]),
+                    E('details', {}, [E('summary', {}, [_('Use File Explorer instead')]),
+                    E('p', {}, [_('File Explorer needs a Windows network route to the NAS, through LAN or Tailscale installed on Windows. The Tailscale connection inside My Nas is for the app only.')]),
                     value(_('Path for File Explorer'), '\\\\' + host + '\\' + share.name, true), steps([
                         _('Open File Explorer, paste the path above into its address bar, then press Enter.'),
                         _('When asked, choose Use a different account and enter an SMB account listed below with its SMB password.'),
                         _('To keep it in This PC, choose Map network drive, select a free drive letter, and paste the same path into Folder.'),
                         _('Enable Reconnect at sign-in. Use Connect using different credentials if needed, then finish. If the drive shows disconnected after sign-in, connect Tailscale and open it again.')
-                    ]));
+                    ])]));
                 } else if (host) {
                     guide.push(E('div', {'class':'nas-connect-actions'}, [E('a', {'class':'cbi-button cbi-button-action',
                         'href':'smb://' + host + '/' + encodeURIComponent(share.name)}, [_('Open NAS folder')]),
-                        E('a', {'class':'cbi-button','href':'https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/KhoaNAS-Android.apk','target':'_blank','rel':'noopener noreferrer'}, [_('Download Khoa NAS for Android')])]),
-                    E('p', {}, [_('Install Khoa NAS once, then use Open NAS folder. Remote access uses Tailscale inside the app, without a separate VPN app.')]),
+                        E('a', {'class':'cbi-button','href':'https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/KhoaNAS-Android.apk','target':'_blank','rel':'noopener noreferrer'}, [_('Download My Nas for Android')])]),
+                    E('p', {}, [_('Install My Nas once, then use Open NAS folder. Remote access uses Tailscale inside the app, without a separate VPN app.')]),
                     steps([
-                        _('In Khoa NAS, choose Remote and sign in to Tailscale, or choose Home network when at home.'),
+                        _('In My Nas, choose Remote and sign in to Tailscale, or choose Home network when at home.'),
                         _('Check the router address, enter your SMB account and password, then connect. Select the shared folder from the list.')
                     ]), value(_('Server / Host'), host, true), value(_('Port'), '445', false),
                     value(_('Share name'), share.name, true));

@@ -30,8 +30,13 @@ def fixture(root, probe=False):
     events = directory/'events.jsonl'
     def record(value):
         with events.open('a',encoding='utf8') as file:file.write(json.dumps(value)+'\n')
-    runtime.settings = lambda: record('settings')
-    open_nas.os.startfile = lambda path,verb:record({'path':path,'verb':verb})
+    from types import SimpleNamespace
+    def settings():
+        record('settings')
+        runtime.window = SimpleNamespace(
+            open_nas_link=lambda link: record({'link': link, 'inside_app': True}),
+            has_active_jobs=lambda: False, isVisible=lambda: False)
+    runtime.settings = settings
     from PySide6.QtCore import QTimer
     QTimer.singleShot(15000,app.quit)
     app.exec()
@@ -49,13 +54,17 @@ class RuntimeTests(unittest.TestCase):
                 probe=subprocess.run([sys.executable,__file__,'--probe',root],capture_output=True,text=True,timeout=5,check=True)
                 self.assertEqual(json.loads(probe.stdout),{'started':False})
                 self.assertEqual(desktop_runtime.relay({'action':'background'}),{'ok':True})
+                status = desktop_runtime.relay({'action':'status'})
+                self.assertEqual(status, {'ok':True,'status':{'version':open_nas.APP_VERSION,
+                    'connected':False,'mounted':False,'tailnet':None}})
                 self.assertFalse((directory/'events.jsonl').exists())
                 self.assertEqual(desktop_runtime.relay({'action':'settings'}),{'ok':True})
                 self.assertEqual(desktop_runtime.relay({'action':'open','link':'khoanas://open?host=8.8.8.8&share=bad'}),{'ok':False})
                 self.assertEqual(desktop_runtime.relay({'action':'execute','link':'calc.exe'}),{'ok':False})
                 self.assertEqual(desktop_runtime.relay({'action':'open','link':'khoanas://open?host=192.168.1.1&share=Photos'}),{'ok':True})
                 records=[json.loads(line) for line in (directory/'events.jsonl').read_text().splitlines()]
-                self.assertEqual(records,['settings',{'path':r'\\192.168.1.1\Photos','verb':'explore'}])
+                self.assertEqual(records,['settings','settings',
+                    {'link':'khoanas://open?host=192.168.1.1&share=Photos','inside_app':True}])
                 self.assertEqual(desktop_runtime.relay({'action':'quit-for-update'}),{'ok':True})
                 self.assertEqual(process.wait(timeout=5),0)
             finally:

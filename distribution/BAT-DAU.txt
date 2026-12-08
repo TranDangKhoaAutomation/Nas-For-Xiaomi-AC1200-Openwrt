@@ -31,10 +31,15 @@ MY NAS - BỘ CÀI SẴN
    Phiên Tailscale đã lưu có màn hình khôi phục; đã đăng xuất mở app ngay.
    Tải xuống là lựa chọn riêng; định dạng chưa hỗ trợ không tự tải.
    Ảnh có nút cắt/xoay và lưu bản sao.
-4. Windows: chạy KhoaNAS-Open.exe một lần, nhập IP router được phép.
-   Về sau mở Khoa NAS từ Start Menu. Tích Khởi động cùng Windows rồi Lưu
-   thiết lập nếu muốn chạy nền ở khay hệ thống; bỏ tích để tắt.
-   Chỉ giữ một bản cài chính, không cần mở từng EXE đã tải/build.
+4. Windows: tải My Nas 1.3.0 x64 từ main:
+   https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/windows-open-nas/KhoaNAS-Open.exe
+   Chạy EXE; app cài vào hồ sơ Windows hiện tại và tạo shortcut My Nas.
+   Kết nối → Từ xa dùng Tailscale riêng trong app; đăng nhập qua trình duyệt lần đầu.
+   Không cần cài Tailscale riêng để dùng Tệp tin, xem trước, truyền tệp hoặc Sao lưu.
+   Sao lưu hỗ trợ 1, 2 hoặc 4 luồng; có lịch 5/15/30 phút khi My Nas đang chạy.
+   Khởi động cùng Windows đặt app ở khay hệ thống; mặc định tắt.
+   File Explorer vẫn cần route Windows tới NAS (LAN hoặc Tailscale Windows).
+   Đây là liên kết main, chưa phải bản Windows có tag phát hành.
 
 Bộ cài router dành cho OpenWrt 25.12.6 / ramips/mt7621 / kernel 6.12.112.
 Không dùng làm tệp nâng cấp firmware và không flash ZIP/APK này qua Sysupgrade.

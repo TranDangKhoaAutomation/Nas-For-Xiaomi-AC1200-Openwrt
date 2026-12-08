@@ -79,24 +79,34 @@ func randomToken() (string, error) {
 	return hex.EncodeToString(value[:]), nil
 }
 
-// Called with filesMu held. It revokes every playback URL on share/session change.
+// It revokes every playback URL/request on share/session change.
 func stopMediaLocked() {
 	mediaMu.Lock()
-	defer mediaMu.Unlock()
-	if mediaServer != nil {
-		mediaServer.Close()
-	}
+	server := mediaServer
 	mediaServer = nil
 	mediaPaths = map[string]string{}
 	mediaOrder = nil
 	mediaAddress, mediaToken = "", ""
+	mediaMu.Unlock()
+	if server != nil {
+		server.Close()
+	}
 }
 
-// MediaURL exposes only one authenticated SMB file to this phone's loopback.
-// URLs are random capabilities, contain no credentials, and die on disconnect.
+// StopMedia revokes loopback playback URLs without closing the SMB session.
+func StopMedia() {
+	stopMediaLocked()
+}
+
+// MediaURL exposes one authenticated SMB file to this app's loopback.
+// URLs are random capabilities, contain no credentials, and die on stop/disconnect.
 func MediaURL(remotePath string) (string, error) {
-	filesMu.Lock()
-	defer filesMu.Unlock()
+	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+	defer cancel()
+	if err := lockFilesRead(ctx); err != nil {
+		return "", errors.New("NAS đang bận xử lý thao tác khác. Hãy thử lại sau.")
+	}
+	defer filesMu.RUnlock()
 	if share == nil {
 		return "", errors.New("Chưa kết nối NAS")
 	}
@@ -161,13 +171,18 @@ func serveMedia(w http.ResponseWriter, r *http.Request) {
 	case <-r.Context().Done():
 		return
 	}
-	filesMu.Lock()
+	if err := lockFilesRead(r.Context()); err != nil {
+		if r.Context().Err() == nil {
+			w.WriteHeader(http.StatusServiceUnavailable)
+		}
+		return
+	}
 	// Recheck after waiting: a logout/mount must not expose the same path in a new share.
 	mediaMu.Lock()
 	stillCurrent := len(parts) == 2 && mediaToken != "" && parts[0] == mediaToken && mediaPaths[parts[1]] == p
 	mediaMu.Unlock()
 	if !stillCurrent || share == nil || r.Context().Err() != nil {
-		filesMu.Unlock()
+		filesMu.RUnlock()
 		w.WriteHeader(410)
 		return
 	}
@@ -185,7 +200,7 @@ func serveMedia(w http.ResponseWriter, r *http.Request) {
 		close(request.done)
 	}()
 	file, err := share.WithContext(r.Context()).Open(p)
-	filesMu.Unlock()
+	filesMu.RUnlock()
 	if err != nil {
 		w.WriteHeader(404)
 		return

@@ -74,6 +74,24 @@ func encode(v any) string { b, _ := json.Marshal(v); return string(b) }
 
 // Start starts the app's private Tailscale node. It never creates a VPN service.
 func Start(directory string) (err error) {
+	return start(directory, "khoa-nas-android")
+}
+
+// StartDesktop starts the same private, app-scoped tsnet node for the Windows
+// desktop helper. It does not install or configure an OS VPN or service.
+func StartDesktop(directory string) error {
+	return start(directory, "mynas-windows")
+}
+
+// StartDesktopWithHostname permits a product-specific Tailscale device name.
+func StartDesktopWithHostname(directory, hostname string) error {
+	if strings.TrimSpace(hostname) == "" || len(hostname) > 63 || strings.ContainsAny(hostname, " /\\\t\r\n") {
+		return errors.New("Tên thiết bị Tailscale không hợp lệ")
+	}
+	return start(directory, hostname)
+}
+
+func start(directory, hostname string) (err error) {
 	nodeMu.Lock()
 	defer nodeMu.Unlock()
 	defer func() {
@@ -100,7 +118,7 @@ func Start(directory string) (err error) {
 	envknob.SetNoLogsNoSupport()
 	envknob.Setenv("TS_LOGS_DIR", directory)
 	os.Setenv("TMPDIR", temporary)
-	s := &tsnet.Server{Dir: directory, Hostname: "khoa-nas-android", Logf: func(string, ...any) {}, UserLogf: func(string, ...any) {}}
+	s := &tsnet.Server{Dir: directory, Hostname: hostname, Logf: func(string, ...any) {}, UserLogf: func(string, ...any) {}}
 	if err := s.Start(); err != nil {
 		nodeError = err.Error()
 		return err
@@ -116,23 +134,23 @@ func State() string {
 	s, last := node, nodeError
 	nodeMu.Unlock()
 	if s == nil {
-		return encode(map[string]any{"state": "Stopped", "error": last})
+		return encode(map[string]any{"state": "Stopped", "error": last, "scope": ""})
 	}
 	lc, err := s.LocalClient()
 	if err != nil {
-		return encode(map[string]any{"state": "Error", "error": err.Error()})
+		return encode(map[string]any{"state": "Error", "error": err.Error(), "scope": ""})
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	st, err := lc.StatusWithoutPeers(ctx)
 	if err != nil {
-		return encode(map[string]any{"state": "Error", "error": err.Error()})
+		return encode(map[string]any{"state": "Error", "error": err.Error(), "scope": ""})
 	}
 	ips := []string{}
 	for _, ip := range st.TailscaleIPs {
 		ips = append(ips, ip.String())
 	}
-	return encode(map[string]any{"state": st.BackendState, "ips": ips})
+	return encode(map[string]any{"state": st.BackendState, "ips": ips, "scope": tailnetScope(st)})
 }
 
 // LoginURL starts interactive authentication; callers must never log this URL.
@@ -173,21 +191,35 @@ func LoginURL() (string, error) {
 }
 
 func Logout() error {
+	return stopNode(true)
+}
+
+// StopDesktop closes the private node while preserving its local auth state.
+func StopDesktop() error { return stopNode(false) }
+
+func stopNode(logout bool) error {
+	CancelConnection()
 	Disconnect()
 	nodeMu.Lock()
 	s := node
-	node = nil
-	nodeMu.Unlock()
 	if s == nil {
+		nodeMu.Unlock()
 		return nil
 	}
-	lc, err := s.LocalClient()
-	if err == nil {
-		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		err = lc.Logout(ctx)
-		cancel()
+	var err error
+	if logout {
+		lc, e := s.LocalClient()
+		if e == nil {
+			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+			err = lc.Logout(ctx)
+			cancel()
+		} else {
+			err = e
+		}
 	}
 	closeErr := s.Close()
+	node = nil
+	nodeMu.Unlock()
 	if err != nil {
 		return err
 	}
@@ -435,11 +467,35 @@ func listLocked(p string, ctx context.Context) (string, error) {
 	return encode(result), nil
 }
 func List(p string) (string, error) {
-	filesMu.Lock()
-	defer filesMu.Unlock()
 	ctx, c := context.WithTimeout(context.Background(), 20*time.Second)
 	defer c()
+	if err := lockFilesRead(ctx); err != nil {
+		return "", errors.New("NAS đang bận xử lý thao tác khác. Hãy thử lại sau.")
+	}
+	defer filesMu.RUnlock()
 	return listLocked(p, ctx)
+}
+
+// Stat returns metadata for one file within the currently mounted share.
+func Stat(p string) (string, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+	defer cancel()
+	if err := lockFilesRead(ctx); err != nil {
+		return "", errors.New("NAS đang bận xử lý thao tác khác. Hãy thử lại sau.")
+	}
+	defer filesMu.RUnlock()
+	if share == nil {
+		return "", errors.New("Chưa kết nối NAS")
+	}
+	p, err := cleanPath(p, false)
+	if err != nil {
+		return "", err
+	}
+	info, err := share.WithContext(ctx).Stat(p)
+	if err != nil {
+		return "", err
+	}
+	return encode(map[string]any{"name": info.Name(), "directory": info.IsDir(), "size": info.Size(), "modified": info.ModTime().Unix()}), nil
 }
 
 // A bounded metadata read detects an expired foreground session before opening

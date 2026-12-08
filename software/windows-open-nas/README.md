@@ -1,62 +1,50 @@
-# Mở thư mục NAS từ giao diện router
+# My Nas trên Windows
 
-Nút **Mở thư mục NAS** trong **Các dịch vụ → NAS → Hướng dẫn kết nối** gửi IP và tên share đang chọn cho tiện ích Windows qua liên kết `khoanas://`. Tiện ích mở File Explorer bằng phiên SMB hiện có; Windows tự hỏi đăng nhập SMB nếu cần.
+**My Nas 1.3.0** là ứng dụng Windows hiện hành để duyệt tệp và sao lưu NAS. Giao diện Qt 6 / PySide6 có bốn mục: **Tệp tin · Sao lưu · Kết nối · Cài đặt**. © Trần Đăng Khoa.
 
-Giao diện **Qt 6 / PySide6**, bản Windows **1.2.0**, dùng kiểu Windows 11 của Qt và màu hệ thống. Ba tab **Kết nối · Chung · Giới thiệu**, điều khiển chuẩn và cửa sổ có thể đổi kích thước. Logo GitHub đóng gói sẵn. © Trần Đăng Khoa.
+Bản Windows là một tệp `KhoaNAS-Open.exe`, đóng gói giao diện cùng trình trợ giúp Go chạy ẩn. Người dùng không cài trình trợ giúp hay ứng dụng Tailscale riêng. My Nas không cài Windows service, VPN adapter hoặc thêm route cho toàn hệ thống. Ứng dụng cài trong tài khoản hiện tại, không cần quyền quản trị, lưu bản ổn định và dữ liệu dưới `%LOCALAPPDATA%\KhoaNAS-Open`, đồng thời tạo shortcut **My Nas** trong Start Menu.
 
-**Kết nối** lưu địa chỉ router. **Chung** chứa Khởi động cùng Windows và công cụ Sao chép/giám sát. **Giới thiệu** hiển thị phiên bản/bản quyền. Nhật ký công cụ nằm trong **Chi tiết**. [Ảnh bản đã cài và kiểm thử](../../reports/2026-12-06-windows-native/README.md).
+## Bắt đầu
 
-## Cài một lần trên mỗi máy Windows
+1. Chạy `KhoaNAS-Open.exe`. My Nas chép hoặc cập nhật bản cài theo tài khoản Windows hiện tại rồi mở giao diện.
+2. Trong **Kết nối**, chọn **Từ xa · Tailscale trong My Nas** hoặc **Mạng nội bộ · LAN**. Với kết nối từ xa, bấm **Đăng nhập Tailscale** rồi hoàn tất đăng nhập trong trình duyệt. Sau đó nhập địa chỉ IPv4 của NAS và tài khoản SMB. My Nas dùng thiết bị Tailscale riêng của ứng dụng để kết nối NAS.
+3. Bấm **Kết nối NAS**, chọn share rồi dùng **Tệp tin** hoặc **Sao lưu**.
+4. Bấm **Cài đặt → Lưu thiết lập** để thêm địa chỉ NAS hiện tại vào danh sách được phép. Liên kết `khoanas://` từ router sẽ mở share đó bên trong My Nas sau khi kiểm tra địa chỉ và tên share.
+5. **Nhớ mật khẩu trên máy tính này** là tùy chọn. Khi bật và lưu, mật khẩu SMB được lưu trong Windows Credential Manager. Với chế độ Tailscale, mục lưu mật khẩu được gắn với danh tính Tailscale đã đăng nhập bằng mã nhận diện ẩn, địa chỉ NAS và tài khoản SMB; chế độ LAN gắn với địa chỉ NAS và tài khoản. Khi bỏ chọn, My Nas không lưu mật khẩu SMB trong hồ sơ kết nối.
 
-1. Tải [KhoaNAS-Open.exe mới nhất](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/KhoaNAS-Open.exe).
-2. Chạy tệp, mở tab **Kết nối** và nhập IP router được phép, cách nhau bằng dấu phẩy. Lấy IP từ trang Hướng dẫn kết nối; có thể nhập cả IP LAN và Tailscale. Bộ cài không cần quyền quản trị.
-3. Mở tab **Chung**, tích **Khởi động cùng Windows** nếu muốn và bấm **Lưu thiết lập**. Mặc định tắt; cập nhật giữ lựa chọn cũ.
-4. Trở lại router, chọn kiểu kết nối và share rồi bấm **Mở thư mục NAS**. Nếu Chrome hỏi mở ứng dụng, chọn mở khi đích đúng router của bạn.
+Hồ sơ lưu chế độ kết nối và share. **Tự kết nối khi mở My Nas** sẽ thử kết nối lại với NAS khi ứng dụng mở nếu mật khẩu sẵn có và Tailscale đang chạy khi dùng chế độ từ xa.
 
-Tiện ích luôn được cài dưới `%LOCALAPPDATA%\KhoaNAS-Open`. Start Menu chỉ có một mục **My Nas** trỏ tới bản cài cố định; tệp tải về chuyển sang bản cài này khi mở. Khi đổi IP hoặc tùy chọn, mở **My Nas** từ Start Menu. Giao thức đăng ký cho tài khoản hiện tại tại `HKCU\Software\Classes\khoanas`.
+## Tệp tin
 
-## Khởi động cùng Windows
+Duyệt share và thư mục, tìm trong danh sách hiện tại, tạo thư mục, xem thông tin tệp, đổi tên, xóa tệp hoặc thư mục rỗng, tải tệp lên và tải xuống. My Nas từ chối tải lên khi tên tệp đã tồn tại trên NAS. Khi tệp đích trên Windows đã tồn tại, ứng dụng hỏi trước khi ghi đè. Không có thao tác ghi đè âm thầm.
 
-Bật tùy chọn rồi lưu để đăng ký đúng một giá trị `KhoaNAS-Open` tại `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, trỏ tới bản đã cài với `--background`. Chỉ áp dụng cho tài khoản hiện tại, không cần quyền quản trị. Bỏ tích và lưu sẽ xóa giá trị của app; không thay đổi chương trình khởi động khác.
+Giới hạn xem trước: ảnh tối đa 32 MiB, định dạng văn bản được hỗ trợ tối đa 2 MiB, PDF tối đa 100 MiB. Ảnh và tài liệu được xem trong ứng dụng. Âm thanh/video được phát theo luồng từ NAS qua địa chỉ loopback riêng trên máy tính. Việc phát phụ thuộc bộ giải mã Qt Multimedia có trên Windows. Các loại tên tệp được hỗ trợ gồm MP4, M4V, MOV, MP3, WAV, M4A và AAC; phần mở rộng phù hợp không đảm bảo máy có codec tương ứng. Có thể tải xuống tệp không phát được.
 
-Khi đăng nhập, app chạy nền ở khay hệ thống, không bật cửa sổ, không tự mở NAS hay map ổ. Nhấp đôi biểu tượng hoặc chọn **Cài đặt…** để mở lại. Menu có **Mở NAS** theo IP đã cho phép và **Thoát** cho phiên Windows hiện tại. Thoát không tắt tùy chọn của lần đăng nhập sau. Khi tắt tùy chọn, đóng cài đặt sẽ thoát app. Mở nhiều lần chỉ kích hoạt cùng một cửa sổ/biểu tượng.
+## Sao lưu
 
-Lịch khởi động do Windows điều phối, có thể chạy trễ sau đăng nhập. Nếu bạn tắt app trong danh sách Startup của Windows, cần bật lại tại đó. Không tự đăng nhập Tailscale hoặc lưu mật khẩu SMB. Nút mở thư mục vẫn dùng được khi tùy chọn chạy nền tắt.
+Chọn thư mục nguồn Windows và thư mục đích trong share NAS đang mở. Sổ theo dõi cục bộ ghi nhận đường dẫn nguồn, tên tương đối, kích thước và thời điểm sửa đổi của lần tải lên thành công. Ở lần sau, tệp đã ghi nhận chỉ được bỏ qua nếu đường dẫn đích vẫn tồn tại trên NAS với kích thước khớp. Nếu tệp đích đã có nhưng không khớp sổ theo dõi hoặc kích thước, My Nas báo xung đột và giữ nguyên tệp NAS; ứng dụng không ghi đè. Nếu tệp đã bị xóa khỏi NAS mà tệp nguồn còn tồn tại, lần sao lưu sau sẽ tải tệp đó lên lại. Thư mục nguồn chỉ được đọc và vẫn ở nguyên vị trí.
 
-Nếu tìm kiếm Windows hiện nhiều EXE giống tên, đó có thể là các bản tải/build nằm trong Documents hoặc Downloads. Giữ một bản cài và shortcut **My Nas**; có thể lưu bản build cũ ngoài thư mục được Search lập chỉ mục. Không cần chạy từng EXE hoặc cài từng bản. Danh sách tìm kiếm cập nhật theo lịch lập chỉ mục của Windows.
+Chọn 1, 2 hoặc 4 luồng tải song song. Có thể chạy sao lưu thủ công hoặc bật **Lặp tự động** mỗi 5, 15 hoặc 30 phút khi My Nas đang chạy và kết nối NAS còn hoạt động. Bật **Khởi động cùng Windows** trong **Cài đặt** để My Nas mở ở khay hệ thống sau khi đăng nhập Windows. Tác vụ tự động cần ổ nguồn đang truy cập được và NAS đang kết nối.
 
-Bản EXE chưa ký số. Nếu Windows chặn chạy theo chính sách máy, cần bản được ký/được quản trị viên cho phép; không tắt bảo vệ hệ thống để chạy. Máy Windows tham chiếu đã cài bản nguồn bằng Python có sẵn; tải EXE dành cho các máy khác không có Python.
+Giám sát router là tùy chọn. Mật khẩu router chỉ dùng cho phiên kiểm tra tình trạng router trong lúc sao lưu; không được ghi vào hồ sơ My Nas.
 
-Trên Android, nút dùng `smb://<IP>/<share>` với app My Nas hoặc ứng dụng nhận loại liên kết đó. Nút không tự cấp quyền hay thay thế đăng nhập Tailscale.
+## File Explorer và phạm vi Tailscale
 
-## Phạm vi và kiểm tra
+Nút **Mở trong File Explorer** dùng kết nối SMB của Windows. Explorer chỉ tới được NAS khi Windows đã có đường mạng tới thiết bị, chẳng hạn qua LAN hoặc qua ứng dụng Tailscale Windows đã được cài và kết nối. Tailscale riêng bên trong My Nas chỉ chuyển tiếp kết nối của My Nas; nó không thêm route cho Windows và không làm đường dẫn UNC trong Explorer hoạt động.
 
-Tiện ích chỉ chấp nhận IPv4 riêng RFC1918 hoặc Tailscale `100.64.0.0/10`, và chỉ mở IP đã được cho phép lúc cài. Đích là gốc một share; không nhận đường dẫn tệp, lệnh shell, mật khẩu hoặc máy chủ Internet công cộng. Không có UUID/share/IP riêng được cố định trong mã.
+Mục **Tệp tin** và **Sao lưu** dùng Tailscale riêng cùng SMB client tích hợp trong My Nas. Khay hệ thống có thể mở NAS bên trong My Nas; nút Explorer nằm riêng trong **Cài đặt** và vẫn phụ thuộc đường mạng của Windows.
 
-```powershell
-python -m unittest discover -s software/windows-open-nas -v
-python software/windows-open-nas/open_nas.py --install --allow-host <IP-router>
-```
+## Build từ mã nguồn
 
-Build bằng Python 3.12, PySide6 6.11.2 và PyInstaller 6.22.2. Đứng tại thư mục repo:
+Bản build tạo một EXE Windows x64 và thu thập thông tin giấy phép của Qt cùng các thư viện Go. Trình trợ giúp dùng Go **1.27.3**, Tailscale **1.104.4** và mã nguồn `go-smb2` v1.1.0 có bản vá của dự án. Cài Python 3.12 cùng các gói đã ghim trong `requirements.txt`, rồi chỉ định Go 1.27.3 theo `software/android/native/go.mod`:
 
 ```powershell
 python -m pip install -r software/windows-open-nas/requirements.txt
-python software/windows-open-nas/build.py --output dist/nas-open --work build/nas-open
+python software/windows-open-nas/build.py --output dist/nas-open --work build/nas-open --go "C:\path\to\go1.27.3\bin\go.exe"
 ```
 
-Kiểm tra tự động gồm liên kết hợp lệ, giới hạn host/đường dẫn, bật/tắt Run chỉ sửa giá trị của app, giữ IP khi cập nhật, quoting đường dẫn có khoảng trắng, lưu checkbox, khóa một phiên và IPC giữa tiến trình thật. IPC chỉ cho mở cài đặt/liên kết NAS đã kiểm tra, không nhận đường dẫn chương trình hoặc lệnh shell. Không ghi lên dữ liệu NAS trong kiểm thử.
+Build gọi `build_native.py`, biên dịch trình trợ giúp với CGO tắt, tạo `build/nas-open/native/native-licenses.txt` và đóng gói các tài nguyên đó vào `dist/nas-open/KhoaNAS-Open.exe`. Thư mục build cũng lưu thông tin build Go. Bản EXE 1.3.0 đã qua kiểm tra đóng gói và có [đường tải trực tiếp từ main](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/windows-open-nas/KhoaNAS-Open.exe). Gói `latest` vẫn thuộc bản phát hành trước trong khi đợt kiểm tra NAS 30 giờ còn chạy. Kết nối SMB qua Tailscale riêng cần người dùng đăng nhập lần đầu; xem [phạm vi kiểm chứng và ảnh giao diện](../../reports/2026-12-08-windows-integrated/README.md).
 
-[Báo cáo cập nhật và ảnh cài đặt 31/10](../../reports/2026-10-31-windows-startup/README.md).
+Xem [thông tin thư viện bên thứ ba](assets/THIRD-PARTY-NOTICES.md). Giữ tệp `native-licenses.txt` được tạo cùng bản build bên cạnh gói phân phối.
 
-Xem [thông tin thư viện và logo](assets/THIRD-PARTY-NOTICES.md). Không kèm trạng thái Tailscale, mật khẩu hoặc IP cá nhân được cố định trong EXE.
-
-Script build loại bản ICU bên thứ ba trùng tên mà PATH máy phát triển có thể đưa nhầm vào gói. Qt dùng `icuuc.dll` của Windows; không thay DLL hệ thống. Bản EXE được kiểm tra khởi chạy trên Windows 11 x64 trước khi phát hành.
-
-## Công cụ sao chép và giám sát
-
-Mở **Chung → Sao chép và giám sát NAS…**. Chọn nguồn Windows, nhập đường dẫn đích NAS và 1/2/4 luồng. Tab **Giám sát** dùng IP Tailscale và tài khoản quản trị router để kiểm tra tải. Windows dùng phiên SMB hiện có để truy cập đích; mật khẩu router không được lưu.
-
-Công cụ giữ nguồn, bỏ qua tệp đích khác thông tin để kiểm tra và dừng khi ổ nguồn/NAS mất phản hồi hoặc tải cao. Đọc nhật ký trước khi xử lý tệp dở/xung đột. Giám sát cần Tailscale hoạt động trên Windows.
-
-Build dùng cache riêng trong `--work`, làm sạch trước khi đóng gói và kiểm tra các module nhúng khớp mã nguồn. EXE có phiên bản/bản quyền trong File Properties. Kiểm thử IPC/khởi động dùng thư mục riêng; kiểm tra GUI không chạy sao chép dữ liệu cá nhân.
+Mã nguồn hiện hành nằm trong thư mục này. Mã PC cũ vẫn được giữ làm tài liệu tham khảo tại [`software/pc/khoa_nas_pc.py`](../pc/khoa_nas_pc.py); người dùng Windows chỉ cần ứng dụng My Nas nêu trên.

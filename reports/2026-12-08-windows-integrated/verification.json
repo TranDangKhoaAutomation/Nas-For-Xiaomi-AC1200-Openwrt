@@ -1,0 +1,135 @@
+{
+  "report_date": "2026-12-09",
+  "language": "vi",
+  "claims": {
+    "application": {
+      "version": "1.3.0",
+      "ui": "Qt 6 / PySide6",
+      "tabs": [
+        "Tệp tin",
+        "Sao lưu",
+        "Kết nối",
+        "Cài đặt"
+      ],
+      "private_embedded_tsnet": true,
+      "extra_tailscale_app_required_for_mynas": false,
+      "windows_service_or_adapter_required_for_mynas": false,
+      "explorer_requires_windows_route": true
+    },
+    "build_verification_artifact": {
+      "path": "work/mynas-windows-integrated-130/build-verification.json",
+      "exe_sha256": "94926cfcc4c07df09e98342efe3aa6df2ff380ffac6b752424d38ce937288d2c",
+      "exe_bytes": 69856079,
+      "native_sha256": "c532c1df365742aeaf0f971fe8b2d991ad1e86caa197700356f131b8e92820be",
+      "native_bytes": 23112192,
+      "go": "1.27.3",
+      "source_file_count": 111,
+      "source_unchanged_during_build": true,
+      "python_modules_and_native_resources_verified": true,
+      "router_rpc_timeout_seconds": 35,
+      "native_rpc_deadline_seconds": 30
+    },
+    "package_smoke_artifact": {
+      "path": "work/mynas-windows-integrated-130/package-smoke.json",
+      "tested_exe_sha256": "94926cfcc4c07df09e98342efe3aa6df2ff380ffac6b752424d38ce937288d2c",
+      "passed": true,
+      "check_count": 7,
+      "checks": {
+        "native_engine": true,
+        "engine_sha256_matches_final_build": true,
+        "four_integrated_pages": true,
+        "first_use_connection_page": true,
+        "pdf_renderer": true,
+        "qt_multimedia": true,
+        "private_engine_clean_exit": true
+      },
+      "scope": "Smoke của EXE cuối; không xác thực NAS riêng tư"
+    },
+    "go_tests_artifact": {
+      "path": "work/mynas-windows-integrated-130/go-tests.json",
+      "exit": 0,
+      "packages": [
+        {
+          "name": "nasnet",
+          "passed": true,
+          "seconds": 3.174
+        },
+        {
+          "name": "cmd/mynas-desktop",
+          "passed": true,
+          "cached": true
+        }
+      ],
+      "integration_opt_in_variables_removed_count": 0
+    },
+    "installation_verification_artifact": {
+      "path": "work/mynas-windows-integrated-130/installation-verification.json",
+      "installed_version": "1.3.0",
+      "installed_sha256": "be95e190d5acdd659547d103eb6098855c45e4ad5048733c6b56e3cd4dd2aefd",
+      "installed_hash_matches_final_build_hash": false,
+      "final_exe_update_deferred": true,
+      "update_defer_reason": "Visible My Nas process refused quit-for-update",
+      "allowed_hosts_preserved": true,
+      "startup_choice_preserved": true,
+      "legacy_startup_migrated_to_canonical": true,
+      "canonical_startup_verified": true,
+      "legacy_allowlist_preserved": true,
+      "single_start_menu_shortcut_exists": true,
+      "legacy_hidden_runtime_closed": true,
+      "windows_adapters_and_tailscale_service_unchanged": true,
+      "current_status": {
+        "tailnet": "NeedsLogin",
+        "connected": false,
+        "mounted": false
+      }
+    },
+    "video_http_smoke_artifact": {
+      "path": "work/mynas-video-http-smoke-20261208.json",
+      "passed": true,
+      "source": "synthetic local fixture",
+      "valid_video_frames": 7,
+      "seek_position_ms": 5250,
+      "duration_ms": 30166,
+      "duration_vietnamese": "30,166 ms (khoảng 30 giây)",
+      "http_status": 206,
+      "player_error": "NoError",
+      "real_nas_or_performance_verified": false,
+      "continuous_30_second_playback_verified": false
+    },
+    "other_reported_checks": {
+      "windows_test_count": 78,
+      "windows_tests_passed": 78,
+      "final_windows_run_seconds": 8.324,
+      "go2_packages_passed": true,
+      "router_rpc_timeout_previous_seconds": 10,
+      "router_rpc_timeout_current_seconds": 35,
+      "native_rpc_deadline_seconds": 30,
+      "native_windows_ui_automation_available": false,
+      "private_tailnet_smb_end_to_end_verified": false,
+      "optional_user_login_pending": true,
+      "nas_30_hour_stability_complete": false
+    }
+  },
+  "images": [
+    {
+      "path": "images/files-demo.png",
+      "caption": "Dữ liệu minh họa; tên mẫu ANH-MAU, không phải nội dung NAS thật"
+    },
+    {
+      "path": "images/files-disconnected.png",
+      "caption": "Tệp tin khi chưa kết nối"
+    },
+    {
+      "path": "images/backup.png",
+      "caption": "Thẻ Sao lưu"
+    },
+    {
+      "path": "images/connection.png",
+      "caption": "Thẻ Kết nối"
+    },
+    {
+      "path": "images/settings.png",
+      "caption": "Thẻ Cài đặt"
+    }
+  ]
+}

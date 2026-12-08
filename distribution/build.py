@@ -103,6 +103,7 @@ def build(output, write_router=False, use_tracked=False):
     inner['BAT-DAU.txt']=text(HERE/'BAT-DAU.txt')
     inner['THIRD-PARTY-Android.txt']=text(ROOT/'software/android/assets/native-licenses.txt')
     inner['THIRD-PARTY-Windows.md']=text(ROOT/'software/windows-open-nas/assets/THIRD-PARTY-NOTICES.md')
+    inner['THIRD-PARTY-Windows-native.txt']=text(ROOT/'releases/windows-open-nas/native-licenses.txt')
     inner['SHA256SUMS.txt']=''.join(f'{digest(data)}  {name}\n' for name,data in sorted(inner.items())).encode()
     assets['KhoaNAS-Ready.zip']=make_zip(inner)
     sums=''.join(f'{digest(data)}  {name}\n' for name,data in sorted(assets.items()))

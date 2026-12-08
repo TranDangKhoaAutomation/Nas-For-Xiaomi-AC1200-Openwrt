@@ -1,5 +1,6 @@
 """Open a validated NAS share from khoanas:// links. No passwords or shell commands."""
 import argparse
+import ctypes
 import ipaddress
 import json
 import os
@@ -11,7 +12,7 @@ import uuid
 from urllib.parse import parse_qs, urlsplit
 
 SCHEME = 'khoanas'
-APP_VERSION = '1.2.0'
+APP_VERSION = '1.3.0'
 RUN_KEY = r'Software\Microsoft\Windows\CurrentVersion\Run'
 RUN_NAME = 'KhoaNAS-Open'
 NETWORKS = tuple(ipaddress.ip_network(s) for s in (
@@ -80,6 +81,60 @@ def startup_enabled():
         return False
 
 
+def _windows_command_line_args(command):
+    """Parse a Windows command line with the OS quoting rules, without a shell."""
+    if os.name != 'nt' or not isinstance(command, str) or not command:
+        return None
+    shell32 = ctypes.WinDLL('shell32', use_last_error=True)
+    kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
+    argc = ctypes.c_int()
+    shell32.CommandLineToArgvW.argtypes = (ctypes.c_wchar_p, ctypes.POINTER(ctypes.c_int))
+    shell32.CommandLineToArgvW.restype = ctypes.POINTER(ctypes.c_wchar_p)
+    kernel32.LocalFree.argtypes = (ctypes.c_void_p,)
+    kernel32.LocalFree.restype = ctypes.c_void_p
+    argv = shell32.CommandLineToArgvW(command, ctypes.byref(argc))
+    if not argv:
+        return None
+    try:
+        return [argv[index] for index in range(argc.value)]
+    finally:
+        kernel32.LocalFree(ctypes.cast(argv, ctypes.c_void_p))
+
+
+def registered_startup_directory():
+    """Return the install directory only for an exact My Nas startup command."""
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as key:
+            command, kind = winreg.QueryValueEx(key, RUN_NAME)
+    except (FileNotFoundError, OSError):
+        return None
+    if kind != winreg.REG_SZ:
+        return None
+    args = _windows_command_line_args(command)
+    if not args or args[-1:] != ['--background']:
+        return None
+    if len(args) == 2:
+        executable = Path(args[0])
+        if executable.name.casefold() != 'khoanas-open.exe':
+            return None
+        directory = executable.parent
+    elif len(args) == 3:
+        interpreter, script = Path(args[0]), Path(args[1])
+        if (interpreter.name.casefold() != 'pythonw.exe' or
+                script.name.casefold() != 'open_nas.py' or
+                not interpreter.is_absolute() or not script.is_absolute()):
+            return None
+        directory = script.parent
+    else:
+        return None
+    if directory.name.casefold() != 'khoanas-open':
+        return None
+    if not Path(directory).is_absolute():
+        return None
+    return directory.resolve()
+
+
 def set_startup(enabled):
     import winreg
     if enabled:
@@ -112,13 +167,18 @@ def copy_installed_files():
         target = destination / 'open_nas.py'
         if Path(__file__).resolve() != target.resolve():
             shutil.copy2(__file__, target)
-        for name in ('setup_ui.py', 'desktop_runtime.py', 'transfer_ui.py', 'safe_backup.py'):
+        for name in ('setup_ui.py', 'desktop_runtime.py', 'transfer_ui.py', 'safe_backup.py',
+                     'desktop_client.py', 'main_window.py', 'files_ui.py', 'backup_ui.py',
+                     'package_check.py'):
             source_ui = Path(__file__).resolve().parent / name
             if source_ui.is_file() and source_ui.resolve() != (destination / name).resolve():
                 shutil.copy2(source_ui, destination / name)
         source_assets = Path(__file__).resolve().parent / 'assets'
         if source_assets.is_dir() and source_assets.resolve() != (destination / 'assets').resolve():
             shutil.copytree(source_assets, destination / 'assets', dirs_exist_ok=True)
+        source_native = Path(__file__).resolve().parent / 'native'
+        if source_native.is_dir() and source_native.resolve() != (destination / 'native').resolve():
+            shutil.copytree(source_native, destination / 'native', dirs_exist_ok=True)
     return target
 
 
@@ -152,8 +212,12 @@ def register_shortcut():
 
 
 def load_hosts():
+    return load_hosts_from(install_dir())
+
+
+def load_hosts_from(directory):
     try:
-        value = json.loads((install_dir() / 'allowed-hosts.json').read_text(encoding='utf-8'))
+        value = json.loads((Path(directory) / 'allowed-hosts.json').read_text(encoding='utf-8'))
         if not isinstance(value, list):
             return []
         return sorted(set(valid_host(host) for host in value))
@@ -177,7 +241,7 @@ def install(hosts, startup=None):
     (destination / 'allowed-hosts.json').write_text(json.dumps(allowed), encoding='utf-8')
     base = 'Software\\Classes\\' + SCHEME
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, base) as key:
-        winreg.SetValueEx(key, '', 0, winreg.REG_SZ, 'URL:Khoa NAS Open')
+        winreg.SetValueEx(key, '', 0, winreg.REG_SZ, 'URL:My Nas')
         winreg.SetValueEx(key, 'URL Protocol', 0, winreg.REG_SZ, '')
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, base + r'\shell\open\command') as key:
         winreg.SetValueEx(key, '', 0, winreg.REG_SZ, command)
@@ -211,7 +275,11 @@ def main():
     parser.add_argument('--allow-host', action='append', default=[])
     parser.add_argument('--settings', action='store_true')
     parser.add_argument('--background', action='store_true')
+    parser.add_argument('--verify-package', metavar='REPORT_JSON', help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.verify_package:
+        from package_check import verify
+        return verify(args.verify_package)
     if args.install and args.allow_host:
         install(args.allow_host)
         return

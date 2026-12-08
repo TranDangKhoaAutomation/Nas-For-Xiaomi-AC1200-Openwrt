@@ -54,6 +54,53 @@ class SettingsTests(unittest.TestCase):
             self.assertFalse(open_nas.startup_enabled())
         self.assertEqual(self.keys[open_nas.RUN_KEY], {'UnrelatedApp':('untouched',1)})
 
+    def test_registered_startup_directory_recognizes_owned_frozen_and_python_layouts(self):
+        with tempfile.TemporaryDirectory(prefix='Legacy My Nas ' ) as temporary:
+            root = Path(temporary)
+            legacy = root / 'Packages' / 'OpenAI.Codex_x' / 'LocalCache' / 'Local' / 'KhoaNAS-Open'
+            frozen = legacy / 'KhoaNAS-Open.exe'
+            command = subprocess.list2cmdline([str(frozen), '--background'])
+            self.keys[open_nas.RUN_KEY][open_nas.RUN_NAME] = (command, self.registry.REG_SZ)
+            self.assertEqual(open_nas.registered_startup_directory(), legacy.resolve())
+
+            pythonw = root / 'Python 3.12' / 'pythonw.exe'
+            script = legacy / 'open_nas.py'
+            command = subprocess.list2cmdline([str(pythonw), str(script), '--background'])
+            self.keys[open_nas.RUN_KEY][open_nas.RUN_NAME] = (command, self.registry.REG_SZ)
+            self.assertEqual(open_nas.registered_startup_directory(), legacy.resolve())
+
+    def test_registered_startup_directory_rejects_unowned_commands_without_mutation(self):
+        original = ('"C:\\Other App\\other.exe" --background', self.registry.REG_SZ)
+        self.keys[open_nas.RUN_KEY][open_nas.RUN_NAME] = original
+        self.assertIsNone(open_nas.registered_startup_directory())
+        self.assertEqual(self.keys[open_nas.RUN_KEY][open_nas.RUN_NAME], original)
+
+        with tempfile.TemporaryDirectory(prefix='legacy my nas ') as temporary:
+            root = Path(temporary)
+            owned_dir = root / 'KhoaNAS-Open'
+            wrong_exe = owned_dir / 'Other.exe'
+            cases = [
+                [str(wrong_exe), '--background'],
+                [str(owned_dir / 'KhoaNAS-Open.exe'), '--background', '--remove-data'],
+                [str(root / 'python.exe'), str(owned_dir / 'open_nas.py'), '--background'],
+                [str(root / 'pythonw.exe'), str(root / 'other.py'), '--background'],
+            ]
+            for args in cases:
+                with self.subTest(args=args):
+                    value = (subprocess.list2cmdline(args), self.registry.REG_SZ)
+                    self.keys[open_nas.RUN_KEY][open_nas.RUN_NAME] = value
+                    self.assertIsNone(open_nas.registered_startup_directory())
+                    self.assertEqual(self.keys[open_nas.RUN_KEY][open_nas.RUN_NAME], value)
+
+    def test_load_hosts_from_reads_only_validated_legacy_allowlist(self):
+        with tempfile.TemporaryDirectory(prefix='old My Nas ') as temporary:
+            legacy = Path(temporary)
+            (legacy / 'allowed-hosts.json').write_text(
+                json.dumps(['192.168.1.9', '100.100.1.2']), encoding='utf-8')
+            self.assertEqual(open_nas.load_hosts_from(legacy), ['100.100.1.2', '192.168.1.9'])
+            (legacy / 'allowed-hosts.json').write_text(json.dumps(['8.8.8.8']), encoding='utf-8')
+            self.assertEqual(open_nas.load_hosts_from(legacy), [])
+
     def test_save_keeps_hosts_and_canonical_protocol_when_toggling(self):
         with patch.object(sys,'frozen',True,create=True), patch.object(open_nas,'copy_installed_files') as copy, patch.object(open_nas,'register_shortcut') as shortcut:
             open_nas.install_dir().mkdir()
