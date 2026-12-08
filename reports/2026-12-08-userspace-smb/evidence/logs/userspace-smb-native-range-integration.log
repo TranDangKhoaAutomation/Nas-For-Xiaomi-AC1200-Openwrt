@@ -1,0 +1,2 @@
+PASS DANGKHOA four parallel ranges write/sync/read byte equality and verified owned-fixture cleanup
+PASS BITLOCKER four parallel ranges write/sync/read byte equality and verified owned-fixture cleanup

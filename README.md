@@ -1,5 +1,7 @@
 # NAS trên Xiaomi Mi Router 3G — OpenWrt và Tailscale
 
+**08/12/2026 — ổn định NAS:** đã chuyển SMB ra Samba ngoài kernel, giữ AES phần mềm; hai phân vùng đọc/ghi và tự mở lại sau reboot sạch. Hai lượt tải trước/sau reboot đạt 64 cặp hash và 684 probe; đang xác minh dài hạn trước khi chốt nhãn ổn định. [Báo cáo và bằng chứng](reports/2026-12-08-userspace-smb/README.md) · [Vận hành hồ sơ SMB](docs/SMB-USERSPACE.md).
+
 **Windows 1.2.0:** Qt chuẩn Windows, ba tab cài đặt và Chi tiết thu gọn; cập nhật giữ IP/khởi động. [Ảnh và kiểm thử](reports/2026-12-06-windows-native/README.md).
 
 **2.4.29:** chia một tệp thành các đoạn truyền song song, dùng chung giới hạn 1–4 luồng cho sao lưu, tải lên và tải xuống. [Cách dùng và kiểm thử](reports/2026-12-05-single-file-ranges/README.md).
@@ -15,6 +17,8 @@
 Android 2.4.29 có **⚙ → Phát nền**, thông báo điều khiển phát và xem nội dung DOCX/XLSX/PPTX, ODT/ODS/ODP. [Các định dạng xem trước](docs/ANDROID-FILES.md). **Sao lưu** tự quét toàn bộ thư viện ảnh/video được cấp quyền hoặc thư mục tự chọn; có chế độ **Khi có ảnh mới** theo dõi bằng WorkManager, hoặc Theo lịch và điều kiện mạng/sạc; mặc định tắt. Nút Quay lại lùi thư mục trước khi thoát. [Cách bật và giới hạn Android](docs/ANDROID-BACKUP.md).
 
 Cập nhật **01/12/2026**: OpenWrt 25.12.6, kernel 6.12.112. Router có trang **NAS → Ổ đĩa** để nhận ổ/phân vùng đang cắm, chỉnh thiết lập theo UUID và nhập mật khẩu BitLocker ngay trong LuCI. **Các dịch vụ → NAS → Hướng dẫn kết nối** có hướng dẫn Windows/Android với IP và share lấy trực tiếp từ router.
+
+**Bộ cài router đang kiểm chứng trên main:** [Cai-NAS.cmd](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/router/Cai-NAS.cmd) + [KhoaNAS-Router.tar.gz](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/router/KhoaNAS-Router.tar.gz) · [Checksum](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/releases/router/SHA256SUMS.txt). Nhãn ổn định mới chờ kết quả 30 giờ; các liên kết `latest` bên dưới hiện trỏ bản phát hành trước. Đặt CMD và TAR cùng thư mục để chạy.
 
 **Tải bản đóng gói:** [KhoaNAS-Ready.zip](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/KhoaNAS-Ready.zip) · [Hướng dẫn cài](docs/INSTALL.md) · [Sao lưu ảnh Android](docs/ANDROID-BACKUP.md).
 

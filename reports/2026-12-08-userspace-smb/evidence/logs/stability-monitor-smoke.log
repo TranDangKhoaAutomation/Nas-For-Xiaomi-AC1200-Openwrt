@@ -1,0 +1,12 @@
+status=PASS
+reason=COMPLETE
+expected_boot_id=19890a3c-8003-4c0a-8d65-4df6bd961968
+observed_seconds=5
+max_sample_gap_seconds=2
+uptime	boot_id	smb	tailscale_binding	modules	kernel_logs	reason
+3292	19890a3c-8003-4c0a-8d65-4df6bd961968	running	ready	absent	clear	OK
+3294	19890a3c-8003-4c0a-8d65-4df6bd961968	running	ready	absent	clear	OK
+3295	19890a3c-8003-4c0a-8d65-4df6bd961968	running	ready	absent	clear	OK
+3297	19890a3c-8003-4c0a-8d65-4df6bd961968	running	ready	absent	clear	OK
+MONITOR_SMOKE_EXIT=0
+MONITOR_SMOKE_HELPER_DIRECTORY_REMOVED

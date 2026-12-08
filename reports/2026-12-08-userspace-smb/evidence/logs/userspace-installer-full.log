@@ -1,0 +1,10 @@
+Tue Dec  8 07:24:02 UTC 2026
+OpenWrt 25.12.6 / ramips/mt7621 / 6.12.112
+Missing packages: none
+Installed. Backup: [private-router-backup]
+Log in to LuCI again, then open Services -> NAS.
+INSTALL_OK. Setup backup: [private-router-backup]
+Open LuCI -> Services -> NAS. Existing disk settings, accounts and keys were preserved.
+For a fresh device, choose partitions/shares and enter your own passwords in LuCI; sign in to Tailscale.
+Tue Dec  8 07:24:09 UTC 2026
+FULL_INSTALL_PRESERVED_SETTINGS_IDENTITIES_KEYS_SMB_PID_AND_TAILSCALE_PID

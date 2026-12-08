@@ -1,0 +1,24 @@
+CASE_test_mapper_recovery_flow
+PASS manager flow: healthy, stale, idempotent, foreign, busy, UUID, unopened, configured mode
+CASE_test_mapper_recovery_dependencies
+PASS dependencies: stale link, current device, diskseq reuse, foreign device
+CASE_test_mapper_recovery_reconcile
+PASS reconcile checks mounted volumes
+CASE_test_storage_shutdown_inhibited
+PASS shutdown inhibits direct mounts, cron and hotplug reconciliation
+CASE_test_storage_shutdown_waiting
+PASS shutdown waits for existing mount lock before unmounting
+CASE_test_storage_shutdown_busy
+PASS busy filesystem stays inhibited and failure is reported
+CASE_test_storage_shutdown_bounded
+PASS shutdown lock wait is bounded without force unmount
+CASE_test_storage_shutdown_resumed
+PASS service start resumes reconciliation before scanning
+PASS_GUARD_ASH_1
+PASS_GUARD_ASH_2
+PASS_GUARD_ASH_3
+PASS_GUARD_ASH_4
+PASS_GUARD_ASH_5
+PASS_GUARD_ASH_6
+PASS_GUARD_ASH_7
+ALL_15_BEHAVIOR_FIXTURES_AND_MANAGER_SYNTAX_PASSED

@@ -1,0 +1,690 @@
+{
+  "scope": "Sanitized QA evidence for the 2026-12-08 userspace SMB report. No credentials, private key material, private job/helper paths, or raw private metadata are included.",
+  "pre_reboot_credits32": {
+    "success": true,
+    "started_at": "2026-12-08T14:12:50.774443+07:00",
+    "duration_target_seconds": 1200,
+    "elapsed_seconds": 1201.17,
+    "expected_boot": "af5fcc51-c6ce-448a-a8cc-915b93a334e1",
+    "parallel_files": 4,
+    "rounds_target": 8,
+    "bytes_per_file": 8388608,
+    "transfers_total": 32,
+    "shares": {
+      "DANGKHOA": {
+        "transfers": 16,
+        "sha256_matches": 16,
+        "rename_success": 16,
+        "delete_success": 16,
+        "bytes_each": 8388608
+      },
+      "BITLOCKER": {
+        "transfers": 16,
+        "sha256_matches": 16,
+        "rename_success": 16,
+        "delete_success": 16,
+        "bytes_each": 8388608
+      }
+    },
+    "tcp_probes_total": 342,
+    "tcp_by_port": {
+      "22": {
+        "probes": 114,
+        "passed": 114,
+        "failed": 0
+      },
+      "80": {
+        "probes": 114,
+        "passed": 114,
+        "failed": 0
+      },
+      "445": {
+        "probes": 114,
+        "passed": 114,
+        "failed": 0
+      }
+    }
+  },
+  "credits32_heartbeat": {
+    "samples": 654,
+    "span_seconds": 1354.18,
+    "maximum_sample_gap_seconds": 2.18,
+    "minimum_available_kb": 104096,
+    "timer_softirq_deltas_per_cpu": [
+      20748,
+      19182,
+      34066,
+      24120
+    ],
+    "rcu_softirq_deltas_per_cpu": [
+      39718,
+      38340,
+      40493,
+      41215
+    ],
+    "scope": "Independent read-only counters in RAM during credits32 trial; no heartbeat was running during earlier timeout trial."
+  },
+  "dangkhoa_read_only_mft_proof": {
+    "success": true,
+    "device": "/dev/sda2",
+    "uuid": "A8E46416E463E4D2",
+    "current_mft_bytes": 1151336448,
+    "old_mft_bytes": 1148190720,
+    "extra_clusters": 768,
+    "extra_records_checked": 3072,
+    "active_extra_records": 2215,
+    "all_new_record_fixups_valid": true,
+    "record_bitmap_consistent": true,
+    "new_clusters_allocated_in_volume_bitmap": true,
+    "only_reviewed_active_record_fields_differ": true,
+    "primary_first_four_sha256": "df1b625f019d6907138a99d91e94148fa1ec7c4858f48dbb6525b10137860715",
+    "mirror_first_four_sha256": "b7587337a5e13f7bea76a7df82f38163c047c9dfa95fc0779fd330ae096bf088"
+  },
+  "clean_reboot": {
+    "success": true,
+    "old_boot": "af5fcc51-c6ce-448a-a8cc-915b93a334e1",
+    "new_boot": "19890a3c-8003-4c0a-8d65-4df6bd961968",
+    "ready_after_seconds": 103.95,
+    "completed_at": "2026-12-08T14:46:12.946170+07:00",
+    "network_recovery": [
+      {
+        "elapsed": 2.5,
+        "22": true,
+        "80": true,
+        "445": false
+      },
+      {
+        "elapsed": 11.53,
+        "22": false,
+        "80": false,
+        "445": false
+      },
+      {
+        "elapsed": 20.58,
+        "22": false,
+        "80": false,
+        "445": false
+      },
+      {
+        "elapsed": 29.62,
+        "22": false,
+        "80": false,
+        "445": false
+      },
+      {
+        "elapsed": 38.66,
+        "22": false,
+        "80": false,
+        "445": false
+      },
+      {
+        "elapsed": 47.72,
+        "22": false,
+        "80": false,
+        "445": false
+      },
+      {
+        "elapsed": 56.77,
+        "22": false,
+        "80": false,
+        "445": false
+      },
+      {
+        "elapsed": 65.8,
+        "22": false,
+        "80": false,
+        "445": false
+      },
+      {
+        "elapsed": 74.84,
+        "22": false,
+        "80": false,
+        "445": false
+      },
+      {
+        "elapsed": 83.88,
+        "22": false,
+        "80": false,
+        "445": false
+      },
+      {
+        "elapsed": 89.05,
+        "22": true,
+        "80": true,
+        "445": false
+      },
+      {
+        "elapsed": 94.25,
+        "22": true,
+        "80": true,
+        "445": false
+      },
+      {
+        "elapsed": 99.38,
+        "22": true,
+        "80": true,
+        "445": false
+      },
+      {
+        "elapsed": 102.58,
+        "22": true,
+        "80": true,
+        "445": true
+      }
+    ],
+    "post_boot_checks_summary": {
+      "auto_unlock_and_both_rw": true,
+      "software_aes_and_kernel_smb_modules_absent": false,
+      "configuration_accounts_and_keys_unchanged": true,
+      "no_post_boot_kernel_or_storage_errors": true,
+      "temporary_reboot_helper_removed": true,
+      "both_post_load_ntfs_no_action_checks_passed": true,
+      "bitlocker_mapper_closed_before_reboot": true
+    },
+    "post_boot_test_fixtures": [
+      {
+        "share": "DANGKHOA",
+        "bytes": 1048576,
+        "nas_hash_before_matches": true,
+        "post_boot_hash_matches": true,
+        "fixture_removed": true,
+        "sha256": "a2f8f249a8bb25baede2cf58e8a9518fe5c34bcb01291609690e064d71d61358"
+      },
+      {
+        "share": "BITLOCKER",
+        "bytes": 1048576,
+        "nas_hash_before_matches": true,
+        "post_boot_hash_matches": true,
+        "fixture_removed": true,
+        "sha256": "a2f8f249a8bb25baede2cf58e8a9518fe5c34bcb01291609690e064d71d61358"
+      }
+    ],
+    "harness_retry_summary": [
+      "A Windows output decoding compatibility issue was handled before reboot verification resumed.",
+      "OpenWrt did not provide stat; the harness used numeric ls permission inspection and resumed verification without another reboot."
+    ],
+    "post_boot_soak": "Pending; intentionally not included in this evidence bundle."
+  },
+  "post_reboot_credits32": {
+    "started_at": "2026-12-08T14:46:44.896544+07:00",
+    "completed_at": "2026-12-08T15:06:46.094539+07:00",
+    "expected_boot": "19890a3c-8003-4c0a-8d65-4df6bd961968",
+    "duration_target_seconds": 1200,
+    "elapsed_seconds": 1201.2,
+    "bytes_per_file": 8388608,
+    "parallel_files": 4,
+    "rounds_target": 8,
+    "load_finished_elapsed": 593.47,
+    "success": true,
+    "errors": [],
+    "tcp_failures": 0,
+    "tcp_probes": 342,
+    "transfer_pairs": 32,
+    "all_transfer_hashes_match": true,
+    "all_renames_and_deletes_passed": true,
+    "transfers": [
+      {
+        "worker": 0,
+        "share": "DANGKHOA",
+        "round": 1,
+        "bytes": 8388608,
+        "source_sha256": "4942c0a9dcb0571e7319f593900b9cdecbd6c5d4679b75fd1ac8961cdb2f5c64",
+        "upload_seconds": 23.515,
+        "rename_ok": true,
+        "download_seconds": 13.594,
+        "downloaded_sha256": "4942c0a9dcb0571e7319f593900b9cdecbd6c5d4679b75fd1ac8961cdb2f5c64",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 2,
+        "share": "DANGKHOA",
+        "round": 1,
+        "bytes": 8388608,
+        "source_sha256": "8bce57a6e4bad5a598830ec79162a26c972177bd530b00acdec356f1c64dd356",
+        "upload_seconds": 19.5,
+        "rename_ok": true,
+        "download_seconds": 28.516,
+        "downloaded_sha256": "8bce57a6e4bad5a598830ec79162a26c972177bd530b00acdec356f1c64dd356",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 1,
+        "share": "BITLOCKER",
+        "round": 1,
+        "bytes": 8388608,
+        "source_sha256": "3ef2d567a5bd8324a1ca503fe3f18c4faedda5fed5ce132581abfbe41d9e1cbe",
+        "upload_seconds": 36.172,
+        "rename_ok": true,
+        "download_seconds": 22.25,
+        "downloaded_sha256": "3ef2d567a5bd8324a1ca503fe3f18c4faedda5fed5ce132581abfbe41d9e1cbe",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 3,
+        "share": "BITLOCKER",
+        "round": 1,
+        "bytes": 8388608,
+        "source_sha256": "1539ba058ee6a19c88dc4562ec714a192823c50bd38fd7455f55ba51610fa032",
+        "upload_seconds": 40.234,
+        "rename_ok": true,
+        "download_seconds": 23.61,
+        "downloaded_sha256": "1539ba058ee6a19c88dc4562ec714a192823c50bd38fd7455f55ba51610fa032",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 0,
+        "share": "DANGKHOA",
+        "round": 2,
+        "bytes": 8388608,
+        "source_sha256": "4942c0a9dcb0571e7319f593900b9cdecbd6c5d4679b75fd1ac8961cdb2f5c64",
+        "upload_seconds": 35.032,
+        "rename_ok": true,
+        "download_seconds": 22.782,
+        "downloaded_sha256": "4942c0a9dcb0571e7319f593900b9cdecbd6c5d4679b75fd1ac8961cdb2f5c64",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 2,
+        "share": "DANGKHOA",
+        "round": 2,
+        "bytes": 8388608,
+        "source_sha256": "8bce57a6e4bad5a598830ec79162a26c972177bd530b00acdec356f1c64dd356",
+        "upload_seconds": 25.328,
+        "rename_ok": true,
+        "download_seconds": 21.766,
+        "downloaded_sha256": "8bce57a6e4bad5a598830ec79162a26c972177bd530b00acdec356f1c64dd356",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 1,
+        "share": "BITLOCKER",
+        "round": 2,
+        "bytes": 8388608,
+        "source_sha256": "3ef2d567a5bd8324a1ca503fe3f18c4faedda5fed5ce132581abfbe41d9e1cbe",
+        "upload_seconds": 35.906,
+        "rename_ok": true,
+        "download_seconds": 15.125,
+        "downloaded_sha256": "3ef2d567a5bd8324a1ca503fe3f18c4faedda5fed5ce132581abfbe41d9e1cbe",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 3,
+        "share": "BITLOCKER",
+        "round": 2,
+        "bytes": 8388608,
+        "source_sha256": "1539ba058ee6a19c88dc4562ec714a192823c50bd38fd7455f55ba51610fa032",
+        "upload_seconds": 33.578,
+        "rename_ok": true,
+        "download_seconds": 23.891,
+        "downloaded_sha256": "1539ba058ee6a19c88dc4562ec714a192823c50bd38fd7455f55ba51610fa032",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 0,
+        "share": "DANGKHOA",
+        "round": 3,
+        "bytes": 8388608,
+        "source_sha256": "4942c0a9dcb0571e7319f593900b9cdecbd6c5d4679b75fd1ac8961cdb2f5c64",
+        "upload_seconds": 34.156,
+        "rename_ok": true,
+        "download_seconds": 25.109,
+        "downloaded_sha256": "4942c0a9dcb0571e7319f593900b9cdecbd6c5d4679b75fd1ac8961cdb2f5c64",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 2,
+        "share": "DANGKHOA",
+        "round": 3,
+        "bytes": 8388608,
+        "source_sha256": "8bce57a6e4bad5a598830ec79162a26c972177bd530b00acdec356f1c64dd356",
+        "upload_seconds": 39.438,
+        "rename_ok": true,
+        "download_seconds": 22.453,
+        "downloaded_sha256": "8bce57a6e4bad5a598830ec79162a26c972177bd530b00acdec356f1c64dd356",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 1,
+        "share": "BITLOCKER",
+        "round": 3,
+        "bytes": 8388608,
+        "source_sha256": "3ef2d567a5bd8324a1ca503fe3f18c4faedda5fed5ce132581abfbe41d9e1cbe",
+        "upload_seconds": 39.391,
+        "rename_ok": true,
+        "download_seconds": 18.0,
+        "downloaded_sha256": "3ef2d567a5bd8324a1ca503fe3f18c4faedda5fed5ce132581abfbe41d9e1cbe",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 3,
+        "share": "BITLOCKER",
+        "round": 3,
+        "bytes": 8388608,
+        "source_sha256": "1539ba058ee6a19c88dc4562ec714a192823c50bd38fd7455f55ba51610fa032",
+        "upload_seconds": 45.031,
+        "rename_ok": true,
+        "download_seconds": 20.375,
+        "downloaded_sha256": "1539ba058ee6a19c88dc4562ec714a192823c50bd38fd7455f55ba51610fa032",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 0,
+        "share": "DANGKHOA",
+        "round": 4,
+        "bytes": 8388608,
+        "source_sha256": "4942c0a9dcb0571e7319f593900b9cdecbd6c5d4679b75fd1ac8961cdb2f5c64",
+        "upload_seconds": 30.687,
+        "rename_ok": true,
+        "download_seconds": 29.64,
+        "downloaded_sha256": "4942c0a9dcb0571e7319f593900b9cdecbd6c5d4679b75fd1ac8961cdb2f5c64",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 2,
+        "share": "DANGKHOA",
+        "round": 4,
+        "bytes": 8388608,
+        "source_sha256": "8bce57a6e4bad5a598830ec79162a26c972177bd530b00acdec356f1c64dd356",
+        "upload_seconds": 38.219,
+        "rename_ok": true,
+        "download_seconds": 23.703,
+        "downloaded_sha256": "8bce57a6e4bad5a598830ec79162a26c972177bd530b00acdec356f1c64dd356",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 1,
+        "share": "BITLOCKER",
+        "round": 4,
+        "bytes": 8388608,
+        "source_sha256": "3ef2d567a5bd8324a1ca503fe3f18c4faedda5fed5ce132581abfbe41d9e1cbe",
+        "upload_seconds": 34.14,
+        "rename_ok": true,
+        "download_seconds": 17.516,
+        "downloaded_sha256": "3ef2d567a5bd8324a1ca503fe3f18c4faedda5fed5ce132581abfbe41d9e1cbe",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 3,
+        "share": "BITLOCKER",
+        "round": 4,
+        "bytes": 8388608,
+        "source_sha256": "1539ba058ee6a19c88dc4562ec714a192823c50bd38fd7455f55ba51610fa032",
+        "upload_seconds": 27.906,
+        "rename_ok": true,
+        "download_seconds": 17.89,
+        "downloaded_sha256": "1539ba058ee6a19c88dc4562ec714a192823c50bd38fd7455f55ba51610fa032",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 0,
+        "share": "DANGKHOA",
+        "round": 5,
+        "bytes": 8388608,
+        "source_sha256": "4942c0a9dcb0571e7319f593900b9cdecbd6c5d4679b75fd1ac8961cdb2f5c64",
+        "upload_seconds": 33.719,
+        "rename_ok": true,
+        "download_seconds": 16.063,
+        "downloaded_sha256": "4942c0a9dcb0571e7319f593900b9cdecbd6c5d4679b75fd1ac8961cdb2f5c64",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 2,
+        "share": "DANGKHOA",
+        "round": 5,
+        "bytes": 8388608,
+        "source_sha256": "8bce57a6e4bad5a598830ec79162a26c972177bd530b00acdec356f1c64dd356",
+        "upload_seconds": 29.984,
+        "rename_ok": true,
+        "download_seconds": 21.515,
+        "downloaded_sha256": "8bce57a6e4bad5a598830ec79162a26c972177bd530b00acdec356f1c64dd356",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 1,
+        "share": "BITLOCKER",
+        "round": 5,
+        "bytes": 8388608,
+        "source_sha256": "3ef2d567a5bd8324a1ca503fe3f18c4faedda5fed5ce132581abfbe41d9e1cbe",
+        "upload_seconds": 31.657,
+        "rename_ok": true,
+        "download_seconds": 29.125,
+        "downloaded_sha256": "3ef2d567a5bd8324a1ca503fe3f18c4faedda5fed5ce132581abfbe41d9e1cbe",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 3,
+        "share": "BITLOCKER",
+        "round": 5,
+        "bytes": 8388608,
+        "source_sha256": "1539ba058ee6a19c88dc4562ec714a192823c50bd38fd7455f55ba51610fa032",
+        "upload_seconds": 36.063,
+        "rename_ok": true,
+        "download_seconds": 26.891,
+        "downloaded_sha256": "1539ba058ee6a19c88dc4562ec714a192823c50bd38fd7455f55ba51610fa032",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 0,
+        "share": "DANGKHOA",
+        "round": 6,
+        "bytes": 8388608,
+        "source_sha256": "4942c0a9dcb0571e7319f593900b9cdecbd6c5d4679b75fd1ac8961cdb2f5c64",
+        "upload_seconds": 34.75,
+        "rename_ok": true,
+        "download_seconds": 27.172,
+        "downloaded_sha256": "4942c0a9dcb0571e7319f593900b9cdecbd6c5d4679b75fd1ac8961cdb2f5c64",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 2,
+        "share": "DANGKHOA",
+        "round": 6,
+        "bytes": 8388608,
+        "source_sha256": "8bce57a6e4bad5a598830ec79162a26c972177bd530b00acdec356f1c64dd356",
+        "upload_seconds": 28.188,
+        "rename_ok": true,
+        "download_seconds": 17.469,
+        "downloaded_sha256": "8bce57a6e4bad5a598830ec79162a26c972177bd530b00acdec356f1c64dd356",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 1,
+        "share": "BITLOCKER",
+        "round": 6,
+        "bytes": 8388608,
+        "source_sha256": "3ef2d567a5bd8324a1ca503fe3f18c4faedda5fed5ce132581abfbe41d9e1cbe",
+        "upload_seconds": 31.156,
+        "rename_ok": true,
+        "download_seconds": 10.687,
+        "downloaded_sha256": "3ef2d567a5bd8324a1ca503fe3f18c4faedda5fed5ce132581abfbe41d9e1cbe",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 3,
+        "share": "BITLOCKER",
+        "round": 6,
+        "bytes": 8388608,
+        "source_sha256": "1539ba058ee6a19c88dc4562ec714a192823c50bd38fd7455f55ba51610fa032",
+        "upload_seconds": 34.953,
+        "rename_ok": true,
+        "download_seconds": 19.969,
+        "downloaded_sha256": "1539ba058ee6a19c88dc4562ec714a192823c50bd38fd7455f55ba51610fa032",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 0,
+        "share": "DANGKHOA",
+        "round": 7,
+        "bytes": 8388608,
+        "source_sha256": "4942c0a9dcb0571e7319f593900b9cdecbd6c5d4679b75fd1ac8961cdb2f5c64",
+        "upload_seconds": 36.375,
+        "rename_ok": true,
+        "download_seconds": 13.875,
+        "downloaded_sha256": "4942c0a9dcb0571e7319f593900b9cdecbd6c5d4679b75fd1ac8961cdb2f5c64",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 2,
+        "share": "DANGKHOA",
+        "round": 7,
+        "bytes": 8388608,
+        "source_sha256": "8bce57a6e4bad5a598830ec79162a26c972177bd530b00acdec356f1c64dd356",
+        "upload_seconds": 36.953,
+        "rename_ok": true,
+        "download_seconds": 21.5,
+        "downloaded_sha256": "8bce57a6e4bad5a598830ec79162a26c972177bd530b00acdec356f1c64dd356",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 1,
+        "share": "BITLOCKER",
+        "round": 7,
+        "bytes": 8388608,
+        "source_sha256": "3ef2d567a5bd8324a1ca503fe3f18c4faedda5fed5ce132581abfbe41d9e1cbe",
+        "upload_seconds": 29.765,
+        "rename_ok": true,
+        "download_seconds": 29.359,
+        "downloaded_sha256": "3ef2d567a5bd8324a1ca503fe3f18c4faedda5fed5ce132581abfbe41d9e1cbe",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 3,
+        "share": "BITLOCKER",
+        "round": 7,
+        "bytes": 8388608,
+        "source_sha256": "1539ba058ee6a19c88dc4562ec714a192823c50bd38fd7455f55ba51610fa032",
+        "upload_seconds": 28.281,
+        "rename_ok": true,
+        "download_seconds": 23.531,
+        "downloaded_sha256": "1539ba058ee6a19c88dc4562ec714a192823c50bd38fd7455f55ba51610fa032",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 0,
+        "share": "DANGKHOA",
+        "round": 8,
+        "bytes": 8388608,
+        "source_sha256": "4942c0a9dcb0571e7319f593900b9cdecbd6c5d4679b75fd1ac8961cdb2f5c64",
+        "upload_seconds": 29.703,
+        "rename_ok": true,
+        "download_seconds": 24.125,
+        "downloaded_sha256": "4942c0a9dcb0571e7319f593900b9cdecbd6c5d4679b75fd1ac8961cdb2f5c64",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 2,
+        "share": "DANGKHOA",
+        "round": 8,
+        "bytes": 8388608,
+        "source_sha256": "8bce57a6e4bad5a598830ec79162a26c972177bd530b00acdec356f1c64dd356",
+        "upload_seconds": 29.89,
+        "rename_ok": true,
+        "download_seconds": 15.625,
+        "downloaded_sha256": "8bce57a6e4bad5a598830ec79162a26c972177bd530b00acdec356f1c64dd356",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 1,
+        "share": "BITLOCKER",
+        "round": 8,
+        "bytes": 8388608,
+        "source_sha256": "3ef2d567a5bd8324a1ca503fe3f18c4faedda5fed5ce132581abfbe41d9e1cbe",
+        "upload_seconds": 23.64,
+        "rename_ok": true,
+        "download_seconds": 19.687,
+        "downloaded_sha256": "3ef2d567a5bd8324a1ca503fe3f18c4faedda5fed5ce132581abfbe41d9e1cbe",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      },
+      {
+        "worker": 3,
+        "share": "BITLOCKER",
+        "round": 8,
+        "bytes": 8388608,
+        "source_sha256": "1539ba058ee6a19c88dc4562ec714a192823c50bd38fd7455f55ba51610fa032",
+        "upload_seconds": 25.25,
+        "rename_ok": true,
+        "download_seconds": 22.297,
+        "downloaded_sha256": "1539ba058ee6a19c88dc4562ec714a192823c50bd38fd7455f55ba51610fa032",
+        "downloaded_size": 8388608,
+        "sha256_matches": true,
+        "delete_ok": true
+      }
+    ]
+  },
+  "long_term_gate": {
+    "required_same_boot_hours": 30,
+    "prior_failure_after_hours": 27.6,
+    "status": "running_not_yet_proven",
+    "goal": "active",
+    "observer_duration_seconds": 108000,
+    "interval_seconds": 300,
+    "observed_launch_at": "2026-12-08T15:40:25.110760+07:00",
+    "estimated_finish_at": "2026-12-09T21:45:25.110760+07:00",
+    "expected_boot": "19890a3c-8003-4c0a-8d65-4df6bd961968",
+    "observer_source_sha256": "32451628e469b71ecab601bf208b52506884227547b30b974df8db35e891062b",
+    "smoke_passed": true,
+    "fixture_tests_passed": 12
+  }
+}

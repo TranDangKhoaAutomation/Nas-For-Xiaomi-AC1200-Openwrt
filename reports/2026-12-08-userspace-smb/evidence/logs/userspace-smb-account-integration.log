@@ -1,0 +1,5 @@
+PASS new account receives a distinct non-root Unix UID
+PASS authenticated create/write/read/delete and unselected-share denial
+PASS authenticated create/write/read/delete and unselected-share denial
+PASS changed password works and previous synthetic password is rejected
+PASS cleanup restored pre-existing identity databases byte-for-byte

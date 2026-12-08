@@ -1,5 +1,7 @@
 # Cài và cập nhật Khoa NAS
 
+**Hồ sơ router Samba ngày 08/12 đang xác minh dài hạn:** tải [Cai-NAS.cmd từ main](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/router/Cai-NAS.cmd) và đối chiếu [checksum hiện tại](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/releases/router/SHA256SUMS.txt). Tải thêm [KhoaNAS-Router.tar.gz](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/router/KhoaNAS-Router.tar.gz) vào cùng thư mục với CMD rồi chạy CMD. Gói `Ready.zip` ở liên kết `latest` hiện vẫn thuộc bản phát hành trước; nhãn ổn định mới sẽ được cập nhật sau gate theo dõi 30 giờ. Android/Windows giữ nguyên bản đã pin, không cần cài lại app cho thay đổi này.
+
 Tải [KhoaNAS-Ready.zip](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/KhoaNAS-Ready.zip), giải nén toàn bộ rồi mở `BAT-DAU.txt`. Không cần sửa mã nguồn.
 
 | Tệp | Dùng để làm gì |
@@ -20,7 +22,9 @@ Tải [KhoaNAS-Ready.zip](https://github.com/TranDangKhoaAutomation/Nas-For-Xiao
 5. Máy đã cấu hình: bộ cài được thiết kế giữ thiết lập theo UUID, tài khoản SMB, khóa và Tailscale. Máy mới/reset: chọn phân vùng ở **Ổ đĩa**, thêm thư mục ở **Chia sẻ**, thêm tài khoản và cấp quyền ở **Tài khoản SMB**.
 6. BitLocker: nhập mật khẩu trên router và chọn tự mở khi cần. Dữ liệu trên ổ vẫn được mã hóa BitLocker; không xóa lớp mã hóa. Khóa tự mở chỉ lưu root-only trên router.
 
-**Giới hạn kiểm chứng:** lần thử installer trên router thật ngày 30/10 làm gián đoạn SSH/HTTP khi khởi chạy lại Tailscale đang hoạt động. Mã hiện có kiểm tra tiến trình/dịch vụ và kiểm thử hồi quy để tránh gọi start lại. Chưa kiểm chứng lại trọn luồng trên router thật sau sửa vì thiết bị ở xa, không còn truy cập quản trị. Không coi bản đóng gói này là chứng nhận nâng cấp từ xa đã qua toàn bộ kiểm thử. Xem [báo cáo](../reports/2026-10-30-android-2.3/README.md).
+**Kiểm chứng cập nhật 08/12/2026:** bộ cài đã được chạy lại trên NAS thật đang dùng Samba, giữ nguyên cấu hình theo UUID, tài khoản, khóa và PID của SMB/Tailscale. Reboot sạch xác nhận tự mở BitLocker, hai phân vùng RW và hai tệp ghi trước reboot đọc lại khớp SHA-256. Lượt theo dõi sau reboot được ghi trong [báo cáo hiện tại](../reports/2026-12-08-userspace-smb/README.md). Đây là kiểm chứng trên hồ sơ NAS đang dùng; quy trình cài mới/reset vẫn cần chọn ổ và thông tin đăng nhập riêng.
+
+Router đã chọn `nas_disks.smb.backend=samba4` được bộ cài tự nhận và giữ nguyên. Hồ sơ giữ AES phần mềm và xử lý SMB ngoài kernel, giới hạn 32 yêu cầu SMB credits, xác nhận ghi sau fsync. Xem [vận hành và phạm vi chuyển backend](SMB-USERSPACE.md).
 
 Kiểm tra không thay đổi cấu hình: giải nén gói trên router rồi chạy `sh install.sh --check-only`. Lệnh này báo dependency thiếu; không tự sửa firmware.
 

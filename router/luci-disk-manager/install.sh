@@ -12,9 +12,23 @@ done
 [ -f /usr/lib/ucode/digest.so ] || { echo 'Install ucode-mod-digest first.' >&2; exit 1; }
 [ -d /usr/share/luci/menu.d ] || { echo 'LuCI is required.' >&2; exit 1; }
 [ ! -d /tmp/nas-disks/action.lock ] || { echo 'Wait for the current disk operation to finish.' >&2; exit 1; }
-for file in nas-disks-manager nas-disks-job nas-service-guard nas-disks.init 96-nas-disks; do sh -n "$DIR/$file"; done
+smb_backend="$(uci -q get nas_disks.smb.backend || true)"
+if [ "$smb_backend" = samba4 ]; then
+    [ ! -d /sys/module/ksmbd ] || { echo 'Kernel SMB is loaded. Complete the staged clean reboot before updating userspace SMB.' >&2; exit 1; }
+    for cmd in smbd testparm ip; do
+        command -v "$cmd" >/dev/null || { echo "Userspace SMB requires: $cmd" >&2; exit 1; }
+    done
+    if pidof ksmbd.mountd >/dev/null 2>&1; then
+        echo 'Userspace SMB is staged while kernel SMB is still running. Complete its planned reboot before updating.' >&2
+        exit 1
+    fi
+fi
+for file in nas-disks-manager nas-disks-job nas-service-guard nas-smb-userspace.sh nas-disks.init 96-nas-disks; do sh -n "$DIR/$file"; done
 ucode -c -o /tmp/nas-disks-check.ucb "$DIR/disks.uc"
 ucode -c -o /tmp/nas-smb-check.ucb "$DIR/nas-smb.uc"
+ucode -c -o /tmp/nas-smb-userspace-check.ucb "$DIR/nas-smb-userspace.uc"
+ucode -c -o /tmp/nas-smb-users-check.ucb "$DIR/nas-smb-prepare-users.uc"
+ucode -c -o /tmp/nas-smb-patch-check.ucb "$DIR/patch-smb-userspace.uc"
 ucode -c -o /tmp/nas-disks-scan-check.ucb "$DIR/nas-disks-scan"
 ucode -c -o /tmp/nas-disks-theme-check.ucb "$DIR/patch-material.uc"
 ucode -c -o /tmp/nas-disks-menu-check.ucb "$DIR/patch-nas-menu.uc"
@@ -25,6 +39,8 @@ for file in /etc/config/nas_disks /etc/config/fstab /etc/crontabs/root \
     /usr/share/ucode/luci/template/themes/material/header.ut \
     /usr/share/ucode/luci/template/header.ut \
     /usr/sbin/nas-disks-manager /usr/sbin/nas-disks-job /usr/sbin/nas-disks-scan /usr/sbin/nas-service-guard \
+    /usr/sbin/nas-smb-userspace.uc /usr/sbin/nas-smb-userspace.sh /usr/sbin/nas-smb-prepare-users.uc \
+    /etc/init.d/ksmbd /etc/modules.d/41-fs-ksmbd \
     /etc/init.d/nas-disks /etc/hotplug.d/block/96-nas-disks \
     /usr/share/rpcd/ucode/disks.uc /usr/share/rpcd/ucode/nas-smb.uc /usr/share/rpcd/acl.d/luci-app-nas-disks.json \
     /usr/share/luci/menu.d/luci-app-nas-disks.json /www/luci-static/resources/view/nas-disks.js \
@@ -45,10 +61,19 @@ done
 mkdir -p /etc/nas-disks/keys
 chmod 700 /etc/nas-disks /etc/nas-disks/keys
 test -e /etc/config/nas_disks || touch /etc/config/nas_disks
-for file in nas-disks-manager nas-disks-job nas-disks-scan nas-service-guard; do
+for file in nas-disks-manager nas-disks-job nas-disks-scan nas-service-guard nas-smb-userspace.uc nas-smb-userspace.sh nas-smb-prepare-users.uc; do
     cp "$DIR/$file" "/usr/sbin/$file"
     chmod 700 "/usr/sbin/$file"
 done
+if [ "$smb_backend" = samba4 ]; then
+    ucode "$DIR/patch-smb-userspace.uc"
+    if [ -f /etc/modules.d/41-fs-ksmbd ] && [ ! -L /etc/modules.d/41-fs-ksmbd ]; then
+        sed '/^[[:space:]]*ksmbd[[:space:]]*$/s/^/# My Nas userspace SMB: /' \
+            /etc/modules.d/41-fs-ksmbd > /etc/modules.d/41-fs-ksmbd.nas-new
+        chmod 644 /etc/modules.d/41-fs-ksmbd.nas-new
+        mv /etc/modules.d/41-fs-ksmbd.nas-new /etc/modules.d/41-fs-ksmbd
+    fi
+fi
 cp "$DIR/nas-disks.init" /etc/init.d/nas-disks
 cp "$DIR/96-nas-disks" /etc/hotplug.d/block/96-nas-disks
 chmod 755 /etc/init.d/nas-disks

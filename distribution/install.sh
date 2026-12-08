@@ -14,6 +14,13 @@ fail() { echo "ERROR: $*" >&2; exit 1; }
 sha256sum -c SHA256SUMS >/dev/null || fail 'Bundle checksum mismatch.'
 packages='block-mount cryptsetup lvm2 jsonfilter rpcd-mod-ucode ucode-mod-digest shadow-useradd ksmbd-server luci-app-ksmbd kmod-fs-ksmbd kmod-fs-ntfs3 kmod-usb-storage kmod-usb-xhci-hcd kmod-usb-xhci-mtk kmod-usb3 tailscale luci-app-tailscale-community luci-i18n-base-vi luci-i18n-ksmbd-vi'
 command -v flock >/dev/null 2>&1 || fail 'This OpenWrt build requires BusyBox flock support for NAS service supervision.'
+smb_backend="$(uci -q get nas_disks.smb.backend || true)"
+userspace_missing=0
+if [ "$smb_backend" = samba4 ]; then
+    [ ! -d /sys/module/ksmbd ] || { echo 'Kernel SMB is loaded. Complete the staged clean reboot before updating userspace SMB.' >&2; exit 1; }
+    pidof ksmbd.mountd >/dev/null 2>&1 && fail 'Complete the staged userspace SMB reboot before running this installer.'
+    apk info -e samba4-server >/dev/null 2>&1 || userspace_missing=1
+fi
 [ -d /usr/share/luci/menu.d ] || packages="$packages luci"
 missing=''
 for pkg in $packages; do apk info -e "$pkg" >/dev/null 2>&1 || missing="$missing $pkg"; done
@@ -22,6 +29,7 @@ awk -F: '$3==1000 { found=1 } END { exit !found }' /etc/group || need_group=1
 if [ "$need_group" = 1 ] && ! command -v groupadd >/dev/null; then missing="$missing shadow-groupadd"; fi
 echo "OpenWrt $DISTRIB_RELEASE / $DISTRIB_TARGET / $(uname -r)"
 echo "Missing packages:${missing:- none}"
+[ "$userspace_missing" = 0 ] || echo 'Missing selected SMB backend: samba4-server'
 if [ "${1:-}" = --check-only ]; then
     echo 'CHECK_OK: no configuration, account or disk was changed.'
     exit 0
@@ -30,6 +38,12 @@ fi
 mkdir /var/lock/khoanas-install.lock 2>/dev/null || fail 'Another installer is running.'
 trap 'rmdir /var/lock/khoanas-install.lock 2>/dev/null || true' EXIT HUP INT TERM
 if [ -n "$missing" ]; then apk update; apk add $missing; fi
+if [ "$userspace_missing" = 1 ]; then
+    [ -n "$missing" ] || apk update
+    # Start only the integrated NAS service after its configuration is ready.
+    apk add --no-scripts samba4-server
+    /etc/init.d/samba4 disable
+fi
 if ! apk info -e kmod-dm-zero >/dev/null 2>&1; then
     module=payload/kmod-dm-zero-6.12.112.6.12.112-r1.apk
     echo '529230dbedb980ba65d7c0184da267fda0b403c5ed0c7f67565e2ea14dda9b10  payload/kmod-dm-zero-6.12.112.6.12.112-r1.apk' | sha256sum -c - >/dev/null || fail 'Pinned module checksum mismatch.'

@@ -118,9 +118,11 @@ function create_locked(req) {
         let users = type(s.users) == 'array' ? s.users : filter(split(s.users || '', /[ ,\t]+/), function(v) { return length(v); });
         push(shares, {id, original:s.users, users});
     }
-    // SMB-only aliases use the existing data owner's non-root UID. No Unix password,
-    // shell, home or root access is granted; KSMBD still enforces each share's users.
-    let command = sprintf('/usr/sbin/useradd -r -M -N -o -u %d -g %d -d /var/empty -s /bin/false -c "Khoa NAS SMB account" %s >/dev/null 2>&1', uid, gid, user);
+    // Samba resolves share ACLs by SID: shared Unix UIDs would collapse identities.
+    // Its non-root force-user setting retains the volume owner's filesystem access.
+    let userspace = cfg.get('nas_disks', 'smb', 'backend') == 'samba4';
+    let identity = userspace ? '' : sprintf('-o -u %d ', uid);
+    let command = sprintf('/usr/sbin/useradd -r -M -N %s-g %d -d /var/empty -s /bin/false -c "My Nas SMB account" %s >/dev/null 2>&1', identity, gid, user);
     if (system(command) != 0) return { error:'user_creation_failed' };
     let committed = false;
     try {

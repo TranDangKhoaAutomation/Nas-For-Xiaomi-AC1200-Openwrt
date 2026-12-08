@@ -154,7 +154,7 @@ Bạn cũng có thể mở cùng hộp thoại từ **Hướng dẫn kết nối
 | Hiện tượng | Kiểm tra/xử lý |
 |---|---|
 | Không tới được router | Tailscale ở cả hai đầu, đúng tailnet/quyền, router trực tuyến, Internet hoạt động |
-| Windows TCP 445 thất bại | ACL/grants tailnet, rule firewall Tailscale và KSMBD có lắng nghe `tailscale0` |
+| Windows TCP 445 thất bại | ACL/grants tailnet, rule firewall và dịch vụ SMB có đang lắng nghe địa chỉ Tailscale của NAS; xem [hồ sơ SMB](SMB-USERSPACE.md) |
 | Hỏi mật khẩu nhiều lần | Dùng mật khẩu SMB của `nas`, không dùng mật khẩu root hoặc BitLocker |
 | Windows lỗi 1219 | Chạy `net use` để xác định kết nối trùng tới đúng router; ngắt riêng map NAS liên quan rồi nối lại. Không xóa toàn bộ map đang dùng |
 | Thấy thư mục rỗng/share không dùng được | Kiểm tra phân vùng đã mount thật trong trang Ổ đĩa; sự tồn tại của tên share không chứng minh dữ liệu đã được gắn |
@@ -165,7 +165,11 @@ Bạn cũng có thể mở cùng hộp thoại từ **Hướng dẫn kết nối
 
 Không mở hoặc port-forward TCP 445 từ Internet công cộng. Dùng đường tailnet đã xác thực; WAN trên hệ thống tham chiếu vẫn từ chối kết nối vào.
 
-## Phạm vi đã kiểm chứng ngày 29/10/2026
+## Kiểm chứng cập nhật 08/12/2026
+
+NAS hiện dùng Samba ngoài kernel, AES phần mềm và 32 SMB credits. Đã kiểm thử chạy lại bộ cài giữ tài khoản/khóa và tiến trình dịch vụ; reboot sạch xác nhận BitLocker tự mở, hai phân vùng gắn RW và tệp ghi trước reboot đọc lại khớp hash. [Kết quả tải đồng thời, phục hồi dịch vụ và theo dõi sau reboot](../reports/2026-12-08-userspace-smb/README.md).
+
+## Lịch sử kiểm chứng ngày 29/10/2026
 
 - Router Tailscale `100.114.53.95` chạy; firewall cho quản trị/SMB từ zone Tailscale và không mở SMB ra WAN.
 - KSMBD template có `tailscale0`; Windows báo TCP 445 thành công qua interface **Tailscale** và `Test-Path \\100.114.53.95\BITLOCKER=True`.

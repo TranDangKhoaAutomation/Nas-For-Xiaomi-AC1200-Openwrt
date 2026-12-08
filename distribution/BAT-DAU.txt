@@ -39,9 +39,11 @@ MY NAS - BỘ CÀI SẴN
 Bộ cài router dành cho OpenWrt 25.12.6 / ramips/mt7621 / kernel 6.12.112.
 Không dùng làm tệp nâng cấp firmware và không flash ZIP/APK này qua Sysupgrade.
 Nếu sai firmware/kernel, bộ cài dừng. Không bỏ qua kiểm tra hoặc ép nạp module.
-Ưu tiên cài router từ LAN. Lần kiểm thử nâng cấp từ xa trước đó bị mất quản trị;
-mã đã sửa guard Tailscale nhưng chưa kiểm chứng lại đầy đủ trên router thật.
-Xem reports/2026-10-30-android-2.3/README.md trong repo để biết phạm vi kiểm thử.
+Ưu tiên cài router từ LAN. Ngày 08/12/2026 đã kiểm thử chạy lại bộ cài trên
+NAS đang dùng Samba: giữ cấu hình, tài khoản, khóa và PID SMB/Tailscale.
+Reboot sạch tự mở BitLocker và gắn hai phân vùng đọc/ghi; tệp ghi trước reboot
+được đọc lại khớp SHA-256. Kết quả tải nặng và phạm vi kiểm thử xem
+reports/2026-12-08-userspace-smb/README.md trong repo.
 
 Cài lại trên router hiện tại: giữ cấu hình ổ theo UUID, tài khoản SMB,
 mật khẩu/khóa, mạng và Tailscale hiện có; không format hoặc gỡ BitLocker.
@@ -61,3 +63,13 @@ Bạn cần chọn đúng router/NAS; việc thiết bị xuất hiện không t
 
 Nguồn và cập nhật:
 https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt
+
+Bản 2026.12.08.1 giữ hồ sơ Samba ngoài kernel nếu router đã chọn backend đó.
+Không tự dỡ KSMBD, di chuyển UID hoặc reboot router đang dùng hồ sơ cũ.
+Sau RCU stall trên MT7621, NAS hiện tại chuyển SMB ra userspace, giữ AES phần mềm.
+Giới hạn 32 SMB credits, ghi có fsync trước xác nhận; Tailscale vẫn có thể dùng relay và tốc độ dao động.
+Xem docs/SMB-USERSPACE.md và reports/2026-12-08-userspace-smb/README.md trong repo.
+
+Hồ sơ router 2026.12.08.1 đã qua hai lượt tải trước/sau reboot, đang kiểm chứng
+30 giờ vì lỗi RCU cũ từng xuất hiện lại sau nhiều giờ. Mã/bộ cài router hiện có
+trên nhánh main; nhãn phát hành ổn định mới chờ kết quả dài hạn trong báo cáo.

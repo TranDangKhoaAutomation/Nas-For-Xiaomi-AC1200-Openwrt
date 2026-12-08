@@ -1,0 +1,24 @@
+PASS account hash conversion, private permissions and authenticated SMB2+
+PASS explicit SMB credit window accepted
+PASS invalid SMB credit window refused
+PASS read-only share stays read-only
+PASS invalid hash rejected without changing output
+PASS duplicate account rejected
+PASS root identity rejected
+PASS shared Unix UID rejected to preserve share ACLs
+PASS root data owner rejected
+PASS missing share account rejected
+PASS guest sharing rejected
+PASS force-root sharing rejected
+PASS share path traversal rejected
+PASS section injection rejected
+PASS invalid access mode rejected
+PASS invalid creation mask rejected
+PASS credential symlink output refused
+PASS configuration staging symlink refused before credential output changes
+PASS init patch is syntactically valid and idempotent
+PASS unrecognized init is preserved
+PASS staged migration preserves data owner, skips allocated UID and leaves live input unchanged
+PASS prepared identity migration is idempotent
+PASS interactive identity migration refused
+PASS symlink migration output refused

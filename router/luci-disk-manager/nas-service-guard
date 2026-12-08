@@ -1,6 +1,7 @@
 #!/bin/sh
 # My Nas - Copyright (c) Trần Đăng Khoa.
-# Recover an exited legacy SMB daemon, never a slow network or a user stop.
+# Recover a confirmed dead daemon or missing local Tailscale binding.
+# Network delays and deliberate user stops never trigger recovery.
 NAS_GUARD_STATE="${NAS_GUARD_STATE:-/tmp/nas-service-guard}"
 
 nas_guard_enabled() { [ -x "/etc/init.d/$1" ] && "/etc/init.d/$1" enabled >/dev/null 2>&1; }
@@ -21,20 +22,13 @@ nas_guard_state() {
     echo dead
 }
 
-nas_guard_one() {
-    local service="$1" state now file last window attempts
-    case "$service" in ''|.|..|*[!A-Za-z0-9_.-]*) return 1;; esac
-    nas_guard_enabled "$service" || return 0
-    state="$(nas_guard_state "$service")"
-    [ "$state" = dead ] || return 0
-    # A planned stop removes its instance; native procd backoff owns managed ones.
-    nas_guard_wait 5
-    nas_guard_enabled "$service" || return 0
-    [ "$(nas_guard_state "$service")" = dead ] || return 0
-
+# Reserve a bounded attempt before any action; skips return success to cron.
+nas_guard_budget() {
+    local now file last window attempts
+    NAS_GUARD_RESERVED=0
     now="$(nas_guard_now)" || return 1
     case "$now" in ''|*[!0-9]*) return 1;; esac
-    file="$NAS_GUARD_STATE/$service.state"
+    file="$NAS_GUARD_STATE/$1.state"
     [ ! -L "$file" ] && [ ! -L "$file.new.$$" ] || return 1
     last=0; window=0; attempts=0
     if [ -f "$file" ]; then
@@ -48,10 +42,78 @@ nas_guard_one() {
     fi
     [ "$attempts" -lt 3 ] || return 0
     attempts=$((attempts+1))
+    NAS_GUARD_ATTEMPTS="$attempts"
     umask 077
     printf '%s %s %s\n' "$now" "$window" "$attempts" > "$file.new.$$" || return 1
     if ! mv "$file.new.$$" "$file"; then rm -f "$file.new.$$"; return 1; fi
-    nas_guard_log "SMB đã thoát ngoài dự kiến; đang khởi động lại dịch vụ ($attempts/3 trong cửa sổ một giờ)."
+    NAS_GUARD_RESERVED=1
+}
+
+# Exact local socket check: a DERP delay must never trigger service recovery.
+nas_guard_listener() {
+    [ -r "${2:-/proc/net/tcp}" ] || { echo unknown; return; }
+    awk -v ip="$1" '
+      BEGIN {
+        if (split(ip,a,".")!=4) { print "unknown"; exit }
+        for(i=1;i<=4;i++) if(a[i]!~/^[0-9]+$/ || a[i]>255) { print "unknown"; exit }
+        socket=sprintf("%02X%02X%02X%02X:01BD",a[4],a[3],a[2],a[1]); valid=1
+      }
+      $2==socket && $4=="0A" { found=1 }
+      END { if(valid) print found ? "ready" : "missing" }
+    ' "${2:-/proc/net/tcp}"
+}
+
+nas_guard_bind_state() {
+    local snapshot command address paused pid listener
+    [ "$(uci -q get nas_disks.smb.backend)" = samba4 ] || { echo inactive; return; }
+    nas_guard_enabled ksmbd || { echo inactive; return; }
+    [ ! -e /tmp/nas-disks/stopping ] && [ ! -d /var/lock/nas-smb.lock ] || { echo inactive; return; }
+    for paused in /tmp/nas-disks/*.paused; do
+        [ ! -e "$paused" ] || { echo inactive; return; }
+    done
+    snapshot="$(ubus call service list '{"name":"ksmbd"}' 2>/dev/null)" || { echo unknown; return; }
+    command="$(printf '%s' "$snapshot" | jsonfilter -e '@.ksmbd.instances.*.command[0]' 2>/dev/null)"
+    [ "$command" = /usr/sbin/smbd ] || { echo inactive; return; }
+    [ "$(nas_guard_state ksmbd)" = running ] || { echo inactive; return; }
+    address="$(ip -4 addr show dev tailscale0 2>/dev/null | awk '$1=="inet" {split($2,a,"/"); print a[1]; exit}')"
+    [ -n "$address" ] || { echo inactive; return; }
+    pid="$(printf '%s' "$snapshot" | jsonfilter -e '@.ksmbd.instances.*.pid' 2>/dev/null)"
+    case "$pid" in ''|*[!0-9]*) echo unknown; return;; esac
+    [ -d "/proc/$pid" ] || { echo inactive; return; }
+    listener="$(nas_guard_listener "$address")"
+    if [ "$listener" = missing ]; then printf 'missing:%s:%s\n' "$pid" "$address"
+    else printf '%s\n' "$listener"; fi
+}
+
+nas_guard_reload() { /etc/init.d/ksmbd reload; }
+
+nas_guard_binding() {
+    local observed
+    observed="$(nas_guard_bind_state)"
+    case "$observed" in missing:*) ;; *) return 0;; esac
+    nas_guard_wait 5
+    # Restart, address reassignment or a user action invalidates the observation.
+    [ "$(nas_guard_bind_state)" = "$observed" ] || return 0
+    nas_guard_budget ksmbd-bind || return 1
+    [ "$NAS_GUARD_RESERVED" = 1 ] || return 0
+    nas_guard_log 'SMB chưa lắng nghe trên địa chỉ Tailscale cục bộ; đang cập nhật địa chỉ kết nối.'
+    nas_guard_reload
+}
+
+nas_guard_one() {
+    local service="$1" state now file last window attempts
+    case "$service" in ''|.|..|*[!A-Za-z0-9_.-]*) return 1;; esac
+    nas_guard_enabled "$service" || return 0
+    state="$(nas_guard_state "$service")"
+    [ "$state" = dead ] || return 0
+    # A planned stop removes its instance; native procd backoff owns managed ones.
+    nas_guard_wait 5
+    nas_guard_enabled "$service" || return 0
+    [ "$(nas_guard_state "$service")" = dead ] || return 0
+
+    nas_guard_budget "$service" || return 1
+    [ "$NAS_GUARD_RESERVED" = 1 ] || return 0
+    nas_guard_log "SMB đã thoát ngoài dự kiến; đang khởi động lại dịch vụ ($NAS_GUARD_ATTEMPTS/3 trong cửa sổ một giờ)."
     if ! nas_guard_start "$service"; then
         nas_guard_log 'Chưa khởi động lại được SMB; lần thử tiếp theo cách ít nhất 5 phút.'
         return 1
@@ -83,7 +145,8 @@ nas_guard_main() {
     [ ! -L "$NAS_GUARD_STATE/guard.lock" ] || return 1
     exec 9>"$NAS_GUARD_STATE/guard.lock" || return 1
     flock -n 9 || return 0
-    nas_guard_one ksmbd
+    nas_guard_one ksmbd || return 1
+    nas_guard_binding
 }
 
 if [ "${NAS_SERVICE_GUARD_LIBRARY:-0}" != 1 ]; then nas_guard_main; fi

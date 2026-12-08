@@ -1,3 +1,12 @@
+**My Nas 2026.12.08.1 — hồ sơ SMB ngoài kernel và giữ cấu hình khi cập nhật.**
+
+- Router đã chọn Samba giữ backend, tài khoản/quyền share, UUID và khóa BitLocker khi chạy lại bộ cài. Không dỡ KSMBD đang chạy hoặc tự di chuyển máy đang dùng backend cũ.
+- Samba dùng UID riêng cho từng tài khoản, force-user không đặc quyền cho dữ liệu hiện có, ghi qua fsync trước xác nhận và lắng nghe LAN/Tailscale hiện tại. Giới hạn 32 SMB credits để giữ cửa sổ yêu cầu đang chờ gọn trên router nhỏ.
+- Guard kiểm tra socket Tailscale cục bộ, xác nhận cùng PID/địa chỉ, có cooldown và giới hạn; không restart do mạng/DERP chậm hoặc khi người dùng Stop.
+- Giữ AES phần mềm. Đây là biện pháp cô lập sau RCU stall trên MT7621, kernel vẫn 6.12.112. [Kết quả thực tế và giới hạn](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/reports/2026-12-08-userspace-smb/README.md).
+- Android 2.4.29 và Windows 1.2.0 giữ nguyên các tệp đã xác minh trước đó; không cần cài lại app cho thay đổi router này.
+- Hai lượt tải trước/sau reboot đạt 64/64 cặp tệp và 684/684 probe. Gate xác minh dài hạn 30 giờ còn chờ; chưa phát hành nhãn ổn định từ các lượt ngắn.
+
 **My Nas 2026.12.06.1 — Windows 1.2.0: giao diện chuẩn Windows.**
 
 - Qt Windows 11 style, màu hệ thống, Kết nối / Chung / Giới thiệu và Chi tiết thu gọn.
