@@ -1,6 +1,6 @@
 # Cài và cập nhật My Nas
 
-**Hồ sơ router Samba ngày 08/12 đang xác minh dài hạn:** tải [Cai-NAS.cmd từ main](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/router/Cai-NAS.cmd) và đối chiếu [checksum hiện tại](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/releases/router/SHA256SUMS.txt). Tải thêm [KhoaNAS-Router.tar.gz](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/router/KhoaNAS-Router.tar.gz) vào cùng thư mục với CMD rồi chạy CMD. Gói `Ready.zip` ở liên kết `latest` vẫn thuộc bản phát hành trước; nhãn ổn định mới sẽ được cập nhật sau gate theo dõi 30 giờ. Phiên bản Windows 1.3.0 có hướng dẫn và liên kết tải riêng bên dưới; gói router không thay đổi các app.
+**Hồ sơ router Samba ngày 08/12 đang xác minh dài hạn:** tải [Cai-NAS.cmd từ main](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/router/Cai-NAS.cmd) và đối chiếu [checksum hiện tại](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/main/releases/router/SHA256SUMS.txt). Tải thêm [KhoaNAS-Router.tar.gz](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/router/KhoaNAS-Router.tar.gz) vào cùng thư mục với CMD rồi chạy CMD. Gói `Ready.zip` ở liên kết `latest` vẫn thuộc bản phát hành trước; nhãn ổn định mới sẽ được cập nhật sau gate theo dõi 30 giờ. Phiên bản Windows 1.3.1 có hướng dẫn và liên kết tải riêng bên dưới; gói router không thay đổi các app.
 
 Tải [KhoaNAS-Ready.zip](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/KhoaNAS-Ready.zip), giải nén toàn bộ rồi mở `BAT-DAU.txt`. Không cần sửa mã nguồn.
 
@@ -8,7 +8,7 @@ Tải [KhoaNAS-Ready.zip](https://github.com/TranDangKhoaAutomation/Nas-For-Xiao
 |---|---|
 | Cai-NAS.cmd + KhoaNAS-Router.tar.gz | Cài/cập nhật giao diện và dịch vụ NAS trên router |
 | KhoaNAS-Android.apk | Android ARM64, gồm Samsung Galaxy A15 |
-| KhoaNAS-Open.exe | My Nas cho Windows; bản 1.3.0 tải riêng từ main ở mục Windows bên dưới |
+| KhoaNAS-Open.exe | My Nas cho Windows; bản 1.3.1 tải riêng từ main ở mục Windows bên dưới |
 | SHA256SUMS.txt | Đối chiếu tính toàn vẹn của các tệp |
 
 **Phạm vi hỗ trợ router:** OpenWrt 25.12.6, ramips/mt7621, kernel 6.12.112. Đây là gói phần mềm bổ sung, không phải firmware Sysupgrade. Sai phiên bản thì bộ cài dừng; không ép cài module khác kernel. Cài dependency trên máy mới cần Internet và kho APK của firmware tương ứng.
@@ -40,7 +40,7 @@ Kiểm tra không thay đổi cấu hình: giải nén gói trên router rồi c
 
 ## Windows
 
-Tải [My Nas 1.3.0 cho Windows x64 từ nhánh main](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/windows-open-nas/KhoaNAS-Open.exe). Đây là liên kết trực tiếp tới mã nguồn main, chưa phải bản gắn tag; gói `Ready.zip`/`latest` chưa được cập nhật theo bản Windows này. Xem [báo cáo build và kiểm chứng](../reports/2026-12-08-windows-integrated/README.md).
+Tải [My Nas 1.3.1 cho Windows x64 từ nhánh main](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/windows-open-nas/KhoaNAS-Open.exe). Đây là liên kết trực tiếp tới mã nguồn main, chưa phải bản gắn tag; gói `Ready.zip`/`latest` chưa được cập nhật theo bản Windows này. Xem [báo cáo build và kiểm chứng](../reports/2026-12-08-windows-integrated/README.md).
 
 Chạy `KhoaNAS-Open.exe`; app cài vào hồ sơ Windows hiện tại và tạo shortcut **My Nas** trong Start Menu. Trong **Kết nối**, nhập IP router và tài khoản SMB. Chế độ **Từ xa · Tailscale trong My Nas** yêu cầu đăng nhập danh tính Tailscale riêng của app lần đầu qua trình duyệt; không cần cài app Tailscale, Windows service hay VPN adapter để dùng các chức năng bên trong My Nas. Chế độ **Mạng nội bộ · LAN** dùng kết nối LAN.
 

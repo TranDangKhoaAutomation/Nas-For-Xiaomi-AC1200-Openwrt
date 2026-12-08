@@ -10,7 +10,8 @@ import webbrowser
 from PySide6.QtCore import QThread, QTimer, Signal, Slot, Qt
 from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFormLayout, QGroupBox,
-    QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QTabWidget,
+    QDialogButtonBox, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton,
+    QTabWidget, QTextBrowser,
     QVBoxLayout, QWidget)
 
 import open_nas as backend
@@ -225,11 +226,55 @@ class MainWindow(QDialog):
         about_layout.addWidget(QLabel('© Trần Đăng Khoa.'))
         licenses = QPushButton('Thư viện và giấy phép')
         licenses.setAutoDefault(False)
-        licenses.clicked.connect(lambda: os.startfile(str(backend.asset('THIRD-PARTY-NOTICES.md'))))
+        licenses.clicked.connect(self.show_licenses)
         about_layout.addWidget(licenses, 0, Qt.AlignmentFlag.AlignLeft)
         layout.addWidget(about)
         layout.addStretch()
         return page
+
+    def show_licenses(self):
+        if not getattr(self, '_license_dialog', None):
+            dialog = QDialog(self)
+            dialog.setWindowTitle('Thư viện và giấy phép · My Nas')
+            dialog.resize(900, 650)
+            layout = QVBoxLayout(dialog)
+            tabs = QTabWidget(dialog)
+            tabs.setObjectName('licenseTabs')
+            dialog.tabs = tabs
+            resources = (
+                ('Thông tin', 'THIRD-PARTY-NOTICES.md',
+                 'Chưa tìm thấy tệp thông tin giấy phép trong gói My Nas.'),
+                ('Go và Tailscale', 'native-licenses.txt',
+                 'Thông tin giấy phép Go/Tailscale được tạo khi đóng gói ứng dụng. '
+                 'Tệp này không có trong bản mã nguồn hiện tại.'),
+                ('Qt LGPL 3.0', 'licenses/LGPL-3.0.txt',
+                 'Không tìm thấy văn bản giấy phép Qt LGPL 3.0 trong gói My Nas.'),
+                ('Qt GPL 3.0', 'licenses/GPL-3.0.txt',
+                 'Không tìm thấy văn bản giấy phép Qt GPL 3.0 trong gói My Nas.'),
+            )
+            for title, resource, missing_text in resources:
+                page = QWidget(tabs)
+                page_layout = QVBoxLayout(page)
+                text = QTextBrowser(page)
+                text.setReadOnly(True)
+                text.setOpenExternalLinks(False)
+                try:
+                    content = backend.asset(resource).read_text(encoding='utf-8')
+                except (OSError, UnicodeError):
+                    content = missing_text
+                text.setPlainText(content)
+                page_layout.addWidget(text)
+                tabs.addTab(page, title)
+            layout.addWidget(tabs)
+            buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, parent=dialog)
+            buttons.button(QDialogButtonBox.StandardButton.Close).setText('Đóng')
+            buttons.rejected.connect(dialog.close)
+            buttons.accepted.connect(dialog.close)
+            layout.addWidget(buttons)
+            self._license_dialog = dialog
+        self._license_dialog.show()
+        self._license_dialog.raise_()
+        self._license_dialog.activateWindow()
 
     def notify(self, text):
         self.notice.setText(text)

@@ -1,0 +1,17 @@
+{
+  "at": "2026-12-08T21:05:42.710686+00:00",
+  "version": "1.3.1",
+  "installed_sha256": "7ec17e7aedf0d4f46318db75c67b35d127d0ea9f045eb07ae9c7b24548911ad5",
+  "allowed_hosts_preserved": true,
+  "startup_choice_preserved": true,
+  "windows_adapters_and_tailscale_service_unchanged": true,
+  "single_start_menu_shortcut_exists": true,
+  "status": {
+    "version": "1.3.1",
+    "connected": false,
+    "mounted": false,
+    "tailnet": "NeedsLogin"
+  },
+  "canonical_startup_verified": true,
+  "safe_update_accepted": true
+}

@@ -1,6 +1,6 @@
 # Truy cập NAS từ xa trên Windows và Android
 
-Hướng dẫn cập nhật **09/12/2026**. My Nas 1.3.0 trên Windows có Tailscale riêng trong ứng dụng để duyệt, xem trước, truyền tệp và sao lưu; các chức năng này không cần cài Tailscale riêng trên Windows. **File Explorer dùng kết nối mạng của Windows**, vì vậy cần LAN hoặc ứng dụng Tailscale Windows đã kết nối. Router và ổ NAS cần được bật; máy Windows ở nhà không cần chạy thường trực.
+Hướng dẫn cập nhật **09/12/2026**. My Nas 1.3.1 trên Windows có Tailscale riêng trong ứng dụng để duyệt, xem trước, truyền tệp và sao lưu; các chức năng này không cần cài Tailscale riêng trên Windows. **File Explorer dùng kết nối mạng của Windows**, vì vậy cần LAN hoặc ứng dụng Tailscale Windows đã kết nối. Router và ổ NAS cần được bật; máy Windows ở nhà không cần chạy thường trực.
 
 Hướng dẫn cũng có ngay trong LuCI tại **Các dịch vụ → NAS → Hướng dẫn kết nối**: [mở qua Tailscale](http://100.114.53.95/cgi-bin/luci/admin/services/nas/connect) hoặc [mở trong mạng nhà](http://192.168.1.1/cgi-bin/luci/admin/services/nas/connect). Trang lấy IP và danh sách share từ cấu hình router, cho chọn LAN/Tailscale, xem Windows/Android, sao chép đường dẫn và làm mới thông tin; đồng thời cảnh báo share chưa gắn hoặc chỉ đọc. Từ trang **Ổ đĩa** cũng có liên kết tới hướng dẫn.
 
@@ -19,7 +19,7 @@ Hướng dẫn cũng có ngay trong LuCI tại **Các dịch vụ → NAS → H�
 
 ## 1. Chọn cách kết nối trên Windows
 
-Với **My Nas 1.3.0**, tải [KhoaNAS-Open.exe từ main](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/windows-open-nas/KhoaNAS-Open.exe) rồi mở **Kết nối**. Chọn **Từ xa · Tailscale trong My Nas**, bấm **Đăng nhập Tailscale** và hoàn tất lần đăng nhập đầu tiên trong trình duyệt bằng danh tính được cấp quyền vào tailnet. Nhập IP NAS và tài khoản SMB, rồi bấm **Kết nối NAS**. Từ **Tệp tin**, duyệt và xem trước nội dung; từ **Sao lưu**, chọn thư mục nguồn/đích, 1/2/4 luồng, hoặc bật lịch 5/15/30 phút. Lịch chỉ chạy khi My Nas còn mở (có thể thu nhỏ xuống khay hệ thống).
+Với **My Nas 1.3.1**, tải [KhoaNAS-Open.exe từ main](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/windows-open-nas/KhoaNAS-Open.exe) rồi mở **Kết nối**. Chọn **Từ xa · Tailscale trong My Nas**, bấm **Đăng nhập Tailscale** và hoàn tất lần đăng nhập đầu tiên trong trình duyệt bằng danh tính được cấp quyền vào tailnet. Nhập IP NAS và tài khoản SMB, rồi bấm **Kết nối NAS**. Từ **Tệp tin**, duyệt và xem trước nội dung; từ **Sao lưu**, chọn thư mục nguồn/đích, 1/2/4 luồng, hoặc bật lịch 5/15/30 phút. Lịch chỉ chạy khi My Nas còn mở (có thể thu nhỏ xuống khay hệ thống).
 
 My Nas giữ danh tính Tailscale trong dữ liệu riêng của app. Kết nối này chỉ dùng cho chức năng bên trong My Nas; nó không cài VPN, không tạo route cho Windows và không làm Explorer truy cập được UNC.
 
@@ -38,7 +38,7 @@ Router đã chạy Tailscale trực tiếp, nên truy cập IP của router khô
 
 ### Mở nhanh
 
-File Explorer cần đường mạng Windows tới NAS. Kết nối Tailscale Windows hoặc ở trong LAN, rồi nhập UNC như bên dưới. Với My Nas 1.3.0, nút **Mở thư mục NAS** trên trang hướng dẫn router mở share bên trong [My Nas](../software/windows-open-nas/README.md); bản tiện ích 1.2.0 cũ mở Explorer. Giao diện router đang chạy giữ nguyên trong đợt kiểm tra dài hạn, nội dung hướng dẫn mới được áp dụng sau đợt này. Cách nhập UNC thủ công vẫn dùng được.
+File Explorer cần đường mạng Windows tới NAS. Kết nối Tailscale Windows hoặc ở trong LAN, rồi nhập UNC như bên dưới. Với My Nas 1.3.1, nút **Mở thư mục NAS** trên trang hướng dẫn router mở share bên trong [My Nas](../software/windows-open-nas/README.md); bản tiện ích 1.2.0 cũ mở Explorer. Giao diện router đang chạy giữ nguyên trong đợt kiểm tra dài hạn, nội dung hướng dẫn mới được áp dụng sau đợt này. Cách nhập UNC thủ công vẫn dùng được.
 
 1. Bật Tailscale.
 2. Mở **File Explorer / Trình khám phá tệp**.

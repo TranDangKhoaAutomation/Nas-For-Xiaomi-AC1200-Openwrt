@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "source": "synthetic local fixture",
+  "valid_video_frames": 7,
+  "seek_position_ms": 5250,
+  "duration_ms": 30166,
+  "duration_vietnamese": "30,166 ms (kho\u1ea3ng 30 gi\u00e2y)",
+  "http_status": 206,
+  "player_error": "NoError",
+  "real_nas_or_performance_verified": false,
+  "continuous_30_second_playback_verified": false,
+  "source_artifact_sha256": "a660c7952299e1334699a411fe5bd02103303a4804c8f3066bff140ed147336a"
+}

@@ -1,6 +1,7 @@
-**My Nas 2026.12.09.1 — Windows 1.3.0: NAS, sao lưu và Tailscale trong một ứng dụng.**
+**My Nas 2026.12.09.1 — Windows 1.3.1: NAS, sao lưu và Tailscale trong một ứng dụng.**
 
 - Một EXE Qt 6 với bốn mục Tệp tin, Sao lưu, Kết nối và Cài đặt; không cần cài Tailscale riêng để dùng My Nas.
+- Cửa sổ giấy phép tích hợp hiển thị thông tin Qt, Go/Tailscale và toàn văn GPL/LGPL ngay trong My Nas.
 - Duyệt share, tìm tệp, tải lên/xuống, xem ảnh, văn bản, PDF và phát âm thanh/video trong app. File Explorer vẫn dùng đường mạng của Windows.
 - Sao lưu tăng dần từ thư mục Windows, chọn 1/2/4 luồng; tệp đã gửi được đối chiếu lại, bản thiếu trên NAS được gửi bù. Lịch tự động chạy khi My Nas còn mở và đã kết nối; không ghi đè hoặc xóa tệp nguồn.
 - Nhớ mật khẩu tùy chọn bằng Windows Credential Manager, tách theo danh tính Tailscale; giữ lựa chọn khởi động Windows và danh sách IP cũ khi cập nhật.

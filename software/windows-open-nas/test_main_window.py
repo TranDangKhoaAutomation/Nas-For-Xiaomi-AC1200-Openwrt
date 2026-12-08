@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
-from PySide6.QtWidgets import QApplication, QSystemTrayIcon
+from PySide6.QtWidgets import QApplication, QSystemTrayIcon, QTextBrowser
 
 import main_window as main_module
 import open_nas as backend
@@ -137,6 +137,30 @@ class MainWindowTests(unittest.TestCase):
         self.assertTrue(self.window.login_button.isEnabled())
         self.assertFalse(self.window.discover_button.isEnabled())
         self.assertFalse(self.vault.calls)
+
+    def test_settings_license_action_opens_native_read_only_license_viewer(self):
+        self.wait_idle()
+        button = next(button for button in self.window.findChildren(main_module.QPushButton)
+                      if button.text() == 'Thư viện và giấy phép')
+        with patch.object(main_module.os, 'startfile', create=True) as startfile:
+            button.click()
+            self.app.processEvents()
+            startfile.assert_not_called()
+
+        viewer = self.window._license_dialog
+        self.assertTrue(viewer.isVisible())
+        self.assertEqual([viewer.tabs.tabText(i) for i in range(viewer.tabs.count())],
+                         ['Thông tin', 'Go và Tailscale', 'Qt LGPL 3.0', 'Qt GPL 3.0'])
+        self.assertEqual(viewer.findChild(main_module.QDialogButtonBox).button(
+            main_module.QDialogButtonBox.StandardButton.Close).text(), 'Đóng')
+        pages = [viewer.tabs.widget(i).findChild(QTextBrowser)
+                 for i in range(viewer.tabs.count())]
+        self.assertTrue(all(page is not None and page.isReadOnly() for page in pages))
+        self.assertIn('Third-party notices', pages[0].toPlainText())
+        self.assertIn('được tạo khi đóng gói', pages[1].toPlainText())
+        self.assertIn('GNU LESSER GENERAL PUBLIC LICENSE', pages[2].toPlainText())
+        self.assertIn('GNU GENERAL PUBLIC LICENSE', pages[3].toPlainText())
+        viewer.close()
 
     def test_login_uses_fake_engine_and_opens_only_validated_auth_flow(self):
         self.wait_idle()

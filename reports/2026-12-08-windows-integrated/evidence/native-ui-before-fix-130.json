@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-08T20:51:16.567874+00:00",
+  "installed_version_during_first_native_pass": "1.3.0",
+  "native_ui_tool_recovered_after_pc_reboot": true,
+  "four_tabs_opened": true,
+  "list_grid_toggle_and_restore": true,
+  "backup_disconnected_message": "Hãy kết nối và chọn chia sẻ NAS trước.",
+  "modal_dismissed_and_app_responsive": true,
+  "license_external_md_dependency_reproduced": true,
+  "native_license_fix_verified_in_installed_exe": false,
+  "authentication_not_automated": true,
+  "files": [
+    {
+      "name": "native-backup-20261209.jpg",
+      "bytes": 44417,
+      "sha256": "97ce9d1f6849ee0935f8bded1cb6a44e49735cf35ff0f819ac30c392409c03ea"
+    },
+    {
+      "name": "native-backup-disconnected-warning-20261209.jpg",
+      "bytes": 50115,
+      "sha256": "87153c1dbf516edab377d5861cbdc1f79f09cb6ac1b2bdf9e3aee7ad73ca4d5d"
+    },
+    {
+      "name": "native-files-disconnected-20261209.jpg",
+      "bytes": 38055,
+      "sha256": "f62b6070e3aa7b6d7143045834f14f7b9f9196b33365d9fae653245ccdeffee0"
+    }
+  ]
+}

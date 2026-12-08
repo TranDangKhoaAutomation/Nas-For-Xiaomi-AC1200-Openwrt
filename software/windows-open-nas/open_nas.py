@@ -12,7 +12,7 @@ import uuid
 from urllib.parse import parse_qs, urlsplit
 
 SCHEME = 'khoanas'
-APP_VERSION = '1.3.0'
+APP_VERSION = '1.3.1'
 RUN_KEY = r'Software\Microsoft\Windows\CurrentVersion\Run'
 RUN_NAME = 'KhoaNAS-Open'
 NETWORKS = tuple(ipaddress.ip_network(s) for s in (

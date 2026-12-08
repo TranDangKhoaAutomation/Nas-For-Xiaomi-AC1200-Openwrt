@@ -1,41 +1,51 @@
 # Báo cáo My Nas tích hợp cho Windows
 
-Cập nhật: 9/12/2026. Đây là báo cáo kiểm chứng cho My Nas 1.3.0 Windows x64; mỗi kết quả được gắn với đúng bản build hoặc bản cài đã kiểm tra.
+Cập nhật: 9/12/2026. Bản build và bản cài cuối đã kiểm tra là **My Nas 1.3.1 Windows x64**. Các kết quả dưới đây gắn với hash cụ thể của bản này; ảnh có ghi phiên bản 1.3.0 được chú thích riêng.
 
 ## Dùng My Nas
 
 My Nas có giao diện Qt 6 với bốn thẻ: **Tệp tin**, **Sao lưu**, **Kết nối** và **Cài đặt**. Tailscale được tích hợp riêng trong My Nas cùng native helper đóng gói; để dùng Tệp tin và Sao lưu, không cần cài thêm ứng dụng Tailscale, Windows service hay VPN adapter.
 
 1. Chạy `KhoaNAS-Open.exe` để cài/cập nhật theo tài khoản Windows hiện tại và mở ứng dụng.
-2. Trong **Kết nối**, nhập địa chỉ NAS và thông tin SMB. Chọn Tailscale trong My Nas hoặc LAN. Với Tailscale, đăng nhập qua trình duyệt nếu được yêu cầu rồi chọn **Kết nối NAS**.
+2. Trong **Kết nối**, chọn Tailscale trong My Nas hoặc LAN. Với kết nối từ xa, đăng nhập Tailscale trong trình duyệt trước; sau đó nhập địa chỉ NAS, tài khoản/mật khẩu SMB rồi chọn **Kết nối NAS**.
 3. Chọn share, rồi mở **Tệp tin** hoặc **Sao lưu**.
 4. Để mở bằng File Explorer, Windows cần có route tới NAS qua LAN hoặc Tailscale Windows. Tailscale tích hợp trong My Nas không tạo route cho Explorer.
 
 Để cập nhật, đóng My Nas hoàn toàn, kể cả biểu tượng ở khay hệ thống, rồi chạy EXE mới. Việc này tránh cửa sổ đang mở từ chối cập nhật và tránh mất nội dung biểu mẫu chưa lưu.
 
-![Thẻ Tệp tin; danh sách được đánh dấu là dữ liệu minh họa](images/files-demo.png)
+Ảnh giao diện cài thực tế 1.3.1 trên Windows:
 
-Ảnh này dùng tên mẫu ANH-MAU và nhãn **Dữ liệu minh họa**, không phải nội dung NAS thật. Ảnh trạng thái chưa kết nối và ba thẻ còn lại:
+![Cài đặt My Nas 1.3.1](images/native-131-final-settings-20261209.jpg)
 
-- ![Tệp tin khi chưa kết nối](images/files-disconnected.png)
-- ![Thẻ Sao lưu](images/backup.png)
-- ![Thẻ Kết nối](images/connection.png)
-- ![Thẻ Cài đặt](images/settings.png)
+![Hộp thoại giấy phép bốn thẻ với thông báo Go/Tailscale đã đóng gói](images/native-131-final-licenses-go-20261209.jpg)
+
+
+Ảnh 1.3.0 bên dưới ghi lại các thao tác Tệp tin/Sao lưu trước bản sửa giấy phép; các màn hình này không đổi trong 1.3.1:
+
+- ![Tệp tin khi chưa kết nối, ảnh My Nas 1.3.0](images/native-files-disconnected-20261209.jpg)
+- ![Thẻ Sao lưu, ảnh My Nas 1.3.0](images/native-backup-20261209.jpg)
+- ![Cảnh báo khi mở Sao lưu lúc chưa kết nối, ảnh My Nas 1.3.0](images/native-backup-disconnected-warning-20261209.jpg)
+
+Ảnh Tệp tin với dữ liệu tên mẫu ANH-MAU là dữ liệu minh họa, không phải nội dung NAS thật:
+
+![Danh sách được đánh dấu là dữ liệu minh họa](images/files-demo.png)
 
 ## Bằng chứng build và gói cuối
 
-Bản build cuối được ghi trong `work/mynas-windows-integrated-130/build-verification.json`: EXE SHA-256 `94926cfcc4c07df09e98342efe3aa6df2ff380ffac6b752424d38ce937288d2c` (69,856,079 byte). Native helper SHA-256 `c532c1df365742aeaf0f971fe8b2d991ad1e86caa197700356f131b8e92820be` (23,112,192 byte, Go 1.27.3); 111 mã nguồn được băm và xác nhận không đổi trong lúc build. Bản build này gồm sửa thời gian chờ router RPC từ 10 lên 35 giây, vượt deadline native 30 giây.
+Bản 1.3.1 được ghi trong [`build-verification.json`](evidence/build-verification.json): EXE SHA-256 `7ec17e7aedf0d4f46318db75c67b35d127d0ea9f045eb07ae9c7b24548911ad5` (**69,856,688 byte**). Native helper SHA-256 `c532c1df365742aeaf0f971fe8b2d991ad1e86caa197700356f131b8e92820be` (23,112,192 byte, Go 1.27.3). 111 tệp nguồn được băm và xác nhận không đổi trong lúc build. Hash native giống bản đã kiểm tra trước; thay đổi 1.3.1 là giao diện Qt, không đổi mã Go.
 
-`package-smoke.json` xác nhận cùng EXE hash `94926c…` và đạt cả 7 kiểm tra gói: engine native, bốn trang, trang kết nối lần đầu, PDF renderer, Qt Multimedia và engine thoát sạch. `go-tests.json` xác nhận hai Go package `nasnet` và `cmd/mynas-desktop` đều đạt. Lần chạy Windows gần nhất đạt 78 kiểm thử trong 8,324 giây. Đây là kết quả build/package/test, không xác nhận đăng nhập hay SMB tới NAS riêng tư.
+[`package-smoke.json`](evidence/package-smoke.json) xác nhận đúng EXE hash trên và đạt cả 7 kiểm tra gói: native engine, bốn trang tích hợp, trang kết nối lần đầu, PDF renderer, Qt Multimedia và engine thoát sạch. [`windows-tests.json`](evidence/windows-tests.json) ghi nhận **79/79 kiểm thử đạt**, không lỗi hay bỏ qua. Hai native Go packages đã đạt ở lần kiểm tra trước ([`go-tests.json`](evidence/go-tests.json)); native helper không thay đổi hash trong build 1.3.1 này.
 
-## Bản cài đã kiểm tra
+## Bản cài và giao diện Windows đã kiểm tra
 
-Bản EXE cuối SHA-256 `94926cfcc4c07df09e98342efe3aa6df2ff380ffac6b752424d38ce937288d2c` đã được cài trên PC lúc **02:36 ngày 09/12/2026 (GMT+7)**, sau khi Windows khởi động lại. Hash của EXE đã cài trùng bản build và đường tải trên main. Ứng dụng chấp nhận đóng an toàn trước cập nhật; danh sách host, lựa chọn khởi động, Windows adapters và Tailscale service được giữ nguyên. Đối chiếu lệnh khởi động xác nhận đường dẫn cài chuẩn, một shortcut Start Menu và thiết lập chạy cùng Windows vẫn bật.
+EXE 1.3.1 đã cài trên PC sau khi khởi động lại Windows; hash bản cài trùng hash bản build. [`installation-verification.json`](evidence/installation-verification.json) xác nhận danh sách host, lựa chọn khởi động, Windows adapters và Tailscale service được giữ nguyên; đường khởi động chuẩn và một shortcut Start Menu vẫn có.
 
-Bản ghi `work/mynas-windows-integrated-130/installation-verification.json` lưu kết quả cập nhật này. Trạng thái ghi nhận là `NeedsLogin`, chưa kết nối và chưa mount. SMB end-to-end qua private tailnet với NAS thật chưa được kiểm chứng; lần đăng nhập Tailscale của người dùng vẫn còn chờ.
+Lần kiểm tra đầu bằng giao diện Windows dùng My Nas 1.3.0 sau khi công cụ native UI hoạt động lại sau reboot: đã mở bốn thẻ chính, đổi Tệp tin giữa dạng danh sách/lưới rồi khôi phục, và kiểm tra thông báo Sao lưu khi chưa kết nối. Lần kiểm tra trên **bản cài 1.3.1** xác nhận phiên bản và bản quyền, hộp thoại giấy phép mở ngay trong My Nas với đủ bốn thẻ, hiện được notices Go/Tailscale thực tế trong gói, nút **Đóng** đóng hộp thoại và ứng dụng trở lại thẻ Kết nối. Không có cửa sổ chọn ứng dụng ngoài. [`native-ui-verification.json`](evidence/native-ui-verification.json) lưu kết quả và hash của ảnh; ảnh trong phần trên ghi rõ ảnh 1.3.0 hay 1.3.1.
+
+Trạng thái cài hiện tại là `NeedsLogin`, chưa kết nối và chưa mount. Không tự động hóa đăng nhập Tailscale; SMB end-to-end qua private tailnet với NAS thật vẫn chưa được kiểm chứng. Kiểm tra UI không thay đổi thiết lập toàn cục Windows. Bản 1.3.1 được phân phối qua [đường tải EXE trực tiếp từ main](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/windows-open-nas/KhoaNAS-Open.exe). Gói `latest` vẫn là bản phát hành trước trong khi lượt NAS 30 giờ chưa hoàn tất.
 
 ## Video và phạm vi còn lại
 
-`work/mynas-video-http-smoke-20261208.json` ghi nhận player với fixture tổng hợp cục bộ: 7 khung hình hợp lệ, seek 5.250 ms, thời lượng 30,166 ms (khoảng 30 giây), HTTP GET trả 206 và player báo `NoError`. Đây không phải video từ NAS; không đo hiệu năng NAS và không xác minh phát liên tục 30 giây.
+[`video-http-smoke.json`](evidence/video-http-smoke.json) ghi nhận player với fixture tổng hợp cục bộ: 7 khung hình hợp lệ, seek 5.250 ms, thời lượng 30,166 ms (khoảng 30 giây), HTTP GET trả 206 và player báo `NoError`. Đây không phải video từ NAS; không đo hiệu năng NAS và không xác minh phát liên tục 30 giây.
 
-Kiểm tra UI dùng Qt in-process; tự động hóa giao diện Windows native không khả dụng trong môi trường này (Node assets báo OS error 3), nên chưa có thao tác thủ công xuyên các ứng dụng Windows. Kiểm tra ổn định NAS 30 giờ vẫn là hoạt động riêng chưa có kết luận hoàn tất.
+Kiểm tra ổn định NAS 30 giờ vẫn đang chờ kết luận. Kiểm chứng build/package/UI không xác nhận đăng nhập hay SMB tới NAS riêng tư.

@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-08T21:09:36.579462+00:00",
+  "version": "1.3.1",
+  "installed_exe_sha256": "7ec17e7aedf0d4f46318db75c67b35d127d0ea9f045eb07ae9c7b24548911ad5",
+  "native_ui_available": true,
+  "method": "node_repl @oai/sky against installed Windows application",
+  "source_130_native_pass": "evidence/native-ui-before-fix-130.json",
+  "source_130_checks": [
+    "four_tabs_opened",
+    "list_grid_toggle_and_restore",
+    "backup_disconnected_validation"
+  ],
+  "final_131_checks": [
+    "settings_shows_My_Nas_1.3.1_and_copyright",
+    "native_license_dialog_opens_without_external_editor",
+    "four_license_tabs_present",
+    "packaged_Go_native_notices_displayed",
+    "Vietnamese_Dong_button_closes_viewer",
+    "returned_to_connection_page"
+  ],
+  "authentication_not_automated": true,
+  "private_tailnet_smb_end_to_end_verified": false,
+  "global_settings_not_changed": true,
+  "images": [
+    {
+      "name": "native-131-final-licenses-go-20261209.jpg",
+      "bytes": 125684,
+      "sha256": "dfb3250159cf7d7a68a0c6643405c1e77468736df706812afc8c0285b555be5c"
+    },
+    {
+      "name": "native-131-final-settings-20261209.jpg",
+      "bytes": 53610,
+      "sha256": "62637e01eb67f6f35088b1034757812abb5b4fe2f776e0bf68c1b39f86236eef"
+    }
+  ],
+  "publication_note": "Connection screenshot is retained locally and omitted from the public report; native UI check results are unchanged."
+}

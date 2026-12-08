@@ -1,6 +1,6 @@
 # My Nas trên Windows
 
-**My Nas 1.3.0** là ứng dụng Windows hiện hành để duyệt tệp và sao lưu NAS. Giao diện Qt 6 / PySide6 có bốn mục: **Tệp tin · Sao lưu · Kết nối · Cài đặt**. © Trần Đăng Khoa.
+**My Nas 1.3.1** là ứng dụng Windows hiện hành để duyệt tệp và sao lưu NAS. Giao diện Qt 6 / PySide6 có bốn mục: **Tệp tin · Sao lưu · Kết nối · Cài đặt**. © Trần Đăng Khoa.
 
 Bản Windows là một tệp `KhoaNAS-Open.exe`, đóng gói giao diện cùng trình trợ giúp Go chạy ẩn. Người dùng không cài trình trợ giúp hay ứng dụng Tailscale riêng. My Nas không cài Windows service, VPN adapter hoặc thêm route cho toàn hệ thống. Ứng dụng cài trong tài khoản hiện tại, không cần quyền quản trị, lưu bản ổn định và dữ liệu dưới `%LOCALAPPDATA%\KhoaNAS-Open`, đồng thời tạo shortcut **My Nas** trong Start Menu.
 
@@ -32,7 +32,13 @@ Giám sát router là tùy chọn. Mật khẩu router chỉ dùng cho phiên ki
 
 Nút **Mở trong File Explorer** dùng kết nối SMB của Windows. Explorer chỉ tới được NAS khi Windows đã có đường mạng tới thiết bị, chẳng hạn qua LAN hoặc qua ứng dụng Tailscale Windows đã được cài và kết nối. Tailscale riêng bên trong My Nas chỉ chuyển tiếp kết nối của My Nas; nó không thêm route cho Windows và không làm đường dẫn UNC trong Explorer hoạt động.
 
+Windows cũng giữ thông tin đăng nhập SMB riêng cho Explorer. Nếu Windows báo lỗi 1326 sau khi khởi động lại, mở đường dẫn NAS trong Explorer và đăng nhập lại tài khoản SMB; lựa chọn nhớ mật khẩu trong My Nas chỉ áp dụng cho My Nas.
+
 Mục **Tệp tin** và **Sao lưu** dùng Tailscale riêng cùng SMB client tích hợp trong My Nas. Khay hệ thống có thể mở NAS bên trong My Nas; nút Explorer nằm riêng trong **Cài đặt** và vẫn phụ thuộc đường mạng của Windows.
+
+## Thông tin giấy phép
+
+Mở **Cài đặt → Thư viện và giấy phép** để đọc thông tin thành phần, Go/Tailscale và toàn văn giấy phép Qt trong cửa sổ My Nas.
 
 ## Build từ mã nguồn
 
@@ -43,7 +49,7 @@ python -m pip install -r software/windows-open-nas/requirements.txt
 python software/windows-open-nas/build.py --output dist/nas-open --work build/nas-open --go "C:\path\to\go1.27.3\bin\go.exe"
 ```
 
-Build gọi `build_native.py`, biên dịch trình trợ giúp với CGO tắt, tạo `build/nas-open/native/native-licenses.txt` và đóng gói các tài nguyên đó vào `dist/nas-open/KhoaNAS-Open.exe`. Thư mục build cũng lưu thông tin build Go. Bản EXE 1.3.0 đã qua kiểm tra đóng gói và có [đường tải trực tiếp từ main](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/windows-open-nas/KhoaNAS-Open.exe). Gói `latest` vẫn thuộc bản phát hành trước trong khi đợt kiểm tra NAS 30 giờ còn chạy. Kết nối SMB qua Tailscale riêng cần người dùng đăng nhập lần đầu; xem [phạm vi kiểm chứng và ảnh giao diện](../../reports/2026-12-08-windows-integrated/README.md).
+Build gọi `build_native.py`, biên dịch trình trợ giúp với CGO tắt, tạo `build/nas-open/native/native-licenses.txt` và đóng gói các tài nguyên đó vào `dist/nas-open/KhoaNAS-Open.exe`. Thư mục build cũng lưu thông tin build Go. Bản EXE 1.3.1 đã qua kiểm tra đóng gói và có [đường tải trực tiếp từ main](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/windows-open-nas/KhoaNAS-Open.exe). Gói `latest` vẫn thuộc bản phát hành trước trong khi đợt kiểm tra NAS 30 giờ còn chạy. Kết nối SMB qua Tailscale riêng cần người dùng đăng nhập lần đầu; xem [phạm vi kiểm chứng và ảnh giao diện](../../reports/2026-12-08-windows-integrated/README.md).
 
 Xem [thông tin thư viện bên thứ ba](assets/THIRD-PARTY-NOTICES.md). Giữ tệp `native-licenses.txt` được tạo cùng bản build bên cạnh gói phân phối.
 

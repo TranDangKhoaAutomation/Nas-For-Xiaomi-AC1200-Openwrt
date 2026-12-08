@@ -1,0 +1,9 @@
+{
+  "exit": 0,
+  "packages": [
+    "./nasnet",
+    "./cmd/mynas-desktop"
+  ],
+  "stdout": "ok  \tgithub.com/TranDangKhoaAutomation/khoa-nas-mobile/nasnet\t3.174s\nok  \tgithub.com/TranDangKhoaAutomation/khoa-nas-mobile/cmd/mynas-desktop\t(cached)\n",
+  "integration_opt_in_variables_removed_count": 0
+}
