@@ -23,3 +23,7 @@ Nếu router không boot hoặc đã thay bootloader/layout:
 Bộ backup có initramfs-kernel, kernel1 và rootfs0 để recovery tham chiếu.
 
 Bộ này không tuyên bố là raw NAND/OOB clone bit-for-bit.
+
+## Dự phòng khi NAS đang vận hành
+
+Xem [phương án phục hồi phân tầng](superpowers/specs/2026-12-09-nas-resilience-design.md): dịch vụ treo, lỗi ổ, kernel, giới hạn reboot, nhật ký và dự phòng nguồn/phần cứng. Đây là bản đề xuất; các cơ chế mới chưa được bật trên router đang kiểm thử.

@@ -76,7 +76,7 @@ The generated inventory files MANIFEST.json, MANIFEST.md and SHA256SUMS.txt are 
 | docs/OPERATIONS.md | 2977 | e7a04ec757ad7c57ee59eecfc86f4d02756f4c131e60b43123906845cbecd270 |
 | docs/QUICK-START.md | 1911 | ec8489b539eb5bb05ee0c0f2111c8ba125a267027077af35951c8b5cdb07c0e5 |
 | docs/RECOVER-TAILSCALE.md | 4305 | 7f55b3215142f2c6ca3911297625149c43f6215e7da0df59bac0bd65efababe8 |
-| docs/RECOVERY.md | 687 | f315f066bc63f0f16548422c698cd945a3a56b6cf874e4ab40410dd7cc5ca0c8 |
+| docs/RECOVERY.md | 1044 | b2bfa7439707cc16e47d062556d4e6a4b78f31bf26cdf18aa4851e336e1c68d3 |
 | docs/REMOTE-ACCESS.md | 17934 | 4f06035a54fb5ba350298014f5e2dd6975d909974d939545559c2cbd888b7612 |
 | docs/ROUTER-CONFIG.md | 1114 | a19ce4933f6f8eb789aad315706dc303bc6ace36fed8dc166d350aa6c106545b |
 | docs/SECURITY.md | 1101 | 5ab87dc769d2d10942410ed0d151cd3e592fb2972eabd6b29a82f3214e57b5ca |
@@ -87,6 +87,7 @@ The generated inventory files MANIFEST.json, MANIFEST.md and SHA256SUMS.txt are 
 | docs/history/01_CHKDSK_F_REPAIR.txt | 96278 | 9b9aad4765e6dcdcfb656b349f89b3b7bac0718db454c9aaf7d2545f76f277ee |
 | docs/history/Bao-Cao-Hoan-Tat-Router-NAS.md | 22269 | d7743fb5278bfb2b275a89ebf99666dd6a68aff06739407c0abd66882e7ac4e8 |
 | docs/history/README-2026-10-12.md | 36177 | b3aaf8c2688be4e68a1cf8632789b301edb6da877aa36a83d578efe730cd74b2 |
+| docs/superpowers/specs/2026-12-09-nas-resilience-design.md | 15129 | a2ead3cbf5c1b8d2fedf6e7e3cd223efb552e1d702c4c39948a94ab88e7cd3e2 |
 | firmware/README.md | 749 | ef07c752aa008441f34a8959a8edb77e109506fc60e60a97bb825e27401ae21b |
 | releases/Khoa-NAS-Android-v1.0.0.apk | 50370032 | 21ae7e50a677a99f14de731063e3d681bb8d08ec49e0d0972d4c3cda70dbd747 |
 | releases/Khoa-NAS-PC.exe | 11497803 | 62c627db4abebc853a19b48d4750b7023fa8dee959e72e9a35e0a81e904040a3 |
@@ -470,6 +471,7 @@ The generated inventory files MANIFEST.json, MANIFEST.md and SHA256SUMS.txt are 
 | reports/2026-12-08-windows-integrated/images/native-files-disconnected-20261209.jpg | 38055 | f62b6070e3aa7b6d7143045834f14f7b9f9196b33365d9fae653245ccdeffee0 |
 | reports/2026-12-08-windows-integrated/images/settings.png | 25620 | e2da36a407372ca6b513f0c1b4a1a37328ecb6e8f1322eccfbc5a23fc101e387 |
 | reports/2026-12-08-windows-integrated/verification.json | 6343 | 0a75a1be59e1ad480731ec24b16859a1333f601744fffdf53b4b5f3d1812ee50 |
+| reports/2026-12-09-nas-recovery-plan/baseline.json | 1335 | 1045096fe11bf6b934101293c42a60d319098acf327a65792774a824d8c19a16 |
 | reports/Bao-Cao-Hoan-Tat-Router-NAS.md | 22421 | a772cd3101696e6926ea84e939f94e1dbaf2d1620edd814432a00d33f404593e |
 | reports/README.md | 889 | d86e5abb3c2b33184353ae2db4dfa2b0c5fe9b4807074e5cdbd13b3ab2b17575 |
 | router/current/STATUS-SNAPSHOT.txt | 1483 | 8c9d899bed9420b1dfa36db1afa97c45be271439dfc2956c54f1363e0edf9138 |

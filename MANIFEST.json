@@ -356,8 +356,8 @@
   },
   {
     "file": "docs/RECOVERY.md",
-    "bytes": 687,
-    "sha256": "f315f066bc63f0f16548422c698cd945a3a56b6cf874e4ab40410dd7cc5ca0c8"
+    "bytes": 1044,
+    "sha256": "b2bfa7439707cc16e47d062556d4e6a4b78f31bf26cdf18aa4851e336e1c68d3"
   },
   {
     "file": "docs/REMOTE-ACCESS.md",
@@ -408,6 +408,11 @@
     "file": "docs/history/README-2026-10-12.md",
     "bytes": 36177,
     "sha256": "b3aaf8c2688be4e68a1cf8632789b301edb6da877aa36a83d578efe730cd74b2"
+  },
+  {
+    "file": "docs/superpowers/specs/2026-12-09-nas-resilience-design.md",
+    "bytes": 15129,
+    "sha256": "a2ead3cbf5c1b8d2fedf6e7e3cd223efb552e1d702c4c39948a94ab88e7cd3e2"
   },
   {
     "file": "firmware/README.md",
@@ -2323,6 +2328,11 @@
     "file": "reports/2026-12-08-windows-integrated/verification.json",
     "bytes": 6343,
     "sha256": "0a75a1be59e1ad480731ec24b16859a1333f601744fffdf53b4b5f3d1812ee50"
+  },
+  {
+    "file": "reports/2026-12-09-nas-recovery-plan/baseline.json",
+    "bytes": 1335,
+    "sha256": "1045096fe11bf6b934101293c42a60d319098acf327a65792774a824d8c19a16"
   },
   {
     "file": "reports/Bao-Cao-Hoan-Tat-Router-NAS.md",

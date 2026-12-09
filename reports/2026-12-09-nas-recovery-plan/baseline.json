@@ -1,0 +1,41 @@
+{
+  "observed_on": "2026-12-09",
+  "watchdog_status_observed_at": "2026-12-09T10:28:06.171567+00:00",
+  "read_only_observation": true,
+  "production_configuration_changed": false,
+  "watchdog_device_opened_by_observer": false,
+  "hardware": {
+    "model": "Xiaomi Mi Router 3G",
+    "soc": "MT7621",
+    "mem_total_kib": 248560,
+    "mem_available_kib_at_observation": 125180,
+    "overlay_available_kib_at_observation": 30740
+  },
+  "procd_version": "2026.03.13~58eb263d-r1",
+  "watchdog": {
+    "status": "running",
+    "timeout": 30,
+    "frequency": 5,
+    "magicclose": false
+  },
+  "watchdog_owner_observed": "procd PID1 holds watchdog descriptor",
+  "kernel": {
+    "panic_seconds": 3,
+    "panic_on_oops": 1,
+    "panic_on_rcu_stall": 0
+  },
+  "logging": {
+    "file_configured": true,
+    "storage_class": "internal_flash",
+    "configured_log_size_kib": 256,
+    "current_file_bytes_at_observation": 241813,
+    "pstore_files_observed": 0,
+    "pstore_filesystem_registered_in_observation": false,
+    "ramoops_readiness_verified": false
+  },
+  "safe_status_query": "ubus call system watchdog {}",
+  "version_matched_query_source": "https://github.com/openwrt/procd/blob/58eb263d/system.c#L465-L517",
+  "new_recovery_policy_activated": false,
+  "fault_injection_performed": false,
+  "physical_watchdog_reset_tested": false
+}
