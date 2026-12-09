@@ -1,33 +1,43 @@
 [
   {
     "file": ".gitattributes",
-    "bytes": 367,
-    "sha256": "cfffc79e1ab50b821bbd706f821ecd9c4a7fdc641f2515bd8cf3b4568cd569ec"
+    "bytes": 870,
+    "sha256": "dc925ebfe0dcc679f4eec924a228b1eb87a947f3e7f6017b01b5d8baea35b3a1"
+  },
+  {
+    "file": ".github/workflows/build-dm-zero.yml",
+    "bytes": 2950,
+    "sha256": "56eecb6724277cfb70725b63f6acc860865eb11b4cd0eb34ceaf6673b51ee5c6"
+  },
+  {
+    "file": ".github/workflows/release-khoanas.yml",
+    "bytes": 1840,
+    "sha256": "2b05cb89bd85b658d193b1d60b84afb8f67bb1a0db4804eb930ef83b8014f879"
   },
   {
     "file": ".gitignore",
-    "bytes": 200,
-    "sha256": "368cac4da564f557c42755ce7dee6d5082dbbfbaf50f20470227115a39695445"
+    "bytes": 359,
+    "sha256": "b1a43259a59aa26859b5a6b33cff714b146b503bd84480031d7f4453d77bf284"
   },
   {
     "file": "CHANGELOG.md",
-    "bytes": 731,
-    "sha256": "b251abf6b1a4761b718c5199127d999369ea2ba6f96c0dcee0ac1e79ac7c039e"
+    "bytes": 3022,
+    "sha256": "14a879b7205de8c9050cc8fa4acce9d29d04b9f37be53ff57aba384a13d9fb65"
   },
   {
     "file": "NOTICE.md",
-    "bytes": 346,
-    "sha256": "e099929d75d7ba42b633006a84ff36f03c4a0d3bf57d4884b7b73659df3d5808"
+    "bytes": 1148,
+    "sha256": "82801755caf5865a7816769ba42e42a337d1f388286cb09e65257312c18ce737"
   },
   {
     "file": "README.md",
-    "bytes": 10398,
-    "sha256": "5ef7b9ef440f5833b9d6ddc5e50cd9b3a5ae80ca77e77d57373448b8d7869e2e"
+    "bytes": 11569,
+    "sha256": "23739965a7cfb01b3481eb2105a959eee980b9df6a2a464a7826e06f3c2a39bb"
   },
   {
     "file": "SECURITY.md",
-    "bytes": 812,
-    "sha256": "262ed63fc831f0526cb544b0cef255e7e39f91d5cc3635107a6c1fb7cfaf16bb"
+    "bytes": 869,
+    "sha256": "eb864497d40971e7297b06c414fe835eb1fbe1043b05b0782d1cdf99e59859e8"
   },
   {
     "file": "apps/android/.gitignore",
@@ -176,8 +186,8 @@
   },
   {
     "file": "apps/windows/README.md",
-    "bytes": 664,
-    "sha256": "59eb5db3a06bf3ddcd98f03e00e405b250353e5d245599a36b647fef68385f6b"
+    "bytes": 446,
+    "sha256": "876e15430c5b4ae26b664568217e092c9cb93562d81223a145a3b6eea0b6af01"
   },
   {
     "file": "apps/windows/src/Khoa-NAS-PC.spec",
@@ -220,9 +230,89 @@
     "sha256": "acc953ef6ad606064560a02dbf4bd6b29a54fe651e5adbbc6077ee56aabb6656"
   },
   {
+    "file": "distribution/BAT-DAU.txt",
+    "bytes": 6967,
+    "sha256": "14ac92f7db68409e819ccdc72245034bc7d7676adf11473b37d18bcf498d3da0"
+  },
+  {
+    "file": "distribution/Cai-NAS.cmd.in",
+    "bytes": 1986,
+    "sha256": "07241b911df5e16a1ba3f5dc6734314ef4706450fcd0af090ed84e2d2b098b3e"
+  },
+  {
+    "file": "distribution/RELEASE-NOTES.md",
+    "bytes": 25518,
+    "sha256": "58d22dc7e8828253e9f73a35b9e3dd7d4008bdaee397a7fb89012cd560c4fd65"
+  },
+  {
+    "file": "distribution/build.py",
+    "bytes": 6089,
+    "sha256": "b4c98a73ce99ec68b471cf3f8241302d268bbf884f190fd10cf8ec961c1f8132"
+  },
+  {
+    "file": "distribution/install.sh",
+    "bytes": 5559,
+    "sha256": "288f7664245bdf6ebb92a0dad734343242295b385abf77a3eff711314bb53901"
+  },
+  {
+    "file": "distribution/release.json",
+    "bytes": 568,
+    "sha256": "2457ae097e6cdc240a5eeee0568c88a73134e9372a46483a8948613e1bdd7a86"
+  },
+  {
+    "file": "distribution/service-helper.sh",
+    "bytes": 1676,
+    "sha256": "3b88bc3f9c66d703bd27482a7da1784f2994fd7effef62e9079ed52b740969c9"
+  },
+  {
+    "file": "distribution/tailnet-policy.uc",
+    "bytes": 505,
+    "sha256": "65993030423fa4b09d0f173a8ff64843385515eb3d1b1fb716a2e5124a574aa9"
+  },
+  {
+    "file": "distribution/test_build.py",
+    "bytes": 5813,
+    "sha256": "cb0b8cd220ed62742db510587655e79f53fa353a348e0d8a0fdaded33a387143"
+  },
+  {
+    "file": "distribution/test_mapper_recovery.py",
+    "bytes": 6995,
+    "sha256": "3b71a700c3cb7d899c4d541d54759cafd7b6d5d84641850f4ca790e1ac791e09"
+  },
+  {
+    "file": "distribution/test_service_guard.py",
+    "bytes": 4866,
+    "sha256": "4fa2f3609130d66f1ddac39c5c0b4ae96cb9b1a56a020010fb77f9cce4f10e0f"
+  },
+  {
+    "file": "distribution/test_stability_monitor.py",
+    "bytes": 8604,
+    "sha256": "1711b6ac71d79a961b13ddb51b94f8aa4f9880ca028c2b8e2afcb4d89f8a4a5b"
+  },
+  {
+    "file": "distribution/test_storage_shutdown.py",
+    "bytes": 4662,
+    "sha256": "41dd571c69ee4586477cb93f528d295b79353200d5cdfb5da057f9bc47daa27d"
+  },
+  {
+    "file": "docs/ANDROID-BACKUP.md",
+    "bytes": 15589,
+    "sha256": "bccadea6194a62dff271c1bca5e3b58f65e159e76a8595919a2ecde7b09a6f1b"
+  },
+  {
+    "file": "docs/ANDROID-FILES.md",
+    "bytes": 3100,
+    "sha256": "fa549dfe89f70bfbb414b976481647507acb1443f96fa16ab289180180957d97"
+  },
+  {
+    "file": "docs/ANDROID-VIDEO.md",
+    "bytes": 10295,
+    "sha256": "5b8cbbbb9b056c67788c92daf3b710c443129edcdacc61c10598f1f10c377913"
+  },
+  {
     "file": "docs/APPS.md",
-    "bytes": 945,
-    "sha256": "87a729b5ae53a7e328d5b3c6a3f779ba559ab546cd007bbea47d46e8665c82ee"
+    "bytes": 2799,
+    "sha256": "ebdd5e54aa95c399eac99319c14f08f6dc1ecafbbfacff531fce6c34920346f2"
   },
   {
     "file": "docs/BACKUP-RESTORE.md",
@@ -231,33 +321,48 @@
   },
   {
     "file": "docs/CLIENT-APPS.md",
-    "bytes": 934,
-    "sha256": "c8e4d80ac5d89e109ee0c6d7b66279bbf4bd0920293bd20191c0b896149e9b84"
+    "bytes": 1460,
+    "sha256": "8671051b1b47e0e60bff81edaa790a22e38b0fc9d0ef1286d0e6dfb09e6438d5"
   },
   {
     "file": "docs/CURRENT-DEPLOYMENT.md",
-    "bytes": 681,
-    "sha256": "4cabb41480c83d39828124c496988c0d4a687714e4ce0bfb4c3d480737f6ad7f"
+    "bytes": 1247,
+    "sha256": "b209866958500bff2275b0584303fc2b4446632787b6ec69d2867fbbbcd98809"
   },
   {
     "file": "docs/CURRENT-STATE.md",
-    "bytes": 1762,
-    "sha256": "e933e83e54d5ec8ce7e9c95153ea0a7c6dd9f3b0ed40ad38feef0c84e4c26c9d"
+    "bytes": 18423,
+    "sha256": "66db842b209d5a0b8eeb57c5a66f45d7ade2dfa824725e7a8cf91050cec6b55d"
+  },
+  {
+    "file": "docs/INSTALL.md",
+    "bytes": 7200,
+    "sha256": "41de7236d998433fa8f870f4adb3c180143646dc92e8042b438f24a5eb87b609"
   },
   {
     "file": "docs/OPERATIONS.md",
-    "bytes": 764,
-    "sha256": "03cb074619013cca87815b98e9c33d32ed831dc25172f45b23c9c45c4f8fe005"
+    "bytes": 2977,
+    "sha256": "e7a04ec757ad7c57ee59eecfc86f4d02756f4c131e60b43123906845cbecd270"
   },
   {
     "file": "docs/QUICK-START.md",
-    "bytes": 1950,
-    "sha256": "137160468517af114748942c862244d4cbd0d60fb804e19286a3b25588681b3f"
+    "bytes": 1911,
+    "sha256": "ec8489b539eb5bb05ee0c0f2111c8ba125a267027077af35951c8b5cdb07c0e5"
+  },
+  {
+    "file": "docs/RECOVER-TAILSCALE.md",
+    "bytes": 4305,
+    "sha256": "7f55b3215142f2c6ca3911297625149c43f6215e7da0df59bac0bd65efababe8"
   },
   {
     "file": "docs/RECOVERY.md",
     "bytes": 687,
     "sha256": "f315f066bc63f0f16548422c698cd945a3a56b6cf874e4ab40410dd7cc5ca0c8"
+  },
+  {
+    "file": "docs/REMOTE-ACCESS.md",
+    "bytes": 17934,
+    "sha256": "4f06035a54fb5ba350298014f5e2dd6975d909974d939545559c2cbd888b7612"
   },
   {
     "file": "docs/ROUTER-CONFIG.md",
@@ -273,6 +378,11 @@
     "file": "docs/SMB-PASSWORD.md",
     "bytes": 656,
     "sha256": "ec84731a3a1fa1291d436f23256dfe47241f6b308bcb096407c2cef8ce3bebe2"
+  },
+  {
+    "file": "docs/SMB-USERSPACE.md",
+    "bytes": 5789,
+    "sha256": "5b3baee5b62275f8b85fa4c69185417a25c88502dd8c961cf2cb25ada780219c"
   },
   {
     "file": "docs/STORAGE-VERACRYPT.md",
@@ -295,6 +405,11 @@
     "sha256": "d7743fb5278bfb2b275a89ebf99666dd6a68aff06739407c0abd66882e7ac4e8"
   },
   {
+    "file": "docs/history/README-2026-10-12.md",
+    "bytes": 36177,
+    "sha256": "b3aaf8c2688be4e68a1cf8632789b301edb6da877aa36a83d578efe730cd74b2"
+  },
+  {
     "file": "firmware/README.md",
     "bytes": 749,
     "sha256": "ef07c752aa008441f34a8959a8edb77e109506fc60e60a97bb825e27401ae21b"
@@ -311,13 +426,1903 @@
   },
   {
     "file": "releases/SHA256SUMS.txt",
-    "bytes": 176,
-    "sha256": "9464320e575e1d1ed8711208d991bd82495bf3f43655a99f9bc8554d85ff0046"
+    "bytes": 6038,
+    "sha256": "a8af07400e7e4d9ef1e2c4b27264da41150ef69b02e55e9ad2d63d75d519f67f"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.0.0-arm64-v8a.apk",
+    "bytes": 40427235,
+    "sha256": "7b651f800d882f6261c4f82ba51ca38892b83d6c3cca7250df3be1a58ae8ddf7"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.0.0-x86_64.apk",
+    "bytes": 43551799,
+    "sha256": "7d15d15fd9149c7021c97d8735ed02b6f3b93dcbcfaed6ff0d89a17fa1c34dcb"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.3.0-arm64-v8a.apk",
+    "bytes": 42938042,
+    "sha256": "7813fd89bd076ff40d0f5262c759d77e959dc4c97713efe127da1572c4c8b8d1"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.3.0-x86_64.apk",
+    "bytes": 46065650,
+    "sha256": "7fef47e27b950577b1a18146ff78066ebb8a565861e05406b6701f9eec3dc24a"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.3.1-arm64-v8a.apk",
+    "bytes": 42947642,
+    "sha256": "c32126ef25dce12ec3da178b4fd75402794745b21fdbcfe5be8e26d1f28361de"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.3.1-x86_64.apk",
+    "bytes": 46075410,
+    "sha256": "a5debfb259b51390f41610f859f0a5b1a498a7085ba2c0fc3a1c3c1ca340c8a2"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.3.2-arm64-v8a.apk",
+    "bytes": 42964194,
+    "sha256": "005b2fe325f53ba6480087c606101a95b9d97a564c828c9a8c3cc9ef06315418"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.3.2-x86_64.apk",
+    "bytes": 46157494,
+    "sha256": "43f5f47307b5837b527dae02df378c78a27375067d759b87eb5d49d025fe2ae7"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.0-arm64-v8a.apk",
+    "bytes": 43686074,
+    "sha256": "a03fc9508e0d868548f0d2e9b2d15960cae3964ca7cf401cf6ceee369486488c"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.0-x86_64.apk",
+    "bytes": 46879378,
+    "sha256": "82aad122101e4b0deadde5c54c6954624076af8b477aaf57225a69c1b22e550f"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.1-arm64-v8a.apk",
+    "bytes": 43686558,
+    "sha256": "540be649622608c7ab828428cbf024ece197c1fbae2d6496d16bfd38c467f485"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.1-x86_64.apk",
+    "bytes": 46879858,
+    "sha256": "6a719975ff4555fba1750e0d7022b96d48b9bd43a4b291a4e61175afd24f0eb4"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.10-arm64-v8a.apk",
+    "bytes": 43748093,
+    "sha256": "c976148aeda27e77e755c20468abcb1ad493c319063055b24edd478ade5ca4ae"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.10-x86_64.apk",
+    "bytes": 46875953,
+    "sha256": "f1edafa9b29c8af58db7474ce9b009a9272e1d31ad13986980e31a17eec71a24"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.11-arm64-v8a.apk",
+    "bytes": 43748093,
+    "sha256": "9d4e25b4efdddb31d6ab7ef8b8d0e3e4f865eac189577e16f9f12c2bb94b103b"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.11-x86_64.apk",
+    "bytes": 46875953,
+    "sha256": "7d92e98140d0e8b78dc1ed2dcd6cb5a9d39e6f875a61419ffef5c9e4a8768dfc"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.12-arm64-v8a.apk",
+    "bytes": 43748093,
+    "sha256": "1c4d21a3b3860f0155f0b3f14655fe18bcbcc7ac7d7bcc3163c6eb98e117601a"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.12-x86_64.apk",
+    "bytes": 46875953,
+    "sha256": "33040c7cdd2fd05ae859c49035918fece95c3440a9d510c6b9d930402a4585e8"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.13-arm64-v8a.apk",
+    "bytes": 43748185,
+    "sha256": "4e83abc1c56fb858302b415f35b7e9806fb2959d4092c85db4cbe353d7697f84"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.13-x86_64.apk",
+    "bytes": 46876045,
+    "sha256": "a36af563b87d07f9899a2021d3f6e428258e2335315e08be6497dbcd07304f1f"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.16-arm64-v8a.apk",
+    "bytes": 43681873,
+    "sha256": "9edd0b4a1405deea18866b74735f9221f1cf701f1c4a196f8a670f1b79edca73"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.16-x86_64.apk",
+    "bytes": 46875013,
+    "sha256": "db25517a0d03d015bb2a89d209c1e0824b1c256baa54606670b30b892ed5aa30"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.18-arm64-v8a.apk",
+    "bytes": 44111341,
+    "sha256": "6c2db33f694cef979db2d2352b891910689a8028d3cdef6e9bcfa0b10d55f774"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.18-x86_64.apk",
+    "bytes": 47239937,
+    "sha256": "b9ee69e338448fb6f1aab300031544f256ee114857c34f30a237463109e28474"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.19-arm64-v8a.apk",
+    "bytes": 44120965,
+    "sha256": "de782bc538a3244507642c3f815030b710c2115a7bc2136eb7ee87c6aae31c95"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.19-x86_64.apk",
+    "bytes": 47315353,
+    "sha256": "da0ff6a7be1d973336349c3c708a3a69facd2674fff6b3e9eba01a859b920b23"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.2-arm64-v8a.apk",
+    "bytes": 43686590,
+    "sha256": "09f3ef1fa2ead2996b050cb683582193eaf16217b6c0f19ec28274e68ea695ee"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.2-x86_64.apk",
+    "bytes": 46879858,
+    "sha256": "1f789fa6aaf4db888c611f15e6561c18386814b7179c0d3a4ff86a82941b299f"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.20-arm64-v8a.apk",
+    "bytes": 44120965,
+    "sha256": "402fb78e2278f60d8efdfad7440dbd8780d04209ebc6345a6bac729139b59a99"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.20-x86_64.apk",
+    "bytes": 47315353,
+    "sha256": "46336842ec5ea7576f3929139520c7ec0c4c65fec323d71a2679a07669e8b701"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.21-arm64-v8a.apk",
+    "bytes": 44202885,
+    "sha256": "0e048da515da48e1e4f1c4aa12d4951a21f649806e33f7bc82c29841492c4277"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.21-x86_64.apk",
+    "bytes": 47397273,
+    "sha256": "d790f7bb894422a3c2faef4841a736b3914654c3f2fa2c97bf3eb1b0a8083876"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.22-arm64-v8a.apk",
+    "bytes": 44219589,
+    "sha256": "2a67cbeaa94212e54a5492d67a30513e6e4bdff6c0317457e53721a6b66a32fb"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.22-x86_64.apk",
+    "bytes": 47414809,
+    "sha256": "1f2315867df6305332db6ed8f0df0fe9733437ea02e638aac7fdb0db670d4e5e"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.23-arm64-v8a.apk",
+    "bytes": 44225029,
+    "sha256": "eee733ef25016ae19086e12632373488540d644b33487c04686759eb128f0281"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.23-x86_64.apk",
+    "bytes": 47420377,
+    "sha256": "2dd0047f6ed04c96945aea6098401cbdc7069deee1723e51ea17488b13f53d9f"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.25-arm64-v8a.apk",
+    "bytes": 44600949,
+    "sha256": "2f31c34c81534c07b5f63ff3f0aa3a28d579fe80899078a2606cbb3dd985b103"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.25-x86_64.apk",
+    "bytes": 47734757,
+    "sha256": "0350743f98ff1568a21572ba6eb1d59f9eba62aff00f0c2f317e8bdf886abe5e"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.26-arm64-v8a.apk",
+    "bytes": 44601769,
+    "sha256": "fc083f5c0c437f3de2c4da21023c725a937349506f7eb30310c60488c966e326"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.26-x86_64.apk",
+    "bytes": 47801117,
+    "sha256": "5844af7d98473cf84431158f7ac727e47b28efb0706309aaf884efd5f9bbed20"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.28-arm64-v8a.apk",
+    "bytes": 44607145,
+    "sha256": "20b63414300a0f38b0e4cb552f38828f3b6510c59f4ec5692ef81f64c0a97aef"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.28-x86_64.apk",
+    "bytes": 47808061,
+    "sha256": "75aa79de593be2c2ad468663cca9147d9bdb9dbe2a26e9ea6ada94ecedc0d96b"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.29-arm64-v8a.apk",
+    "bytes": 44659561,
+    "sha256": "99bb46074a10ac3a6723b0be1db43c96b17d97789c4cdcf217ab8fddaa95451f"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.29-x86_64.apk",
+    "bytes": 47864189,
+    "sha256": "a5ffe4b5d3b2d513ff556d243c25cbba5a9163dcfe686ce0dba12b51fe25f4a9"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.5-arm64-v8a.apk",
+    "bytes": 43687522,
+    "sha256": "10ce77b1c0efc8a8305ac79c6108d571c1a7b0eff0c55d4af6daafd50f08dc5c"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.5-x86_64.apk",
+    "bytes": 46880918,
+    "sha256": "2b8b4c133f7c78dac51a7d2f071f757b303623f7b4309371621f9b05cbeaf928"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.6-arm64-v8a.apk",
+    "bytes": 43687790,
+    "sha256": "f7ff8082d54660e85811db44a3819f8dfcf254e69ca6c09fbc491573ed8a311f"
+  },
+  {
+    "file": "releases/android/KhoaNAS-v2.4.6-x86_64.apk",
+    "bytes": 46881186,
+    "sha256": "304b039a839e5fee21d05cbbdcfc3090ce8a655b3d25a497c6296bc20d99f2da"
+  },
+  {
+    "file": "releases/android/README.md",
+    "bytes": 3642,
+    "sha256": "9bde3ef7518dc9c5cc49b77bf6248d5f0710752e59e3ecbf1e022fb7b4e99954"
+  },
+  {
+    "file": "releases/dm-zero/6.12.112/README.md",
+    "bytes": 1529,
+    "sha256": "fdcfb9af428d424e5e0aa0d85d35f3c30cd6e607b640e088b63ae6435997e94b"
+  },
+  {
+    "file": "releases/dm-zero/6.12.112/build-info.txt",
+    "bytes": 679,
+    "sha256": "0609aa00eb5c59ec5927bdc8e4d40380d784229d25c138069909146d88cf5672"
+  },
+  {
+    "file": "releases/dm-zero/6.12.112/kmod-dm-zero-6.12.112.6.12.112-r1.apk",
+    "bytes": 1763,
+    "sha256": "529230dbedb980ba65d7c0184da267fda0b403c5ed0c7f67565e2ea14dda9b10"
+  },
+  {
+    "file": "releases/router/Cai-NAS.cmd",
+    "bytes": 2072,
+    "sha256": "f31669880f65caef8f3e4fd7622ad6a6d38f3b8921ab73685d5d00ad11cbc499"
+  },
+  {
+    "file": "releases/router/KhoaNAS-Router.tar.gz",
+    "bytes": 55447,
+    "sha256": "1be2fb7275ff1234ab4973bb9ce394f4701f9d2f92533905d8b0baf53309a21b"
+  },
+  {
+    "file": "releases/router/SHA256SUMS.txt",
+    "bytes": 166,
+    "sha256": "a6d21ffb13bf2eee8c91e4ca2f224329b4418dac1a0ab85e21d3398ec4b8a4f9"
+  },
+  {
+    "file": "releases/windows-open-nas/KhoaNAS-Open.exe",
+    "bytes": 69856688,
+    "sha256": "7ec17e7aedf0d4f46318db75c67b35d127d0ea9f045eb07ae9c7b24548911ad5"
+  },
+  {
+    "file": "releases/windows-open-nas/README.md",
+    "bytes": 1381,
+    "sha256": "60aa4b530b3615f5b14ee54a380501ff97e962d5ef0e31275e2f34ebc5c4a2b0"
+  },
+  {
+    "file": "releases/windows-open-nas/native-licenses.txt",
+    "bytes": 563601,
+    "sha256": "c0403d35eaa6b5fd9c25a3db1935e1812012ad8a674a2edb59bd7274b90f84e4"
   },
   {
     "file": "reports/01_CHKDSK_F_REPAIR.txt",
     "bytes": 96278,
     "sha256": "9b9aad4765e6dcdcfb656b349f89b3b7bac0718db454c9aaf7d2545f76f277ee"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/2026-10-12-full-journal.md",
+    "bytes": 80020,
+    "sha256": "79a1bfb4296f06afd1f9527e47ea0550fb2526c3b88af5efa2843dd6d924fe4b"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/README-before-reset.md",
+    "bytes": 10398,
+    "sha256": "5ef7b9ef440f5833b9d6ddc5e50cd9b3a5ae80ca77e77d57373448b8d7869e2e"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/01-after-reset-software.png",
+    "bytes": 205409,
+    "sha256": "6d18dc235220260b6be3c9e007161247c67b18431b9832f5d1aa069cb59047d2"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/02-apk-update-11042-packages.png",
+    "bytes": 205472,
+    "sha256": "6d22b1e867a258e1599f7f8b1e7095239edfeccb96404a688be61f864919d263"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/04-apk-update-rechecked.png",
+    "bytes": 125492,
+    "sha256": "1c250ebd363f2c52f11f043bd61d7fea043e4fff417b10e61cdeaa374e5d355a"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/05-tailscale-apk-installed.png",
+    "bytes": 152488,
+    "sha256": "6d5ccc9c0adecea51346fb78356414f9d0754f2a6cd452e46cb82c8b61f0fc65"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/06-tailscale-init-enabled.png",
+    "bytes": 149855,
+    "sha256": "7ad1c594c559413670fd664085c7e3f83c1b566d8274efeb87cf9ec17e56055e"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/07-tailscale-luci-app-install.png",
+    "bytes": 162518,
+    "sha256": "5c31c38c918319b1b1d5a1c5fcd7b30d431266c6d1989a190a70772fd25fbcaa"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/08-tailscale-before-login.png",
+    "bytes": 114050,
+    "sha256": "320e65aa97b0f60471721a53e69a8d0166cd82387d7740ea1525e6f647b9cce5"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/09-luci-system-log-loading.png",
+    "bytes": 68555,
+    "sha256": "3fd4c7d6bae6619d9b5d55828af71e203134ef1923d74e5039cd2a2febbb122a"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/10-luci-tailscale-running-before-reboot.png",
+    "bytes": 77518,
+    "sha256": "5b012f6dcc86bb6d913f304c14a468ba237cf6db3556b0a3e9cd4b579e63316a"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/11-admin-router-connected-after-reboot.jpg",
+    "bytes": 88459,
+    "sha256": "f25f34730135ff31ac6b704379e953b1eef95d3765a7c8a4b295ea83ad60e7ea"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/12-luci-tailscale-running-after-reboot.png",
+    "bytes": 79941,
+    "sha256": "25e869b1622958d50c15b850963a33fbca0a70d140b630f2f1820f095c09dc29"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/13-luci-over-tailscale-ip.png",
+    "bytes": 63575,
+    "sha256": "516e7f301d332be3c00226106332efc5d97a973ca2de3b8225b4ef3cabd3a743"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/14-luci-reboot-page-after-reboot.png",
+    "bytes": 54218,
+    "sha256": "3388526c7c771470d8131e8275b40ad87f5f19beabd9bc8ce0ee88183fdacdae"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/15-tailscale-audit-old-nodes-deleted.jpg",
+    "bytes": 112610,
+    "sha256": "8251eb3fae3153973f79967e362904f88c3f669e8af01a4db9ad6ffa1d43d4d8"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/16-magicdns-enabled.jpg",
+    "bytes": 76444,
+    "sha256": "f7d57c04ff45fa599aee4a189bf5120a53f00fe656e20660486e4d6f9984511f"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/17-luci-system-log-recheck.png",
+    "bytes": 271169,
+    "sha256": "31828c799702d19fc616706a0d7bd17ad832ef4344f9c2ef1c48a083a9c46c05"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/18-luci-password-change-handoff.png",
+    "bytes": 61507,
+    "sha256": "75e0a14c865b90166c28fb09d1ef4f4d32509b1ed6303d94f6203bd260b2e1ef"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/19-luci-reauth-password-page.png",
+    "bytes": 30448,
+    "sha256": "32f3567b2172560a6cd3bc4964da57c60b548bf605ec116fa0ef17307212ba07"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/20-luci-magicdns-shortname-overview.png",
+    "bytes": 64096,
+    "sha256": "4fdd8854ca65a2607b13dac6cb96fad853ac918482dea1ce1b865bab2f0f49e1"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/21-luci-magicdns-shortname-syslog.png",
+    "bytes": 168455,
+    "sha256": "a87e548beb2e4c3440c9be36be64ffcb11bbef1f5dc5df12d79a4f724943daf9"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/22-off-lan-luci-overview.jpg",
+    "bytes": 63979,
+    "sha256": "5e2937060b7c50b0a3b1a788a974459811e082204c342cefcacd3df1d60d4b70"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/23-off-lan-luci-system-log.jpg",
+    "bytes": 151473,
+    "sha256": "4089c6035099aaf97e406245b883ad38a94b4de5168c325d2e817df4d41806f9"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/24-off-lan-luci-magicdns-shortname.jpg",
+    "bytes": 62049,
+    "sha256": "58dfa1594fa79591c1be528b3c2528f4807d5a3871ab64a9926a506883cbcb4f"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/25-luci-over-separate-wifi.jpg",
+    "bytes": 63914,
+    "sha256": "17501cffae40f91fc90dfaa1a3576aa3257712d55b86c67bfd51b9e5962d9f81"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/26-luci-system-log-over-separate-wifi.jpg",
+    "bytes": 161257,
+    "sha256": "1334581594531285ea0b148693f03e27fc7022df556e30f841c3dfed6449c8d6"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/27-usb-disk-detected-in-luci-log.jpg",
+    "bytes": 83691,
+    "sha256": "a523d512a1ff8d07fa58d421e3963052251abc1300da8bc23e3dc547cce2b1d4"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/28-luci-three-smb-shares.jpg",
+    "bytes": 75341,
+    "sha256": "b1dbadf671a1ee5a32eccbc49374c35c1b33bbc1f915eb4a28acea8404b311a6"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/29-luci-uuid-ntfs3-mounts.jpg",
+    "bytes": 93823,
+    "sha256": "b9e8d532dcab0c69957de52a4c7f43aac993329ea00dba6795bf6f1196162770"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/30-windows-mapped-nas-drives.jpg",
+    "bytes": 69204,
+    "sha256": "26a9c797da17232873ca4dc3539c195f0e920c6159cb9fa62f988c825e545316"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/31-current-dangkhoa-p-after-reboot.jpg",
+    "bytes": 61622,
+    "sha256": "0c685d9483c0185c9708a8c0e9dec46c9e245a2f61204f3cc26e2aa0a0993074"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/32-current-dangkhoa-p-this-pc.jpg",
+    "bytes": 75883,
+    "sha256": "42a22e98a62056be92e2ee0bb5d844a4658f0393855272c0e8a88347733716fd"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/33-current-p-q-after-bitlocker-reboot.png",
+    "bytes": 83654,
+    "sha256": "c97c3b1df4ed16dfe1071535a05ac6b0b193b14d620f55369301851fea2d596a"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/34-bitlocker-smb-write-denied-before-fix.png",
+    "bytes": 88440,
+    "sha256": "0aa680654f02dea56f9d0c7c71033ace72ce1d29ff96adf98c16adabdeebca39"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/35-bitlocker-q-write-verified-after-reboot.png",
+    "bytes": 70290,
+    "sha256": "67bb4e9d4dd35b176e7f2071c00c144e7e7405a6cc5dad5a50df1ce6f196fa75"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/36-bitlocker-q-readable-in-safe-mode.png",
+    "bytes": 66874,
+    "sha256": "d3ad360a0d9571438f5a655145ec454d14f098a4983e74114e261c08dcca3b88"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/37-p-q-restored-after-ntfs-repair.jpg",
+    "bytes": 76308,
+    "sha256": "349bc2fe19aa1aa36c9755bfa34f1f9f7c9ddebb2472fdef99e710c3b837ce8c"
+  },
+  {
+    "file": "reports/2026-10-11-clean-rebuild/screenshots/38-q-folder-file-write-verified-after-reboot.jpg",
+    "bytes": 68718,
+    "sha256": "c411f677486a4ab945461b84bd7e9abe54b7fd67042a1959a10b6243eb25b171"
+  },
+  {
+    "file": "reports/2026-10-29-disk-manager/README.md",
+    "bytes": 3785,
+    "sha256": "c2def2cb477160fc3c5c5d0b75b432501697e99e617771ffa7f79b4edfa7e877"
+  },
+  {
+    "file": "reports/2026-10-29-disk-manager/screenshots/disks-after-reboot.jpg",
+    "bytes": 97046,
+    "sha256": "b705150ac35b43a9e6bc2cff650febfc946733bd04ee14c54d56aa2e1e7d2e76"
+  },
+  {
+    "file": "reports/2026-10-30-android-2.3/README.md",
+    "bytes": 11313,
+    "sha256": "2e639dddd5fb255528b7bb0e0d7917145cab590a859910b02a88f875c212a308"
+  },
+  {
+    "file": "reports/2026-10-30-android-2.3/release-verification.json",
+    "bytes": 2935,
+    "sha256": "ad4d8017c71053f4ac5d004c1d80f18f8b504c1f94101fa7181fb209a40a14fc"
+  },
+  {
+    "file": "reports/2026-10-30-android-2.3/screenshots/01-backup-default.png",
+    "bytes": 40799,
+    "sha256": "cb4c9cb4247e8a39efe0312750252d1a2a1b51b73796827a57e00016d4258dc0"
+  },
+  {
+    "file": "reports/2026-10-30-android-2.3/screenshots/02-backup-settings.png",
+    "bytes": 41161,
+    "sha256": "3f75f84f652d63ceed8274c212998450adfd77faa5e38ba8ae729df0efb40975"
+  },
+  {
+    "file": "reports/2026-10-30-android-2.3/screenshots/03-backup-schedule.png",
+    "bytes": 47916,
+    "sha256": "3dd2fc5bf121b4c4afc346f4491dc40a3a447cdd0eadd0b1e206af4c72c64187"
+  },
+  {
+    "file": "reports/2026-10-30-android-2.3/screenshots/04-backup-intervals.png",
+    "bytes": 43621,
+    "sha256": "7b93ac49db00267d62645203127970ef2e17f021086adf514f4ef3ebc5e88953"
+  },
+  {
+    "file": "reports/2026-10-30-android-2.3/screenshots/05-media-grid-illustration.png",
+    "bytes": 33912,
+    "sha256": "f7366ca2a89e9cd5baaadf1728c4df5121eef963c3c63adb887fcad6eefb8588"
+  },
+  {
+    "file": "reports/2026-10-30-android-2.3/screenshots/fixture-mountain.png",
+    "bytes": 7942,
+    "sha256": "b4ec7520b78b420912cf2f0814f1049c6fd8b415ec6d46435aacb51c9f069ef0"
+  },
+  {
+    "file": "reports/2026-10-30-android-2.3/screenshots/fixture-sea.png",
+    "bytes": 4321,
+    "sha256": "47c14e722398fb5f1d80962db1e97b7103194cf64e58ca0f5d97c195a227f052"
+  },
+  {
+    "file": "reports/2026-10-30-android-integrated/README.md",
+    "bytes": 4367,
+    "sha256": "a341ed1a4e58deeb27ada944f55c3d9d8293af5b049e0fc5fd611315da95bfa8"
+  },
+  {
+    "file": "reports/2026-10-30-android-integrated/screenshots/disks.png",
+    "bytes": 41028,
+    "sha256": "55eae3dd352f9602638d9d92981937ad9ebed60da016890fb87826becfbe3a24"
+  },
+  {
+    "file": "reports/2026-10-30-android-integrated/screenshots/files.png",
+    "bytes": 32359,
+    "sha256": "77d0ca182b51629aca602b93074d0ceecf83db4a91a5eb68895e99050e7b366f"
+  },
+  {
+    "file": "reports/2026-10-30-android-integrated/screenshots/tailscale-browser-handoff.png",
+    "bytes": 44090,
+    "sha256": "439f3576005df3036f687d82e029f6c21ef1aea12a2261bd4cfd870f3d488bb1"
+  },
+  {
+    "file": "reports/2026-10-30-connection-guide/README.md",
+    "bytes": 3645,
+    "sha256": "e25f684d3dc2a4780d90fd0d7ab7db4377c8630257bd0d12e551d50384aede3b"
+  },
+  {
+    "file": "reports/2026-10-30-connection-guide/screenshots/connection-guide.jpg",
+    "bytes": 89902,
+    "sha256": "a17321b67e4a0ca5ff3071beb9bb12adcca7655350a5bdaa52e906b069e63b77"
+  },
+  {
+    "file": "reports/2026-10-30-connection-guide/screenshots/smb-account-password.png",
+    "bytes": 44280,
+    "sha256": "e5fb1d9a3a11750e1f5a22f3c1387fe555dad588bb4f46b5c9174bb9b57d7e22"
+  },
+  {
+    "file": "reports/2026-10-30-connection-guide/screenshots/smb-accounts.png",
+    "bytes": 47270,
+    "sha256": "d5545f73dc0c4dc5efab4bd0d1c479bad8da70ebece9968c200e6bf0cfcfcebe"
+  },
+  {
+    "file": "reports/2026-10-30-connection-guide/screenshots/smb-password-form.jpg",
+    "bytes": 62775,
+    "sha256": "ff29de2271284916d12ab2ca276946fd8655f87440932cb4e552c8e721ee376a"
+  },
+  {
+    "file": "reports/2026-10-30-final-verification/Bao-cao-kiem-thu-va-huong-dan-KhoaNAS.pdf",
+    "bytes": 515285,
+    "sha256": "2ad18a21a9d5e70f56026e74384a88f40bd88f7f387b1563a500b3970b127566"
+  },
+  {
+    "file": "reports/2026-10-30-final-verification/README.md",
+    "bytes": 14017,
+    "sha256": "ca74d2587c35f6349ae30d21091a4e4a2227af10f213248845929ed4cbb13b14"
+  },
+  {
+    "file": "reports/2026-10-30-final-verification/evidence.json",
+    "bytes": 3797,
+    "sha256": "4e39f9b665e12c4a69d99906aa863d3c5d2bbbc190d46f80dd3531d0c5cba6ee"
+  },
+  {
+    "file": "reports/2026-10-30-final-verification/images/android-connect-current.png",
+    "bytes": 41254,
+    "sha256": "4e8c22b57500deb0c823be57e47fe7c3558f131f20486474b60f242add24734d"
+  },
+  {
+    "file": "reports/2026-10-30-final-verification/images/android-disks-earlier.png",
+    "bytes": 41028,
+    "sha256": "55eae3dd352f9602638d9d92981937ad9ebed60da016890fb87826becfbe3a24"
+  },
+  {
+    "file": "reports/2026-10-30-final-verification/images/android-files-earlier.png",
+    "bytes": 32359,
+    "sha256": "77d0ca182b51629aca602b93074d0ceecf83db4a91a5eb68895e99050e7b366f"
+  },
+  {
+    "file": "reports/2026-10-30-final-verification/images/android-validation-current.png",
+    "bytes": 41866,
+    "sha256": "b78d24f0fb83ccc8ec3608265a4baa82a3767321604c8d6aac434b713f5da4c2"
+  },
+  {
+    "file": "reports/2026-10-30-final-verification/images/architecture.svg",
+    "bytes": 1341,
+    "sha256": "f2ae501d8be8a75c56da16b01cb1b5ed165faad8b54c4098a3102543597eabde"
+  },
+  {
+    "file": "reports/2026-10-30-final-verification/images/router-guide-earlier.jpg",
+    "bytes": 89902,
+    "sha256": "a17321b67e4a0ca5ff3071beb9bb12adcca7655350a5bdaa52e906b069e63b77"
+  },
+  {
+    "file": "reports/2026-10-30-final-verification/images/smb-password-earlier.jpg",
+    "bytes": 62775,
+    "sha256": "ff29de2271284916d12ab2ca276946fd8655f87440932cb4e552c8e721ee376a"
+  },
+  {
+    "file": "reports/2026-10-30-final-verification/images/windows-qt-earlier.png",
+    "bytes": 21162,
+    "sha256": "90cc4df940aa5bbe3d21cdf795bb42239a6de16bfe405f17070d8492141310d3"
+  },
+  {
+    "file": "reports/2026-10-30-nas-consolidation/README.md",
+    "bytes": 6402,
+    "sha256": "80d398d64557a473a1ab6aec88b522e38ce416eb40dd06cc83b42e850876ceb2"
+  },
+  {
+    "file": "reports/2026-10-30-nas-consolidation/images/accounts-tabs.png",
+    "bytes": 55976,
+    "sha256": "b257ad3f8f0a5e581bfe1ce84ecb1c6ffa84918a7afdac2630df0768231d5866"
+  },
+  {
+    "file": "reports/2026-10-30-nas-consolidation/images/add-account.png",
+    "bytes": 49446,
+    "sha256": "7bf4d64d19e440818f4726ccab0bd362247c28b7259da496675ecfa9fe27734a"
+  },
+  {
+    "file": "reports/2026-10-30-nas-consolidation/images/disks-tabs.png",
+    "bytes": 95788,
+    "sha256": "bebb3ed1bddb2a9aa9b5d0719a146b43c409be13f5307c2f9975fb4ea72d823f"
+  },
+  {
+    "file": "reports/2026-10-30-qt6-readwrite/README.md",
+    "bytes": 2156,
+    "sha256": "941696247edd8d34efb9a8d6e82ca5e64c25be69b5aee00e7087f071ce72eba1"
+  },
+  {
+    "file": "reports/2026-10-30-qt6-readwrite/screenshots/qt6-setup.png",
+    "bytes": 21162,
+    "sha256": "90cc4df940aa5bbe3d21cdf795bb42239a6de16bfe405f17070d8492141310d3"
+  },
+  {
+    "file": "reports/2026-10-31-android-connection/README.md",
+    "bytes": 4090,
+    "sha256": "6590900a8327cfbc35fcecec7dd245a89915cc1f6a095dead817dfb742ddfd5d"
+  },
+  {
+    "file": "reports/2026-10-31-router-recovery/README.md",
+    "bytes": 4613,
+    "sha256": "5167d58892b4fcff23e54f5f4c65338d42386743dfed6cb511f814e57c9ba90b"
+  },
+  {
+    "file": "reports/2026-10-31-windows-startup/README.md",
+    "bytes": 4698,
+    "sha256": "f069d5bed58330e7709ea4c7c72a2744b183da023c83d7e2466f082d6367bc87"
+  },
+  {
+    "file": "reports/2026-10-31-windows-startup/screenshots/01-startup-enabled.png",
+    "bytes": 26704,
+    "sha256": "a329e808fff4fe596937eec1568359b9f66115de74d74619c512fbfee20ac8bc"
+  },
+  {
+    "file": "reports/2026-10-31-windows-startup/screenshots/02-startup-disabled.png",
+    "bytes": 26059,
+    "sha256": "1f56f790f02461f69c078651290cfbc2436b9bb648c2764a6d1fdc1ab6bb4ee2"
+  },
+  {
+    "file": "reports/2026-11-28-android-retest/README.md",
+    "bytes": 8308,
+    "sha256": "fb96674d618722f3413dc95f9601987ac412a7750c7f3b78b1be2cea18a8ff0a"
+  },
+  {
+    "file": "reports/2026-11-28-android-retest/screenshots/01-connection-validation.jpg",
+    "bytes": 42636,
+    "sha256": "858cfdf52f05cbcc92c761383a5ad64e0fd7d14387cb1aea6f1f376d59f9311a"
+  },
+  {
+    "file": "reports/2026-11-28-android-retest/screenshots/02-backup-default-off.jpg",
+    "bytes": 41627,
+    "sha256": "a51962d01b75f2fce4edf0d9fd9d02945d2168f87c6e6e5530b1ca3fac8d6cda"
+  },
+  {
+    "file": "reports/2026-11-28-file-preview/README.md",
+    "bytes": 5679,
+    "sha256": "c730309d192afe3a39fba1427ebd8aec71ff17254442a75fcff1c142d057e5f6"
+  },
+  {
+    "file": "reports/2026-11-28-file-preview/screenshots/01-text.png",
+    "bytes": 77676,
+    "sha256": "da95012d01e7a0e27eae11b2b3debe2f81d5bac1708d71aa63a59e3517757da5"
+  },
+  {
+    "file": "reports/2026-11-28-file-preview/screenshots/02-pdf-page1.png",
+    "bytes": 87279,
+    "sha256": "592fae7a5d9939019818dfef4ea012b12d8142805052d7e6500de3566e96ef9a"
+  },
+  {
+    "file": "reports/2026-11-28-file-preview/screenshots/03-pdf-page2.png",
+    "bytes": 89114,
+    "sha256": "abb9eb7c03ee7300a753d2f24bccf98aae0d835c398a7c8bad7fd65e2154b78a"
+  },
+  {
+    "file": "reports/2026-11-28-file-preview/screenshots/04-audio.png",
+    "bytes": 48308,
+    "sha256": "b19a798a846b0de6177658a8c3f2ca49bcee438be5cf960a83813f1ddaa2ca8a"
+  },
+  {
+    "file": "reports/2026-11-28-file-preview/screenshots/05-unsupported.png",
+    "bytes": 65271,
+    "sha256": "9601934672f083bade12605d56854f681aa9eb3f6df6426298dd9d5879b716b6"
+  },
+  {
+    "file": "reports/2026-11-28-router-retest/README.md",
+    "bytes": 4261,
+    "sha256": "e82ef09d8186b92323d895b8f94a047d2e31a38f5fb891740bf1db14d6305387"
+  },
+  {
+    "file": "reports/2026-11-30-bitlocker-recovery/README.md",
+    "bytes": 10261,
+    "sha256": "f81a12617c10ae06bf7dcf6ef46e94cc1669938140a46402c803bbfade188949"
+  },
+  {
+    "file": "reports/2026-11-30-startup-and-streaming/README.md",
+    "bytes": 7338,
+    "sha256": "5beaadd90f338cbdfcbfa8c8792ea5307a4aa6db13366ad195bcf7b0eec4dac5"
+  },
+  {
+    "file": "reports/2026-11-30-startup-and-streaming/screenshots/00-poster-before-play-illustration.png",
+    "bytes": 17359,
+    "sha256": "7f8458071632fd38b9abdb950ec7f7dd38fd2ea662e6d817992b2cca7252ec0e"
+  },
+  {
+    "file": "reports/2026-11-30-startup-and-streaming/screenshots/01-player-subtitles-illustration.png",
+    "bytes": 23256,
+    "sha256": "b6a849ebd714d816fda88d71745b7597d8dc1c1a4f405a75ba8367f01797e47e"
+  },
+  {
+    "file": "reports/2026-11-30-startup-and-streaming/screenshots/02-subtitle-settings-illustration.png",
+    "bytes": 32286,
+    "sha256": "7bfa304cafe52534f533e6d5f73eb29365988888caf065203f6046a8135b0cfe"
+  },
+  {
+    "file": "reports/2026-11-30-startup-and-streaming/screenshots/03-quality-illustration.png",
+    "bytes": 43052,
+    "sha256": "5351778edf6ba58ff595645fe323a8f76b000c115d57594b0c6bb5a88906cb6c"
+  },
+  {
+    "file": "reports/2026-11-30-startup-and-streaming/screenshots/04-portrait-fullscreen-illustration.png",
+    "bytes": 21575,
+    "sha256": "c262e2c4e2de3e5449fb9f2b6e4a718ad8c23dfeae3d4808fab2d74d247c3029"
+  },
+  {
+    "file": "reports/2026-11-30-startup-and-streaming/screenshots/05-restoring-tailscale-illustration.png",
+    "bytes": 43339,
+    "sha256": "c3c99394bb74d285fb39de56c5271f29325665e89e13eff03f5416c65f7f2b86"
+  },
+  {
+    "file": "reports/2026-11-30-startup-and-streaming/screenshots/06-tailscale-recovery-illustration.png",
+    "bytes": 56550,
+    "sha256": "37aeabe1009661d3d98db90e23a86f344089c78f85c7a3eee04c279ec452e5e6"
+  },
+  {
+    "file": "reports/2026-11-30-startup-and-streaming/screenshots/fixture-poster.png",
+    "bytes": 8970,
+    "sha256": "d6801af5cc97156377094df2383e8a8d9b32530fc65915ddcfd3b782c383cfeb"
+  },
+  {
+    "file": "reports/2026-11-30-video-player/README.md",
+    "bytes": 5681,
+    "sha256": "cf202195d29a475d91c7276ed566d8bdc69ac19e08d39f889ef1028a14b84705"
+  },
+  {
+    "file": "reports/2026-11-30-video-player/screenshots/01-player-subtitles-illustration.png",
+    "bytes": 25981,
+    "sha256": "f7a9f5ebab4a22656a663585595e69027c0c13dab97c60e20c6c2e1a2303d5df"
+  },
+  {
+    "file": "reports/2026-11-30-video-player/screenshots/02-subtitle-settings-illustration.png",
+    "bytes": 32286,
+    "sha256": "a4956d5fd7a907eaa272abb7a3cdc663f03b8fa87f584a5bb2bf181f51da651b"
+  },
+  {
+    "file": "reports/2026-11-30-video-player/screenshots/03-quality-illustration.png",
+    "bytes": 43052,
+    "sha256": "432c7a3520fe58920c577c2293637ad6655cd1c843a466dc23b98c9979430eef"
+  },
+  {
+    "file": "reports/2026-11-30-video-thumbnails/README.md",
+    "bytes": 5915,
+    "sha256": "f9dd6f5312efeb7f68d2e55110ed1e36d2f3c8216596270a13272944abfd0e28"
+  },
+  {
+    "file": "reports/2026-11-30-video-thumbnails/screenshots/05-media-grid-illustration.png",
+    "bytes": 33912,
+    "sha256": "f7366ca2a89e9cd5baaadf1728c4df5121eef963c3c63adb887fcad6eefb8588"
+  },
+  {
+    "file": "reports/2026-11-30-video-thumbnails/screenshots/fixture-mountain.png",
+    "bytes": 7942,
+    "sha256": "b4ec7520b78b420912cf2f0814f1049c6fd8b415ec6d46435aacb51c9f069ef0"
+  },
+  {
+    "file": "reports/2026-11-30-video-thumbnails/screenshots/fixture-sea.png",
+    "bytes": 4321,
+    "sha256": "47c14e722398fb5f1d80962db1e97b7103194cf64e58ca0f5d97c195a227f052"
+  },
+  {
+    "file": "reports/2026-12-01-samsung-buffering/README.md",
+    "bytes": 11626,
+    "sha256": "7d9da0cd97df88f9a75ed3951bba8b8d5b521487e7b05bec429539d6a80c6680"
+  },
+  {
+    "file": "reports/2026-12-01-samsung-buffering/background-check-20261202.json",
+    "bytes": 565,
+    "sha256": "3e31a01d17a5bcd886ef1c5074a8346b82a00bd28a8f364366e3469612672e91"
+  },
+  {
+    "file": "reports/2026-12-01-samsung-buffering/screenshots/01-buffering-245.png",
+    "bytes": 209585,
+    "sha256": "12b08ee1a37792dfabc271180d6867ef3e2d8595bafdac37a9e8636b9f40e720"
+  },
+  {
+    "file": "reports/2026-12-01-samsung-buffering/screenshots/02-playing-245.png",
+    "bytes": 215874,
+    "sha256": "d7b9c78409dcda4dcf9b627f00282b793d3b26ffa6e179871b73b561a3d68a99"
+  },
+  {
+    "file": "reports/2026-12-01-samsung-buffering/screenshots/03-ended-245.png",
+    "bytes": 180845,
+    "sha256": "f087049421d017aac4a5c438ff37632596c8188cd679b4f40aca9a5e6d7a85c3"
+  },
+  {
+    "file": "reports/2026-12-01-samsung-buffering/screenshots/04-docx-245.png",
+    "bytes": 82823,
+    "sha256": "152bdb51aec2455fb93016f4165027848fff3bf7e8a4ddc756267bbe64870e49"
+  },
+  {
+    "file": "reports/2026-12-01-samsung-buffering/screenshots/05-pdf-245.png",
+    "bytes": 88271,
+    "sha256": "8c541cee0de0de0afb6476e62fa68c1d6989ff47dda1e9de44a30eb929b66c74"
+  },
+  {
+    "file": "reports/2026-12-01-samsung-buffering/screenshots/06-background-menu-245.png",
+    "bytes": 128128,
+    "sha256": "28958e2fc99f7b4d36b59fa60b5552b5a585003495f4d4586ba24d027e509d7a"
+  },
+  {
+    "file": "reports/2026-12-01-samsung-buffering/screenshots/07-rewind-final-245.png",
+    "bytes": 688038,
+    "sha256": "c843d582be1b8a7b3b7916ba9b7e1ff19069b26fa8bad69186d6c5c809bd9677"
+  },
+  {
+    "file": "reports/2026-12-02-fullscreen-autohide/README.md",
+    "bytes": 2604,
+    "sha256": "ecf65d25eed92efd1d247c7e35f72bc96a710b0982813d7532697a51323f6738"
+  },
+  {
+    "file": "reports/2026-12-02-fullscreen-autohide/screenshots/completed-hidden.png",
+    "bytes": 1229202,
+    "sha256": "ee1c00427a660fb186e88c03ab5f28e47ca50e3cb0b9a209424040ff2790fabd"
+  },
+  {
+    "file": "reports/2026-12-02-fullscreen-autohide/screenshots/completed-visible.png",
+    "bytes": 1317582,
+    "sha256": "e75b93d30b2992d239a21fdd6dca821e9b68feafbadb9d81ef522d852d8e423d"
+  },
+  {
+    "file": "reports/2026-12-02-fullscreen-autohide/screenshots/ended-enter-full-hidden.png",
+    "bytes": 1229202,
+    "sha256": "ee1c00427a660fb186e88c03ab5f28e47ca50e3cb0b9a209424040ff2790fabd"
+  },
+  {
+    "file": "reports/2026-12-02-fullscreen-autohide/screenshots/ended-enter-full-visible.png",
+    "bytes": 1317582,
+    "sha256": "e75b93d30b2992d239a21fdd6dca821e9b68feafbadb9d81ef522d852d8e423d"
+  },
+  {
+    "file": "reports/2026-12-02-fullscreen-autohide/screenshots/paused-full-hidden.png",
+    "bytes": 1717081,
+    "sha256": "218209252737289664d55aa6f630da452f5e3e5fef910ad025da9356126f32ec"
+  },
+  {
+    "file": "reports/2026-12-02-fullscreen-autohide/screenshots/paused-full-visible.png",
+    "bytes": 1774102,
+    "sha256": "c9dd4b65d2544b2fc62d3d5910bd691998be459d4e82b63b89308ad3ed92186a"
+  },
+  {
+    "file": "reports/2026-12-02-hls-transcoding/README.md",
+    "bytes": 8353,
+    "sha256": "a08bfc339726f92b3972eebba4d7d52bb2d2bb165636cb119328ecd7ebb7acf7"
+  },
+  {
+    "file": "reports/2026-12-02-hls-transcoding/generation-speed.png",
+    "bytes": 74295,
+    "sha256": "74423bc81e625a9081e332de9059ca368ef94974c0d53646b8f397b9dcb39958"
+  },
+  {
+    "file": "reports/2026-12-02-hls-transcoding/info-widget-illustration.png",
+    "bytes": 49626,
+    "sha256": "175547f4b7602b264cab2407bc825e7dbd8f6ea67dc53786ff6d002c9b5941c9"
+  },
+  {
+    "file": "reports/2026-12-02-hls-transcoding/measurements.json",
+    "bytes": 4435,
+    "sha256": "442d92378ab8fd97a0f22234c5822488167cba6bdad0ba29942ba5bec2afe563"
+  },
+  {
+    "file": "reports/2026-12-02-hls-transcoding/menu-widget-illustration.png",
+    "bytes": 43065,
+    "sha256": "567c8fa370a23471ed96983a4900a2f8a126e40f7fbc3ed7ba732503f41ee257"
+  },
+  {
+    "file": "reports/2026-12-02-hls-transcoding/router-generated-480p.png",
+    "bytes": 224170,
+    "sha256": "ae9b2d98054e6f1bf96bfcc2169e74f01f848b8a69ecbf51712688077821c67d"
+  },
+  {
+    "file": "reports/2026-12-02-hls-transcoding/samsung-checks.json",
+    "bytes": 302,
+    "sha256": "de6b0979da787b2b0ba5eae611af73b404eb1cdb7f522b4a7cd78f1cd40ea6f2"
+  },
+  {
+    "file": "reports/2026-12-02-hls-transcoding/samsung-file-info.png",
+    "bytes": 418698,
+    "sha256": "4630c53134389569bbd43c1b31508a1a586ca57846923f8a716d5b643956137e"
+  },
+  {
+    "file": "reports/2026-12-02-hls-transcoding/samsung-info-landscape.png",
+    "bytes": 695739,
+    "sha256": "a94e76c90da7753eee146f378a190a3f8f949e6ccec985e62faaf9ce2dad3e03"
+  },
+  {
+    "file": "reports/2026-12-02-hls-transcoding/samsung-menu-landscape.png",
+    "bytes": 704609,
+    "sha256": "797d9a05a3e4dcac3f4f048fc9e337f09b64e30d927c89047b1cbfd02ba0c598"
+  },
+  {
+    "file": "reports/2026-12-02-hls-transcoding/samsung-menu.png",
+    "bytes": 562402,
+    "sha256": "7f773b73f9244a77295b0dc31327974b612717df758c921083977522dc5d5149"
+  },
+  {
+    "file": "reports/2026-12-02-orientation-and-connection/README.md",
+    "bytes": 3486,
+    "sha256": "b9f9e90b89133a35ef52a2e8cae5f560466435b5c11eb70716aa0d4d75923391"
+  },
+  {
+    "file": "reports/2026-12-02-orientation-and-connection/screenshots/connected-button.png",
+    "bytes": 169609,
+    "sha256": "485720fb7fe7bd58058a893e16a1fce7a14ec7db876830f0e6c9e543461deb73"
+  },
+  {
+    "file": "reports/2026-12-02-orientation-and-connection/screenshots/disconnected-button.png",
+    "bytes": 168995,
+    "sha256": "8ea1e55b80abdd263314fd1ce7dfc118b837c66e7dab2ab22f0c64af370df6e0"
+  },
+  {
+    "file": "reports/2026-12-02-orientation-and-connection/screenshots/first-tap-paused.png",
+    "bytes": 1706310,
+    "sha256": "e9a56d0e97c5ca78ca5f5322797fc048436827d81852349a873f1a1297694757"
+  },
+  {
+    "file": "reports/2026-12-02-orientation-and-connection/screenshots/restored-landscape.png",
+    "bytes": 125208,
+    "sha256": "8be0878e9721fe56316d1e5ffdd2d75486b32c8679caef047e5a230b8f361a89"
+  },
+  {
+    "file": "reports/2026-12-02-orientation-and-connection/screenshots/restored-portrait.png",
+    "bytes": 196391,
+    "sha256": "591b99a0552948289d6be81974098d90944484738c041fc026b5c4b90c839de3"
+  },
+  {
+    "file": "reports/2026-12-02-orientation-and-connection/screenshots/second-tap-playing.png",
+    "bytes": 1754617,
+    "sha256": "bb703fe08b3fc0a0830474f6ee405e740b22f105c5b29952360b2e779cd4479e"
+  },
+  {
+    "file": "reports/2026-12-02-orientation-and-connection/screenshots/system-rotation-released.png",
+    "bytes": 195871,
+    "sha256": "b17f97698e856122863056badced477a5e261e82c27d6abdf54a76c7a1cad246"
+  },
+  {
+    "file": "reports/2026-12-02-player-gestures/README.md",
+    "bytes": 1905,
+    "sha256": "48a0fb1196fa3dac6276d039a1f148df588bc3a046c6b2a54b3e3fbe5542f4e6"
+  },
+  {
+    "file": "reports/2026-12-02-video-buffering/README.md",
+    "bytes": 1967,
+    "sha256": "33923597fce8995f1e423d6716bf1d5c15b8736b9c01edf9b298ecb99c93136a"
+  },
+  {
+    "file": "reports/2026-12-02-video-buffering/screenshots/playback-10s.png",
+    "bytes": 726626,
+    "sha256": "b4ea21501372c2b20c93992610de076c3987e23ebb0ae13569ba6fc5b87c264b"
+  },
+  {
+    "file": "reports/2026-12-02-video-buffering/screenshots/playback-20s.png",
+    "bytes": 590379,
+    "sha256": "525b229ffb5d1efe51bbcb4b46ed0a136e567e66c9d4d9a836237e0b7ff0be86"
+  },
+  {
+    "file": "reports/2026-12-02-video-buffering/screenshots/playback-60s.png",
+    "bytes": 589733,
+    "sha256": "7e574e0741082dfd980e8df7669ed476da330c0bb6e272f69d6f55f7e662e9e3"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/README.md",
+    "bytes": 9605,
+    "sha256": "cc602fa35ede28d1c783d9d1ec9a0ab2e62c99385e845fa64361e64f173ff072"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/images/emulator-background-backup.png",
+    "bytes": 66789,
+    "sha256": "f40c9d5e6356c2a5f9141e549c61e38ac1bf3a7bcb0b40df0a72d484595d414b"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/images/emulator-backup-history.png",
+    "bytes": 52570,
+    "sha256": "7cd0ce1cba456b1b289f32fb49dabac69c65330e6a48772151b7b7ecb9ed95ca"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/images/illustration-about.png",
+    "bytes": 49587,
+    "sha256": "70053b27d92ecc633f1c9c6ed078be5f73d89d68c08d72f4bd5b287a5679936c"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/images/illustration-backup-dark.png",
+    "bytes": 45678,
+    "sha256": "b166a7d7bed399259f7d150732ffca03c0bb3eabb7855c2aa50d34d069a36503"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/images/illustration-backup-history.png",
+    "bytes": 44969,
+    "sha256": "86162691d419a1fa7dcc3e0b7ff564267c71d725c361486e0a32d47a142e6b1e"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/images/illustration-backup.png",
+    "bytes": 45078,
+    "sha256": "e1f92f103d5640752161c45088bc02f1ffa9d31a5614012373a369dbd1e05570"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/images/illustration-connection.png",
+    "bytes": 36734,
+    "sha256": "e0cc0b2c7bf766c948508829c5707c2715b92da3ec5329a10a0d49034dbe3e0e"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/images/illustration-disk-login.png",
+    "bytes": 23258,
+    "sha256": "b07e6a53aa49744af9b8bcb9490225cfbd09067beeb01843a73e35d433021c2b"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/images/illustration-disks.png",
+    "bytes": 25974,
+    "sha256": "94befea78ae92c9a02f33617a8edbbfec3dff85a390e8d47cd176ef56d2601b6"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/images/illustration-file-menu.png",
+    "bytes": 23673,
+    "sha256": "44c6684167de87027989d5da876d201e7044ac5d2473a62cac3bc36649711f6b"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/images/illustration-files-landscape.png",
+    "bytes": 20593,
+    "sha256": "a9273c6a8867c0dd072cc951018334b1a4a6011530a30b80fa05b608c89ff96e"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/images/illustration-files.png",
+    "bytes": 22181,
+    "sha256": "36e4572e94cb34ba68173c55a73e3d603e52d7b5517dbcc4f8a5d961c35e21bb"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/images/illustration-large-text.png",
+    "bytes": 60719,
+    "sha256": "0190884ea47a3db39ef44e78a83bb9afc805ec716496c9b4692b5f9517ab73fb"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/images/illustration-partition-info.png",
+    "bytes": 38490,
+    "sha256": "8166d6bfd71f0461e7d25925ee9a83915056eaf0084cb85019a55d105c11e1ea"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/images/samsung-about-2418.png",
+    "bytes": 220704,
+    "sha256": "86fcb71ff25e383070449218556050e3d101bc893948c225e74dae9e10d212d4"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/images/samsung-about.png",
+    "bytes": 218995,
+    "sha256": "724646f89daccab2c0e5693ed9993e911e81a3157fba52938a2d5c2b578abd4b"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/images/samsung-breadcrumb.png",
+    "bytes": 98600,
+    "sha256": "cd5857a6baebf3563a4fe45e63393828652e006decc8fbce03b4d0f4a10b3dbb"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/images/samsung-connection.png",
+    "bytes": 162680,
+    "sha256": "98108922db32979bb5a15c9f41731bb10bf3e76e8ac248687d63f12bb4abc6b9"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/images/samsung-files-grid.png",
+    "bytes": 299095,
+    "sha256": "cf111b4fa2ad6bcb8d7a3f2f610b88623efca7fd0681f6932dce964e7679de24"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/images/samsung-files-list.png",
+    "bytes": 154134,
+    "sha256": "e870216ff0d3ff86308851301f5676bda2c4149a798d14494658cec10dee4d99"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/images/samsung-files-menu.png",
+    "bytes": 303472,
+    "sha256": "3b1fbfeefc8ebbbff78d26c08cb59017dabb16447303839a2714555f384d7fd2"
+  },
+  {
+    "file": "reports/2026-12-03-app-interface/validation.json",
+    "bytes": 2568,
+    "sha256": "937668c4ee71d309e93d2936586cd3566037d7fa142e2d841758c03272086c4f"
+  },
+  {
+    "file": "reports/2026-12-03-continuous-backup/README.md",
+    "bytes": 7455,
+    "sha256": "57263b72300651a020b819c419598a9d8926e095982ebfa80200c8ad0a565218"
+  },
+  {
+    "file": "reports/2026-12-03-continuous-backup/images/back-parent.png",
+    "bytes": 109030,
+    "sha256": "6a8adc364785570d47635178b17423029615b95e09b33dc604623f4bd8af24fa"
+  },
+  {
+    "file": "reports/2026-12-03-continuous-backup/images/backup-source.png",
+    "bytes": 174164,
+    "sha256": "15357bbb5dcfa33d6c2e584286a5a03f00a6178b70b46e3b48e5b82e92addbd4"
+  },
+  {
+    "file": "reports/2026-12-03-continuous-backup/images/connection.png",
+    "bytes": 168308,
+    "sha256": "03e1e8e1b7bb8ded6fcf93997050ce1ec2e819ddfced1120023a097f0c2011b2"
+  },
+  {
+    "file": "reports/2026-12-03-continuous-backup/images/files.png",
+    "bytes": 634589,
+    "sha256": "916c1b97d21474468932ade189abae3c88fac81db02def592d27434a5a962de5"
+  },
+  {
+    "file": "reports/2026-12-03-continuous-backup/validation.json",
+    "bytes": 1979,
+    "sha256": "87734749a6535f254cdf6388e58024a100bad26e05dbd7fc35b27d2f020838c9"
+  },
+  {
+    "file": "reports/2026-12-04-file-tools/README.md",
+    "bytes": 5828,
+    "sha256": "302c82e966be72156342602917c6797e397de28ad62a830173fe31847d934c82"
+  },
+  {
+    "file": "reports/2026-12-04-file-tools/images/delete-folder.png",
+    "bytes": 160473,
+    "sha256": "8d2ec6e933c2ccaaae53c741ba9729c2db3bf80d64f359eb25e69ac206685f18"
+  },
+  {
+    "file": "reports/2026-12-04-file-tools/images/delete-multiple.png",
+    "bytes": 150682,
+    "sha256": "fab9444830595ea2d09e647e99f2c7fc8943c37908862f066355a08799341be4"
+  },
+  {
+    "file": "reports/2026-12-04-file-tools/images/folder-deleted.png",
+    "bytes": 136735,
+    "sha256": "c3720be1a5a8aae7f5055a2889112161c45eb3526d349af12d734a1da3f78e99"
+  },
+  {
+    "file": "reports/2026-12-04-file-tools/images/search.png",
+    "bytes": 127273,
+    "sha256": "440bd7f24cd690115232393f33893d9d261b1b57cd41dbbf222a1a02ba1cd652"
+  },
+  {
+    "file": "reports/2026-12-04-file-tools/images/selection-no-keyboard.png",
+    "bytes": 122209,
+    "sha256": "30e64572200219ba225bd69883a62ee25d257f2d845b8ea4abfbf235f98eacc7"
+  },
+  {
+    "file": "reports/2026-12-04-file-tools/validation.json",
+    "bytes": 2050,
+    "sha256": "6d4d6c516a6b6f55a2d16d47b9b460f79088a8a4cf6eead5dccea3934322962b"
+  },
+  {
+    "file": "reports/2026-12-04-floating-notices-delete/README.md",
+    "bytes": 6183,
+    "sha256": "392ee363e87058daa0d6303fb231ebdf9e4efbe7950996bc6e2448c7251daf9b"
+  },
+  {
+    "file": "reports/2026-12-04-floating-notices-delete/images/delete-in-use.png",
+    "bytes": 58465,
+    "sha256": "9e18a619727c05d635da296549532d3fdb7929ff48426b6b855bdbadbeb76db0"
+  },
+  {
+    "file": "reports/2026-12-04-floating-notices-delete/images/samsung-backup-deleted.png",
+    "bytes": 133199,
+    "sha256": "aa8069e3219a367c5d93afe45c0bf0dac89d900484bf8f16d78add18681d9a20"
+  },
+  {
+    "file": "reports/2026-12-04-floating-notices-delete/images/samsung-floating-notice.png",
+    "bytes": 198951,
+    "sha256": "4ed2f8cb788889744267cfa74cebc2a113f8ca6333654797a22df8cc514969f5"
+  },
+  {
+    "file": "reports/2026-12-04-floating-notices-delete/images/samsung-notice-details.png",
+    "bytes": 186223,
+    "sha256": "6115e7d99d2468b0530eb51317533dfca3ff9ffda5e57c8dd8f6741936b96b96"
+  },
+  {
+    "file": "reports/2026-12-04-floating-notices-delete/validation.json",
+    "bytes": 776,
+    "sha256": "aa0e9d9f21f0d33c187a65d7e9bfd1d6a71a05735fab1f10ebc74099373774e5"
+  },
+  {
+    "file": "reports/2026-12-04-friendly-errors/README.md",
+    "bytes": 4814,
+    "sha256": "2154b81284fbedb6ef5283e8d0753ea2d91e97a10160f74b75593deb29526a54"
+  },
+  {
+    "file": "reports/2026-12-04-friendly-errors/images/delete-in-use.png",
+    "bytes": 77697,
+    "sha256": "434d0ca3fbc8c62f78afdaca99dba8d324df43e1c88385d026d7d2b61d0db010"
+  },
+  {
+    "file": "reports/2026-12-04-friendly-errors/images/samsung-duplicate.png",
+    "bytes": 167369,
+    "sha256": "912cbb1feec379a9ce19012565d809979fa4cb1c007256ab1a8badeab4eb4c28"
+  },
+  {
+    "file": "reports/2026-12-04-friendly-errors/validation.json",
+    "bytes": 508,
+    "sha256": "f576e920379a95df15fd9f7e489be30ba72090b128ec91ca1ba3a0b675e4a549"
+  },
+  {
+    "file": "reports/2026-12-04-google-photos-design/README.md",
+    "bytes": 10662,
+    "sha256": "df37e86eea7079611e9337a1b1a6532206fa3e72d6c5ceb8eec81503e5e7e68e"
+  },
+  {
+    "file": "reports/2026-12-04-google-photos-design/images/account.png",
+    "bytes": 138000,
+    "sha256": "3f0818bdb398b24f8746be72060ab4bb835d81567f9b24041c8196cd743d47f8"
+  },
+  {
+    "file": "reports/2026-12-04-google-photos-design/images/collections.png",
+    "bytes": 136697,
+    "sha256": "9ecefa87d5a3cf4f00da7807dbad52ca355b080d773f08f1eef7ffeeb6617906"
+  },
+  {
+    "file": "reports/2026-12-04-google-photos-design/images/create.png",
+    "bytes": 135621,
+    "sha256": "985988d9b988e32fec4ec03472abd8ae77cfedee6ea14f762a4bce04ff28b0db"
+  },
+  {
+    "file": "reports/2026-12-04-google-photos-design/images/editor.png",
+    "bytes": 49636,
+    "sha256": "9d5261c18d31420d4804449f8e9cccd2f356b39e52e486fc6063c82f840fe43c"
+  },
+  {
+    "file": "reports/2026-12-04-google-photos-design/images/info.png",
+    "bytes": 117887,
+    "sha256": "e40f40581e106bf25c946584bd337d73cd4d873d9571654b4cac5d7ffa8808eb"
+  },
+  {
+    "file": "reports/2026-12-04-google-photos-design/images/photos.png",
+    "bytes": 623105,
+    "sha256": "9a4b69281baf1846c2d98e305bcf8affb01376bede092180e5ea814babfa8d87"
+  },
+  {
+    "file": "reports/2026-12-04-google-photos-design/images/search.png",
+    "bytes": 71430,
+    "sha256": "09ebbb175f6796b9184a821145fe051ab29dbe30c2a3a075ff16aa19ade314b7"
+  },
+  {
+    "file": "reports/2026-12-04-google-photos-design/images/selection.png",
+    "bytes": 770239,
+    "sha256": "54d7d7c46a09b5d5fc56f445ccdb4fc932454f3cbf392897f453e413ebf2db62"
+  },
+  {
+    "file": "reports/2026-12-04-google-photos-design/images/trash.png",
+    "bytes": 98926,
+    "sha256": "73b8c65962b5df02bbba7ccb0bf011437818c40db00e9a5fd550aed11bc88efe"
+  },
+  {
+    "file": "reports/2026-12-04-google-photos-design/images/video.png",
+    "bytes": 368159,
+    "sha256": "dc1861e1e8d215fc774ef4e2cb7d158b7c0806c4ecf2bdf52fa1a0ae6f3c5924"
+  },
+  {
+    "file": "reports/2026-12-04-google-photos-design/images/viewer.png",
+    "bytes": 67283,
+    "sha256": "f5875a96d35655a9f8ad52f0ac13137627ee03094ee6d099a2a505de0fb796d8"
+  },
+  {
+    "file": "reports/2026-12-04-google-photos-design/publication.json",
+    "bytes": 2829,
+    "sha256": "dfa2cf43a2901a1e772a42a12d230cb508553d7c563b335aa182aa1ded14ff5d"
+  },
+  {
+    "file": "reports/2026-12-04-google-photos-design/screenshots.json",
+    "bytes": 3275,
+    "sha256": "bd25fcecc11cf886168617cf599c74e57382b19eba39b2bcefde273186e32282"
+  },
+  {
+    "file": "reports/2026-12-04-google-photos-design/validation.json",
+    "bytes": 2139,
+    "sha256": "45fb99df5e09e847a28f4cb7046879754cfdc214143e592e6d893aa230ad0133"
+  },
+  {
+    "file": "reports/2026-12-04-nas-boot/README.md",
+    "bytes": 6109,
+    "sha256": "f244c42b8e5ff5e5839da8fdaef030c6b883fe31f339d044eadd298b435e26cc"
+  },
+  {
+    "file": "reports/2026-12-04-nas-boot/validation.json",
+    "bytes": 1235,
+    "sha256": "de2718484e80d3340db19cbbcb600681960e6fc59ec5761ff8c515a274074974"
+  },
+  {
+    "file": "reports/2026-12-04-photos-exploration/README.md",
+    "bytes": 9173,
+    "sha256": "19f420344f96db305c544a1ca419291d5dac1d79f5fd0ec2175b33bd28625006"
+  },
+  {
+    "file": "reports/2026-12-04-photos-exploration/images/hidden-selection-before.png",
+    "bytes": 326847,
+    "sha256": "01ef585a3459c12aa06dc64af58aefb1f5195f24b35decabc2ca17c0e9a3652e"
+  },
+  {
+    "file": "reports/2026-12-04-photos-exploration/images/history-search.png",
+    "bytes": 204225,
+    "sha256": "7741a5b1b09657c6adf9ccec6d0579f472bba28522a167e07237fed48e8ceae4"
+  },
+  {
+    "file": "reports/2026-12-04-photos-exploration/images/photo-info.png",
+    "bytes": 126275,
+    "sha256": "4721700ebcbcf84a85d96a87d5620dbad683150d8b3d2618d7c4de12bb327bf6"
+  },
+  {
+    "file": "reports/2026-12-04-photos-exploration/images/photo-library.png",
+    "bytes": 250516,
+    "sha256": "89aa166fefa5b890c62c7838b7153bb0c607d5c2550bcc503ffaa81d3c29214e"
+  },
+  {
+    "file": "reports/2026-12-04-photos-exploration/images/purge-confirm.png",
+    "bytes": 143292,
+    "sha256": "33e24c9c81ba43f67698fb7a242a360af228c0a1151f49f8f7bf4b41e2453992"
+  },
+  {
+    "file": "reports/2026-12-04-photos-exploration/images/restore-conflict.png",
+    "bytes": 161796,
+    "sha256": "47f03900611bda38c5cddf2ef0db7aab4980870bda28f54717ce45e554ae195e"
+  },
+  {
+    "file": "reports/2026-12-04-photos-exploration/images/trash.png",
+    "bytes": 113580,
+    "sha256": "d7fa80d5d89689ea5a9f6e26dbed346e9868d4bf50e72281208f1f9b2964f120"
+  },
+  {
+    "file": "reports/2026-12-04-photos-exploration/validation.json",
+    "bytes": 1375,
+    "sha256": "af6001bc2845639a55433e2b5c5b87b0602a9a24deadbe97bd2da725211831e3"
+  },
+  {
+    "file": "reports/2026-12-04-smb-session-cleanup/README.md",
+    "bytes": 7531,
+    "sha256": "99a4c53b4c16bec41d06da847591bc3fb7825e27fa6ba16173cc32734d6822b7"
+  },
+  {
+    "file": "reports/2026-12-04-smb-session-cleanup/images/samsung-delete-confirmed.png",
+    "bytes": 120372,
+    "sha256": "29fc77f3f77e08b22aebc4620de98d74752eeea2ebdf5aaebeca0e616908e99d"
+  },
+  {
+    "file": "reports/2026-12-04-smb-session-cleanup/images/samsung-own-fixture.png",
+    "bytes": 139878,
+    "sha256": "399ee1968b09689b20579513c4c48f5a50b6f9d74b60bc9fc40db079336bf062"
+  },
+  {
+    "file": "reports/2026-12-04-smb-session-cleanup/publication.json",
+    "bytes": 1815,
+    "sha256": "bb675c807c01ad38345ac26e6639e730a20ddb348fcb5a70f995afb0b07aca07"
+  },
+  {
+    "file": "reports/2026-12-04-smb-session-cleanup/validation.json",
+    "bytes": 1763,
+    "sha256": "7b85e048ccee86f80ee1a45d462c084b3632f52ad541f7fdd2e0af189f7f4dcf"
+  },
+  {
+    "file": "reports/2026-12-05-auto-backup-parallel/README.md",
+    "bytes": 12881,
+    "sha256": "a74bdc4271faecf9e4f0ece7e2ebfca2c841cfaec2f0197c646abf488f5a0fcc"
+  },
+  {
+    "file": "reports/2026-12-05-auto-backup-parallel/images/backup-flow.svg",
+    "bytes": 2281,
+    "sha256": "827290502b58bbdf1f83b66d401656cd76599305f707dba371f829efc1e236ab"
+  },
+  {
+    "file": "reports/2026-12-05-auto-backup-parallel/images/phone-recheck-confirmation.png",
+    "bytes": 234585,
+    "sha256": "68fe20db8610655466861b1c8a509258487a759d5025c8f95b6ac44618cab982"
+  },
+  {
+    "file": "reports/2026-12-05-auto-backup-parallel/images/phone-settings.png",
+    "bytes": 248017,
+    "sha256": "1a5c6e35765d66c5ff8c5979572f9be95aca54b5af3610f4525c75ab5222dc71"
+  },
+  {
+    "file": "reports/2026-12-05-auto-backup-parallel/publication.json",
+    "bytes": 2829,
+    "sha256": "3b53dbce36b42392f1782a44c0b5bf64b3e0c19115ce71953adc50513ea13375"
+  },
+  {
+    "file": "reports/2026-12-05-auto-backup-parallel/validation.json",
+    "bytes": 8665,
+    "sha256": "11584d5b4eb05ce4e4bacd413d97bd6eea1de0f18e3501c93e723e94280b699e"
+  },
+  {
+    "file": "reports/2026-12-05-backup-badges/README.md",
+    "bytes": 6862,
+    "sha256": "d4de053ae63f575ed547f16df156076e7c1100691d383949fefbe770a5c0127f"
+  },
+  {
+    "file": "reports/2026-12-05-backup-badges/images/phone-backup-status.png",
+    "bytes": 123751,
+    "sha256": "f0c347579f26a418193b7460f5e30f65077f38e5b329ebe0ebf1ef68afb27b3a"
+  },
+  {
+    "file": "reports/2026-12-05-backup-badges/publication.json",
+    "bytes": 2829,
+    "sha256": "4d1b88b78641f2fc03ad7ba9a533d1ebb6912668f78f729c382f94f3cefa507b"
+  },
+  {
+    "file": "reports/2026-12-05-backup-badges/validation.json",
+    "bytes": 4894,
+    "sha256": "f56c39bd1fa49132f9fbf618ee86b7ae020c6ca3f626ce3ea690ed5feca073da"
+  },
+  {
+    "file": "reports/2026-12-05-single-file-ranges/README.md",
+    "bytes": 5938,
+    "sha256": "ce4c94ae40ea71d2e0f8480ac1dd731e9018f3645ab613f71faa330cddced5fd"
+  },
+  {
+    "file": "reports/2026-12-05-single-file-ranges/analyze.txt",
+    "bytes": 53,
+    "sha256": "f973ef088eda46f0a7aea0ba3c9c47dfeb897d7d986eed01d0c1fce53733f790"
+  },
+  {
+    "file": "reports/2026-12-05-single-file-ranges/checks.json",
+    "bytes": 716,
+    "sha256": "4e66bd81796a094b8d121112270fb71a57bf3968ae38bfe812582e4598954d20"
+  },
+  {
+    "file": "reports/2026-12-05-single-file-ranges/flutter-tests.txt",
+    "bytes": 27474,
+    "sha256": "a3305fc73f17b989cfd411767cae657dea0dde93b5ba8586cd4b520dda9cd22d"
+  },
+  {
+    "file": "reports/2026-12-05-single-file-ranges/follow-up-2026-12-06.json",
+    "bytes": 2716,
+    "sha256": "1687b5ef20d5b7fea56084045329ecf4a96313ebac6e3ed9ed1b1a48dfb511d5"
+  },
+  {
+    "file": "reports/2026-12-05-single-file-ranges/follow-up-2026-12-06.md",
+    "bytes": 4705,
+    "sha256": "31341598c0e05fbefcfb708898d06f06ccb98bf3714e29fb2e7585cb19ce8100"
+  },
+  {
+    "file": "reports/2026-12-05-single-file-ranges/go-tests.txt",
+    "bytes": 7367,
+    "sha256": "0613da8553fce33f79a5ca20d04124e67736c7b760d0fc7d43f3304ca5d252ca"
+  },
+  {
+    "file": "reports/2026-12-05-single-file-ranges/images/ranges.svg",
+    "bytes": 1408,
+    "sha256": "6b490752880908b0392cece364748a76f0e4ccde09e89a97fd4e94dc1a75f174"
+  },
+  {
+    "file": "reports/2026-12-05-single-file-ranges/images/samsung-4-lanes.png",
+    "bytes": 242197,
+    "sha256": "19c40f8f326fadb171706c405c456b0710ceb741f09478ba757ac2ca8d185880"
+  },
+  {
+    "file": "reports/2026-12-05-single-file-ranges/images/samsung-upload-1.png",
+    "bytes": 107027,
+    "sha256": "d076ef8ca1394af2f096a5e3f2a1cf5914ace50823d0bb226ada6e8075cd5092"
+  },
+  {
+    "file": "reports/2026-12-05-single-file-ranges/images/samsung-upload-4.png",
+    "bytes": 115038,
+    "sha256": "5d0b37dca9bf0c32ff93835bb2294d7d6e11878b28198ddc384487734aedad90"
+  },
+  {
+    "file": "reports/2026-12-05-single-file-ranges/publication.json",
+    "bytes": 2829,
+    "sha256": "e439def6b00ababced14c9b733cf8210006ab91fb78a0ad3b1adeb2884fa8ff3"
+  },
+  {
+    "file": "reports/2026-12-05-single-file-ranges/samsung.json",
+    "bytes": 558,
+    "sha256": "13d43c328ec9969f8e14ec7bc802bb4a67e09e11ee9a20f7f1398c735250a1a5"
+  },
+  {
+    "file": "reports/2026-12-06-windows-native/README.md",
+    "bytes": 3456,
+    "sha256": "908d3c5fe98174b618c4b67471628e80d530e084d190cff73367349acd3b396d"
+  },
+  {
+    "file": "reports/2026-12-06-windows-native/images.json",
+    "bytes": 181,
+    "sha256": "384623870e1700245862079fe5d84d5b5069ef3228470fb044cb4518dfd5a2f8"
+  },
+  {
+    "file": "reports/2026-12-06-windows-native/images/about.jpg",
+    "bytes": 19477,
+    "sha256": "e6f1c5ce11fa1adf01b796b00ee3eaaf161e87946c24cb067ceee59951326987"
+  },
+  {
+    "file": "reports/2026-12-06-windows-native/images/connection.jpg",
+    "bytes": 25343,
+    "sha256": "93c534d9dfefe9c2da2621323f9c8b7142e55745af957891bf5b7fba4e560abc"
+  },
+  {
+    "file": "reports/2026-12-06-windows-native/images/details.jpg",
+    "bytes": 36066,
+    "sha256": "919435dd13abae5e906bd9e9469a0c6d61d91965bdffdda2d3b2c8bc5841e1d6"
+  },
+  {
+    "file": "reports/2026-12-06-windows-native/images/general.jpg",
+    "bytes": 24745,
+    "sha256": "7d88865ddfb50ac4a11c46df82a974fcea1104081f736ba90cadb3777c5f9233"
+  },
+  {
+    "file": "reports/2026-12-06-windows-native/images/transfer.jpg",
+    "bytes": 31982,
+    "sha256": "19bb06d974dd89f02eb536677b723b4dc85ca5dd59e29bf011761b8f32415a0f"
+  },
+  {
+    "file": "reports/2026-12-06-windows-native/publication.json",
+    "bytes": 2829,
+    "sha256": "a46eac6e821fffabe36f87378b92d983f4d3784d5deb1a6acae1aff3d733a8ca"
+  },
+  {
+    "file": "reports/2026-12-06-windows-native/tests.txt",
+    "bytes": 116,
+    "sha256": "16a405de9b341c92441b7426c7cc4042ff9517a9f9bd6c02613558d1c6956567"
+  },
+  {
+    "file": "reports/2026-12-06-windows-native/verification.json",
+    "bytes": 586,
+    "sha256": "a444c81998c06aa696d7a20fd97c2981ed36a249754825c713da0b1d6544226b"
+  },
+  {
+    "file": "reports/2026-12-07-explorer-performance/README.md",
+    "bytes": 7696,
+    "sha256": "c9155f59774e3d311e0c7971bcb4c00ce1a366f04c514d989d203438a78a1f6b"
+  },
+  {
+    "file": "reports/2026-12-07-explorer-performance/after-cache-expiry.json",
+    "bytes": 338,
+    "sha256": "2a120ccbcc06600b69e3f7a7e44db051637fa33b64977d3e6f0348156f2a32c2"
+  },
+  {
+    "file": "reports/2026-12-07-explorer-performance/after.json",
+    "bytes": 458,
+    "sha256": "9a8a281e83d2e48338514860c670aa14708f667996567c8d3f7e004d68d7dc09"
+  },
+  {
+    "file": "reports/2026-12-07-explorer-performance/before-256k-failure.json",
+    "bytes": 3999,
+    "sha256": "a08a071f2976d6993d54cdb64a3ed85e99332b0712f01f010527fe54cdb51c47"
+  },
+  {
+    "file": "reports/2026-12-07-explorer-performance/before.json",
+    "bytes": 458,
+    "sha256": "0bc85d3c77e431a801de0853e90cdde96b036d7819a66e8404616d6e3884a378"
+  },
+  {
+    "file": "reports/2026-12-07-explorer-performance/client-profile.json",
+    "bytes": 939,
+    "sha256": "0391042999971cf3f3e01fe624cbcc48e965240816122e428800d6c2ba51b634"
+  },
+  {
+    "file": "reports/2026-12-07-explorer-performance/final-health.txt",
+    "bytes": 591,
+    "sha256": "2b02aba7c4d05023e99ec6e3718ba8779fa44cadfc7c2f37d760a629fb95ae5f"
+  },
+  {
+    "file": "reports/2026-12-07-explorer-performance/follow-up.md",
+    "bytes": 3631,
+    "sha256": "da57aa193e41d9a04ea9e7dae3a2237023c2ecd45d61652e1eb32b47d6d29730"
+  },
+  {
+    "file": "reports/2026-12-07-explorer-performance/ksmbd-256k.patch",
+    "bytes": 330,
+    "sha256": "5dfaeff1ac8f1a4f6e0cf331c09d9d933854ccbd7120fae0c738ef0e7b57ac72"
+  },
+  {
+    "file": "reports/2026-12-07-explorer-performance/repeat-16mib.json",
+    "bytes": 5070,
+    "sha256": "f0bf5dc6393ce6bbf7d9038d720ffe7e6ff7455c1f65e14bd14965f9d95f1a43"
+  },
+  {
+    "file": "reports/2026-12-07-explorer-performance/repeat-4mib.json",
+    "bytes": 8008,
+    "sha256": "8f898d132b1dd19e0cdad2c3de326cadb205fe36d8b7db85e936b44e8164e767"
+  },
+  {
+    "file": "reports/2026-12-07-explorer-performance/repeat-verification.md",
+    "bytes": 8542,
+    "sha256": "6cc270bfa54e0b5e920e40691f2419f4571d610accd1c76f598d6564e1452c64"
+  },
+  {
+    "file": "reports/2026-12-07-explorer-performance/windows-client-profile.json",
+    "bytes": 376,
+    "sha256": "6563a365fa39486c0d9b40fdce116cb0b8b892208eefc0ee129c5aa443b78afc"
+  },
+  {
+    "file": "reports/2026-12-07-remote-ntfs-repair/README.md",
+    "bytes": 7362,
+    "sha256": "4206d78a088c4aa13c6d1afc1e8b2d2c9b902d31a56b5e9740109efcf47baebf"
+  },
+  {
+    "file": "reports/2026-12-07-remote-ntfs-repair/maintenance.log",
+    "bytes": 2141,
+    "sha256": "a82dfa391e74a09ac2bbbaadcb2ff9f5244cff7ee5bc4e7819cbe3d7a6c019fd"
+  },
+  {
+    "file": "reports/2026-12-07-remote-ntfs-repair/verification.json",
+    "bytes": 1683,
+    "sha256": "f98bd300043afc025fb49242eea9b2a182fd650adc220210e07d6189be1bc05a"
+  },
+  {
+    "file": "reports/2026-12-07-router-reboot/09-crypto-hw-eip93.software-aes",
+    "bytes": 84,
+    "sha256": "25ce395ba10f3273d9d77071f772724b084939dc5f798daba4b39dc6b10bb7a7"
+  },
+  {
+    "file": "reports/2026-12-07-router-reboot/README.md",
+    "bytes": 7392,
+    "sha256": "c2f51cc61b93fa6b42d1e374b0ae6d393f2ecc0c945f79484cb7ca07e91f7f31"
+  },
+  {
+    "file": "reports/2026-12-07-router-reboot/software-aes-bitlocker-maintenance.log",
+    "bytes": 2746,
+    "sha256": "d41c300b8520571fd4d1289133ee294360b30028b8e52f50daa7365b7b57ac4c"
+  },
+  {
+    "file": "reports/2026-12-07-router-reboot/software-aes-dangkhoa-maintenance.log",
+    "bytes": 2591,
+    "sha256": "a441f23f8028121f834baf2e3999bea5f86d9d0497d95dcfa801ad9eede7af5a"
+  },
+  {
+    "file": "reports/2026-12-07-router-reboot/software-aes-postwrite-reboot.log",
+    "bytes": 58,
+    "sha256": "664d560b7908eae09168674d7a3ab4d4183baa9d42a71e25c18ff0fa56ac5c9f"
+  },
+  {
+    "file": "reports/2026-12-07-router-reboot/software-aes-verification.json",
+    "bytes": 2991,
+    "sha256": "d3262435f45986545f74a2c2e1e2eb5c92950084d8009752078418cedfac5bc0"
+  },
+  {
+    "file": "reports/2026-12-07-router-reboot/software-aes-verification.md",
+    "bytes": 6830,
+    "sha256": "94a948e0737deac78ba5347eb4958f46a40f51e9be336ac4a1fb48d12308dada"
+  },
+  {
+    "file": "reports/2026-12-08-stability/README.md",
+    "bytes": 8479,
+    "sha256": "4d685a2db6aed0941c059725e2ecb03330800c6cd4126a2136a1fabd06c6dae4"
+  },
+  {
+    "file": "reports/2026-12-08-stability/verification.json",
+    "bytes": 8002,
+    "sha256": "514cc407adbc10f9a1e7353190e6d138b202d3920a801863316d7a639a65dc0a"
+  },
+  {
+    "file": "reports/2026-12-08-tailscale-direct/README.md",
+    "bytes": 6874,
+    "sha256": "989f433c1d79a71ede2a85ab8eb766b43dc5fac96ee6107773b2a9ebdb22d097"
+  },
+  {
+    "file": "reports/2026-12-08-tailscale-direct/hong-kong.json",
+    "bytes": 2469,
+    "sha256": "823d12abd1b7cafdf360e9c9eef7af21b6e9786ef8968eab72587e49c7a61279"
+  },
+  {
+    "file": "reports/2026-12-08-tailscale-direct/no-modem-access.md",
+    "bytes": 4630,
+    "sha256": "0ab70b793ef8e9494f67b9293834ed1af30f9895e315f19328c5bfe6e6b0645a"
+  },
+  {
+    "file": "reports/2026-12-08-tailscale-direct/relay-comparison.json",
+    "bytes": 853,
+    "sha256": "7de29e25192e69dae4d7e019f231c8df856c5d0e082b3163d84986315fe715bc"
+  },
+  {
+    "file": "reports/2026-12-08-tailscale-direct/singapore.json",
+    "bytes": 3031,
+    "sha256": "2b1594c9f5cae56ca9dede0884e58cbccf337c131998bf35cb1e62a3c5b76b5a"
+  },
+  {
+    "file": "reports/2026-12-08-tailscale-direct/verification.json",
+    "bytes": 3111,
+    "sha256": "e491790fb1115dc972f25112591738a61e05f74a576161fceb449b40f6c62dff"
+  },
+  {
+    "file": "reports/2026-12-08-userspace-smb/README.md",
+    "bytes": 14604,
+    "sha256": "b9fc0ea97a560e06eec92ae6463b08e4b4ac3664196dd255613a0c72a588f355"
+  },
+  {
+    "file": "reports/2026-12-08-userspace-smb/evidence/logs/stability-monitor-smoke.log",
+    "bytes": 538,
+    "sha256": "de9bbdb5c9ac0d8250c1d849d5ece1e2acb6a90b9a6f57e3d13e11c13a740e30"
+  },
+  {
+    "file": "reports/2026-12-08-userspace-smb/evidence/logs/userspace-ash-regressions.log",
+    "bytes": 967,
+    "sha256": "c1d2e10a12e60e728cb73ef4ae16f4fdd5f4492659b2c3ca21cdc33634c653e9"
+  },
+  {
+    "file": "reports/2026-12-08-userspace-smb/evidence/logs/userspace-installer-full.log",
+    "bytes": 533,
+    "sha256": "4c4922379714f39fc9e81fe2a34660aaf9fb932cbdd50f8a86d5fe6e9b59ed38"
+  },
+  {
+    "file": "reports/2026-12-08-userspace-smb/evidence/logs/userspace-smb-account-integration.log",
+    "bytes": 339,
+    "sha256": "55c5bda0b14557aef621440daa87aaf6a19a81cabff13a5c43cb5b7403c4d0a9"
+  },
+  {
+    "file": "reports/2026-12-08-userspace-smb/evidence/logs/userspace-smb-credits-tests.log",
+    "bytes": 1049,
+    "sha256": "23bd70865d200372a2a446b54e30b583a3412ddcd6719894c37443b13dfa3e59"
+  },
+  {
+    "file": "reports/2026-12-08-userspace-smb/evidence/logs/userspace-smb-native-range-integration.log",
+    "bytes": 201,
+    "sha256": "87c47e70c085da491b9d708afd7bc63e1afb9d74cc804b9fddb62d3f7566b3d2"
+  },
+  {
+    "file": "reports/2026-12-08-userspace-smb/evidence/logs/userspace-smb-real-recovery-tests.log",
+    "bytes": 699,
+    "sha256": "652d8c55d054c003eae723fe474f4f4f2c4cd99eaee44bc8cae03a965d28b4d4"
+  },
+  {
+    "file": "reports/2026-12-08-userspace-smb/evidence/qa-evidence-sanitized.json",
+    "bytes": 22470,
+    "sha256": "9c4b4e174ab8eee6f3d6bacfe6a83d562a5e46d28b648469fae8cd2112bb0059"
+  },
+  {
+    "file": "reports/2026-12-08-windows-integrated/README.md",
+    "bytes": 6574,
+    "sha256": "18eb9c90f2411a67cd148d3135f91f6bb05b3925ccd29d9dee67423b2e4a89ad"
+  },
+  {
+    "file": "reports/2026-12-08-windows-integrated/evidence/build-verification.json",
+    "bytes": 14784,
+    "sha256": "d3a715646e4b718aa7530fb95771bbe02fc933a56617271d2a4458e8faf552ec"
+  },
+  {
+    "file": "reports/2026-12-08-windows-integrated/evidence/go-tests.json",
+    "bytes": 303,
+    "sha256": "318b30a4b45bbe05c8cf14bce05dc703bfa9fc3c2dcc212b92f6e8abf12d28f5"
+  },
+  {
+    "file": "reports/2026-12-08-windows-integrated/evidence/installation-verification.json",
+    "bytes": 522,
+    "sha256": "c9de643d9c09e4b1c3fe2459fb434678e34a3be39394093b2352a26d46858eaa"
+  },
+  {
+    "file": "reports/2026-12-08-windows-integrated/evidence/native-ui-before-fix-130.json",
+    "bytes": 1044,
+    "sha256": "2698cffc1a34fffe9dcf14f2c871a1fa491c4f62613907bd443317c3f0f3dc8e"
+  },
+  {
+    "file": "reports/2026-12-08-windows-integrated/evidence/native-ui-verification.json",
+    "bytes": 1398,
+    "sha256": "6b793b7f08d2e06dcc59465b5f6e781e86385c34845603aab44c377a90827d67"
+  },
+  {
+    "file": "reports/2026-12-08-windows-integrated/evidence/package-smoke.json",
+    "bytes": 449,
+    "sha256": "fb48d08be63f46d32f2682b60d0179a7bd7d83e3b3444bceb2514b585bae41f5"
+  },
+  {
+    "file": "reports/2026-12-08-windows-integrated/evidence/post-pc-update-native-ui-verification.json",
+    "bytes": 1273,
+    "sha256": "bb710e04e7ab58e924b4a597fe658228ae901f64036729a1b326c8eeba0e0e67"
+  },
+  {
+    "file": "reports/2026-12-08-windows-integrated/evidence/video-http-smoke.json",
+    "bytes": 447,
+    "sha256": "5e1c76f52242c090f40f0c04cbe663a7b4f671b60f75776e0543a6ac06600a47"
+  },
+  {
+    "file": "reports/2026-12-08-windows-integrated/evidence/windows-tests.json",
+    "bytes": 170,
+    "sha256": "a44303eca02c1bbbb1b6efd009de5dfba3f504f08f54d473c6e6f39edafe7766"
+  },
+  {
+    "file": "reports/2026-12-08-windows-integrated/images/backup.png",
+    "bytes": 20998,
+    "sha256": "8af040d93325d5e0806ae8aaf46e07d444560ef514145e4b617b653018f79ec8"
+  },
+  {
+    "file": "reports/2026-12-08-windows-integrated/images/connection.png",
+    "bytes": 28512,
+    "sha256": "36826eb1e49e702752d61bcc361f0a31ef9a8d4d42b7d4145c24f83465379c96"
+  },
+  {
+    "file": "reports/2026-12-08-windows-integrated/images/files-demo.png",
+    "bytes": 20791,
+    "sha256": "d84e6309db302aaef3794ff93e35fedcfb277cb7038693cc02f70d750b2b4e8c"
+  },
+  {
+    "file": "reports/2026-12-08-windows-integrated/images/files-disconnected.png",
+    "bytes": 16602,
+    "sha256": "bbe1d0c462869fcdb536717829c5de3eaec6d3c25528d57bcb6661780e88550a"
+  },
+  {
+    "file": "reports/2026-12-08-windows-integrated/images/native-131-final-licenses-go-20261209.jpg",
+    "bytes": 125684,
+    "sha256": "dfb3250159cf7d7a68a0c6643405c1e77468736df706812afc8c0285b555be5c"
+  },
+  {
+    "file": "reports/2026-12-08-windows-integrated/images/native-131-final-settings-20261209.jpg",
+    "bytes": 53610,
+    "sha256": "62637e01eb67f6f35088b1034757812abb5b4fe2f776e0bf68c1b39f86236eef"
+  },
+  {
+    "file": "reports/2026-12-08-windows-integrated/images/native-backup-20261209.jpg",
+    "bytes": 44417,
+    "sha256": "97ce9d1f6849ee0935f8bded1cb6a44e49735cf35ff0f819ac30c392409c03ea"
+  },
+  {
+    "file": "reports/2026-12-08-windows-integrated/images/native-backup-disconnected-warning-20261209.jpg",
+    "bytes": 50115,
+    "sha256": "87153c1dbf516edab377d5861cbdc1f79f09cb6ac1b2bdf9e3aee7ad73ca4d5d"
+  },
+  {
+    "file": "reports/2026-12-08-windows-integrated/images/native-files-disconnected-20261209.jpg",
+    "bytes": 38055,
+    "sha256": "f62b6070e3aa7b6d7143045834f14f7b9f9196b33365d9fae653245ccdeffee0"
+  },
+  {
+    "file": "reports/2026-12-08-windows-integrated/images/settings.png",
+    "bytes": 25620,
+    "sha256": "e2da36a407372ca6b513f0c1b4a1a37328ecb6e8f1322eccfbc5a23fc101e387"
+  },
+  {
+    "file": "reports/2026-12-08-windows-integrated/verification.json",
+    "bytes": 6343,
+    "sha256": "0a75a1be59e1ad480731ec24b16859a1333f601744fffdf53b4b5f3d1812ee50"
   },
   {
     "file": "reports/Bao-Cao-Hoan-Tat-Router-NAS.md",
@@ -326,8 +2331,8 @@
   },
   {
     "file": "reports/README.md",
-    "bytes": 284,
-    "sha256": "989ecdd827d89ca977e088149f38a1a601cd2e84c04dbc512ff45ba455123400"
+    "bytes": 889,
+    "sha256": "d86e5abb3c2b33184353ae2db4dfa2b0c5fe9b4807074e5cdbd13b3ab2b17575"
   },
   {
     "file": "router/current/STATUS-SNAPSHOT.txt",
@@ -390,6 +2395,16 @@
     "sha256": "c73ad578e480dab9883695f7da49d15fbe193252affe9bb626ec2d01ae709ffb"
   },
   {
+    "file": "router/helpers/router/repair-tailscale.sh",
+    "bytes": 3240,
+    "sha256": "28f8f3dd8f7b22d48bb4964d4cc37b53bfe370361bdf16b417837e218aeca281"
+  },
+  {
+    "file": "router/helpers/router/test_repair_tailscale.py",
+    "bytes": 3466,
+    "sha256": "fd13fec06093e53d7351e5ff5cfd85255ead00d3eadc8dce5aedbb6b92d9ce24"
+  },
+  {
     "file": "router/helpers/windows/Change-SMB-Password.ps1",
     "bytes": 355,
     "sha256": "85855dc83f3c4624040c14bf1b768fafbd59c240881a34907d147905a691ea9f"
@@ -410,6 +2425,206 @@
     "sha256": "20b68e49328ae1b5356a7d9ee671bee0703fa31b7b84e68d5119a2970a48b8de"
   },
   {
+    "file": "router/luci-disk-manager/96-nas-disks",
+    "bytes": 208,
+    "sha256": "e4fc87b779a52514232a8d853b2764ee054456d7077840b67ace5f1a2062976b"
+  },
+  {
+    "file": "router/luci-disk-manager/README.md",
+    "bytes": 9967,
+    "sha256": "8aa3c56055b27f542405ed63d112a3f69ccf2db16b005d74d42b2c4ccbc41284"
+  },
+  {
+    "file": "router/luci-disk-manager/acl.json",
+    "bytes": 281,
+    "sha256": "c446ea3ee0e0b48b5f943a2f8153575ddf58487d00c9a3fb38d2d05f89f5b32e"
+  },
+  {
+    "file": "router/luci-disk-manager/compile_catalog.py",
+    "bytes": 2815,
+    "sha256": "7b570942632504508898d66d213ad91720d6d8a827ff347fede1c276dea32095"
+  },
+  {
+    "file": "router/luci-disk-manager/disks.uc",
+    "bytes": 8842,
+    "sha256": "e57977abcdc2c52eae1dc223d43d53b604a1501746fd504408aa53472a1794ec"
+  },
+  {
+    "file": "router/luci-disk-manager/install.sh",
+    "bytes": 7046,
+    "sha256": "8bf66b8e0520643b94ace5d5554f46913134051f956bc89edac31b23883c8f55"
+  },
+  {
+    "file": "router/luci-disk-manager/material-layout-fix.css",
+    "bytes": 427,
+    "sha256": "0d112846e3d4984f801e8f4a951280494c373f66a60b0c5a3a617787081f2b12"
+  },
+  {
+    "file": "router/luci-disk-manager/menu.json",
+    "bytes": 1933,
+    "sha256": "b651b2ed75c9f69482dd074e7d9aa9ca1374bb440b5a1b846f36f15524762ac2"
+  },
+  {
+    "file": "router/luci-disk-manager/nas-accounts.js",
+    "bytes": 2810,
+    "sha256": "55f5aa923b5be0b4036f54d2b8bcf14c9f0567f0b323d8ad87ba20cee70a522a"
+  },
+  {
+    "file": "router/luci-disk-manager/nas-connect.js",
+    "bytes": 11924,
+    "sha256": "44faec2dbd77e58e0b7af338964b520bf64e856b5a51e44df7583c1689b8480d"
+  },
+  {
+    "file": "router/luci-disk-manager/nas-disks-job",
+    "bytes": 1714,
+    "sha256": "30d9ed71e8424cca44deb94cc59fd321696da4d56d2c18a4c4bb6ffa0119b214"
+  },
+  {
+    "file": "router/luci-disk-manager/nas-disks-manager",
+    "bytes": 8549,
+    "sha256": "d30e088287fb24dcd04dc9cef8a8e400d18d7c16a2f7f6d59bc4dd61d9b5b9ed"
+  },
+  {
+    "file": "router/luci-disk-manager/nas-disks-scan",
+    "bytes": 4256,
+    "sha256": "dc6e355e95822df8fe8571926f19eb989f9393cad8f4c81feb8c9fc28cb4772c"
+  },
+  {
+    "file": "router/luci-disk-manager/nas-disks.en.lmo",
+    "bytes": 17848,
+    "sha256": "c04fd238051920d782561ba1637f0c6b6a1649e635dafef23590ebb5dec92904"
+  },
+  {
+    "file": "router/luci-disk-manager/nas-disks.init",
+    "bytes": 316,
+    "sha256": "2aa40bee49ac24060f9346c31c21e785f94e4f1afc12a3df43135dbcd7152582"
+  },
+  {
+    "file": "router/luci-disk-manager/nas-disks.js",
+    "bytes": 12820,
+    "sha256": "2094fea70a68d87604525106cd011915e69cf6baf4bd23549cf5f1fa34ee2b09"
+  },
+  {
+    "file": "router/luci-disk-manager/nas-disks.vi.lmo",
+    "bytes": 21856,
+    "sha256": "38c567cd72a1b9f5d39adef7c9fa98284f9f3a529924e439327cb35fe801ecff"
+  },
+  {
+    "file": "router/luci-disk-manager/nas-service-guard",
+    "bytes": 6815,
+    "sha256": "696719bb3166d44fd17b1ed5379568b2109a6b66f71a129f22d3fe5e1f614c99"
+  },
+  {
+    "file": "router/luci-disk-manager/nas-smb-dialog.js",
+    "bytes": 7863,
+    "sha256": "bcbdb40741e0503add0a81dbe2aaa76f2858ea98ed1108c662f0baf9e65f98be"
+  },
+  {
+    "file": "router/luci-disk-manager/nas-smb-prepare-users.uc",
+    "bytes": 2422,
+    "sha256": "6b1036c6640493871dc7db253352faedc57e036897e653305f4177b86b7db251"
+  },
+  {
+    "file": "router/luci-disk-manager/nas-smb-userspace.sh",
+    "bytes": 2092,
+    "sha256": "723a838ffea596684fa4f9feca57cdc4e3837bc19e76ccbbdba059e9b31a681a"
+  },
+  {
+    "file": "router/luci-disk-manager/nas-smb-userspace.uc",
+    "bytes": 7293,
+    "sha256": "0ed6eb9c4be5cca356a103432ab3db46de685acf0aedb9d8032c08d145dbbae2"
+  },
+  {
+    "file": "router/luci-disk-manager/nas-smb.uc",
+    "bytes": 8880,
+    "sha256": "4258b21b05d8dc2f14a7a7c2fcec8264dd7fe5af5a0b2c1ce1dc1b48896b998c"
+  },
+  {
+    "file": "router/luci-disk-manager/patch-material.uc",
+    "bytes": 2169,
+    "sha256": "83fcd5333700e980b35ad688684f207cd564ba07eab14f26cd39fd93ec1cb133"
+  },
+  {
+    "file": "router/luci-disk-manager/patch-nas-menu.uc",
+    "bytes": 540,
+    "sha256": "94747b00b25153a6841bdc950655baebd2bdeaf711197eaa4002d6265a4a6589"
+  },
+  {
+    "file": "router/luci-disk-manager/patch-smb-userspace.uc",
+    "bytes": 1221,
+    "sha256": "92d57ff4a390906647cf8e420984b1042c3f23d6e2c12dc572bc958f0df4362f"
+  },
+  {
+    "file": "router/luci-disk-manager/tailscale.vi.json",
+    "bytes": 9672,
+    "sha256": "8ac9beb3568013a3a80c6b6a345624bd5f15cb4677e7864e7eac16322b2cc2a6"
+  },
+  {
+    "file": "router/luci-disk-manager/tests/smb-dialog.test.cjs",
+    "bytes": 5739,
+    "sha256": "ab1cdfe6da9e61904c5e52d21d15084be3d728bf394ffeff42138272f2b3b8aa"
+  },
+  {
+    "file": "router/luci-disk-manager/tests/smb-validation.uc",
+    "bytes": 2273,
+    "sha256": "c3fe92fcd857accfd94cbddae2ffea5b16896904753b2a2c277e7b3ac44f7389"
+  },
+  {
+    "file": "router/luci-disk-manager/tests/stability-monitor.sh",
+    "bytes": 5822,
+    "sha256": "32451628e469b71ecab601bf208b52506884227547b30b974df8db35e891062b"
+  },
+  {
+    "file": "router/luci-disk-manager/tests/userspace-smb.test.sh",
+    "bytes": 6600,
+    "sha256": "9a8677cfd5441143866faf901ed7917961d9f5dcff4f94e8131eaab24ab88799"
+  },
+  {
+    "file": "router/luci-disk-manager/vi.json",
+    "bytes": 22725,
+    "sha256": "8c921a058192834e3b2ad7d3f497406590eef91fdcb47e4c137d5fefd3125c95"
+  },
+  {
+    "file": "scripts/experimental/README.md",
+    "bytes": 1617,
+    "sha256": "b53e53bbb3b42520d2aaf4b7e74150897f53af2e7fa6874c4fb1cf0bcea021fd"
+  },
+  {
+    "file": "scripts/experimental/nas-hls-480p",
+    "bytes": 3521,
+    "sha256": "038a091d895493e74f84b3524b6c06237697373dd2998ab97772a99e491bc239"
+  },
+  {
+    "file": "scripts/kernel/dm-zero/COPYING",
+    "bytes": 18729,
+    "sha256": "f6b78c087c3ebdf0f3c13415070dd480a3f35d8fc76f3d02180a407c1c812f79"
+  },
+  {
+    "file": "scripts/kernel/dm-zero/Makefile",
+    "bytes": 743,
+    "sha256": "5c39c99d3e58c28c54b8be53378c123d55abc1551c405eac2fbcaa771d77578f"
+  },
+  {
+    "file": "scripts/kernel/dm-zero/src/Makefile",
+    "bytes": 19,
+    "sha256": "977235534200bfede7f2fa003c88d28a1a49ea042addf07098aab149de476787"
+  },
+  {
+    "file": "scripts/kernel/dm-zero/src/dm-zero.c",
+    "bytes": 1659,
+    "sha256": "a9b63a5bd78eeeeb76651477bb234b819c2c573e9acbabcc61bda3bf55a04054"
+  },
+  {
+    "file": "scripts/provision-bitlocker-passphrase.ps1",
+    "bytes": 2421,
+    "sha256": "49f54f70c0c93a307afc2ea82f7c9025cc52f6b9680fde7be9da0993d318b713"
+  },
+  {
+    "file": "scripts/router/95-nas-bitlocker",
+    "bytes": 1088,
+    "sha256": "8d00e8049c73e1c5fe08d5112aa68f1abda4e3989998ccd19c721072b4d0f4bd"
+  },
+  {
     "file": "scripts/router/95-nas-storage",
     "bytes": 399,
     "sha256": "29ce4f82ded51247efc12fc3940828483c700325cd581dc349ea0f31b49f913d"
@@ -423,6 +2638,26 @@
     "file": "scripts/router/install-packages.sh",
     "bytes": 273,
     "sha256": "e27455a991f32889e3da71ab1f482e0fc15a079458a147d0db4d991b512e7acc"
+  },
+  {
+    "file": "scripts/router/nas-bitlocker-manager",
+    "bytes": 3647,
+    "sha256": "84a13b4f04fcabd7f51fe1d1462d29e38179b96724e53a422d5469e8c786bbd4"
+  },
+  {
+    "file": "scripts/router/nas-bitlocker-provision",
+    "bytes": 909,
+    "sha256": "d9bd36ea103da98d814d73499ff03b3e2ed3f96a077863d5ee71573a0da8bda5"
+  },
+  {
+    "file": "scripts/router/nas-bitlocker-watchdog",
+    "bytes": 427,
+    "sha256": "c1788d00420eecfb93c360376e66eedd453d7d23214902f679d36001e190daca"
+  },
+  {
+    "file": "scripts/router/nas-bitlocker.init",
+    "bytes": 143,
+    "sha256": "b4e2c33a012190e97b762dff23ad8cd00ca34f29873e3882fa120bc1e8ad2672"
   },
   {
     "file": "scripts/router/nas-private-autounlock",
@@ -470,6 +2705,11 @@
     "sha256": "674dd70d2b36272394214e6ed708a074f6f91b1f39d5477cbe053074657edb1d"
   },
   {
+    "file": "scripts/windows/Optimize-NAS-Explorer.ps1",
+    "bytes": 3949,
+    "sha256": "56d72c17099c11a2be330284e173f4b4433a0d36771da7918e961de0f0e192c8"
+  },
+  {
     "file": "scripts/windows/legacy/NAS-Remote-Menu.cmd",
     "bytes": 1344,
     "sha256": "5456f13caefbdec50ef962a1f952fe6fc8756555842870d396319e58a85f0728"
@@ -496,8 +2736,8 @@
   },
   {
     "file": "software/android/README.md",
-    "bytes": 444,
-    "sha256": "24adb5fd76797cecb36be956c63ad62c3f895b6fa698e7eb3039a536844a6afd"
+    "bytes": 15926,
+    "sha256": "f41419abc67e0fe46ae2b0e97765c34d22fb9239f0d43f7f9af79464fd4beb25"
   },
   {
     "file": "software/android/analysis_options.yaml",
@@ -511,8 +2751,8 @@
   },
   {
     "file": "software/android/android/app/build.gradle.kts",
-    "bytes": 1780,
-    "sha256": "43d9d070038dc42e79b4350c771a148bc1989ce66040a19a2ca1ec00789f580d"
+    "bytes": 1982,
+    "sha256": "26dd8773aea07662c832317349dad5820f2630ce6fd4c9242176db13135c8e7c"
   },
   {
     "file": "software/android/android/app/src/debug/AndroidManifest.xml",
@@ -521,13 +2761,113 @@
   },
   {
     "file": "software/android/android/app/src/main/AndroidManifest.xml",
-    "bytes": 2265,
-    "sha256": "2e1af9c4c092515e11512204fc5bc0a6f9c7f15a27a3aa2f701e7409bd2a535c"
+    "bytes": 4221,
+    "sha256": "4d4bc34d043c7ec1d2587d657410691822f7f1040e53ea7c3c53588daaf23c1d"
+  },
+  {
+    "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/BackupContinuousService.kt",
+    "bytes": 1024,
+    "sha256": "09d16da7f82f82d20271c56ff6377f8d0b7c4e69b7d50e8a84cddb45229cd983"
+  },
+  {
+    "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/BackupIdentity.kt",
+    "bytes": 910,
+    "sha256": "88f7f4b661cdb5b25ec10efbc12639d9b1dca34b00bbd74cd781ed59a506ef50"
+  },
+  {
+    "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/BackupIndex.kt",
+    "bytes": 5485,
+    "sha256": "f2723648de64ef2fe3b34a0006f0930e9ead3129a0e6994a132a9a3f33a64aef"
+  },
+  {
+    "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/BackupLoopPolicy.kt",
+    "bytes": 299,
+    "sha256": "0634ae76f8662d92f48630694c011f5a2d21f8da2617864230964d672a78e2d0"
+  },
+  {
+    "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/BackupMediaLibrary.kt",
+    "bytes": 4618,
+    "sha256": "d0f962203bbc1b5125a19649c821acf1bce00973981db7f9b81d3394569528f8"
+  },
+  {
+    "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/BackupNoticeLifetime.kt",
+    "bytes": 345,
+    "sha256": "af964ae8af698aefc0b301a00893dc04d4fa35e3f10d34b1e0d2cd595406770d"
+  },
+  {
+    "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/BackupNotifications.kt",
+    "bytes": 2343,
+    "sha256": "d98b06f0ab1f1845c60f092bfe7598ae4ef33e4bdb299e9709f576493edacc64"
+  },
+  {
+    "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/BackupSearch.kt",
+    "bytes": 459,
+    "sha256": "33366bb003726688c1831c3567905c3ace0222becae5c506a1424f57e7e4f07f"
+  },
+  {
+    "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/BackupWorker.kt",
+    "bytes": 28078,
+    "sha256": "4f7ced7943118a45bdcca3260d347fbab1e9568c57c564e3352b933066c07785"
+  },
+  {
+    "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/BatchDownload.kt",
+    "bytes": 6988,
+    "sha256": "1224e5567add23e2ded4c753e5c64b1cdb7fbe8dbdf5f3d823a78c2a1dcb6e05"
+  },
+  {
+    "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/BatchUpload.kt",
+    "bytes": 2173,
+    "sha256": "0eb5ee4efe07549c6e14e0bb8b1db13f33c628dcf4e4c62d21f7019498d822f1"
+  },
+  {
+    "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/BrowsingOrientation.kt",
+    "bytes": 2353,
+    "sha256": "1a7cc1cfc430e14fdc0b8719ef6de1537933c84c38fea4e256261bdaf9eda2c4"
+  },
+  {
+    "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/DevicePhotos.kt",
+    "bytes": 9539,
+    "sha256": "d978df94bce684ad6f5e25b6c8378c05fc4431bbd0f565d4bbe55fd41f24ea88"
   },
   {
     "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/MainActivity.kt",
-    "bytes": 129,
-    "sha256": "b135e1e635d8443750306b7e8fbc8311d3e47c5b24b1219ab6dfca1c1a888838"
+    "bytes": 27890,
+    "sha256": "2f9e23298743de4fa00c7ed1c74c55bcdac83d6eebb17d867dbbf21dd8418678"
+  },
+  {
+    "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/OfficePreview.kt",
+    "bytes": 10697,
+    "sha256": "a6d28c85dd82f47af7109a7e8431e72a865fb59742c7c14d78327261ed96fb92"
+  },
+  {
+    "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/PdfPreview.kt",
+    "bytes": 5464,
+    "sha256": "02a79788f5315ce56c122b806732e2f0f7c76aa7ac0a2b01d319caabc0491963"
+  },
+  {
+    "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/PlaybackService.kt",
+    "bytes": 6892,
+    "sha256": "888014028964124e161e01ee24a61aa35f89c16cbbee76ff0093d23483f67f7b"
+  },
+  {
+    "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/PreviewRangeReader.kt",
+    "bytes": 4118,
+    "sha256": "02d9dabb129f3d340590bd33da06663ce48a0f496e36d7627413a09b97f72e94"
+  },
+  {
+    "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/TransferQueue.kt",
+    "bytes": 1386,
+    "sha256": "5072363f795169e5096620fc84227ad41b2deb84dd8d0c9e97fdd74b026bd32c"
+  },
+  {
+    "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/TransferSettings.kt",
+    "bytes": 642,
+    "sha256": "021797ecdcb979091a180bcde7b1742b7d6b1efe9a3c5e386ce50f2e3b9929ba"
+  },
+  {
+    "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/UserErrors.kt",
+    "bytes": 4299,
+    "sha256": "9c5314e76a3a387d14f98934b020ebb0ac32593da7f70d604c2a678861ac7ef3"
   },
   {
     "file": "software/android/android/app/src/main/res/drawable-v21/launch_background.xml",
@@ -541,28 +2881,28 @@
   },
   {
     "file": "software/android/android/app/src/main/res/mipmap-hdpi/ic_launcher.png",
-    "bytes": 544,
-    "sha256": "6a7c8f0d703e3682108f9662f813302236240d3f8f638bb391e32bfb96055fef"
+    "bytes": 6779,
+    "sha256": "a5ab8dd1e190af168b4c840dd0dc3ecb74f235e29fba1ac7d2359faefce79efd"
   },
   {
     "file": "software/android/android/app/src/main/res/mipmap-mdpi/ic_launcher.png",
-    "bytes": 442,
-    "sha256": "c7c0c0189145e4e32a401c61c9bdc615754b0264e7afae24e834bb81049eaf81"
+    "bytes": 3738,
+    "sha256": "7c1d66c90ffd531cc00f0178092b067e17f99c42ff56f7541615a44c90427b7d"
   },
   {
     "file": "software/android/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png",
-    "bytes": 721,
-    "sha256": "e14aa40904929bf313fded22cf7e7ffcbf1d1aac4263b5ef1be8bfce650397aa"
+    "bytes": 10806,
+    "sha256": "509ff65b8da66b69f249c84eeee01a5ce0191325b5918d50f7a60464b084aa23"
   },
   {
     "file": "software/android/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
-    "bytes": 1031,
-    "sha256": "4d470bf22d5c17d84edc5f82516d1ba8a1c09559cd761cefb792f86d9f52b540"
+    "bytes": 20123,
+    "sha256": "8595b311b1451bfc4c41a2616826a76f8b1ac32836f9f145e01aeafead35d60a"
   },
   {
     "file": "software/android/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
-    "bytes": 1443,
-    "sha256": "3c34e1f298d0c9ea3455d46db6b7759c8211a49e9ec6e44b635fc5c87dfb4180"
+    "bytes": 30589,
+    "sha256": "63c087d8d9f76af95a351e4729b5fe63ecb2daf87bbf8d9ab36a65211c7a3ef7"
   },
   {
     "file": "software/android/android/app/src/main/res/values-night/styles.xml",
@@ -570,14 +2910,79 @@
     "sha256": "8c5bad5152f217e837519f9c15211d19f39bd45f5f67faf6dd81cb4b299e518f"
   },
   {
+    "file": "software/android/android/app/src/main/res/values-vi/ucrop_strings.xml",
+    "bytes": 382,
+    "sha256": "43a069b603c46a2d5310e0f1975d518538a0ade8c0fcb4c8cca13e198400cfab"
+  },
+  {
     "file": "software/android/android/app/src/main/res/values/styles.xml",
     "bytes": 996,
     "sha256": "937d7c82f539c72eb94fd3a3773f29b3d3fef1997213c92cb632298cedf4bda9"
   },
   {
+    "file": "software/android/android/app/src/main/res/values/ucrop_strings.xml",
+    "bytes": 370,
+    "sha256": "c77a6e4fe78122722d756a39364b4092bfcb60165f1f4c5656b90ce6eb8ce2e8"
+  },
+  {
+    "file": "software/android/android/app/src/main/res/xml/network_security_config.xml",
+    "bytes": 281,
+    "sha256": "355040bde7e74f93c4ab0adbf8208ac331ae84f6448beb494a977217672f8a13"
+  },
+  {
     "file": "software/android/android/app/src/profile/AndroidManifest.xml",
     "bytes": 378,
     "sha256": "30b0832ed8b92dfbd6ae2abfa939ccf26333d37600056b1572bd4a397a18a74b"
+  },
+  {
+    "file": "software/android/android/app/src/test/kotlin/com/trandangkhoa/nas_client/BackupIdentityTest.kt",
+    "bytes": 2025,
+    "sha256": "99e533fac63ae309c500c4e308066f881b6248bca5e562718c01f08a2c51daa8"
+  },
+  {
+    "file": "software/android/android/app/src/test/kotlin/com/trandangkhoa/nas_client/BackupLoopPolicyTest.kt",
+    "bytes": 491,
+    "sha256": "f42414578360eb7b3ea8f211dc42b40982705743fdb679fb7057015a41c16b88"
+  },
+  {
+    "file": "software/android/android/app/src/test/kotlin/com/trandangkhoa/nas_client/BackupMediaPolicyTest.kt",
+    "bytes": 719,
+    "sha256": "b2837b58a0b2d2c3e0931917bda6c1172eaa8a634f7721d2f7448e9a7a40712c"
+  },
+  {
+    "file": "software/android/android/app/src/test/kotlin/com/trandangkhoa/nas_client/BackupNoticeLifetimeTest.kt",
+    "bytes": 1398,
+    "sha256": "5eaf5c675bfdd61314f95a031c80320cf7d74747db472f84f1e14cc19e152d4a"
+  },
+  {
+    "file": "software/android/android/app/src/test/kotlin/com/trandangkhoa/nas_client/BackupSearchTest.kt",
+    "bytes": 555,
+    "sha256": "f153bfe9498e43e19df0b707dfed4c50f286cab7c77568c64968d9d1da321352"
+  },
+  {
+    "file": "software/android/android/app/src/test/kotlin/com/trandangkhoa/nas_client/ExportNamesTest.kt",
+    "bytes": 685,
+    "sha256": "4b63c68c2a583d4084e611b68d83371fcd40aa9c546d93ad0e005f8a5aed81f4"
+  },
+  {
+    "file": "software/android/android/app/src/test/kotlin/com/trandangkhoa/nas_client/OfficePreviewTest.kt",
+    "bytes": 4233,
+    "sha256": "79f545875056c9772b121278f9b0eab20db84dac1f8ba6130ec3c11e56fd8e99"
+  },
+  {
+    "file": "software/android/android/app/src/test/kotlin/com/trandangkhoa/nas_client/PreviewRangeReaderTest.kt",
+    "bytes": 4850,
+    "sha256": "11c64836900c13d385f01cdb626805e31b5d8f96b3b8368fc26c12b8ff19cce9"
+  },
+  {
+    "file": "software/android/android/app/src/test/kotlin/com/trandangkhoa/nas_client/TransferQueueTest.kt",
+    "bytes": 2252,
+    "sha256": "654f7180f440c0e2048b1f88145b112eab1e0d1f15a597b70a1ec48c82347d4b"
+  },
+  {
+    "file": "software/android/android/app/src/test/kotlin/com/trandangkhoa/nas_client/UserErrorsTest.kt",
+    "bytes": 1930,
+    "sha256": "21e29319c66faf85bc8e14db8ea6e4efeda0aa05a0b60af05098d65d1f002d9b"
   },
   {
     "file": "software/android/android/build.gradle.kts",
@@ -600,29 +3005,969 @@
     "sha256": "016759283e88ade6eba92910583feeef88b962839b957aa414296afd2952d122"
   },
   {
+    "file": "software/android/assets/github-avatar.png",
+    "bytes": 88395,
+    "sha256": "09495b465e5e48d2e8274824f46c5caef8aa07df601237fbcc9e1fbf411c07ad"
+  },
+  {
+    "file": "software/android/assets/native-licenses.txt",
+    "bytes": 563662,
+    "sha256": "2bae6d4fd4e409324e00526a368a949ef9515b1849b6470e70c7d6fd8e9286ac"
+  },
+  {
+    "file": "software/android/lib/app_notice.dart",
+    "bytes": 2624,
+    "sha256": "1961047bff44607c7c67b3036f955b8d828b3cd6db3ffa13a9a5d6cc665c89b6"
+  },
+  {
+    "file": "software/android/lib/background_playback.dart",
+    "bytes": 128,
+    "sha256": "ffa0c4ea66fd4a214a34f4cd7919f1a07afb557847ca117cb4bf67cce7e1514b"
+  },
+  {
+    "file": "software/android/lib/backup_badge.dart",
+    "bytes": 1998,
+    "sha256": "628f187d05ade4b49e45043fe5f17f5f92830c565223751e1c65349e8b005bad"
+  },
+  {
+    "file": "software/android/lib/backup_history.dart",
+    "bytes": 7703,
+    "sha256": "a1d55e349aa03056edd31ff1555e50e64f5343975b852880d16e3b63498e9f55"
+  },
+  {
+    "file": "software/android/lib/backup_page.dart",
+    "bytes": 22124,
+    "sha256": "05f944afeae02773dce4d941def82d9eb7a0e00abf30b21f1c1acb2919a4e71a"
+  },
+  {
+    "file": "software/android/lib/device_photos.dart",
+    "bytes": 21881,
+    "sha256": "f1b2b329f1b304766e735399a5c0e2ce25f814f5fe864a3b6990fa69ca02e34b"
+  },
+  {
+    "file": "software/android/lib/disk_view.dart",
+    "bytes": 7236,
+    "sha256": "d656ddfd5e13e6bc1f5af016c10de5be304489e35d17797658917fdc92b67edb"
+  },
+  {
+    "file": "software/android/lib/document_view.dart",
+    "bytes": 14140,
+    "sha256": "412ae632a24b19afb534f89a36c8228c2ae12028e7f8980d2f24287c6a380f7f"
+  },
+  {
+    "file": "software/android/lib/file_browser.dart",
+    "bytes": 30462,
+    "sha256": "142217b462068997a6129c6f6f65cfc0d384eb9ef91d624aa60b5d7c88abfbe4"
+  },
+  {
+    "file": "software/android/lib/file_information.dart",
+    "bytes": 3226,
+    "sha256": "55a663455bc6627d52d167efd33d5eec23500e503cbfdd0d567f34e3dc1e33c3"
+  },
+  {
     "file": "software/android/lib/main.dart",
-    "bytes": 15295,
-    "sha256": "b8caf40aaaee4c2df6b30b71a80d187d3127852d60a6a89fafc4666ffd3c77bc"
+    "bytes": 63004,
+    "sha256": "72ba1584c2c5de02558da21543fa3fc0533bb999b3145cb0a3d43dfcdeaa4046"
+  },
+  {
+    "file": "software/android/lib/media_library.dart",
+    "bytes": 3993,
+    "sha256": "b3ab31d87392324e3f3d3715862a2a844c7f02f811fbfb47a203205c82955b26"
+  },
+  {
+    "file": "software/android/lib/media_player.dart",
+    "bytes": 46669,
+    "sha256": "f888a59a9a298e50967b6fc4e7fe3b2c55c2d58f263b6012e230ad418814d246"
+  },
+  {
+    "file": "software/android/lib/media_view.dart",
+    "bytes": 3718,
+    "sha256": "1289d891fdb407f29d977d1a9ea73f2a0b9461221ef0a32c0b974052b8526e83"
+  },
+  {
+    "file": "software/android/lib/network_startup.dart",
+    "bytes": 4974,
+    "sha256": "f7609520d22ea052e62e547b1aaa2179c96786d22e09437b96d764e0a6f2b1de"
+  },
+  {
+    "file": "software/android/lib/photo_gallery.dart",
+    "bytes": 15985,
+    "sha256": "94a5f5194b6495f9c231677008c10a476dff1f9cd5a015b01d4516395c0ae0ae"
+  },
+  {
+    "file": "software/android/lib/photos_home.dart",
+    "bytes": 42060,
+    "sha256": "95ee61ec9bddc35919a1e20d9540a43d28e25afa7bf28b62fd74da8fae579b65"
+  },
+  {
+    "file": "software/android/lib/playback_buffer.dart",
+    "bytes": 1630,
+    "sha256": "f9c001ca7bae94008448eb00b5e47190cbc7d8edea3ca81e4f6d4f508d70a4e1"
+  },
+  {
+    "file": "software/android/lib/playback_options.dart",
+    "bytes": 5470,
+    "sha256": "ef9e723797196b8253fcaffe80f3edb5e87bd035af8ffeb0a1c3f38755276bae"
   },
   {
     "file": "software/android/lib/smb_service.dart",
-    "bytes": 2825,
-    "sha256": "3d7d8da3636db8a6dea8a666ff8ae0cfef93b619ecf5b40ab3fa6622f728ef2c"
+    "bytes": 11545,
+    "sha256": "8311c60b00caa6396fa8279cf59a4e3b2532863d9a13d27af902ae7d99bc15df"
+  },
+  {
+    "file": "software/android/lib/trash_page.dart",
+    "bytes": 8545,
+    "sha256": "3350eb2e922fea8a6b1bb0b63edcc9c28283eba3977f77006ac8c4b6402f4de6"
+  },
+  {
+    "file": "software/android/lib/user_errors.dart",
+    "bytes": 25903,
+    "sha256": "85595b0f08b24ccc7601127d165ff354b492ee486b3d3b37b3dc33492ebeceb9"
+  },
+  {
+    "file": "software/android/native/build.py",
+    "bytes": 2031,
+    "sha256": "254b92aba96df8b5b83f4a5056740e931ea48146d147eed67fd2864eb73345ea"
+  },
+  {
+    "file": "software/android/native/cmd/mynas-desktop/README.md",
+    "bytes": 2933,
+    "sha256": "a378dca8ca10d77d5d9c1603a91276f8178518a650545554cebe7d872b8e36d6"
+  },
+  {
+    "file": "software/android/native/cmd/mynas-desktop/main.go",
+    "bytes": 7679,
+    "sha256": "37926973d680fe4f976e6e06f240de0a07af76d79365ca670b0f96332d180bf4"
+  },
+  {
+    "file": "software/android/native/cmd/mynas-desktop/main_test.go",
+    "bytes": 5511,
+    "sha256": "d3e6bb34a526c5dd3613c8402f865ea93abd3409a48494741386899aee22dd71"
+  },
+  {
+    "file": "software/android/native/go.mod",
+    "bytes": 2875,
+    "sha256": "d268156db09f853945f5ccf8efebf98153a2764cfa2e97e96b0a045dc864f82a"
+  },
+  {
+    "file": "software/android/native/go.sum",
+    "bytes": 23941,
+    "sha256": "c05f8ff1277d1ca1b7ca749961f40a94346a1ce76a3503f2f3a45405a46f1629"
+  },
+  {
+    "file": "software/android/native/licenses.py",
+    "bytes": 1696,
+    "sha256": "c86fdcd587e978975d684937504134feab73c0d9fe1679321005f51279f0f2cf"
+  },
+  {
+    "file": "software/android/native/nasnet/backup.go",
+    "bytes": 11468,
+    "sha256": "0c1dd989cb4d16cb886643cc7d30fb8af5c78c714cd62ac6e7acb4e5150d7ba7"
+  },
+  {
+    "file": "software/android/native/nasnet/backup_layout_test.go",
+    "bytes": 4663,
+    "sha256": "c9149f6e155e632746eedb50e17b06fc5617d2b6a8831bfbe9a746b47b39f5ef"
+  },
+  {
+    "file": "software/android/native/nasnet/backup_loopback_test.go",
+    "bytes": 2866,
+    "sha256": "31cc743a30970afcfe114122e4c48a5885b4efde56298f58ea396667734a004e"
+  },
+  {
+    "file": "software/android/native/nasnet/backup_test.go",
+    "bytes": 4065,
+    "sha256": "105d1506d28ffbc3c69ea3f6a57b379bd954ba2b68b04ad283ea64a002f1130a"
+  },
+  {
+    "file": "software/android/native/nasnet/bridge.go",
+    "bytes": 24315,
+    "sha256": "f72a7771c80fc252b1682b9da5e1620913320688dd34f03d772f9cbaaab02f5d"
+  },
+  {
+    "file": "software/android/native/nasnet/bridge_test.go",
+    "bytes": 1255,
+    "sha256": "9d8c295411908ce1ea4d0b25428792eea1fe8ee09d6ee09d72e917a509f39e74"
+  },
+  {
+    "file": "software/android/native/nasnet/connection.go",
+    "bytes": 3178,
+    "sha256": "932ff646cfe34161d2472888db727112831bfbca44b4fd7f4a9d3f0410e7ff45"
+  },
+  {
+    "file": "software/android/native/nasnet/connection_test.go",
+    "bytes": 2967,
+    "sha256": "cf1cc597a548b978f7cf36b8b673e8214247c29c8398423930badcbe74765282"
+  },
+  {
+    "file": "software/android/native/nasnet/descriptor_unix_test.go",
+    "bytes": 196,
+    "sha256": "9b35cd917f6da23638ba6b9d3a8acee044aa1f050398041373e3946ba2d137ab"
+  },
+  {
+    "file": "software/android/native/nasnet/descriptor_windows_test.go",
+    "bytes": 402,
+    "sha256": "941971560bf1e919a3d6822054b7a3ab3ef1dae8343ebbe22b3c65c59b95d68a"
+  },
+  {
+    "file": "software/android/native/nasnet/discovery.go",
+    "bytes": 2041,
+    "sha256": "c37b4b6429e2f26b8cc0c9abb72a1353d457a4ea45940d64d5717be35355e070"
+  },
+  {
+    "file": "software/android/native/nasnet/discovery_test.go",
+    "bytes": 1901,
+    "sha256": "1a442987ce897cae574c64a8872d65705db638bffbc3a891c531bb59cf6953cd"
+  },
+  {
+    "file": "software/android/native/nasnet/identity_scope.go",
+    "bytes": 753,
+    "sha256": "a083d1ba87fb5e8b270cb8e4c3efadceae66b4dbf14ee7dbd6393c675d92c2aa"
+  },
+  {
+    "file": "software/android/native/nasnet/identity_scope_test.go",
+    "bytes": 2144,
+    "sha256": "80377a35863f46b16d07ce931ed0e1da151b08e0526336586dca2f54a1eb47c5"
+  },
+  {
+    "file": "software/android/native/nasnet/integration_test.go",
+    "bytes": 3293,
+    "sha256": "1c202e6da6160e655112984745bb386eb3101a1ee5a3426c3f2e78675ee79103"
+  },
+  {
+    "file": "software/android/native/nasnet/interfaces.go",
+    "bytes": 1727,
+    "sha256": "0aad8e6258b04873d1810cb215630e24bc03d8a98c118f0343bd76144e22b789"
+  },
+  {
+    "file": "software/android/native/nasnet/media.go",
+    "bytes": 7369,
+    "sha256": "b82867529966723f7fd39034938a256670bd1bef947b16fffbea3b1f6ac0bac5"
+  },
+  {
+    "file": "software/android/native/nasnet/media_test.go",
+    "bytes": 6938,
+    "sha256": "b5dad1f1734339ae08c3d12663e6a7c90fec6d66b83c0f1b08e2995446072b9c"
+  },
+  {
+    "file": "software/android/native/nasnet/path_activity.go",
+    "bytes": 1751,
+    "sha256": "b4e1a28a0903760b8bef1cc4298073e47ca5e246feac609dbaca536735c9f07b"
+  },
+  {
+    "file": "software/android/native/nasnet/path_activity_test.go",
+    "bytes": 2401,
+    "sha256": "6ba700a6e4099a9aead4f61b64e4fcb74ec1d8f165e903785386bcfe406c6de4"
+  },
+  {
+    "file": "software/android/native/nasnet/range_checkpoint.go",
+    "bytes": 7171,
+    "sha256": "c21fec4690c3ef0ad4de3a56cffa042b4a8898febaec6cff0e176e1e0203ffbe"
+  },
+  {
+    "file": "software/android/native/nasnet/range_checkpoint_test.go",
+    "bytes": 7032,
+    "sha256": "b1c15b6f9ee59931c5fe2490eb91f7315d922c9d2b67d29185d4f079d8db31d7"
+  },
+  {
+    "file": "software/android/native/nasnet/range_copy.go",
+    "bytes": 4252,
+    "sha256": "e91d346b8324f6541f308fd7837a3f197e7043836e16a2bf3d50bb6a658d9639"
+  },
+  {
+    "file": "software/android/native/nasnet/range_copy_test.go",
+    "bytes": 4314,
+    "sha256": "580f1ab60ac7eafd127241f24a83c6161f74162eec72396927617554676a9f79"
+  },
+  {
+    "file": "software/android/native/nasnet/range_loopback_test.go",
+    "bytes": 4129,
+    "sha256": "f0db200762fc3ed2ac02d21a0fdb7aae1726cbf0e69109834ee95c22f594e816"
+  },
+  {
+    "file": "software/android/native/nasnet/range_sync_test.go",
+    "bytes": 2941,
+    "sha256": "ae00152ea9bd6d39ece087f03f4576ff4fc7213a4ee11836eb6a70135041217f"
+  },
+  {
+    "file": "software/android/native/nasnet/session_cleanup.go",
+    "bytes": 688,
+    "sha256": "8b4f230964d17286d0a473f6172c9e9b41787241d985c92917bd817f26eb3682"
+  },
+  {
+    "file": "software/android/native/nasnet/session_cleanup_loopback_test.go",
+    "bytes": 2512,
+    "sha256": "00825127c6cff402a705c1fe1d0b213af56f5cc2fab6833196e4a15db831a9b6"
+  },
+  {
+    "file": "software/android/native/nasnet/session_cleanup_test.go",
+    "bytes": 2225,
+    "sha256": "d495687c4ba18621c5cb29a5dbb07acf95380bb0d0f5b1cd690847249bbbe9cc"
+  },
+  {
+    "file": "software/android/native/nasnet/transfer_group_test.go",
+    "bytes": 1267,
+    "sha256": "f6c8ebc4314612457dc4de0d3651094953bb917038b3170dce0651e84d34b540"
+  },
+  {
+    "file": "software/android/native/nasnet/transfer_loopback_test.go",
+    "bytes": 3505,
+    "sha256": "a652aa10856f3c1fb9926233368b945b001c76af8e504d73f68ae81d84b32bcf"
+  },
+  {
+    "file": "software/android/native/nasnet/trash.go",
+    "bytes": 10353,
+    "sha256": "d35de2d6116c307dd1e3b2e1564f074f0c0e24bd613c6173aaca4639d360ce04"
+  },
+  {
+    "file": "software/android/native/nasnet/trash_loopback_test.go",
+    "bytes": 2946,
+    "sha256": "905be3294dab6f9e8b4dbed81761d1e3c9baeed7ce0c213329ef51d31519bff9"
+  },
+  {
+    "file": "software/android/native/nasnet/trash_test.go",
+    "bytes": 8269,
+    "sha256": "6ad6fbfb61c2242348f683d5e235a3c6e6a3c242baa760281847173486038cc6"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/LICENSE",
+    "bytes": 1293,
+    "sha256": "8b532d93b35ab59ae9b9ccc08aae66f003c1449b1f7a2d12f5900b008dda1415"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/MYNAS-PATCH.md",
+    "bytes": 790,
+    "sha256": "23440e120cbd49db97bbbbc5299d9c8220cb149a02bf1df333e1e9d867ceb56d"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/README.md",
+    "bytes": 3750,
+    "sha256": "34d27a9a89c816585bcccd3ae12727baaf4806da536e3d2e6d9e68289246614a"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/all.go",
+    "bytes": 4311,
+    "sha256": "caf55aa970b9812089bd9a1d51591933d97f590e7b965ac9e80ab7486b4c8a36"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/client.go",
+    "bytes": 50324,
+    "sha256": "7a2adfa34e75e3f0445b30092fb58c4073fda4b05f822abf6f5fb7eb3c434e6a"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/client_fs.go",
+    "bytes": 2019,
+    "sha256": "f5efcc508b4b533fd7d0d16ee6ca4e1f6c4beb369208d8836a6110255b5a61c7"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/client_test.go",
+    "bytes": 699,
+    "sha256": "feed17025dcc7eae13deba04aabbe708c6a6ed54fe3202f89fa522e66541d6b6"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/conn.go",
+    "bytes": 16311,
+    "sha256": "cbb45007d135bf8c346bc020d9b3600f36a83455e52080e46bd44d9a9954201a"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/credit.go",
+    "bytes": 1187,
+    "sha256": "f2df1e7dcd681b8aab5fa9119fa9cb268cf11d3d52f318113ccce242b01dcf14"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/deprecated.go",
+    "bytes": 292,
+    "sha256": "c697999a23f97fc4bb7d8f76ef32134f20816c61c073f7927c47c0ee4734ed4e"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/errors.go",
+    "bytes": 1382,
+    "sha256": "f8b426cab12cb87b18f2161aaa4b14f231ef6fa4d44129986351a1c238e0eb89"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/example_test.go",
+    "bytes": 892,
+    "sha256": "0d21ef91633d8d3668c7464945171e417f4dd9cfb87b7531591f6f17d6ec98eb"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/feature.go",
+    "bytes": 433,
+    "sha256": "53b7128501fc7909365e3eeef53e8a4d6000dcfe6f16a4c4e11932c43318d087"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/filepath.go",
+    "bytes": 8999,
+    "sha256": "29a5a7dee6219efa6c48a859194e0bdfa541e52e0d41c175a0af356e3f6e3033"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/filepath_test.go",
+    "bytes": 2509,
+    "sha256": "98b6a3951db8429816311e41110fe1968b37b30a4c61d2ffdd8c3bd718c8e001"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/go.mod",
+    "bytes": 154,
+    "sha256": "0a1f132ac2bd58642b6dc315c2c81190d4c62f0a59d637c8d02e97d276861595"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/go.sum",
+    "bytes": 897,
+    "sha256": "05b2813bc4d8ac9f5b9acd15b3fd3eccd45ba8d5c8b02145e4af7ca420b3cad4"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/initiator.go",
+    "bytes": 1689,
+    "sha256": "69e01f1073b289254954421aae8c6e22f906b3a4001ed6f61da02780182ee90d"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/crypto/ccm/cbc_mac.go",
+    "bytes": 773,
+    "sha256": "cbdcb9e4d45e3226b6947df671b052c125a697210aac3dd494fbf96972f0ae53"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/crypto/ccm/ccm.go",
+    "bytes": 4672,
+    "sha256": "53ee77641c4ca73412bb6747e5f88eba7a0208eab7ad8f06eeff5c793dbe5240"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/crypto/ccm/ccm_test.go",
+    "bytes": 3165,
+    "sha256": "1a0e4ebfba88a94ebaedad120bf3cd9ea994f19092b4ab15df69e1c6962c54c2"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/crypto/ccm/util.go",
+    "bytes": 2073,
+    "sha256": "d0061260ab0f07f82207656b0915c1e24944641e95729ca03e2f31d9ea3829bf"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/crypto/cmac/cmac.go",
+    "bytes": 3842,
+    "sha256": "d645c1ac68c24712c9688331d4b18f9831f9a0a637319ecb0c93f897233f7200"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/crypto/cmac/cmac_test.go",
+    "bytes": 1641,
+    "sha256": "3bd3faa298dbe281cb2cb42e894e8afee8a7fef0e92b57d534d21b4e7fac0ae4"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/erref/erref.go",
+    "bytes": 96,
+    "sha256": "7661d338c5fefed6406f61a0a4a55a71effff7f49521ac8f78a90e576752028c"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/erref/mkntstatus.go",
+    "bytes": 1276,
+    "sha256": "6e91955b31e87c6aafbf54e55342104b7b7d3a3992dce6e45d103761cc585c3d"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/erref/ntstatus.go",
+    "bytes": 434158,
+    "sha256": "286c35ee6bb5d3d3a074bd00f022dacc14cad90e06dfbda9b98b6aa4856549be"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/msrpc/msrpc.go",
+    "bytes": 8481,
+    "sha256": "d7b32e31d6086a6cedc71389c98d55f75cafd930bfe675318f79a7d3c228f1ff"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/ntlm/client.go",
+    "bytes": 8299,
+    "sha256": "067128dc380ea8a634eb2ad2a54f664e80b239eecf8b86aeef72234d7229ee83"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/ntlm/ntlm.go",
+    "bytes": 8306,
+    "sha256": "24d2ce423b231a013f10046e3d8a434d87306bb5e4963c095b0bacd18c73f942"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/ntlm/ntlm_test.go",
+    "bytes": 5878,
+    "sha256": "b33d0a5e9c508be028ff279ccb845a7252b696c3626120c694604f3ee9db409b"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/ntlm/server.go",
+    "bytes": 8060,
+    "sha256": "9ecde78a91d13f37c572ee02147d43e3cacbae80adf3e4399772e5632c5ba407"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/ntlm/session.go",
+    "bytes": 4361,
+    "sha256": "c8485c738c095bcaf4a02e0c0b522a3f72b7c1f67ad896277282b546da00ee1a"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/smb2/const.go",
+    "bytes": 15660,
+    "sha256": "0faa79a6035f04075fd56129b47f3b9fe93f2557bdb1eb2ccc436b5e1b805cfd"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/smb2/dtyp.go",
+    "bytes": 2960,
+    "sha256": "ba72be8387c47e67f3d68516c694ac8f31b6a188b073d120be03f72a876f7cf5"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/smb2/fscc.go",
+    "bytes": 18895,
+    "sha256": "766220dde63d46381738c674273871b5be428775124d70aeaffe91547556dea7"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/smb2/iface.go",
+    "bytes": 246,
+    "sha256": "c91999fe606d8535a6d1c265941f1a10ad7941f001fde0047e343f188a65a1af"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/smb2/packet.go",
+    "bytes": 5580,
+    "sha256": "66110e95baaae1eadd082d816da05560976023e78441c4f3bb7c8ace516f3ab0"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/smb2/request.go",
+    "bytes": 27913,
+    "sha256": "36800a5add62207ad42d2c6ed1afecc7aefc6b776eb5353641360e928b718b0d"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/smb2/response.go",
+    "bytes": 31195,
+    "sha256": "8ebb10f70185c23f4e8d027b86990ee265db6c505ef03790eb062846fd970e35"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/smb2/smb2.go",
+    "bytes": 4980,
+    "sha256": "eabb83924979c8b00da5ec027fe3a965f3e47241bb14bc4bb2983c7e4de9d964"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/smb2/util.go",
+    "bytes": 325,
+    "sha256": "8eed2df71016896652e4fa5850be39f4753a1297fa183ed7d9f4b593365ebbc5"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/spnego/spnego.go",
+    "bytes": 7933,
+    "sha256": "73b2bc8842688ea352743f1fd8396e7655a8b37f37bf4f99261daf6bc297a5c0"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/spnego/spnego_test.go",
+    "bytes": 5493,
+    "sha256": "938133649544feb2219dc09a133eb9dc88893816761c938d8c0e7f4e102e2fd3"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/internal/utf16le/utf16le.go",
+    "bytes": 908,
+    "sha256": "055738ac3482790a900b498ad70d2e843e13aee452aa31f847722a07ec531fee"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/kdf.go",
+    "bytes": 383,
+    "sha256": "38839fa5e0b677a09e15cfec16938be98114e7db2ce0a666c693610f3f67e5ea"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/kdf_test.go",
+    "bytes": 293,
+    "sha256": "5547153ec201425cfda8941c2704fe25046d8e831d8966994f573a9aa5768493"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/path.go",
+    "bytes": 2241,
+    "sha256": "3ca42270de0a5dfff02d3c3b288dbdd5a352def1e8891af61a912731a1886118"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/path_test.go",
+    "bytes": 1228,
+    "sha256": "c0d61759b8765cbda80fbf462b5f72da6eccc05de2abd36610cf096e40fed1e4"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/session.go",
+    "bytes": 9007,
+    "sha256": "55c09113e90db89b135d49182e3e26cdc71572ac01f361f2bd699b95b707f305"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/sign_test.go",
+    "bytes": 1092,
+    "sha256": "be091da99194dfcf9015afa00b345e785696e52900b83e9325a6cee0355abd31"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/smb2.go",
+    "bytes": 804,
+    "sha256": "05dd74f8fb4a3cff5a04f7e95189a31a9ae9f5829e418ef3c74e655cac8ab0a5"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/smb2_fs_test.go",
+    "bytes": 2541,
+    "sha256": "5c22d6736e7cad6e91e452ca2c02375c0f4716ab129a43c8d90cf807d0839400"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/smb2_test.go",
+    "bytes": 18414,
+    "sha256": "a04e7addd50ba51c40c1ded3a75ba450da49ffed4ef60d783f2140faa1b8f16e"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/spnego.go",
+    "bytes": 1771,
+    "sha256": "e233ea1d968751af13d31772a2ab16702b8a9102d7083fb759ca29ec45bef8f3"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/transport.go",
+    "bytes": 1248,
+    "sha256": "5c8ca4373fdc6b5e0dbef5975e5d53228ceea4515645d1a6e8cb0a16c0b9fb61"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/tree_conn.go",
+    "bytes": 2346,
+    "sha256": "cc3a5bf217378fdd9275862ff5b906036b0d36a5d878a8f376855b08b843006b"
+  },
+  {
+    "file": "software/android/native/tools.go",
+    "bytes": 143,
+    "sha256": "af09a299c53e5ecd9cc3e58d133c5fc6c4659c3a42cd1afcb84c7c510eaf8a0a"
+  },
+  {
+    "file": "software/android/packages/video_player_android/AUTHORS",
+    "bytes": 2529,
+    "sha256": "90d5300d3b74f2adbee390cdccd52517246e185a79c5da00c00a5e64d0f739e5"
+  },
+  {
+    "file": "software/android/packages/video_player_android/CHANGELOG.md",
+    "bytes": 10309,
+    "sha256": "a6d6dccc422221a98046147f8253e1286e9f2c098ce56d6598e1e4d1802aa092"
+  },
+  {
+    "file": "software/android/packages/video_player_android/LICENSE",
+    "bytes": 1497,
+    "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d"
+  },
+  {
+    "file": "software/android/packages/video_player_android/README.md",
+    "bytes": 728,
+    "sha256": "03d60076d8ed495c45c5e10488dc9738d16d04e0cf2c330a0d20c9db2df3d4e0"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/build.gradle.kts",
+    "bytes": 2786,
+    "sha256": "f6e15b9ad612d0aefdafaee003984d63774b0916aac4b417d13ccbc32e817f00"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/lint-baseline.xml",
+    "bytes": 1039,
+    "sha256": "ecaeb0cfe70e27cf6d2788a77cd6c07304bdb7c65c15a3ed68b5d5fe278df583"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/settings.gradle.kts",
+    "bytes": 42,
+    "sha256": "1df579c8b33c4ba967d52f389cf2f48bd3ad948e0f07943a8d9e21d898c28407"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/main/AndroidManifest.xml",
+    "bytes": 125,
+    "sha256": "9c55f1d2e199c9ce8d3a1d4f2aa2dd9f2f35d6855bef45e3ff2a4a2252056f3f"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/main/java/io/flutter/plugins/videoplayer/ExoPlayerEventListener.java",
+    "bytes": 6474,
+    "sha256": "6e32dfd197df72f6e8d8eb1b1ade0ff71859e76c11334fe03a5ea238bc7f1f24"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/main/java/io/flutter/plugins/videoplayer/HttpVideoAsset.java",
+    "bytes": 3612,
+    "sha256": "26de4087793651f31a3278b4cf63acc933291af1cd437ef1f43d8f69edcd0cc8"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/main/java/io/flutter/plugins/videoplayer/LocalVideoAsset.java",
+    "bytes": 819,
+    "sha256": "30f5d5c181b910e0f066f6826c2e86d342df45fb50fd2213e24be2711d42089c"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/main/java/io/flutter/plugins/videoplayer/QueuingEventSink.java",
+    "bytes": 2094,
+    "sha256": "40dc86811adb4b3ddb3dff61fa2568da29ca8cae649aa38863b03277deae760d"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/main/java/io/flutter/plugins/videoplayer/RtspVideoAsset.java",
+    "bytes": 1008,
+    "sha256": "907c5e3272a42905aa788d71ceae345779158b069e15c2c7a3ef04a152559ef7"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/main/java/io/flutter/plugins/videoplayer/VideoAsset.java",
+    "bytes": 2961,
+    "sha256": "93f5e3083ff51694c9134164a59d98cc45ecd76051d41c925b12af15d1d66ce4"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/main/java/io/flutter/plugins/videoplayer/VideoPlayer.java",
+    "bytes": 17601,
+    "sha256": "18c6418f742611b6d40bba3ab677b239f42fa07ae4316a5604cf280b4deda048"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/main/java/io/flutter/plugins/videoplayer/VideoPlayerCallbacks.java",
+    "bytes": 1111,
+    "sha256": "b51a372a6c79f0387886ace21a36073087eeb17dbe3c12f0d7658373f3a2f25c"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/main/java/io/flutter/plugins/videoplayer/VideoPlayerEventCallbacks.java",
+    "bytes": 2436,
+    "sha256": "00198f716672793eca02fad87b185a9de6a9665bf4b509e9ee5fa742ed3450bb"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/main/java/io/flutter/plugins/videoplayer/VideoPlayerOptions.java",
+    "bytes": 762,
+    "sha256": "54465659f5ab0c240875026c201d2946fb76bdeccb4c8865bf9795c2406feef9"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/main/java/io/flutter/plugins/videoplayer/VideoPlayerPlugin.java",
+    "bytes": 8564,
+    "sha256": "5e9f5a22cab144064b2c61b74657491e7a1143992d6992268ee7970ac827c36b"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/main/java/io/flutter/plugins/videoplayer/platformview/PlatformVideoView.java",
+    "bytes": 4295,
+    "sha256": "fd13fca677964f2b844bd72d44d3978b72729c16d148955a9c4b72e63bd4bfb9"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/main/java/io/flutter/plugins/videoplayer/platformview/PlatformVideoViewFactory.java",
+    "bytes": 2500,
+    "sha256": "e37d097d1bfe4b4f2245a18139168ad7900938ab8a0a07e39e78d86a619b67d1"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/main/java/io/flutter/plugins/videoplayer/platformview/PlatformViewExoPlayerEventListener.java",
+    "bytes": 2460,
+    "sha256": "84aa36683329cf918e11449cdd766efa0008261e5d55aae27f9a00e60c5e5cbb"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/main/java/io/flutter/plugins/videoplayer/platformview/PlatformViewVideoPlayer.java",
+    "bytes": 3696,
+    "sha256": "e1ed50dcbd5212281fc5b3156edbc40c7b481b9f9e96c1a57099e9b7eac3e034"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/main/java/io/flutter/plugins/videoplayer/texture/TextureExoPlayerEventListener.java",
+    "bytes": 3409,
+    "sha256": "da6af79989b263e317162620afe459a3351f5b72fdeda1e79c60bf74b67680f3"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/main/java/io/flutter/plugins/videoplayer/texture/TextureVideoPlayer.java",
+    "bytes": 5392,
+    "sha256": "0f6f80de23f55f148481cf1d9d7c2bfff06b973013d56f42d1586da5fd92cb0f"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/main/kotlin/io/flutter/plugins/videoplayer/Messages.kt",
+    "bytes": 55096,
+    "sha256": "5c73d45cd6fd979358d6fb99aab19d0dc292beafdd73903f284f863dcc824439"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/test/java/io/flutter/plugins/videoplayer/ExoPlayerEventListenerTest.java",
+    "bytes": 6332,
+    "sha256": "ee815f39b154d9376f6383e196e122dc3983f7d438918b24ae893ff656144ac6"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/test/java/io/flutter/plugins/videoplayer/FakeVideoAsset.java",
+    "bytes": 1097,
+    "sha256": "f0e6cb4a62e74b2b46e0e14b49883a2c5f40f4e7bfaa2cb376fb3920275b6cde"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/test/java/io/flutter/plugins/videoplayer/PlatformVideoViewFactoryTest.java",
+    "bytes": 1807,
+    "sha256": "abf3ea982dd77c1f73c29a359e3aa03a5f672c90015c7d68270b01ff4ba2effc"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/test/java/io/flutter/plugins/videoplayer/PlatformVideoViewTest.java",
+    "bytes": 5085,
+    "sha256": "a6e5a514ebd327e2de832332a7e7ec5688473e88702d741c90063ffde2306ad2"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/test/java/io/flutter/plugins/videoplayer/PlatformViewExoPlayerEventListenerTest.java",
+    "bytes": 5705,
+    "sha256": "c6c9f260bf0bfdbbe1f7c8fc5cf8f27d31dfd275ef6adbab2d7bb0d5f34b52c8"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/test/java/io/flutter/plugins/videoplayer/PlatformViewVideoPlayerTest.java",
+    "bytes": 2490,
+    "sha256": "f2d203a56cd721f28aeae513940f1d447bb9f429a703a4e9099458fc24968b5d"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/test/java/io/flutter/plugins/videoplayer/TextureExoPlayerEventListenerTest.java",
+    "bytes": 8013,
+    "sha256": "c2b61e295bf78c904d13fd3acad0676f212ddf1b3381b833bf9ca045a715a053"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/test/java/io/flutter/plugins/videoplayer/TextureVideoPlayerTest.java",
+    "bytes": 8968,
+    "sha256": "2bb81e98ad8610abf3e0d08a27eb4e7f9396bc214a66728abd920a03aa57e105"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/test/java/io/flutter/plugins/videoplayer/VideoAssetTest.java",
+    "bytes": 5383,
+    "sha256": "6449504fa978d5ee238ddba09ec8692f3aa26847e5fb62ebfa6db1dbd6483248"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/test/java/io/flutter/plugins/videoplayer/VideoPlayerEventCallbacksTest.java",
+    "bytes": 3583,
+    "sha256": "03b55745aa080e70a4677846146ef16fa0bfec611ec1a0c691275ec1d1aeda0b"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/test/java/io/flutter/plugins/videoplayer/VideoPlayerPluginTest.java",
+    "bytes": 4420,
+    "sha256": "e7f9e2407243d2300f26674420d5369b007a224ef6ebb608fac0c5fa05efa332"
+  },
+  {
+    "file": "software/android/packages/video_player_android/android/src/test/java/io/flutter/plugins/videoplayer/VideoPlayerTest.java",
+    "bytes": 42683,
+    "sha256": "61ead2cb86f6931e3b1a2a1a239071a24dbb2d37dc969a69789b5c79a18c6d8d"
+  },
+  {
+    "file": "software/android/packages/video_player_android/lib/src/android_video_player.dart",
+    "bytes": 21905,
+    "sha256": "fc7ff8e62d04a3422dc95bb44d5d07b4e71d13b42e45013427c8f9a3dd8f7eaa"
+  },
+  {
+    "file": "software/android/packages/video_player_android/lib/src/messages.g.dart",
+    "bytes": 43742,
+    "sha256": "c1e8f5713ead4750dac863758207edecee8a24945cc51e68325407e9bd216796"
+  },
+  {
+    "file": "software/android/packages/video_player_android/lib/src/platform_view_player.dart",
+    "bytes": 1983,
+    "sha256": "6d8a89fa64e52f27e7f904aefaacb5db8292f9985d0f9a689bdb4ba860ed9bed"
+  },
+  {
+    "file": "software/android/packages/video_player_android/lib/video_player_android.dart",
+    "bytes": 183,
+    "sha256": "afdf120ef61ec67cc06d3bb3713b22a6c349580170963c70917dea91498ba55e"
+  },
+  {
+    "file": "software/android/packages/video_player_android/pigeons/copyright.txt",
+    "bytes": 133,
+    "sha256": "8389b4e4116894c3d8b31c0619df9e131555acafdc9486b7e7db5bb483d2a957"
+  },
+  {
+    "file": "software/android/packages/video_player_android/pigeons/messages.dart",
+    "bytes": 7080,
+    "sha256": "74687517e4992f38d08a906d88740a00ac574de5acf9f7ea43c6cc139b666e59"
+  },
+  {
+    "file": "software/android/packages/video_player_android/pubspec.yaml",
+    "bytes": 829,
+    "sha256": "051401d6a35433d93f8766cca469d30fea897e28c4efd810ab76e67c47ff7642"
   },
   {
     "file": "software/android/pubspec.lock",
-    "bytes": 16975,
-    "sha256": "78083b0a7d09df60503dea822320ed3f048f8115d2683ce0d024a680b7f19eb3"
+    "bytes": 20164,
+    "sha256": "bfcbc0df02ea1c3845ebc2adfacd6440453d71b25f0e800dfcf144ad566c8de1"
   },
   {
     "file": "software/android/pubspec.yaml",
-    "bytes": 3939,
-    "sha256": "333df7f324ceeae107ddcc9d76c224d6eb0cdf1190078cf6bf71575ebe97bde6"
+    "bytes": 671,
+    "sha256": "5829d2372044182a3fe3c09a7f9c7c3aa6cab29ce8301a476f50062f221bbd0a"
+  },
+  {
+    "file": "software/android/test/app_notice_test.dart",
+    "bytes": 2758,
+    "sha256": "3a660c4d6e16c04d1901914092f43767d35870a05f85936307b39925013e5248"
+  },
+  {
+    "file": "software/android/test/auto_connect_test.dart",
+    "bytes": 5222,
+    "sha256": "cd902c28a0dea18fab82f5f1daf0428643bed2e2913f22a59b821ce46fdf7fba"
+  },
+  {
+    "file": "software/android/test/backup_history_test.dart",
+    "bytes": 3203,
+    "sha256": "175d919ffe14576e7130cd6880f9a3ccc5ce4137bbfb0bf02bead835fad350c7"
+  },
+  {
+    "file": "software/android/test/backup_recheck_test.dart",
+    "bytes": 2404,
+    "sha256": "134bf3f0beef6f0a9cd15a10f29bd131fcfb41db27a98d5ca2bcb3b5d4e11c02"
+  },
+  {
+    "file": "software/android/test/backup_test.dart",
+    "bytes": 10132,
+    "sha256": "34809b5cd2a6ac3c7efb4159041a6c9a63fc35d88cb31532397b77a8784177c3"
+  },
+  {
+    "file": "software/android/test/connection_test.dart",
+    "bytes": 9590,
+    "sha256": "4b208e2b4c2cbb6e389761b880f0bb37672e09a13a7e8bea0c6188a5a920a7a0"
+  },
+  {
+    "file": "software/android/test/device_photos_test.dart",
+    "bytes": 5890,
+    "sha256": "7dd61096b73e3f3e73decb1c7482bf8c3c6da3cb30a67380fa7bc2259829afb6"
+  },
+  {
+    "file": "software/android/test/document_preview_test.dart",
+    "bytes": 9630,
+    "sha256": "b1d6d8f6b5d0ec0edd87cb40246de588fbdb6b4a0f200c7bbd559165aa888aad"
+  },
+  {
+    "file": "software/android/test/file_tools_test.dart",
+    "bytes": 6456,
+    "sha256": "2e98f2828c750a70c8fe72dce1a35bc1dc4ae6aeb5d55ad68113dfafda89a61d"
+  },
+  {
+    "file": "software/android/test/media_library_test.dart",
+    "bytes": 11798,
+    "sha256": "99d070354f1edff2632b80c8d5303ce8f4e92167f2d04ea77f09525d7b4ae8d8"
+  },
+  {
+    "file": "software/android/test/navigation_ui_test.dart",
+    "bytes": 5684,
+    "sha256": "efb9f4d7355b8ef03a917f822f80adeda8a564af9a5c851c9b27ca60b653db01"
+  },
+  {
+    "file": "software/android/test/network_startup_test.dart",
+    "bytes": 7644,
+    "sha256": "111cf7d4248590623884b666ded261f9d38b3930cc2706ab2ab86920afc0e286"
+  },
+  {
+    "file": "software/android/test/parallel_setting_test.dart",
+    "bytes": 1695,
+    "sha256": "57fc9c871a8a76d403ea3a8331d7be245212f18f2d74cb43b8a46005a3b93a52"
+  },
+  {
+    "file": "software/android/test/photos_home_test.dart",
+    "bytes": 8980,
+    "sha256": "56206bc20ff39cb88de684a8d7cf01a8ca4ed22525c8d194a5e25d5824b48a8e"
+  },
+  {
+    "file": "software/android/test/photos_test_nav.dart",
+    "bytes": 719,
+    "sha256": "9e7f332fff45159ba06cb35d8bd1a11416a003bf5ae136af817af0851c1a9ebc"
+  },
+  {
+    "file": "software/android/test/playback_test.dart",
+    "bytes": 37238,
+    "sha256": "927e3ab813674282586ecb6af6e142c2abd2790c1494b3943a1a9dfba837e73b"
+  },
+  {
+    "file": "software/android/test/read_recovery_test.dart",
+    "bytes": 4024,
+    "sha256": "7c10fbf4ccc6e64ed6e629e88eb8f63ebbad256b4c3ce2cfeef72c4843ecdc42"
+  },
+  {
+    "file": "software/android/test/report_capture_test.dart",
+    "bytes": 7005,
+    "sha256": "eda2735db9f7585348872ebfaf734e3f37762d70f1de607c6ab86b74c4c917a2"
+  },
+  {
+    "file": "software/android/test/trash_page_test.dart",
+    "bytes": 3691,
+    "sha256": "305d63d0f86f8832594273060e38c0841e322a6b2248c8208fb485f34b326ac3"
+  },
+  {
+    "file": "software/android/test/ui_report_test.dart",
+    "bytes": 9637,
+    "sha256": "520ef610273fe315dc0ff17aa0df55b482bc0a3b3dc9e28bed3143dfea9ff71b"
+  },
+  {
+    "file": "software/android/test/user_errors_test.dart",
+    "bytes": 12503,
+    "sha256": "851f61609259f23c41c5f2386868a8d80851cbddad988fa1d872b403f4241b37"
   },
   {
     "file": "software/android/test/widget_test.dart",
-    "bytes": 487,
-    "sha256": "1c14c61dc2e9b8d59e401992f3a65f567a88e8c00ba117d549091cb5f0ccdac7"
+    "bytes": 8955,
+    "sha256": "040bcc3082dc026474fc25c0338363683ea2a3f796b49050163dae37efc26f5b"
+  },
+  {
+    "file": "software/android/test_backup_index_migration.py",
+    "bytes": 6842,
+    "sha256": "bf74877edc844f30a3ea5cac67fae09fe776c37193eb62f12a8f7cc0dc7c2d72"
   },
   {
     "file": "software/android/windows/.gitignore",
@@ -641,8 +3986,8 @@
   },
   {
     "file": "software/android/windows/flutter/generated_plugin_registrant.cc",
-    "bytes": 164,
-    "sha256": "82e02567f2faf5e732dc92a2fb0d01104f7ba8c48973f8cfd41a860b4fac3f3b"
+    "bytes": 381,
+    "sha256": "8ba051e6051c70ceb18ecbdaaffa7e280f2874eb249fa80b7202a9333b5fba17"
   },
   {
     "file": "software/android/windows/flutter/generated_plugin_registrant.h",
@@ -651,8 +3996,8 @@
   },
   {
     "file": "software/android/windows/flutter/generated_plugins.cmake",
-    "bytes": 743,
-    "sha256": "286346b0d5303dc6b41072f9582d4c52bca35255b85b27b310f858e264dfdc56"
+    "bytes": 782,
+    "sha256": "c6c0f0c5e484a957961e8653dc9a19a240b799b9fcd7d1120d7ff7d0f2f23afe"
   },
   {
     "file": "software/android/windows/runner/CMakeLists.txt",
@@ -716,8 +4061,8 @@
   },
   {
     "file": "software/pc/README.md",
-    "bytes": 664,
-    "sha256": "59eb5db3a06bf3ddcd98f03e00e405b250353e5d245599a36b647fef68385f6b"
+    "bytes": 398,
+    "sha256": "84ec8a80988dee7eb52cd06697087f28b71ff655e901f3764170905586e5c46f"
   },
   {
     "file": "software/pc/khoa_nas_pc.py",
@@ -738,5 +4083,140 @@
     "file": "software/releases/README.md",
     "bytes": 322,
     "sha256": "85361440d4ec7498ae0cf2a12437459d908c652bf7e0d1958bec6ddede0f0d5d"
+  },
+  {
+    "file": "software/windows-open-nas/README.md",
+    "bytes": 7800,
+    "sha256": "42c300f360767a29416315197f485c9bc576f452079c4b577a2c3b7d367ead4d"
+  },
+  {
+    "file": "software/windows-open-nas/assets/THIRD-PARTY-NOTICES.md",
+    "bytes": 2415,
+    "sha256": "cd83f537ec127a54a60ab38948b0e2ac6594b49ff2d80c550df47cc09b6b48a4"
+  },
+  {
+    "file": "software/windows-open-nas/assets/github-avatar.png",
+    "bytes": 88395,
+    "sha256": "09495b465e5e48d2e8274824f46c5caef8aa07df601237fbcc9e1fbf411c07ad"
+  },
+  {
+    "file": "software/windows-open-nas/assets/khoa-nas.ico",
+    "bytes": 76228,
+    "sha256": "8133fad1105a214c16aeef55ae272f9e23c4bded9d1ccec3aaf46dd84cb3f8b8"
+  },
+  {
+    "file": "software/windows-open-nas/assets/licenses/GPL-3.0.txt",
+    "bytes": 35147,
+    "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+  },
+  {
+    "file": "software/windows-open-nas/assets/licenses/LGPL-3.0.txt",
+    "bytes": 7652,
+    "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
+  },
+  {
+    "file": "software/windows-open-nas/backup_ui.py",
+    "bytes": 37364,
+    "sha256": "66335069136e7b32888f52ede2b31adc25eae7e7bca7a1a09cf5742560892dde"
+  },
+  {
+    "file": "software/windows-open-nas/build.py",
+    "bytes": 4978,
+    "sha256": "696911e12a8b9782a266250192816709fb63ff102dc9962c1c584ca6fbf984aa"
+  },
+  {
+    "file": "software/windows-open-nas/build_native.py",
+    "bytes": 3328,
+    "sha256": "2596a8e5735e48761c4a451da7ceafe4bb6bc8ad0f5c7eeb8bcb008562888b11"
+  },
+  {
+    "file": "software/windows-open-nas/desktop_client.py",
+    "bytes": 14834,
+    "sha256": "0362f19614bc1d9add8c8c23f05bbff7cd0413b8766ea21c286effabd9344c10"
+  },
+  {
+    "file": "software/windows-open-nas/desktop_runtime.py",
+    "bytes": 11366,
+    "sha256": "f982399a7ee4e19fbec95b497b702c4960368ef95556f3df444d33ff62faeb8a"
+  },
+  {
+    "file": "software/windows-open-nas/files_ui.py",
+    "bytes": 48628,
+    "sha256": "0d46e5f882e53fb153aad7114eb2aa8237d499ca981f9a7d49db85ec9b523279"
+  },
+  {
+    "file": "software/windows-open-nas/main_window.py",
+    "bytes": 29788,
+    "sha256": "3a5b601a0f844bcdd1b41a0a89524331c473dc47f47c033a52f38071afcd5138"
+  },
+  {
+    "file": "software/windows-open-nas/open_nas.py",
+    "bytes": 12469,
+    "sha256": "e4cf49fd71d8fa357d07d0c3d0602e2a6854657739661146d2b4c83a9a32f387"
+  },
+  {
+    "file": "software/windows-open-nas/package_check.py",
+    "bytes": 6570,
+    "sha256": "9a315c55e998ffac117a2e318224c137ff6946bc866521c9c566754b01352e0a"
+  },
+  {
+    "file": "software/windows-open-nas/requirements.txt",
+    "bytes": 36,
+    "sha256": "02c3eb948fae63d8e4e8a05a92afaaa846d99e74feae02b39d18eed3215bab0b"
+  },
+  {
+    "file": "software/windows-open-nas/safe_backup.py",
+    "bytes": 5228,
+    "sha256": "344de0de10797889534e478f0b41beb2fcd6acdd3eab90fa0576aebaef24b183"
+  },
+  {
+    "file": "software/windows-open-nas/setup_ui.py",
+    "bytes": 7843,
+    "sha256": "118e68298c432ccc7c51b7e1e1a32581bf2020c9f961220c5e5db94e3646c6e4"
+  },
+  {
+    "file": "software/windows-open-nas/test_backup_ui.py",
+    "bytes": 14474,
+    "sha256": "4830d59ab7fbc6b36eaf56f74ddb010b239f50f8df38a89fde43f960a64202ae"
+  },
+  {
+    "file": "software/windows-open-nas/test_desktop_client.py",
+    "bytes": 7104,
+    "sha256": "749cefdf9b754ac287e74768c5e7823a86582307c9af9ab1643d99537dc87793"
+  },
+  {
+    "file": "software/windows-open-nas/test_files_ui.py",
+    "bytes": 20922,
+    "sha256": "32efa24ac8ef6553278d28feb292fd4896979fc2a729477fdfb2556a1d346d46"
+  },
+  {
+    "file": "software/windows-open-nas/test_main_window.py",
+    "bytes": 13857,
+    "sha256": "179992464c11d36c24b2ba5de755ff7cd6959dbad665042133c70551b71c58b1"
+  },
+  {
+    "file": "software/windows-open-nas/test_open_nas.py",
+    "bytes": 1305,
+    "sha256": "26597a6478c62d7ef9b3e258063ef2d6b2d78ece0dcb03d39e5a981e66a540f6"
+  },
+  {
+    "file": "software/windows-open-nas/test_runtime.py",
+    "bytes": 4374,
+    "sha256": "e86182dd631f001d8a987018046d213e01346eef0248a8d16c02258e60d56180"
+  },
+  {
+    "file": "software/windows-open-nas/test_safe_backup.py",
+    "bytes": 1169,
+    "sha256": "520d6623eec7de40c8735681be16fd0676e58f0dfc2a208cc35f661d744eec07"
+  },
+  {
+    "file": "software/windows-open-nas/test_settings.py",
+    "bytes": 12425,
+    "sha256": "377a3cc76073803713a32612ac03d52668526b215f1887d851eb09de74e52b18"
+  },
+  {
+    "file": "software/windows-open-nas/transfer_ui.py",
+    "bytes": 15598,
+    "sha256": "8bad2ea75d809b23f837c4310f35cf103dec73dce68cc98dcc717db01df32bb7"
   }
 ]

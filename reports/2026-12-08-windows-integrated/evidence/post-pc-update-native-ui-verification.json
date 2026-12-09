@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-09T03:51:29.853642+00:00",
+  "version": "1.3.1",
+  "exe_sha256": "7ec17e7aedf0d4f46318db75c67b35d127d0ea9f045eb07ae9c7b24548911ad5",
+  "windows_reboot_at": "2026-12-09T10:22:30+07:00",
+  "native_ui_checks_reported_by_agent": "native_license_fix",
+  "four_tabs_present_and_responsive": true,
+  "about_version_and_copyright_verified": true,
+  "native_license_dialog_four_tabs_and_close_verified": true,
+  "packaged_launch_retested_once_after_local_shadow_cleanup": true,
+  "canonical_launch_succeeded_without_legacy_process": true,
+  "status": {
+    "version": "1.3.1",
+    "connected": false,
+    "mounted": false,
+    "tailnet": "NeedsLogin"
+  },
+  "startup_choice_preserved": true,
+  "production_code_changed": false,
+  "user_authentication_automated": false,
+  "private_smb_e2e_verified": false,
+  "limitations": [
+    "Disconnected UI only; no private-tailnet login performed",
+    "A subsequent About-navigation tool click failed; fresh observation showed canonical window still intact"
+  ],
+  "legacy_installed_copy_preserved_not_deleted": true,
+  "method": "Native Windows UI via node_repl @oai/sky; read-only app IPC for version/state",
+  "scope": "Rechecked installed1.3.1 after planned Windows OS update; no authenticated private SMB session"
+}

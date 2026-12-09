@@ -1,13 +1,11 @@
-# My Nas Windows x64 — 1.2.0
+# My Nas Windows x64 — 1.3.1
 
-[Tải KhoaNAS-Open.exe mới nhất](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/KhoaNAS-Open.exe).
+[Tải KhoaNAS-Open.exe 1.3.1 từ main](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/windows-open-nas/KhoaNAS-Open.exe). Gói `latest` vẫn là bản phát hành trước trong khi hoàn tất gate kiểm chứng NAS 30 giờ.
 
-- Qt chuẩn Windows, Kết nối / Chung / Giới thiệu, Chi tiết thu gọn.
-- Logo GitHub, © Trần Đăng Khoa và một mục My Nas trong Start Menu.
-- Cập nhật giữ IP và lựa chọn Khởi động cùng Windows.
-- 17 kiểm thử đạt; đã kiểm tra bản cài trên Windows 11 x64.
-- Build 06/12/2026: Python 3.12.10, PySide6 6.11.2, PyInstaller 6.22.2.
-- 49346764 byte; SHA-256 `df50eac683f6b446d348ac7434e212568f27407c52403d4ac1ac508688eb151c`.
-- EXE chưa ký số.
+- Một ứng dụng Qt 6 với bốn mục **Tệp tin · Sao lưu · Kết nối · Cài đặt**, kèm cửa sổ đọc giấy phép ngay trong ứng dụng.
+- My Nas có Tailscale tích hợp; không cần cài ứng dụng Tailscale riêng để duyệt NAS và sao lưu bên trong My Nas. Lần đầu dùng Tailscale riêng cần người dùng đăng nhập trong trình duyệt.
+- File Explorer dùng kết nối mạng của Windows. Để mở share bằng Explorer từ xa, Windows cần có LAN hoặc Tailscale Windows đang kết nối; My Nas không tạo route cho toàn hệ thống.
+- Kích thước: **69,856,688 byte** · SHA-256: `7ec17e7aedf0d4f46318db75c67b35d127d0ea9f045eb07ae9c7b24548911ad5`.
+- **79/79 kiểm thử Windows đạt**. Đăng nhập private tailnet và SMB end-to-end với NAS thật vẫn chưa được kiểm chứng.
 
-[Mã nguồn và hướng dẫn](../../software/windows-open-nas/README.md) · [Ảnh và kiểm thử](../../reports/2026-12-06-windows-native/README.md).
+[Mã nguồn và hướng dẫn sử dụng](../../software/windows-open-nas/README.md) · [Báo cáo build, cài đặt và kiểm chứng](../../reports/2026-12-08-windows-integrated/README.md).
