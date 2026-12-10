@@ -20,6 +20,17 @@ FILES = (
     'tests/smb-validation.uc'
 ).split()
 MODULE = ROOT / 'releases/dm-zero/6.12.112/kmod-dm-zero-6.12.112.6.12.112-r1.apk'
+APP_ASSETS = (
+    ('android_arm64', 'MyNas-Android.apk'),
+    ('android_x86_64', 'MyNas-Android-x86_64.apk'),
+    ('windows', 'MyNas.exe'),
+)
+LEGACY_ASSETS = {
+    'KhoaNAS-Android.apk': 'MyNas-Android.apk',
+    'KhoaNAS-Android-x86_64.apk': 'MyNas-Android-x86_64.apk',
+    'KhoaNAS-Open.exe': 'MyNas.exe',
+    'KhoaNAS-Ready.zip': 'MyNas-Ready.zip',
+}
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -35,6 +46,8 @@ def text(path):
 def router_payload(config):
     payload = {'install.sh':text(HERE / 'install.sh'),
                'service-helper.sh':text(HERE / 'service-helper.sh'),
+               'crypto-profile.sh':text(HERE / 'crypto-profile.sh'),
+               'smb-bootstrap.sh':text(HERE / 'smb-bootstrap.sh'),
                'tailnet-policy.uc':text(HERE / 'tailnet-policy.uc'),
                'BAT-DAU.txt':text(HERE / 'BAT-DAU.txt'),
                'VERSION':(config['version']+'\n').encode()}
@@ -74,7 +87,7 @@ def make_zip(payload):
     ready=io.BytesIO()
     with zipfile.ZipFile(ready,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as archive:
         for name,data in sorted(payload.items()):
-            info=zipfile.ZipInfo('KhoaNAS-Ready/'+name,date_time=(1980,1,1,0,0,0))
+            info=zipfile.ZipInfo('MyNas-Ready/'+name,date_time=(1980,1,1,0,0,0))
             info.compress_type=zipfile.ZIP_DEFLATED
             info.create_system=3  # Canonical Unix ZIP metadata on every build host.
             info.external_attr=0o100644 << 16
@@ -95,17 +108,20 @@ def build(output, write_router=False, use_tracked=False):
         (tracked/'SHA256SUMS.txt').write_text(f'{digest(blob)}  KhoaNAS-Router.tar.gz\n{digest(cmd)}  Cai-NAS.cmd\n',encoding='utf8',newline='\n')
     output.mkdir(parents=True,exist_ok=True)
     assets = {'KhoaNAS-Router.tar.gz':blob, 'Cai-NAS.cmd':cmd}
-    for field,name in [('android_arm64','KhoaNAS-Android.apk'),('android_x86_64','KhoaNAS-Android-x86_64.apk'),('windows','KhoaNAS-Open.exe')]:
+    for field,name in APP_ASSETS:
         data=read(ROOT / config[field])
         if digest(data) != config['sha256'].get(field): raise ValueError(f'Unverified prebuilt input: {field}')
         assets[name]=data
-    inner = {name:data for name,data in assets.items() if name != 'KhoaNAS-Android-x86_64.apk'}
+    inner = {name:data for name,data in assets.items() if name != 'MyNas-Android-x86_64.apk'}
     inner['BAT-DAU.txt']=text(HERE/'BAT-DAU.txt')
     inner['THIRD-PARTY-Android.txt']=text(ROOT/'software/android/assets/native-licenses.txt')
     inner['THIRD-PARTY-Windows.md']=text(ROOT/'software/windows-open-nas/assets/THIRD-PARTY-NOTICES.md')
     inner['THIRD-PARTY-Windows-native.txt']=text(ROOT/'releases/windows-open-nas/native-licenses.txt')
     inner['SHA256SUMS.txt']=''.join(f'{digest(data)}  {name}\n' for name,data in sorted(inner.items())).encode()
-    assets['KhoaNAS-Ready.zip']=make_zip(inner)
+    assets['MyNas-Ready.zip']=make_zip(inner)
+    # Existing router pages/bookmarks keep working. The ready bundle contains
+    # one copy of each current app, rather than these compatibility filenames.
+    assets.update({old: assets[current] for old,current in LEGACY_ASSETS.items()})
     sums=''.join(f'{digest(data)}  {name}\n' for name,data in sorted(assets.items()))
     for name,data in assets.items(): (output/name).write_bytes(data)
     (output/'SHA256SUMS.txt').write_text(sums,encoding='utf8',newline='\n')

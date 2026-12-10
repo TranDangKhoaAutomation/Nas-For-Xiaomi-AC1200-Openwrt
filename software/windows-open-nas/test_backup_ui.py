@@ -69,6 +69,40 @@ class BackupWidgetEngineTests(unittest.TestCase):
         from PySide6.QtWidgets import QApplication
         cls.app = QApplication.instance() or QApplication([])
 
+    def setUp(self):
+        self._profile_temp = tempfile.TemporaryDirectory(prefix='mynas-backup-unit-profile-')
+        self.addCleanup(self._profile_temp.cleanup)
+        self._profile_root = Path(self._profile_temp.name)
+        self._profile_dir = self._profile_root / 'KhoaNAS-Open'
+        self._profile_dir.mkdir()
+        env = patch.dict(os.environ, {
+            'LOCALAPPDATA': str(self._profile_root),
+            'APPDATA': str(self._profile_root),
+        })
+        env.start()
+        self.addCleanup(env.stop)
+        install_dir = patch('open_nas.install_dir', return_value=self._profile_dir)
+        install_dir.start()
+        self.addCleanup(install_dir.stop)
+
+    def test_default_widget_storage_stays_inside_this_test_profile(self):
+        from backup_ui import _data_dir, _db_path
+
+        self.assertEqual(_data_dir(), self._profile_dir)
+        self.assertEqual(_db_path(), self._profile_dir / 'backup-ledger.sqlite3')
+        source = self._profile_root / 'source'
+        source.mkdir()
+        widget = BackupWidget(FakeClient())
+        widget.set_connection('host', 'share', False)
+        widget.source.setText(str(source))
+        widget.destination.setText('dest')
+        widget.schedule_enabled.setChecked(True)
+        schedule = self._profile_dir / 'backup-schedule.json'
+        self.assertTrue(schedule.is_file())
+        self.assertTrue(schedule.resolve().is_relative_to(self._profile_root.resolve()))
+        widget._backup_timer.stop()
+        widget.close()
+
     def test_upload_incremental_skip_conflict_and_scoped_ledger(self):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp)
@@ -256,16 +290,17 @@ class BackupWidgetEngineTests(unittest.TestCase):
         self.assertIsNone(widget.worker)
 
     def test_schedule_config_is_validated_clamped_and_exposes_preferred_share(self):
-        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {'LOCALAPPDATA':temp}):
-            root=Path(temp)/'KhoaNAS-Open';root.mkdir()
-            (root/'backup-schedule.json').write_text('{"enabled":true,"host":"Nas","share":"Docs","source":"C:\\\\source","destination":"dst","interval":900,"threads":3}',encoding='utf-8')
-            widget=BackupWidget(FakeClient())
-            self.assertEqual(widget.preferred_share('NAS'),'Docs')
-            widget.set_connection('nas','Docs',False)
-            self.assertEqual(widget.schedule.currentIndex(),2)
-            self.assertEqual(widget.threads.currentText(),'2')
-            (root/'backup-schedule.json').write_text('[]',encoding='utf-8')
-            self.assertEqual(widget.preferred_share('nas'),'')
+        root = self._profile_dir
+        (root/'backup-schedule.json').write_text('{"enabled":true,"host":"Nas","share":"Docs","source":"C:\\\\source","destination":"dst","interval":900,"threads":3}',encoding='utf-8')
+        widget=BackupWidget(FakeClient())
+        self.assertEqual(widget.preferred_share('NAS'),'Docs')
+        widget.set_connection('nas','Docs',False)
+        self.assertEqual(widget.schedule.currentIndex(),2)
+        self.assertEqual(widget.threads.currentText(),'2')
+        (root/'backup-schedule.json').write_text('[]',encoding='utf-8')
+        self.assertEqual(widget.preferred_share('nas'),'')
+        widget._backup_timer.stop()
+        widget.close()
 
     def test_source_walk_ignores_symlinks_and_rejects_invalid_destination(self):
         with tempfile.TemporaryDirectory() as temp:

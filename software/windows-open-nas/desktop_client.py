@@ -22,6 +22,18 @@ class EngineError(RuntimeError):
 def friendly_engine_error(message):
     text = str(message)
     folded = text.casefold()
+    # Distinguish common authentication, negotiation and share-discovery
+    # failures without displaying arbitrary untrusted server text.
+    if any(value in folded for value in ('status_logon_failure','logon failure','wrong password','status_wrong_password','0xc000006d','0xc000006a')):
+        return 'NAS từ chối đăng nhập SMB. Kiểm tra tài khoản và mật khẩu SMB.'
+    if any(value in folded for value in ('signature','signing','status_invalid_signature','0xc000a000')):
+        return 'Xác minh chữ ký SMB thất bại. Kiểm tra cấu hình SMB signing trên NAS; MyNas không tự hạ mức bảo mật.'
+    if any(value in folded for value in ('status_bad_network_name','0xc00000cc','bad network name')):
+        return 'NAS không cung cấp chia sẻ SMB được yêu cầu. Kiểm tra tên chia sẻ và cấu hình Samba.'
+    if any(value in folded for value in ('status_not_supported','0xc00000bb','not supported','unsupported')):
+        return 'NAS không hỗ trợ thao tác SMB được yêu cầu. Kiểm tra SMB2/SMB3 và dịch vụ liệt kê chia sẻ của Samba.'
+    if any(value in folded for value in ('status_invalid_parameter','0xc000000d','invalid parameter','invalid response','invalid network response','malformed')):
+        return 'Phản hồi SMB hoặc tham số giao thức không tương thích. Kiểm tra Samba/SMB2/SMB3 trên NAS.'
     if any(value in folded for value in ('status_access_denied', 'permission denied', 'access is denied')):
         return 'Tài khoản chưa có quyền thực hiện thao tác này. Kiểm tra quyền chia sẻ và chế độ chỉ đọc của ổ NAS.'
     if any(value in folded for value in ('read-only file system', 'write protected', 'status_media_write_protected')):
@@ -44,7 +56,16 @@ def friendly_engine_error(message):
     text = re.sub(r'https?://[^\s]+', '[địa chỉ kết nối]', text)
     if any(ord(character) > 127 for character in text):
         return text[:400]
-    return 'Chưa thực hiện được thao tác. Làm mới hoặc kết nối lại NAS rồi thử lại.'
+    # Only known protocol identifiers/diagnostic words are exposed.
+    # Do not echo arbitrary remote text, file paths, URLs or authentication data.
+    codes = re.findall(r'\b(?:NT_STATUS_|STATUS_)[A-Z0-9_]{3,64}\b|\b0x[0-9a-fA-F]{8}\b', text)
+    categories = [item for item in ('response error','rpc','srvsvc','pipe','EOF','timeout',
+        'connection reset','invalid','denied','failed','error','context deadline','unreachable',
+        'unexpected','unknown','refused','not found','closed','not implemented','bad','short',
+        'authentication','dial','read','write','transport','session','negotiate','buffer','length',
+        'packet','message','tree connect','list share','access','network','server') if item.casefold() in folded]
+    diagnostic = ', '.join(dict.fromkeys(codes[:3] + categories[:6])) or 'SMB_UNKNOWN'
+    return 'Lỗi engine SMB [' + diagnostic + ']. Kiểm tra NAS và kết nối; xem mã lỗi này khi chẩn đoán.'
 
 
 def engine_path():
@@ -56,7 +77,8 @@ class DesktopClient:
     def __init__(self, executable=None, state_dir=None, process_factory=subprocess.Popen,
                  transfer_idle_timeout=120):
         self.executable = Path(executable or engine_path())
-        self.state_dir = Path(state_dir or Path(os.environ['LOCALAPPDATA']) / 'KhoaNAS-Open' / 'tailnet')
+        from open_nas import install_dir
+        self.state_dir = Path(state_dir or install_dir() / 'tailnet')
         self._factory = process_factory
         self._process = None
         self._reader = None
@@ -70,11 +92,11 @@ class DesktopClient:
     def _ensure_process(self):
         with self._lock:
             if self._closing:
-                raise EngineError('My Nas đang đóng. Hãy mở lại ứng dụng.')
+                raise EngineError('MyNas đang đóng. Hãy mở lại ứng dụng.')
             if self._process is not None and self._process.poll() is None:
                 return self._process
             if not self.executable.is_file():
-                raise EngineError('Bản cài thiếu thành phần kết nối. Cài lại bản My Nas đầy đủ.')
+                raise EngineError('Bản cài thiếu thành phần kết nối. Cài lại bản MyNas đầy đủ.')
             self.state_dir.mkdir(parents=True, exist_ok=True)
             try:
                 process = self._factory([str(self.executable)], stdin=subprocess.PIPE,
@@ -82,10 +104,10 @@ class DesktopClient:
                     creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0), bufsize=0,
                     close_fds=True)
             except OSError:
-                raise EngineError('Windows chưa khởi chạy được thành phần kết nối. Kiểm tra bản cài My Nas và thông báo bảo vệ của Windows.') from None
+                raise EngineError('Windows chưa khởi chạy được thành phần kết nối. Kiểm tra bản cài MyNas và thông báo bảo vệ của Windows.') from None
             self._process = process
             self._reader = threading.Thread(target=self._read, args=(process,), daemon=True,
-                                            name='My Nas network replies')
+                                            name='MyNas network replies')
             self._reader.start()
             return process
 
@@ -284,14 +306,14 @@ def load_profile(directory):
         data = json.loads((Path(directory) / 'desktop-profile.json').read_text(encoding='utf-8'))
         if not isinstance(data, dict):
             return {}
-        return {key: data[key] for key in ('host', 'user', 'remote', 'remember', 'auto_connect', 'share', 'network_scope') if key in data}
+        return {key: data[key] for key in ('host', 'user', 'remote', 'remember', 'auto_connect', 'share', 'network_scope', 'connection_mode') if key in data}
     except (OSError, ValueError, TypeError):
         return {}
 
 
 def save_profile(directory, profile):
     # Explicit allowlist prevents passwords/auth URLs leaking into JSON settings.
-    allowed = {key: profile[key] for key in ('host', 'user', 'remote', 'remember', 'auto_connect', 'share', 'network_scope') if key in profile}
+    allowed = {key: profile[key] for key in ('host', 'user', 'remote', 'remember', 'auto_connect', 'share', 'network_scope', 'connection_mode') if key in profile}
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     temporary = directory / 'desktop-profile.new'

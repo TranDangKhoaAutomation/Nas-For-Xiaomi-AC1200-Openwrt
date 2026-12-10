@@ -1,29 +1,24 @@
-# Recovery và firmware
+# Phục hồi và firmware
 
-Model đã xác minh:
+## Trạng thái thiết kế
+
+Phương án phục hồi phân tầng mới là **đề xuất**. Nó chưa được kích hoạt trên router đang vận hành và không tạo chính sách reboot tự động mới. Thiết kế mô tả cách phân biệt lỗi dịch vụ, storage và kernel, giới hạn số lần phục hồi, giữ log và kiểm tra nguồn/phần cứng: [đề xuất resilience](superpowers/specs/2026-12-09-nas-resilience-design.md).
+
+## Thiết bị và firmware tham chiếu
+
+Model đã kiểm chứng trước đây:
 
 - Xiaomi Mi Router 3G
-- board xiaomi,mi-router-3g
-- target ramips/mt7621
+- Board `xiaomi,mi-router-3g`
+- Target `ramips/mt7621`
+- OpenWrt 25.12.6, kernel 6.12.112
 
-Firmware chính khi router đang chạy OpenWrt và partition layout tương thích:
+Không dùng firmware hoặc ảnh recovery của model khác. Trước khi flash, xác minh model, bootloader và bố cục phân vùng trên thiết bị; không giả định file firmware đúng chỉ vì tên tương tự. Nếu router không khởi động hoặc đã đổi bootloader/layout, dừng và thu thập trạng thái `/proc/mtd` cùng thông tin bootloader trước khi chọn quy trình TFTP/UART/Breed/programmer. Không flash ngẫu nhiên.
 
-    01_NAP_FILE_NAY_KHI_DANG_O_OPENWRT.bin
+Các ảnh firmware/backup cũ không được tuyên bố là bản sao NAND/OOB bit-for-bit. Dùng gói recovery phù hợp model và hướng dẫn của bản phát hành hiện hành; không khôi phục snapshot lịch sử lên thiết bị hiện tại nếu chưa đối chiếu cấu hình.
 
-SHA-256:
+## Bảo vệ dữ liệu NAS
 
-    cdde5ceea7b4c5c044b23b34f1d93c332697fbafc7aac1c7eee8323904b12c21
+Gate ổn định 30 giờ đạt trong lượt QA ngày 10/12; hai phân vùng đọc/ghi ở snapshot cuối. BitLocker vẫn mã hóa và khóa được giữ lại. Không xóa mapper/khóa hoặc chạy sửa NTFS chỉ để xử lý một lỗi truy cập tạm thời. Trước thao tác sửa metadata, đảm bảo có bản sao độc lập và xác định đúng ổ/UUID; phương án recovery mới chưa được thử bằng cắt điện hoặc reboot mới trong QA này.
 
-Nếu router không boot hoặc đã thay bootloader/layout:
-- không flash ngẫu nhiên;
-- kiểm tra /proc/mtd;
-- xác minh bootloader;
-- có thể cần initramfs, TFTP, UART, Breed hoặc programmer.
-
-Bộ backup có initramfs-kernel, kernel1 và rootfs0 để recovery tham chiếu.
-
-Bộ này không tuyên bố là raw NAND/OOB clone bit-for-bit.
-
-## Dự phòng khi NAS đang vận hành
-
-Xem [phương án phục hồi phân tầng](superpowers/specs/2026-12-09-nas-resilience-design.md): dịch vụ treo, lỗi ổ, kernel, giới hạn reboot, nhật ký và dự phòng nguồn/phần cứng. Đây là bản đề xuất; các cơ chế mới chưa được bật trên router đang kiểm thử.
+Xem [trạng thái hiện tại](CURRENT-STATE.md), [báo cáo QA](../reports/2026-12-10-final-qa/README.md) và [hồ sơ Samba ngoài kernel](../reports/2026-12-08-userspace-smb/README.md).

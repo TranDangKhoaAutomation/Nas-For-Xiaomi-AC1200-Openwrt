@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "date": "2026-12-11",
+  "app_version": "2.4.30+39",
+  "native_source_file_count": 99,
+  "native_source_manifest_sha256_lf_normalized": "8031040e04c8683de16202e0ae9f0612b5c0d4ac496557d2fab5884ad8cf2a6a",
+  "native_source_matches_previous_published_base": true,
+  "rebuilt_aar_sha256": "5ee68b38b0f345d94bbcbf04e3528541150b2408aea5c471021106051c506194",
+  "native_aar_rebuilt": true,
+  "go_version": "1.27.3",
+  "ndk_version": "28.2.13676358",
+  "flutter_version": "3.47.2",
+  "dart_version": "3.13.2",
+  "flutter_tests_passed": 133,
+  "flutter_tests_failed": 0,
+  "signing_upgrade_identity_preserved": true,
+  "artifacts": [
+    {
+      "size": 44655685,
+      "package": "com.trandangkhoa.nas_client",
+      "version_code": 2039,
+      "version_name": "2.4.30",
+      "abis": [
+        "arm64-v8a"
+      ],
+      "native_libraries": [
+        "lib/arm64-v8a/libapp.so",
+        "lib/arm64-v8a/libdartjni.so",
+        "lib/arm64-v8a/libflutter.so",
+        "lib/arm64-v8a/libgojni.so"
+      ],
+      "signer_sha256": "826d488dda7a4d91e8e79b647ac08b18ea94e71f42364e280f076c9a20fe9bd1",
+      "signature_verified": true,
+      "filename": "MyNas-v2.4.30-arm64-v8a.apk",
+      "sha256": "b6aa7cae329197f004f3b38255d978ca3fd038cb64ebdf46f85a6e0b97fd361e"
+    },
+    {
+      "size": 47860249,
+      "package": "com.trandangkhoa.nas_client",
+      "version_code": 4039,
+      "version_name": "2.4.30",
+      "abis": [
+        "x86_64"
+      ],
+      "native_libraries": [
+        "lib/x86_64/libapp.so",
+        "lib/x86_64/libdartjni.so",
+        "lib/x86_64/libflutter.so",
+        "lib/x86_64/libgojni.so"
+      ],
+      "signer_sha256": "826d488dda7a4d91e8e79b647ac08b18ea94e71f42364e280f076c9a20fe9bd1",
+      "signature_verified": true,
+      "filename": "MyNas-v2.4.30-x86_64.apk",
+      "sha256": "cb8542332cf54947a8ff893460060cb4ebb7f382ad970df911452ff65726cc65"
+    }
+  ],
+  "physical_device_or_emulator_tested": false,
+  "installed": false,
+  "production_source_sha256_lf_normalized": {
+    "software/android/lib/photos_home.dart": "24fd27fdc85739f81ae3021eaa707788d0cc4b158ee057bf341c94eee68ad906",
+    "software/android/pubspec.yaml": "d193004b989655f6384c4abb804befdebb085a8f8fe30218768a517db6cc72ab"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "version": "1.6.9",
+  "sha256": "406ed9ce90630e89b41f964b3d9c525033db74c186707dfad8dc0a94a0f79ad1",
+  "bytes": 87083264,
+  "native_engine_sha256": "c532c1df365742aeaf0f971fe8b2d991ad1e86caa197700356f131b8e92820be",
+  "source_digest_normalization": "LF",
+  "production_module_sha256": {
+    "open_nas": "87b488ddf857925202d1b68157bd6ded07b3e026d6846b143891d7fbd5adafae",
+    "setup_ui": "c31b37a016e488ba0745e9e6ee26bb2679828023008a315c490acedd6a0404ad",
+    "desktop_runtime": "63af18527f9c4c00e1d5e9b1f935920ca077fcdea152f1ff555cdf02df747fc7",
+    "transfer_ui": "69f81faac1acfe8af6c4234447be569379304a37f48103bae164588e699eb26d",
+    "safe_backup": "f747b9731e48314e73c195c1a611a0c391217242a5f46c736f8b9fc6cc93630e",
+    "desktop_client": "979832168e938f159b2ace71ec8090ae8a45d9492896771708510d11a67429f3",
+    "main_window": "36517b1fabb9d2068bc47e69724bafcd5f5c3138fdf5af910630af73eab9ab8e",
+    "files_ui": "3a9db207c0f42baee49ee5eadc93806b57da2d9d5ce3adc5e42d504b9b922a9f",
+    "backup_ui": "22c7c52ebf6d22fe96decd9077406a13ab27f0315ca8786c10fea165c9f73f69",
+    "package_check": "ad77d1a0330181eb58f6223387cbb2810f919fd19b18c0cf1290f92b1370ba27",
+    "control_center": "77e29ca61d22668a722c895b2c326be821199b36ec539480525a1cd20ca5c5f0",
+    "folder_sync": "2741d3507817d458f074395b08a1170d3ce359434369d477029a54d18e6a21d3",
+    "network_drives": "84e223279c7c42ba71e9d14729e6a71e759d8636879b637ad47a367c52727b2f",
+    "modern_theme": "0799abb2c3a888da23c9e0ed4698ebf2648d7eb78f175ceea846382827edced4",
+    "system_network": "a11414e2af60abde8f08964f528f5bfa3b9a65a78d8d0aad144467b7742955a1",
+    "independent_network": "23965d7bc6527bb5e86c6d8922169bebaba15389556b970cbd0717e665e95405",
+    "windows_smb": "f843f0390a88ba30f7c427ba0faeec8ae309bbfb25ebac2175997df9804f9a19",
+    "window_bounds": "d17e71abd28e1a3ad184cf576ab15a8c9c41bad8ea03e6751fd5457c26f14a61"
+  },
+  "checks": {
+    "unit_tests_passed": 156,
+    "private_profiles_unchanged_during_unit_suite": true,
+    "geometry_tests_passed": 9,
+    "packaged_runtime_passed": true,
+    "installed_runtime_connected_and_mounted": true,
+    "both_share_file_backup_sync_drive_flows_passed": true
+  },
+  "passed": true,
+  "system_network": {
+    "engine": "v1.106.4",
+    "go": "1.27.5",
+    "service": "MyNasNetwork",
+    "bundled_installer_sha256": "d6815e73cba2254df12e172ee0e70b7b21ad98b999334076e10190523bb4eba6",
+    "bundled_installer_bytes": 44737024,
+    "daemon_sha256": "b5de25741750f9c0be16c6dc1395a91760a34eeebb7e62612683ee63cf68ce28",
+    "cli_sha256": "b23b4222217ff26586a6e99e8bd25a68dfdd3aaac9cec8177cebe1bb9e0968b7",
+    "wintun_sha256": "e5da8447dc2c320edc0fc52fa01885c103de8c118481f683643cacc3220dafce",
+    "source_builder": "software/windows-open-nas/build_system_vpn.py",
+    "unchanged_from_verified_1_6_8": true
+  }
+}

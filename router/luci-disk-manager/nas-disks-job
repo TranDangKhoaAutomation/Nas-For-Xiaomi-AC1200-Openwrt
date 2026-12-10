@@ -22,6 +22,12 @@ else
         uuid="$(uci -q get "nas_disks.$id.uuid")"
         src="$(blkid -U "$uuid" 2>/dev/null)"
         [ -n "$src" ] || fail volume_missing
+        if [ "$(uci -q get "nas_disks.$id.fstype")" = BitLocker ]; then
+            guard_status=0
+            /usr/sbin/nas-disks-manager crypto-check >/dev/null 2>&1 || guard_status=$?
+            [ "$guard_status" != 4 ] || fail crypto_profile_requires_reboot
+            [ "$guard_status" = 0 ] || fail module_missing
+        fi
         cryptsetup open --batch-mode --test-passphrase --type bitlk --key-file "$job/key" "$src" >/dev/null 2>&1 || fail unlock_failed
         if [ "$enabled" = 1 ]; then
             mkdir -p /etc/nas-disks/keys
@@ -33,7 +39,10 @@ else
     fi
     rm -f "$state/$id.paused"
     result working mounting
-    NAS_DISKS_KEY_FILE="$key" /usr/sbin/nas-disks-manager mount "$id" >/dev/null 2>&1 || fail mount_failed
+    mount_status=0
+    NAS_DISKS_KEY_FILE="$key" /usr/sbin/nas-disks-manager mount "$id" >/dev/null 2>&1 || mount_status=$?
+    [ "$mount_status" != 4 ] || fail crypto_profile_requires_reboot
+    [ "$mount_status" = 0 ] || fail mount_failed
     result success mounted
 fi
 /usr/sbin/nas-disks-scan >/dev/null 2>&1 &

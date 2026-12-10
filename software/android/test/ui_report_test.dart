@@ -198,17 +198,33 @@ void main() {
         image.dispose();
       });
     }
+    Future<void> openManagementItem(String label) async {
+      await tester.tap(find.byTooltip('Quản lý NAS'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
 
-    await capture('illustration-connection');
-    await tester.tap(find.byTooltip('Trợ giúp'));
+    await tester.tap(find.byTooltip('Tài khoản và cài đặt'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trợ giúp'));
     await tester.pumpAndSettle();
     expect(find.text('© Trần Đăng Khoa'), findsOneWidget);
     await capture('illustration-about');
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Kết nối NAS'));
+    await tester.tap(find.byTooltip('Tài khoản và cài đặt'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Kết nối NAS'));
     await tester.pumpAndSettle();
+    await capture('illustration-connection');
+    await tester.tap(find.byTooltip('Quản lý NAS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Thư viện ảnh'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bộ sưu tập'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     await tester.tap(find.text('Album'));
     await tester.pumpAndSettle();
     await capture('illustration-files');
@@ -217,8 +233,7 @@ void main() {
     await capture('illustration-file-menu');
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ổ đĩa'));
-    await tester.pumpAndSettle();
+    await openManagementItem('Quản lý ổ đĩa');
     await capture('illustration-disk-login');
     await tester.tap(find.text('Đăng nhập router'));
     await tester.pumpAndSettle();
@@ -228,8 +243,7 @@ void main() {
     await capture('illustration-partition-info');
     await tester.tap(find.text('Đóng'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Sao lưu'));
-    await tester.pumpAndSettle();
+    await openManagementItem('Sao lưu');
     await capture('illustration-backup');
     await tester.tap(find.text('Đã sao lưu'));
     await tester.pumpAndSettle();
@@ -242,11 +256,16 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     await tester.pumpAndSettle();
     await capture('illustration-large-text');
-    for (final label in ['Kết nối', 'Ổ đĩa', 'Tệp']) {
-      await tester.tap(find.text(label).last);
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-    }
+    await openManagementItem('Kết nối NAS');
+    expect(tester.takeException(), isNull);
+    await openManagementItem('Quản lý ổ đĩa');
+    expect(tester.takeException(), isNull);
+    await openManagementItem('Thư viện ảnh');
+    await tester.tap(find.text('Bộ sưu tập'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Thư viện ảnh'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     tester.platformDispatcher.textScaleFactorTestValue = 1;
     tester.view.physicalSize = const Size(892, 412);
     await tester.pumpAndSettle();

@@ -33,7 +33,7 @@ def build_engine(destination, notices, go=None):
         modules.append(module)
         raw = raw.lstrip()[end:]
     goroot = Path(output('env', 'GOROOT').strip())
-    parts = ['My Nas Windows — native dependency notices\n',
+    parts = ['MyNas Windows — native dependency notices\n',
              '=== Go standard library ===\n' + (goroot/'LICENSE').read_text(encoding='utf-8')]
     for module in modules:
         if module.get('Main'):

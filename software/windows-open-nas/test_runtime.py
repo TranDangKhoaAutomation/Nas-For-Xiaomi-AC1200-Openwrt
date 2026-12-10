@@ -18,7 +18,7 @@ def fixture(root, probe=False):
     os.environ['LOCALAPPDATA'] = root
     directory = open_nas.install_dir()
     directory.mkdir(exist_ok=True)
-    app = application(open_nas.asset('khoa-nas.ico'))
+    app = application(open_nas.asset('mynas.ico'))
     app.setQuitOnLastWindowClosed(False)
     runtime = desktop_runtime.DesktopRuntime(app)
     started = runtime.start()
@@ -44,7 +44,7 @@ def fixture(root, probe=False):
 
 class RuntimeTests(unittest.TestCase):
     def test_real_ipc_has_one_owner_and_revalidates_links(self):
-        app = application(open_nas.asset('khoa-nas.ico'))
+        app = application(open_nas.asset('mynas.ico'))
         with tempfile.TemporaryDirectory(prefix='khoanas-ipc-') as root, patch.dict(os.environ,LOCALAPPDATA=root):
             directory=open_nas.install_dir();directory.mkdir()
             (directory/'allowed-hosts.json').write_text(json.dumps(['192.168.1.1']))
@@ -59,18 +59,31 @@ class RuntimeTests(unittest.TestCase):
                     'connected':False,'mounted':False,'tailnet':None}})
                 self.assertFalse((directory/'events.jsonl').exists())
                 self.assertEqual(desktop_runtime.relay({'action':'settings'}),{'ok':True})
-                self.assertEqual(desktop_runtime.relay({'action':'open','link':'khoanas://open?host=8.8.8.8&share=bad'}),{'ok':False})
+                self.assertEqual(desktop_runtime.relay({'action':'open','link':'mynas://open?host=8.8.8.8&share=bad'}),{'ok':False})
                 self.assertEqual(desktop_runtime.relay({'action':'execute','link':'calc.exe'}),{'ok':False})
-                self.assertEqual(desktop_runtime.relay({'action':'open','link':'khoanas://open?host=192.168.1.1&share=Photos'}),{'ok':True})
+                self.assertEqual(desktop_runtime.relay({'action':'open','link':'mynas://open?host=192.168.1.1&share=Photos'}),{'ok':True})
                 records=[json.loads(line) for line in (directory/'events.jsonl').read_text().splitlines()]
                 self.assertEqual(records,['settings','settings',
-                    {'link':'khoanas://open?host=192.168.1.1&share=Photos','inside_app':True}])
+                    {'link':'mynas://open?host=192.168.1.1&share=Photos','inside_app':True}])
                 self.assertEqual(desktop_runtime.relay({'action':'quit-for-update'}),{'ok':True})
                 self.assertEqual(process.wait(timeout=5),0)
             finally:
                 if process.poll() is None:process.terminate();process.wait(timeout=5)
                 process.stdout.close();process.stderr.close()
         app.processEvents()
+
+    def test_downloaded_build_installs_network_before_copy_and_launch(self):
+        app=application(open_nas.asset('mynas.ico'))
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            source=root/'Download.exe'
+            source.write_bytes(b'test')
+            installed=root/'installed'
+            installed.mkdir()
+            events=[]
+            with patch.object(sys,'frozen',True,create=True), patch.object(sys,'executable',str(source)), patch.object(open_nas,'install_dir',return_value=installed), patch.object(open_nas,'registered_startup_directory',return_value=None), patch.object(open_nas,'legacy_data_directory',return_value=None), patch.object(open_nas,'load_hosts',return_value=[]), patch.object(desktop_runtime,'relay',return_value=None), patch.object(desktop_runtime,'ensure_network_component',side_effect=lambda:events.append('network')), patch.object(open_nas,'copy_installed_files',side_effect=lambda:events.append('app')), patch.object(open_nas,'register_shortcut',side_effect=lambda:events.append('shortcut')), patch.object(desktop_runtime.subprocess,'Popen',side_effect=lambda *a,**k:events.append('launch')):
+                self.assertTrue(desktop_runtime.relocate(None,False))
+            self.assertEqual(events,['network','app','shortcut','launch'])
 
     def test_disabled_startup_exits_without_installing_or_showing_settings(self):
         with patch.object(open_nas,'startup_enabled',return_value=False), patch.object(desktop_runtime,'relocate') as relocate, patch.object(desktop_runtime,'DesktopRuntime') as runtime:

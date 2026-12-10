@@ -11,7 +11,7 @@ HEADER = r'''
 test_root="$(mktemp -d /tmp/khoanas-dm-test.XXXXXX)" || exit 1
 cleanup() { case "$test_root" in /tmp/khoanas-dm-test.*) rm -rf -- "$test_root";; esac; }
 trap cleanup EXIT HUP INT TERM
-mkdir -p "$test_root/state" "$test_root/keys" "$test_root/mount"
+mkdir -p "$test_root/state" "$test_root/keys" "$test_root/mount" "$test_root/sys/module"
 printf fixture > "$test_root/keys/v_fixture"
 STATE="$test_root/state"
 BASE="$test_root/keys"
@@ -24,6 +24,7 @@ def programs():
     functions = text[text.index('source_signature()'):text.index('unmount_volume()')]
     # The real service is never invoked by these tests.
     flow_functions = functions.replace('/etc/init.d/ksmbd', 'fixture_service')
+    flow_functions = flow_functions.replace('/sys/module/crypto_hw_eip93', '$test_root/sys/module/crypto_hw_eip93')
     flow = HEADER + flow_functions + r'''
 load_volume() { id=v_fixture; uuid=fixture; mapper=nasd_v_fixture; kind=BitLocker;
     target="$test_root/mount"; key="$BASE/$id"; ro=0; }
@@ -54,11 +55,15 @@ blkid() { printf 'ntfs\n'; }
 awk() { if [ "$mount_ro" = 1 ]; then printf 'ro\n'; else printf 'rw\n'; fi; }
 config_load() { :; }
 config_foreach() { :; }
-uci() { :; }
+uci() {
+    if [ "$1" = -q ] && [ "$2" = get ] && [ "$3" = nas_disks.smb.crypto_profile ]; then
+        printf '%s\n' "$crypto_profile"
+    fi
+}
 logger() { :; }
 fixture_service() { fail 'unnecessary service restart'; }
 reset_case() { active=1; matching=1; mounted=1; busy=0; valid_source=1;
-    events=; open_ro=0; mount_ro=0; current_source=/dev/mapper/nasd_v_fixture; }
+    events=; open_ro=0; mount_ro=0; current_source=/dev/mapper/nasd_v_fixture; crypto_profile=; }
 
 reset_case
 mount_volume v_fixture || fail healthy
@@ -90,6 +95,21 @@ mount_volume v_fixture || fail 'unmounted stale'
 reset_case; active=0; mounted=0
 mount_volume v_fixture || fail 'new configured map'
 [ "$open_ro" = 0 ] && [ "$mount_ro" = 0 ] || fail 'ordinary requested write mode changed'
+reset_case; active=0; mounted=0; crypto_profile=; mkdir -p "$test_root/sys/module/crypto_hw_eip93"
+mount_volume v_fixture || fail 'unset profile must preserve old behavior'
+[ "$events" = ' open mount' ] || fail 'unset profile blocked new map'
+reset_case; active=0; mounted=0; crypto_profile=software-aes
+mkdir -p "$test_root/sys/module/crypto_hw_eip93"
+if mount_volume v_fixture; then fail 'software-AES profile allowed EIP93 open'; else rc=$?; fi
+[ "$rc" = 4 ] && [ -z "$events" ] || fail 'blocked open touched crypto or mount'
+reset_case; active=1; mounted=1; crypto_profile=software-aes
+mkdir -p "$test_root/sys/module/crypto_hw_eip93"
+mount_volume v_fixture || fail 'healthy existing mapper should remain usable'
+[ -z "$events" ] && [ "$active" = 1 ] || fail 'existing mapper was cycled'
+reset_case; active=1; matching=0; mounted=0; crypto_profile=software-aes
+mkdir -p "$test_root/sys/module/crypto_hw_eip93"
+if mount_volume v_fixture; then fail 'stale map was cycled under active EIP93'; else rc=$?; fi
+[ "$rc" = 4 ] && [ -z "$events" ] && [ "$active" = 1 ] || fail 'stale mapper was closed before reboot'
 printf 'PASS manager flow: healthy, stale, idempotent, foreign, busy, UUID, unopened, configured mode\n'
 '''
     helpers = text[text.index('source_signature()'):text.index('refresh_shares()')]
@@ -150,8 +170,14 @@ class MapperRecoveryTest(unittest.TestCase):
     def test_reconcile(self):
         self.run_program('reconcile')
 
+    def test_job_checks_crypto_profile_before_passphrase_open(self):
+        job = (ROOT / 'router/luci-disk-manager/nas-disks-job').read_text(encoding='utf-8')
+        self.assertLess(job.index('nas-disks-manager crypto-check'), job.index('cryptsetup open --batch-mode --test-passphrase'))
+        self.assertIn('fail crypto_profile_requires_reboot', job)
+
     def test_syntax(self):
         subprocess.run(['sh', '-n', str(MANAGER)], check=True, capture_output=True)
+        subprocess.run(['sh', '-n', str(ROOT / 'router/luci-disk-manager/nas-disks-job')], check=True, capture_output=True)
 
 
 if __name__ == '__main__':

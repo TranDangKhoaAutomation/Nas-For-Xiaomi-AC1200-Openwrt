@@ -46,7 +46,7 @@ class SettingsTests(unittest.TestCase):
             self.assertFalse(open_nas.startup_enabled())
             open_nas.set_startup(True)
             command = self.keys[open_nas.RUN_KEY][open_nas.RUN_NAME][0]
-            self.assertEqual(command, subprocess.list2cmdline([str(open_nas.install_dir()/'KhoaNAS-Open.exe'),'--background']))
+            self.assertEqual(command, subprocess.list2cmdline([str(open_nas.install_dir()/'MyNas.exe'),'--background']))
             self.assertNotIn('--settings',command)
             self.assertTrue(open_nas.startup_enabled())
             open_nas.set_startup(False)
@@ -55,7 +55,7 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(self.keys[open_nas.RUN_KEY], {'UnrelatedApp':('untouched',1)})
 
     def test_registered_startup_directory_recognizes_owned_frozen_and_python_layouts(self):
-        with tempfile.TemporaryDirectory(prefix='Legacy My Nas ' ) as temporary:
+        with tempfile.TemporaryDirectory(prefix='Legacy MyNas ' ) as temporary:
             root = Path(temporary)
             legacy = root / 'Packages' / 'OpenAI.Codex_x' / 'LocalCache' / 'Local' / 'KhoaNAS-Open'
             frozen = legacy / 'KhoaNAS-Open.exe'
@@ -75,7 +75,7 @@ class SettingsTests(unittest.TestCase):
         self.assertIsNone(open_nas.registered_startup_directory())
         self.assertEqual(self.keys[open_nas.RUN_KEY][open_nas.RUN_NAME], original)
 
-        with tempfile.TemporaryDirectory(prefix='legacy my nas ') as temporary:
+        with tempfile.TemporaryDirectory(prefix='legacy MyNas ') as temporary:
             root = Path(temporary)
             owned_dir = root / 'KhoaNAS-Open'
             wrong_exe = owned_dir / 'Other.exe'
@@ -92,8 +92,114 @@ class SettingsTests(unittest.TestCase):
                     self.assertIsNone(open_nas.registered_startup_directory())
                     self.assertEqual(self.keys[open_nas.RUN_KEY][open_nas.RUN_NAME], value)
 
+    def test_legacy_startup_is_migrated_without_touching_other_entries(self):
+        with patch.object(sys,'frozen',True,create=True):
+            legacy=Path(self.temp.name)/open_nas.LEGACY_NAME
+            old_command=subprocess.list2cmdline([str(legacy/(open_nas.LEGACY_NAME+'.exe')),'--background'])
+            self.keys[open_nas.RUN_KEY][open_nas.LEGACY_NAME]=(old_command,1)
+            self.assertEqual(open_nas.registered_startup_directory(),legacy.resolve())
+            open_nas.set_startup(True)
+            self.assertNotIn(open_nas.LEGACY_NAME,self.keys[open_nas.RUN_KEY])
+            self.assertTrue(open_nas.startup_enabled())
+            self.assertIn('UnrelatedApp',self.keys[open_nas.RUN_KEY])
+
+    def test_inactive_legacy_backup_leftovers_are_ignored_with_modern_install(self):
+        modern = open_nas.install_dir()
+        modern.mkdir(parents=True)
+        (modern / (open_nas.APP_NAME + '.exe')).write_bytes(b'modern app fixture')
+        legacy = Path(self.temp.name) / open_nas.LEGACY_NAME
+        legacy.mkdir()
+        ledger = legacy / 'backup-ledger.sqlite3'
+        schedule = legacy / 'backup-schedule.json'
+        ledger.write_bytes(b'fixture ledger')
+        schedule.write_text('{"enabled":false}', encoding='utf-8')
+
+        self.assertIsNone(open_nas.legacy_data_directory())
+        self.assertTrue(legacy.is_dir())
+        self.assertEqual(ledger.read_bytes(), b'fixture ledger')
+        self.assertEqual(schedule.read_text(encoding='utf-8'), '{"enabled":false}')
+
+    def test_active_legacy_markers_still_refuse_competing_install(self):
+        markers = (open_nas.APP_NAME + '.exe', open_nas.LEGACY_NAME + '.exe',
+                   'open_nas.py', 'desktop.lock')
+        for marker in markers:
+            with self.subTest(marker=marker), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                modern = root / open_nas.APP_NAME
+                legacy = root / open_nas.LEGACY_NAME
+                modern.mkdir(); legacy.mkdir()
+                (modern / (open_nas.APP_NAME + '.exe')).write_bytes(b'modern')
+                old_marker = legacy / marker
+                old_marker.write_bytes(b'legacy active fixture')
+                with patch.dict(os.environ, LOCALAPPDATA=str(root)), \
+                     patch.object(open_nas, 'install_dir', return_value=modern):
+                    self.assertEqual(open_nas.legacy_data_directory(), legacy.resolve())
+                    with self.assertRaises(ValueError):
+                        open_nas.migrate_legacy_data(legacy)
+                    self.assertEqual(old_marker.read_bytes(), b'legacy active fixture')
+                    self.assertTrue((modern / (open_nas.APP_NAME + '.exe')).is_file())
+
+    def test_modern_python_installation_also_ignores_inactive_fallback(self):
+        modern = open_nas.install_dir()
+        modern.mkdir(parents=True)
+        (modern / 'open_nas.py').write_text('# modern app fixture', encoding='utf-8')
+        legacy = Path(self.temp.name) / open_nas.LEGACY_NAME
+        legacy.mkdir()
+        (legacy / 'backup-schedule.json').write_text('{"enabled":false}', encoding='utf-8')
+        self.assertIsNone(open_nas.legacy_data_directory())
+        self.assertEqual((legacy / 'backup-schedule.json').read_text(encoding='utf-8'),
+                         '{"enabled":false}')
+
+    def test_registered_legacy_path_keeps_priority_over_inactive_fallback(self):
+        registered = Path(self.temp.name) / 'registered' / open_nas.LEGACY_NAME
+        registered.mkdir(parents=True)
+        fallback = Path(self.temp.name) / open_nas.LEGACY_NAME
+        fallback.mkdir()
+        (fallback / 'backup-ledger.sqlite3').write_bytes(b'preserved')
+        command = subprocess.list2cmdline([str(registered / (open_nas.LEGACY_NAME + '.exe')),
+                                            '--background'])
+        self.keys[open_nas.RUN_KEY][open_nas.LEGACY_NAME] = (command, self.registry.REG_SZ)
+        with patch.object(sys, 'frozen', True, create=True):
+            modern = open_nas.install_dir()
+            modern.mkdir(parents=True)
+            (modern / (open_nas.APP_NAME + '.exe')).write_bytes(b'modern fixture')
+            self.assertEqual(open_nas.legacy_data_directory(), registered.resolve())
+            self.assertEqual((fallback / 'backup-ledger.sqlite3').read_bytes(), b'preserved')
+
+    def test_inactive_orphan_remains_discoverable_without_modern_install(self):
+        legacy = Path(self.temp.name) / open_nas.LEGACY_NAME
+        legacy.mkdir()
+        (legacy / 'backup-schedule.json').write_text('{"enabled":false}', encoding='utf-8')
+        self.assertEqual(open_nas.legacy_data_directory(), legacy.resolve())
+        self.assertTrue(open_nas.migrate_legacy_data(legacy))
+        self.assertTrue((open_nas.install_dir() / 'backup-schedule.json').is_file())
+
+    def test_legacy_data_moved_and_existing_data_never_overwritten(self):
+        legacy=Path(self.temp.name)/open_nas.LEGACY_NAME
+        legacy.mkdir()
+        (legacy/'profile.json').write_text('test',encoding='utf-8')
+        self.assertTrue(open_nas.migrate_legacy_data(legacy))
+        self.assertFalse(legacy.exists())
+        self.assertEqual((open_nas.install_dir()/'profile.json').read_text(),'test')
+        legacy.mkdir()
+        (legacy/'profile.json').write_text('other',encoding='utf-8')
+        # Incomplete destination has no application executable: preserve it.
+        self.assertTrue(open_nas.migrate_legacy_data(legacy))
+        self.assertEqual((open_nas.install_dir()/'profile.json').read_text(),'other')
+        preserved = list(Path(self.temp.name).glob('MyNas-migration-preserved-*'))
+        self.assertEqual(len(preserved),1)
+        self.assertEqual((preserved[0]/'profile.json').read_text(),'test')
+        # A real competing installation must not be automatically replaced.
+        (open_nas.install_dir()/'MyNas.exe').write_bytes(b'installed')
+        legacy.mkdir()
+        (legacy/'profile.json').write_text('third',encoding='utf-8')
+        with self.assertRaises(ValueError):
+            open_nas.migrate_legacy_data(legacy)
+        self.assertEqual((legacy/'profile.json').read_text(),'third')
+        self.assertEqual((open_nas.install_dir()/'profile.json').read_text(),'other')
+
     def test_load_hosts_from_reads_only_validated_legacy_allowlist(self):
-        with tempfile.TemporaryDirectory(prefix='old My Nas ') as temporary:
+        with tempfile.TemporaryDirectory(prefix='old MyNas ') as temporary:
             legacy = Path(temporary)
             (legacy / 'allowed-hosts.json').write_text(
                 json.dumps(['192.168.1.9', '100.100.1.2']), encoding='utf-8')
@@ -109,8 +215,8 @@ class SettingsTests(unittest.TestCase):
                 open_nas.install(hosts,enabled)
                 self.assertEqual(open_nas.load_hosts(),sorted(hosts))
                 self.assertEqual(open_nas.startup_enabled(),enabled)
-                command=self.keys[r'Software\Classes\khoanas\shell\open\command'][''][0]
-                self.assertEqual(command,subprocess.list2cmdline([str(open_nas.install_dir()/'KhoaNAS-Open.exe')])+' "%1"')
+                command=self.keys[r'Software\Classes\mynas\shell\open\command'][''][0]
+                self.assertEqual(command,subprocess.list2cmdline([str(open_nas.install_dir()/'MyNas.exe')])+' "%1"')
             self.assertEqual(shortcut.call_count,3)
             self.assertEqual(copy.call_count,3)
 
@@ -132,10 +238,10 @@ class SettingsTests(unittest.TestCase):
             copy.assert_not_called()
 
     def test_logon_uses_real_installed_directory_instead_of_parent_appdata(self):
-        actual=Path(self.temp.name)/'installed'/'KhoaNAS-Open'/'KhoaNAS-Open.exe'
+        actual=Path(self.temp.name)/'installed'/'MyNas'/'MyNas.exe'
         with patch.object(sys,'frozen',True,create=True), patch.object(sys,'executable',str(actual)):
             self.assertEqual(open_nas.install_dir(),actual.parent.resolve())
-            self.assertEqual(open_nas.launch_arguments('--background'),[str(actual.parent.resolve()/'KhoaNAS-Open.exe'),'--background'])
+            self.assertEqual(open_nas.launch_arguments('--background'),[str(actual.parent.resolve()/'MyNas.exe'),'--background'])
 
 
 
@@ -160,7 +266,7 @@ class ShortcutOwnershipTests(unittest.TestCase):
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 with patch.dict(os.environ, APPDATA=str(root)), patch.object(open_nas, 'install_dir', return_value=own.parent), patch.object(open_nas, 'launch_arguments', return_value=[str(own), '--settings']):
                     open_nas.register_shortcut()
-                self.assertTrue((folder/'My Nas.lnk').is_file())
+                self.assertTrue((folder/'MyNas.lnk').is_file())
                 self.assertEqual(old.exists(), not removed)
 
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
@@ -170,7 +276,7 @@ from setup_ui import application, create_setup
 
 class DialogTests(unittest.TestCase):
     @classmethod
-    def setUpClass(cls):cls.app=application(Path(__file__).parent/'assets/khoa-nas.ico')
+    def setUpClass(cls):cls.app=application(Path(__file__).parent/'assets/mynas.ico')
 
     def test_checkbox_loads_and_saves_with_hosts_without_forcing_startup(self):
         with tempfile.TemporaryDirectory() as directory:

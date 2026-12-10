@@ -8,9 +8,65 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import json
+import hashlib
+import build as builder
+import re
 from build import make_tar, make_zip, validate_tar, router_payload
 
 class PackageTests(unittest.TestCase):
+    def test_router_download_catalog_uses_real_release_asset_names_and_versions(self):
+        source = (builder.CORE/'nas-connect.js').read_text(encoding='utf-8')
+        names = set(re.findall(r'/releases/latest/download/([^\s\x27\x22]+)', source))
+        current_names = {name for _,name in builder.APP_ASSETS}
+        self.assertTrue(current_names.issubset(names), (current_names, names))
+        self.assertTrue(names.issubset(current_names | set(builder.LEGACY_ASSETS) |
+                                      {'Cai-NAS.cmd', 'KhoaNAS-Router.tar.gz', 'SHA256SUMS.txt'}), names)
+        config = json.loads((builder.HERE/'release.json').read_text(encoding='utf-8'))
+        self.assertIn('v' + config['windows_version'], source)
+        self.assertIn('v' + config['android_version'], source)
+
+    def test_release_aliases_match_current_apps_without_duplicate_installers_in_zip(self):
+        with tempfile.TemporaryDirectory(prefix='mynas-release-test-') as temporary:
+            root = Path(temporary)
+            fixtures = {
+                'distribution/BAT-DAU.txt': b'MyNas quick start\n',
+                'distribution/Cai-NAS.cmd.in': b'@@ROUTER_SHA@@\n',
+                'software/android/assets/native-licenses.txt': b'Android notices\n',
+                'software/windows-open-nas/assets/THIRD-PARTY-NOTICES.md': b'Windows notices\n',
+                'releases/windows-open-nas/native-licenses.txt': b'Native notices\n',
+            }
+            config = {'version': 'test', 'sha256': {}}
+            for field,name in builder.APP_ASSETS:
+                relative = 'releases/fixture/' + name
+                data = ('fixture-' + field).encode()
+                fixtures[relative] = data
+                config[field] = relative
+                config['sha256'][field] = hashlib.sha256(data).hexdigest()
+            fixtures['distribution/release.json'] = json.dumps(config).encode()
+            for relative,data in fixtures.items():
+                path = root / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+            output = root / 'output'
+            with patch.object(builder, 'ROOT', root), patch.object(builder, 'HERE', root/'distribution'), \
+                    patch.object(builder, 'router_payload', return_value={'VERSION': b'test\n'}):
+                builder.build(output)
+            for old,current in builder.LEGACY_ASSETS.items():
+                self.assertEqual((output/old).read_bytes(), (output/current).read_bytes())
+            with zipfile.ZipFile(output/'MyNas-Ready.zip') as archive:
+                names = {Path(name).name for name in archive.namelist()}
+                self.assertIn('MyNas.exe', names)
+                self.assertIn('MyNas-Android.apk', names)
+                self.assertNotIn('KhoaNAS-Open.exe', names)
+                self.assertNotIn('KhoaNAS-Android.apk', names)
+                self.assertNotIn('MyNas-Android-x86_64.apk', names)
+            sums = (output/'SHA256SUMS.txt').read_text().splitlines()
+            self.assertEqual(len(sums), len(list(output.iterdir())) - 1)
+            for line in sums:
+                expected,name = line.split('  ', 1)
+                self.assertEqual(hashlib.sha256((output/name).read_bytes()).hexdigest(), expected)
+
     def test_zip_matches_with_windows_and_unix_host_defaults(self):
         original = zipfile.ZipInfo
         payload = {'BAT-DAU.txt': 'Tiếng Việt'.encode(), 'sample.apk': bytes(range(256))}
@@ -24,7 +80,7 @@ class PackageTests(unittest.TestCase):
                 archives.append(make_zip(payload))
         self.assertEqual(archives[0], archives[1])
         with zipfile.ZipFile(io.BytesIO(archives[0])) as archive:
-            self.assertEqual({name.removeprefix('KhoaNAS-Ready/'): archive.read(name)
+            self.assertEqual({name.removeprefix('MyNas-Ready/'): archive.read(name)
                               for name in archive.namelist()}, payload)
 
     def test_running_tailnet_is_not_started_again(self):
@@ -51,6 +107,7 @@ nas_start_if_stopped service tailscaled
         self.assertIn('payload/luci/nas-smb-userspace.uc',payload)
         self.assertIn('payload/luci/nas-smb-userspace.sh',payload)
         self.assertIn('payload/luci/patch-smb-userspace.uc',payload)
+        self.assertIn('crypto-profile.sh',payload)
         for name in payload:
             self.assertFalse(any(bad in name for bad in ('/keys/','ksmbdpwd.db','tailscaled.state','etc/config','id_ed25519')))
 

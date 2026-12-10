@@ -73,6 +73,13 @@ refresh_shares() {
     old="$(uci -q get "ksmbd.$cfg.read_only")"
     if [ "$old" != "$value" ]; then uci set "ksmbd.$cfg.read_only=$value"; shares_changed=1; fi
 }
+software_aes_blocks_new_bitlocker_map() {
+    profile="$(uci -q get nas_disks.smb.crypto_profile 2>/dev/null || true)"
+    [ "$profile" = software-aes ] || return 1
+    [ -d /sys/module/crypto_hw_eip93 ] || return 1
+    logger -t nas-disks 'BitLocker open refused: EIP93 is active while software AES is required; reboot cleanly to apply the profile.'
+    return 0
+}
 mount_volume() {
     # Cron and hotplug can still run while rc.d is stopping storage.
     [ ! -e "$STATE/stopping" ] || return 1
@@ -83,6 +90,9 @@ mount_volume() {
     if [ "$kind" = BitLocker ]; then
         dmsetup targets | grep -q '^zero[[:space:]]' || return 1
         if cryptsetup status "$mapper" >/dev/null 2>&1 && ! mapper_matches_source; then
+            # Do not tear down an existing map when the selected profile
+            # requires software AES but EIP93 is active. The user must reboot.
+            if software_aes_blocks_new_bitlocker_map; then return 4; fi
             if is_mounted; then
                 [ "$(mount_source)" = "/dev/mapper/$mapper" ] || return 1
                 if ! umount "$target"; then
@@ -118,6 +128,9 @@ mount_volume() {
     if [ "$kind" = BitLocker ]; then
         dmsetup targets | grep -q '^zero[[:space:]]' || return 1
         if ! cryptsetup status "$mapper" >/dev/null 2>&1; then
+            # The check is immediately before open as well as before stale-map
+            # recovery, so loaded EIP93 is never combined with a new mapper.
+            if software_aes_blocks_new_bitlocker_map; then return 4; fi
             cryptsetup open --batch-mode $openopt --type bitlk --key-file "$key" "$src" "$mapper" || return 1
             opened=1
         fi
@@ -197,6 +210,10 @@ stop_all() {
     [ "$stop_failed" = 0 ]
 }
 case "${1:-}" in
+    crypto-check)
+        if software_aes_blocks_new_bitlocker_map; then exit 4; fi
+        exit 0
+        ;;
     mount|unmount)
         task="${2:-}"
         case "$task" in *[!A-Za-z0-9_]*|'') exit 2;; esac

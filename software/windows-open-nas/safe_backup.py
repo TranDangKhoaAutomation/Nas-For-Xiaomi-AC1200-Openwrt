@@ -52,18 +52,18 @@ def source_disk_number(source):
     drive = Path(source).drive
     if len(drive) != 2 or drive[1] != ':':
         raise ValueError('Select a local Windows drive')
-    env = dict(os.environ, KHOANAS_SRC_LETTER=drive[0])
+    env = dict(os.environ, MYNAS_SRC_LETTER=drive[0])
     r = subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',
-        '$ErrorActionPreference="Stop"; (Get-Partition -DriveLetter $env:KHOANAS_SRC_LETTER).DiskNumber'],
+        '$ErrorActionPreference="Stop"; (Get-Partition -DriveLetter $env:MYNAS_SRC_LETTER).DiskNumber'],
         env=env,capture_output=True,timeout=8,creationflags=NO_WINDOW)
     if r.returncode or not r.stdout.strip().isdigit():
         raise RuntimeError('Could not identify source disk for safety monitoring')
     return int(r.stdout.strip())
 
 def source_disk_error(number, since):
-    env = dict(os.environ, KHOANAS_DISK=str(number), KHOANAS_SINCE=since)
-    script = r"""$n=[int]$env:KHOANAS_DISK
-$start=[datetime]::Parse($env:KHOANAS_SINCE)
+    env = dict(os.environ, MYNAS_DISK=str(number), MYNAS_SINCE=since)
+    script = r"""$n=[int]$env:MYNAS_DISK
+$start=[datetime]::Parse($env:MYNAS_SINCE)
 try {
  $events=Get-WinEvent -FilterHashtable @{LogName='System';StartTime=$start;Id=7,11,51,129,153,157} -ErrorAction Stop
 } catch { if ($_.FullyQualifiedErrorId -like 'NoMatchingEventsFound*') { exit 0 }; exit 3 }

@@ -16,6 +16,9 @@ if (api.nt_hash(chr(0xc0, 0xaf)) != null) die('Accepted invalid UTF-8\n');
 print('PASS: 5 NT hash vectors including Vietnamese, supplementary Unicode and maximum length; invalid UTF-8 rejected\n');
 let folder = {'.type':'share',name:'test',path:'/mnt/test',guest_ok:'no'};
 if (!api.private_share(folder)) die('Rejected a private share\n');
+folder.users = '';
+if (!api.private_share(folder)) die('Rejected an unassigned private share needed for first-account setup\n');
+print('PASS: a private share can be configured before its first SMB account is assigned\n');
 for (let flag in ['1','yes','true','on','YES']) {
     folder.force_root = flag;
     if (api.private_share(folder)) die('Accepted Force Root share\n');

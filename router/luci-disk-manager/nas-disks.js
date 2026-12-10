@@ -28,6 +28,7 @@ function errorText(code) {
         invalid_password:_('The password is invalid or too long.'),
         password_required:_('Enter the password for this encrypted volume.'),
         module_missing:_('The BitLocker module is not available for the current kernel.'),
+        crypto_profile_requires_reboot:_('BitLocker unlock is paused because hardware crypto is active. Reboot the router cleanly to apply the software AES profile, then try again.'),
         driver_missing:_('The filesystem driver is not installed on this router.'),
         unlock_failed:_('Unlock failed. Check the password and the disk connection.'),
         mount_failed:_('Mount failed. Check the filesystem and disk connection; do not force a dirty volume.'),

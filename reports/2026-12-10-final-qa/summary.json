@@ -1,0 +1,193 @@
+{
+  "date": "2026-12-10",
+  "overall": "PASS_WITH_LIMITATIONS",
+  "windows": {
+    "version": "1.6.9",
+    "installed_exe_sha256": "406ed9ce90630e89b41f964b3d9c525033db74c186707dfad8dc0a94a0f79ad1",
+    "unit_tests": {
+      "passed": 156,
+      "failed": 0
+    },
+    "package_checks_passed": true,
+    "connected_and_mounted_via_app_api": true,
+    "window_geometry_tests": {
+      "passed": 9,
+      "failed": 0,
+      "viewports": [
+        "1536x816",
+        "1024x600"
+      ],
+      "dialog_minimum_tested": "800x480",
+      "font": "Segoe UI"
+    },
+    "live_smb_tests": {
+      "shares": [
+        "DANGKHOA",
+        "BITLOCKER"
+      ],
+      "file_operations": true,
+      "backup": true,
+      "two_way_sync": true,
+      "unchanged_scan": true,
+      "temporary_drive_mapping": true
+    },
+    "foreground_manual_automation_after_escape": false,
+    "network_component": {
+      "name": "MyNasNetwork",
+      "bundled_with": "MyNas.exe",
+      "installed_automatically": true,
+      "first_install_may_prompt_user_uac_approval": true,
+      "supplies_os_route_for_explorer": true,
+      "separate_tailscale_app_required": false,
+      "existing_component_preserved_on_upgrade": true,
+      "payload_unchanged_on_upgrade": true,
+      "embedded_private_engine": "Fallback for in-app network; does not itself route Explorer"
+    },
+    "windows_1_6_9_private_engine_supplies_explorer_route": false,
+    "recommended_explorer_network_mode": "VPN My Nas / bundled Windows network component",
+    "verification_artifact": "releases/windows-open-nas/1.6.9/verification-1.6.9.json",
+    "exe_bytes": 87083264,
+    "native_engine_sha256": "c532c1df365742aeaf0f971fe8b2d991ad1e86caa197700356f131b8e92820be",
+    "production_module_count": 18,
+    "package_and_installed_exe_sha256_match": true,
+    "all_4_canonical_profiles_unchanged_during_final_suite": true,
+    "production_module_hashes_match_release_manifest": true,
+    "four_canonical_profiles_unchanged": true,
+    "production_modules_match_release_manifest": true,
+    "installed_healthy": true
+  },
+  "nas": {
+    "stability_gate": "PASS",
+    "duration_seconds": 108230,
+    "samples": 361,
+    "max_sample_gap_seconds": 302,
+    "final_snapshot_same_boot": true,
+    "samba_and_tailscale_pid_start_times_unchanged": true,
+    "no_new_alerts": true,
+    "both_shares_read_write": true,
+    "bitlocker": {
+      "still_encrypted": true,
+      "software_aes": "AES-128",
+      "key_retained": true
+    },
+    "canaries": {
+      "count": 10,
+      "sha256_exact_windows_nas": true,
+      "fixtures_cleaned": true
+    },
+    "final_snapshot_uptime_approx_hours": 57.1
+  },
+  "android": {
+    "source_version": "2.4.30+39",
+    "tests_passed": 133,
+    "tests_failed": 0,
+    "large_font_layout_fix_included": true,
+    "build_verification": "PASS",
+    "physical_samsung_tested": false,
+    "adb_device_present": false,
+    "emulator_present": false,
+    "verification_artifact": "releases/android/verification-2.4.30.json",
+    "native_source_file_count": 99,
+    "native_source_manifest_sha256_lf_normalized": "8031040e04c8683de16202e0ae9f0612b5c0d4ac496557d2fab5884ad8cf2a6a",
+    "native_source_matches_previous_published_base": true,
+    "native_aar_rebuilt": true,
+    "signing_upgrade_identity_preserved": true,
+    "signer_sha256": "826d488dda7a4d91e8e79b647ac08b18ea94e71f42364e280f076c9a20fe9bd1",
+    "physical_device_or_emulator_tested": false,
+    "installed": false,
+    "artifacts": [
+      {
+        "canonical_repo_filename": "MyNas-v2.4.30-arm64-v8a.apk",
+        "public_release_alias": "MyNas-Android.apk",
+        "size": 44655685,
+        "sha256": "b6aa7cae329197f004f3b38255d978ca3fd038cb64ebdf46f85a6e0b97fd361e",
+        "version_code": 2039,
+        "abi": "arm64-v8a",
+        "signature_verified": true
+      },
+      {
+        "canonical_repo_filename": "MyNas-v2.4.30-x86_64.apk",
+        "public_release_alias": "MyNas-Android-x86_64.apk",
+        "size": 47860249,
+        "sha256": "cb8542332cf54947a8ff893460060cb4ebb7f382ad970df911452ff65726cc65",
+        "version_code": 4039,
+        "abi": "x86_64",
+        "signature_verified": true
+      }
+    ]
+  },
+  "backup_fixture": {
+    "isolated_in_both_checkouts": true,
+    "missing_temporary_source_schedule_preserved_and_disabled": true,
+    "real_control_center_tasks_changed": false,
+    "real_logs_deleted": false
+  },
+  "recovery_policy": {
+    "status": "PROPOSAL_ONLY",
+    "active": false
+  },
+  "images": [
+    "images/01-tong-quan.png",
+    "images/02-o-mang.png",
+    "images/03-dong-bo.png",
+    "images/04-tep-tin.png",
+    "images/05-sao-luu.png",
+    "images/06-ket-noi.png",
+    "images/07-cai-dat.png"
+  ],
+  "router_fresh_install_policy": {
+    "implementation_status": "IMPLEMENTED_AND_TESTED_WITH_FIXTURES_AND_OPENWRT_SANDBOX",
+    "pristine_classification_requires_absent_nas_config_and_no_smb_users_shares_or_other_smb_listener": true,
+    "only_pristine_selects_samba4": true,
+    "fresh_crypto_profile": "software-aes",
+    "fresh_storage_profile": "mynas_data locked noninteractive owner",
+    "existing_config_including_unset_legacy_backend_preserved_without_automigration": true,
+    "active_ksmbd_or_eip93": "Pristine-only stage writes verified boot policy, removes verified KSMBD boot links, exits3; no live stop/unload/reboot. Clean reboot and rerun before packages/plugins/accounts.",
+    "fresh_setup_pending": "SMB withheld until user creates private share, then SMB account; no automatic credentials; share owner is not used as SMB login.",
+    "fresh_bitlocker_guard": "Blocks opening new BitLocker volume when EIP93 active; fresh-only.",
+    "targeted_tests": {
+      "helper_classification": 23,
+      "crypto_profile": 10,
+      "mapper_guard": 5
+    },
+    "full_install_flow_fixture_count": 7,
+    "fresh_router_hardware_validation": false,
+    "implemented": true,
+    "whole_installer_fixture_tests_passed": 7,
+    "classification_fixture_tests_passed": 23,
+    "combined_distribution_tests_passed": 77,
+    "actual_openwrt_uci_sandbox_verified": true,
+    "fresh_hardware_tested": false
+  },
+  "release": {
+    "tag": "khoanas-2026.12.11.1",
+    "bundle": "MyNas-Ready.zip",
+    "assets": [
+      "MyNas.exe",
+      "MyNas-Android.apk",
+      "MyNas-Android-x86_64.apk"
+    ],
+    "bundle_contains_x86_64": false,
+    "legacy_download_aliases_are_identical": true
+  },
+  "router_installer_validation": {
+    "smb_bootstrap_fixture_tests_passed": 23,
+    "crypto_profile_fixture_tests_passed": 10,
+    "mapper_guard_fixture_tests_passed": 5,
+    "whole_installer_fixture_tests_passed": 7,
+    "actual_openwrt_uci_sandbox": {
+      "passed": true,
+      "separate_save_dirs_preserve_unrelated_delta": true,
+      "fresh_config_creation_and_commit": true,
+      "owned_empty_config_rollback": true,
+      "locked_owner_and_empty_0600_db": true
+    },
+    "actual_openwrt_ucode_sources_compiled": 6,
+    "userspace_smb_sandbox_assertions": 24,
+    "smb_rpc_invalid_request_and_unicode_fixtures_passed": true,
+    "existing_profile_check_only_passed": true,
+    "temp_directories_removed": true,
+    "production_services_config_and_disks_unchanged": true,
+    "fresh_hardware_tested": false
+  }
+}

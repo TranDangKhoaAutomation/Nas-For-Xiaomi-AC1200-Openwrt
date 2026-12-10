@@ -77,7 +77,7 @@ def verify(destination):
             from PySide6.QtMultimediaWidgets import QVideoWidget
             from PySide6.QtPdf import QPdfDocument
             from PySide6.QtPdfWidgets import QPdfView
-            app = application(backend.asset('khoa-nas.ico'))
+            app = application(backend.asset('mynas.ico'))
             client = DesktopClient(state_dir=root/'tailnet')
             window = MainWindow(client=client)
             deadline = time.monotonic() + 15
@@ -89,15 +89,82 @@ def verify(destination):
             state = client.call('state', timeout=8)
             report['checks']['native_engine'] = state.get('state') == 'NeedsLogin'
             report['checks']['engine_sha256'] = hashlib.sha256(engine_path().read_bytes()).hexdigest()
-            report['checks']['four_integrated_pages'] = window.tabs.count() == 4
+            report['checks']['seven_integrated_pages'] = window.tabs.count() == 7
             report['checks']['first_use_connection_page'] = window.tabs.currentIndex() == 2
-            for index in range(4):
-                window.tabs.setCurrentIndex(index)
+            for row in range(7):
+                window.navigation.setCurrentRow(row)
                 app.processEvents()
+            report['checks']['sidebar_navigation'] = window.tabs.currentIndex() == 3
+            window.navigation.setCurrentRow(0)
+            window.show()
+            app.processEvents()
+            deadline = time.monotonic() + 0.22
+            while time.monotonic() < deadline:
+                app.processEvents()
+                time.sleep(0.01)
+            screen = window.screen()
+            report['checks']['window_bounds_guard_installed'] = (
+                getattr(app, '_mynas_window_bounds_guard', None) is not None)
+            report['checks']['window_inside_available_geometry'] = (
+                screen is not None and
+                screen.availableGeometry().contains(window.frameGeometry()))
+            report['checks']['window_header_controls_visible'] = (
+                window.connect_button.isVisible() and window.navigation.isVisible() and
+                window.content_scroll.viewport().height() > 0)
+            report['checks']['modern_dashboard_render'] = not window.grab().isNull() and window.workspace_title.text() == 'Tổng quan'
+            report['checks']['empty_states'] = window.control_center.drive_stack.currentIndex() == 0 and window.control_center.sync_stack.currentIndex() == 0
+            report['checks']['sidebar_icons'] = all(not window.navigation.item(i).icon().isNull() for i in range(7))
+            from system_network import parse_status, verify_bundle
+            missing = {'state':'Missing','scope':'','ips':[],'peers':[]}
+            window.apply_system_state(missing)
+            report['checks']['system_vpn_bootstrap_ui'] = window.mode.count() == 3 and window.system_install.isEnabled() and window.system_connect.isEnabled()
+            report['checks']['automatic_alias_ui'] = backend.valid_host('mynas') == backend.NAS_ALIAS_IP and hasattr(window, 'alias_status') and not hasattr(window, 'windows_alias')
+            parsed = parse_status({'BackendState':'Stopped','TailscaleIPs':None})
+            report['checks']['system_vpn_status_parser'] = parsed['state']=='Stopped' and not parsed['scope']
+            report['checks']['independent_network_payload'] = verify_bundle().name == 'MyNasNetworkSetup.exe'
+            import system_network as vpn
+            from setup_ui import ensure_network_component
+            original_ready, original_install = vpn.dependency_ready, vpn.install
+            bootstrap_calls = []
+            def fake_install(progress):
+                bootstrap_calls.append('install')
+                progress('Package verification')
+                return {'state':'Stopped','restart_required':False}
+            try:
+                vpn.dependency_ready = lambda: False
+                vpn.install = fake_install
+                ensure_network_component()
+                report['checks']['mandatory_dependency_bootstrap'] = bootstrap_calls == ['install']
+                vpn.dependency_ready = lambda: True
+                ensure_network_component()
+                report['checks']['existing_dependency_not_reinstalled'] = bootstrap_calls == ['install']
+            finally:
+                vpn.dependency_ready, vpn.install = original_ready, original_install
+            from folder_sync import sync_pair
+            local, remote = root/'sync-local', root/'sync-remote'
+            local.mkdir(); remote.mkdir()
+            (local/'example.txt').write_text('sample', encoding='utf-8')
+            synced = sync_pair(local, remote, root/'sync-state.json')
+            report['checks']['sync_module'] = synced['files'] == 1 and (remote/'example.txt').read_text(encoding='utf-8') == 'sample'
+            from windows_smb import WindowsSMB
+            smb = WindowsSMB()
+            smb.host, smb.shares = '192.168.1.1', ['fixture']
+            smb._root = lambda: remote
+            mounted = smb.call('mount', {'share':'fixture'})
+            batch = smb.call('batch_begin')
+            smb.call('upload', {'source':str(local/'example.txt'),'remote_path':'upload.txt'})
+            smb.call('download', {'remote_path':'upload.txt','destination':str(local/'download.txt')})
+            smb.call('batch_end', batch)
+            smb.call('remove', {'path':'upload.txt'})
+            smb.disconnect()
+            report['checks']['native_windows_smb_operations'] = (
+                mounted['entries'][0]['name'] == 'example.txt' and
+                (local/'download.txt').read_text(encoding='utf-8') == 'sample' and
+                not (remote/'upload.txt').exists())
             pdf = root/'sample.pdf'
             writer = QPdfWriter(str(pdf))
             painter = QPainter(writer)
-            painter.drawText(40, 80, 'My Nas package verification')
+            painter.drawText(40, 80, 'MyNas package verification')
             painter.end()
             writer = None
             document = QPdfDocument(window)

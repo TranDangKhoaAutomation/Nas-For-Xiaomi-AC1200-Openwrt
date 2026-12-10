@@ -1,80 +1,53 @@
-MY NAS - BỘ CÀI SẴN
+MYNAS — BỘ CÀI
+© Trần Đăng Khoa
 
-1. Giải nén toàn bộ ZIP ra một thư mục trên Windows.
-2. Router: chạy Cai-NAS.cmd, nhập IP router, xác nhận SSH đúng thiết bị
-   và nhập mật khẩu quản trị khi được hỏi. Không cần sửa mã/cấu hình mẫu.
-3. Android My Nas (© Trần Đăng Khoa): chép KhoaNAS-Android.apk vào điện thoại và mở để cài/cập nhật.
-   Đăng nhập Tailscale trong app, chọn router từ danh sách rồi nhập tài khoản SMB.
-   Nút Kết nối NAS đổi thành Ngắt kết nối sau khi kết nối thành công.
-   Tab Sao lưu: chọn Toàn bộ ảnh và video, cấp quyền Android và đặt nơi lưu.
-   Chọn Liên tục hoặc Theo lịch; mặc định tắt. Cấu hình đã lưu dùng một công tắc bật/tắt.
-   Bật Tự động sao lưu rồi Lưu để chạy nền; mất mạng tự nối lại, có thông báo trạng thái.
-   Android có thể tạm dừng dịch vụ; lịch dự phòng và tệp gửi dở vẫn được giữ.
-   Bản sao mới nằm thẳng trong thư mục đích, không tạo năm/tháng. Đã sao lưu có lịch sử và ngày ảnh/video.
-   Chỉ mục được giữ qua cài đè; bản hoàn tất được bỏ qua, bản gửi dở được tiếp tục.
-   Tệp: bấm đường dẫn để về thư mục cha/gốc; nút Quay lại lùi một cấp.
-   Nút Lưới/Danh sách đổi cách xem; menu ba chấm có Tạo thư mục và Tải lên.
-   Tìm trong thư mục hỗ trợ có/không dấu; nút lọc chọn loại tệp.
-   Nhấn giữ hoặc menu Chọn nhiều để tải/xóa nhiều mục. Tải nhiều chọn một thư mục con trên Android.
-   Tệp trùng tên được thêm số; xóa thư mục hỏi xác nhận cả nội dung, không thể hoàn tác.
-   Ổ đĩa: bấm phân vùng để xem thông tin; mở menu ba chấm để gắn/mở khóa/tháo gắn.
-   Trong Tệp: video có ảnh nhỏ/thời lượng trong lưới và danh sách; chạm là mở và phát ngay.
-   Văn bản/PDF và âm thanh mở trong app. Ảnh nhỏ mới được đọc theo phần có giới hạn và cache.
-   Bản hiện tại giữ khối SMB thích ứng và chờ HTTP Range Media3 tối đa 60 giây khi NAS phản hồi chậm; nút điều khiển tự ẩn sau 3 giây kể cả khi tạm dừng hoặc đã hết video.
-   Đệm thích ứng theo mạng; video đọc theo phần, không xuất ra Downloads.
-   Menu ⚙ có Phát nền. DOCX/XLSX/PPTX/ODT/ODS/ODP xem nội dung trong app.
-   Video: mở menu ⚙ để chỉnh tốc độ, phụ đề và xem Thông tin tệp.
-   Toàn màn hình tự ẩn nút sau 3 giây. Khi nút ẩn, chạm lần đầu hiện nút, lần sau phát/tạm dừng;
-   chạm đúp trái/phải tua 10 giây.
-   Toàn màn hình theo chiều video; có nút xoay ngang/dọc thủ công.
-   Thoát toàn màn hình trả về hướng trước đó; đóng video khôi phục hướng duyệt tệp theo thiết lập xoay Android.
-   Phiên Tailscale đã lưu có màn hình khôi phục; đã đăng xuất mở app ngay.
-   Tải xuống là lựa chọn riêng; định dạng chưa hỗ trợ không tự tải.
-   Ảnh có nút cắt/xoay và lưu bản sao.
-4. Windows: tải My Nas 1.3.1 x64 từ main:
-   https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/raw/refs/heads/main/releases/windows-open-nas/KhoaNAS-Open.exe
-   Chạy EXE; app cài vào hồ sơ Windows hiện tại và tạo shortcut My Nas.
-   Kết nối → Từ xa dùng Tailscale riêng trong app; đăng nhập qua trình duyệt lần đầu.
-   Không cần cài Tailscale riêng để dùng Tệp tin, xem trước, truyền tệp hoặc Sao lưu.
-   Sao lưu hỗ trợ 1, 2 hoặc 4 luồng; có lịch 5/15/30 phút khi My Nas đang chạy.
-   Khởi động cùng Windows đặt app ở khay hệ thống; mặc định tắt.
-   File Explorer vẫn cần route Windows tới NAS (LAN hoặc Tailscale Windows).
-   Đây là liên kết main, chưa phải bản Windows có tag phát hành.
+WINDOWS
+1. Giải nén toàn bộ ZIP rồi chạy MyNas.exe.
+2. EXE tự cài/cập nhật MyNas và tạo một shortcut. Nếu cần thành phần mạng,
+   Windows sẽ yêu cầu bạn tự xác nhận UAC; không cần tải ứng dụng Tailscale riêng.
+3. Chọn Kết nối → Từ xa · VPN MyNas. Đăng nhập mạng riêng lần đầu, chọn NAS,
+   nhập tài khoản SMB; bật Nhớ mật khẩu nếu muốn và lưu kết nối.
+4. Ổ mạng → Thêm ổ để ánh xạ chia sẻ vào File Explorer. Với NAS đã đặt tên nhanh,
+   dùng \\mynas\DANGKHOA hoặc \\mynas\BITLOCKER; cũng có thể dùng IP NAS.
+   Đường mạng Windows do thành phần VPN MyNas cung cấp. Engine riêng trong app
+   là phương án dự phòng; riêng engine đó không cấp route cho File Explorer.
+5. Đồng bộ: chọn cặp thư mục và chế độ phù hợp. Sao lưu: chọn thư mục nguồn thật,
+   thư mục đích NAS và lịch. Lịch sao lưu mới mặc định tắt; không tự chọn dữ liệu cá nhân.
+6. Cài đặt → Khởi động cùng Windows để chạy nền. Cửa sổ tự vừa màn hình;
+   nội dung dài cuộn trong vùng bên phải. Trước khi cập nhật, chờ tác vụ xong,
+   đóng cửa sổ và thoát MyNas ở khay hệ thống. Tài khoản/cấu hình đã lưu được giữ.
 
-Bộ cài router dành cho OpenWrt 25.12.6 / ramips/mt7621 / kernel 6.12.112.
-Không dùng làm tệp nâng cấp firmware và không flash ZIP/APK này qua Sysupgrade.
-Nếu sai firmware/kernel, bộ cài dừng. Không bỏ qua kiểm tra hoặc ép nạp module.
-Ưu tiên cài router từ LAN. Ngày 08/12/2026 đã kiểm thử chạy lại bộ cài trên
-NAS đang dùng Samba: giữ cấu hình, tài khoản, khóa và PID SMB/Tailscale.
-Reboot sạch tự mở BitLocker và gắn hai phân vùng đọc/ghi; tệp ghi trước reboot
-được đọc lại khớp SHA-256. Kết quả tải nặng và phạm vi kiểm thử xem
-reports/2026-12-08-userspace-smb/README.md trong repo.
+ANDROID
+1. Chép MyNas-Android.apk vào điện thoại để cài/cập nhật; giữ nguyên dữ liệu cũ.
+   Bản x86_64 trong trang phát hành dành cho thiết bị phù hợp, không cần cài cả hai.
+2. Đăng nhập Tailscale trong MyNas, chọn router/NAS, nhập tài khoản SMB.
+   Mật khẩu SMB khác mật khẩu quản trị router và mật khẩu BitLocker.
+3. Thư viện ảnh hỗ trợ lưới, tìm kiếm/lọc, nhấn giữ để chọn nhiều.
+   Chạm ảnh hoặc video để xem trong app; tải xuống là lựa chọn riêng.
+   Video có ảnh xem trước, thời lượng, tốc độ, phụ đề khi có và thông tin tệp.
+4. Sao lưu: chọn phạm vi ảnh/video và đích NAS, cấp quyền Android rồi bật.
+   Ảnh đã sao lưu có trạng thái riêng; tệp mới được quét tiếp và bỏ qua bản hoàn tất.
+   Dữ liệu mới không bắt buộc chia thư mục năm/tháng. Muốn gửi lại ảnh đã xóa trên NAS,
+   dùng chức năng kiểm tra/sao lưu lại khi bản gốc còn trên điện thoại.
 
-Cài lại trên router hiện tại: giữ cấu hình ổ theo UUID, tài khoản SMB,
-mật khẩu/khóa, mạng và Tailscale hiện có; không format hoặc gỡ BitLocker.
-Cài máy mới/reset: mở Các dịch vụ -> NAS. Chọn phân vùng trong Ổ đĩa,
-thêm thư mục tại Chia sẻ, sau đó thêm tài khoản SMB và chọn thư mục được phép.
-Nhập mật khẩu BitLocker nếu cần tự mở. Đăng nhập Tailscale của bạn.
-Đây là các thông tin riêng, không được đóng gói vào Git/bộ cài công khai.
+ROUTER
+- Chỉ chạy Cai-NAS.cmd khi cần cài/cập nhật router. Router đã cấu hình không cần
+  chạy lại mỗi lần cập nhật ứng dụng máy tính/điện thoại.
+- Bộ cài dành cho OpenWrt 25.12.6 / ramips/mt7621 / kernel 6.12.112;
+  không phải firmware và không dùng với Sysupgrade. Không ép bỏ kiểm tra phiên bản.
+- Nhập IP đúng router và tự xác nhận SSH/mật khẩu khi được hỏi. Ưu tiên LAN.
+  Nếu bộ cài yêu cầu khởi động lại, dùng reboot sạch trong LuCI rồi chạy lại bộ cài.
+- Mở Các dịch vụ → NAS: chọn phân vùng trong Ổ đĩa, tạo chia sẻ, thêm tài khoản SMB
+  và chọn chia sẻ được phép. Nhập mật khẩu BitLocker nếu cần tự mở khóa.
+  Đăng nhập Tailscale của bạn. Những bí mật này không có trong bộ tải công khai.
+- Cấu hình ổ áp dụng theo UUID. Tháo gắn an toàn trước khi rút USB;
+  không force ghi, format hay chạy sửa NTFS khi ổ báo lỗi I/O/dirty.
+- Chỉ kết nối SMB từ LAN hoặc VPN đã xác thực; không mở cổng SMB 445 ra Internet.
 
-Bản 2026.12.01.1 giữ bản sửa BitLocker mapper cũ khi USB đổi tên thiết bị.
-Manager kiểm tra UUID/dependency/diskseq và khôi phục chỉ đọc nếu mapper cũ.
-Nếu NTFS dirty hoặc có I/O, cần kiểm tra ổ/cáp/nguồn và CHKDSK trên Windows;
-không ép ghi. Tháo gắn các phân vùng an toàn trong trang Ổ đĩa trước khi rút USB.
-Router hiện tại đã được cập nhật riêng manager; không cần chạy lại toàn bộ installer.
-
-Chọn thiết bị Tailscale chỉ lấy các thiết bị được app nhìn thấy trong tailnet.
-Bạn cần chọn đúng router/NAS; việc thiết bị xuất hiện không tự cấp quyền SMB.
-
-Nguồn và cập nhật:
+HƯỚNG DẪN VÀ KIỂM THỬ
 https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt
-
-Bản 2026.12.08.1 giữ hồ sơ Samba ngoài kernel nếu router đã chọn backend đó.
-Không tự dỡ KSMBD, di chuyển UID hoặc reboot router đang dùng hồ sơ cũ.
-Sau RCU stall trên MT7621, NAS hiện tại chuyển SMB ra userspace, giữ AES phần mềm.
-Giới hạn 32 SMB credits, ghi có fsync trước xác nhận; Tailscale vẫn có thể dùng relay và tốc độ dao động.
-Xem docs/SMB-USERSPACE.md và reports/2026-12-08-userspace-smb/README.md trong repo.
-
-Hồ sơ router 2026.12.08.1 đã qua hai lượt tải trước/sau reboot, đang kiểm chứng
-30 giờ vì lỗi RCU cũ từng xuất hiện lại sau nhiều giờ. Mã/bộ cài router hiện có
-trên nhánh main; nhãn phát hành ổn định mới chờ kết quả dài hạn trong báo cáo.
+Xem docs/INSTALL.md, docs/REMOTE-ACCESS.md và reports/2026-12-10-final-qa/README.md.
+NAS đang dùng đã qua 361 mẫu trong hơn 30 giờ; hai phân vùng đọc/ghi,
+BitLocker được giữ và 10 tệp kiểm tra khớp mã SHA-256. Đây là phạm vi đã kiểm chứng,
+không phải kiểm thử cắt điện. Hồ sơ, tài khoản, khóa và dữ liệu thiết bị đang có
+được giữ khi cập nhật; không được đóng gói vào Git hay ZIP công khai.

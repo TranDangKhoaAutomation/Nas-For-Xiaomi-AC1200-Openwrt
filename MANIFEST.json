@@ -11,8 +11,8 @@
   },
   {
     "file": ".github/workflows/release-khoanas.yml",
-    "bytes": 1840,
-    "sha256": "2b05cb89bd85b658d193b1d60b84afb8f67bb1a0db4804eb930ef83b8014f879"
+    "bytes": 1837,
+    "sha256": "d9a53e8611e968c8424174e801c3563d904d33af611e59a305a224f730e6dd46"
   },
   {
     "file": ".gitignore",
@@ -21,8 +21,8 @@
   },
   {
     "file": "CHANGELOG.md",
-    "bytes": 3022,
-    "sha256": "14a879b7205de8c9050cc8fa4acce9d29d04b9f37be53ff57aba384a13d9fb65"
+    "bytes": 4092,
+    "sha256": "62fda79f8d449ce12ab82c3adf1a1f3fdf498690de9f83d8787a8cd2cd47834a"
   },
   {
     "file": "NOTICE.md",
@@ -31,8 +31,8 @@
   },
   {
     "file": "README.md",
-    "bytes": 11569,
-    "sha256": "23739965a7cfb01b3481eb2105a959eee980b9df6a2a464a7826e06f3c2a39bb"
+    "bytes": 11913,
+    "sha256": "c5bacb863d2f70d10afd696892ef03a5d15d48d2badceeb03e286a3a2384f96b"
   },
   {
     "file": "SECURITY.md",
@@ -231,38 +231,48 @@
   },
   {
     "file": "distribution/BAT-DAU.txt",
-    "bytes": 6967,
-    "sha256": "14ac92f7db68409e819ccdc72245034bc7d7676adf11473b37d18bcf498d3da0"
+    "bytes": 4242,
+    "sha256": "f516cd1363c76d80d4bd4e8a85305b05826b1f91b38cfe50f66255f5b624cc1e"
   },
   {
     "file": "distribution/Cai-NAS.cmd.in",
-    "bytes": 1986,
-    "sha256": "07241b911df5e16a1ba3f5dc6734314ef4706450fcd0af090ed84e2d2b098b3e"
+    "bytes": 2446,
+    "sha256": "eaea34f0808a94bed2ef808903d5c3cedea5789d02ca3b78ac22a108c962d822"
   },
   {
     "file": "distribution/RELEASE-NOTES.md",
-    "bytes": 25518,
-    "sha256": "58d22dc7e8828253e9f73a35b9e3dd7d4008bdaee397a7fb89012cd560c4fd65"
+    "bytes": 4297,
+    "sha256": "f92f51c408b7c19d527fff61f0949b4793ea8b9a6c77cebba5a0fd2455363cf4"
   },
   {
     "file": "distribution/build.py",
-    "bytes": 6089,
-    "sha256": "b4c98a73ce99ec68b471cf3f8241302d268bbf884f190fd10cf8ec961c1f8132"
+    "bytes": 6703,
+    "sha256": "6b5416d5e2475e7c1ada2b23bb50beaf8d0f1dd856e308ed098243f741ee0e9c"
+  },
+  {
+    "file": "distribution/crypto-profile.sh",
+    "bytes": 7527,
+    "sha256": "00d89b8cafdc07316dfa6e6f043ddb0502537192e783c4651c18d0afbaf6ef97"
   },
   {
     "file": "distribution/install.sh",
-    "bytes": 5559,
-    "sha256": "288f7664245bdf6ebb92a0dad734343242295b385abf77a3eff711314bb53901"
+    "bytes": 8931,
+    "sha256": "d984920daf74f70840d363d70237e1eb63461a52b990df9087e632657b44aca9"
   },
   {
     "file": "distribution/release.json",
-    "bytes": 568,
-    "sha256": "2457ae097e6cdc240a5eeee0568c88a73134e9372a46483a8948613e1bdd7a86"
+    "bytes": 557,
+    "sha256": "3efa0331ecf3bbd65e2bc3c800aee58f9c147877b0a132e47fe5a850144dd1be"
   },
   {
     "file": "distribution/service-helper.sh",
     "bytes": 1676,
     "sha256": "3b88bc3f9c66d703bd27482a7da1784f2994fd7effef62e9079ed52b740969c9"
+  },
+  {
+    "file": "distribution/smb-bootstrap.sh",
+    "bytes": 14421,
+    "sha256": "1ae604be71310161da948aefd010a69d0621320dea0e336755dde4d12d3525d8"
   },
   {
     "file": "distribution/tailnet-policy.uc",
@@ -271,18 +281,33 @@
   },
   {
     "file": "distribution/test_build.py",
-    "bytes": 5813,
-    "sha256": "cb0b8cd220ed62742db510587655e79f53fa353a348e0d8a0fdaded33a387143"
+    "bytes": 9219,
+    "sha256": "4ad933e6b1b99bad3ff3e9f11643eb3c5b9d2b63a257dd6d6a69dec26cfbc278"
+  },
+  {
+    "file": "distribution/test_crypto_profile.py",
+    "bytes": 8652,
+    "sha256": "21bd96de6a23497d95fe90bdaf3fe9340c195392811b5b5a9a15ec8533dec340"
+  },
+  {
+    "file": "distribution/test_install_profile.py",
+    "bytes": 13975,
+    "sha256": "42aa525222981a2ff83f82103fd9310f8ace5a7962c81b17b5b71e0d415577ad"
   },
   {
     "file": "distribution/test_mapper_recovery.py",
-    "bytes": 6995,
-    "sha256": "3b71a700c3cb7d899c4d541d54759cafd7b6d5d84641850f4ca790e1ac791e09"
+    "bytes": 8878,
+    "sha256": "85c063609c749b0c5eb5453ca45f68485ca5d2422656dc637541cdad6c1b362d"
   },
   {
     "file": "distribution/test_service_guard.py",
     "bytes": 4866,
     "sha256": "4fa2f3609130d66f1ddac39c5c0b4ae96cb9b1a56a020010fb77f9cce4f10e0f"
+  },
+  {
+    "file": "distribution/test_smb_bootstrap.py",
+    "bytes": 23551,
+    "sha256": "194a112c22e6e618f7a66f36793b36c270d90e82a301e94561cf44ac7230a466"
   },
   {
     "file": "distribution/test_stability_monitor.py",
@@ -311,8 +336,8 @@
   },
   {
     "file": "docs/APPS.md",
-    "bytes": 2799,
-    "sha256": "ebdd5e54aa95c399eac99319c14f08f6dc1ecafbbfacff531fce6c34920346f2"
+    "bytes": 3249,
+    "sha256": "3560d740f0e9eea640907b9089e4c5ce48d3f3f74a98aa44b1acea433a1b7a4c"
   },
   {
     "file": "docs/BACKUP-RESTORE.md",
@@ -331,13 +356,13 @@
   },
   {
     "file": "docs/CURRENT-STATE.md",
-    "bytes": 18423,
-    "sha256": "66db842b209d5a0b8eeb57c5a66f45d7ade2dfa824725e7a8cf91050cec6b55d"
+    "bytes": 5038,
+    "sha256": "ebda3e97d56a223087966796929774f61a4f749d287b640b31693bff4e3c256b"
   },
   {
     "file": "docs/INSTALL.md",
-    "bytes": 7200,
-    "sha256": "41de7236d998433fa8f870f4adb3c180143646dc92e8042b438f24a5eb87b609"
+    "bytes": 4935,
+    "sha256": "0ca9a8d2106841d119f90117eef055771dd536e28b8a10407d1a85eee988bbc4"
   },
   {
     "file": "docs/OPERATIONS.md",
@@ -356,13 +381,13 @@
   },
   {
     "file": "docs/RECOVERY.md",
-    "bytes": 1044,
-    "sha256": "b2bfa7439707cc16e47d062556d4e6a4b78f31bf26cdf18aa4851e336e1c68d3"
+    "bytes": 2178,
+    "sha256": "74f7b87b220cb04144c95f03a7ecccd48bd7c41705bbae8dcc0f2bb28689d2dc"
   },
   {
     "file": "docs/REMOTE-ACCESS.md",
-    "bytes": 17934,
-    "sha256": "4f06035a54fb5ba350298014f5e2dd6975d909974d939545559c2cbd888b7612"
+    "bytes": 4008,
+    "sha256": "69ea78452d03f089536dd7721c512f0d0bf79f9dc90ddbb8d46f5cc616051290"
   },
   {
     "file": "docs/ROUTER-CONFIG.md",
@@ -431,8 +456,8 @@
   },
   {
     "file": "releases/SHA256SUMS.txt",
-    "bytes": 6038,
-    "sha256": "a8af07400e7e4d9ef1e2c4b27264da41150ef69b02e55e9ad2d63d75d519f67f"
+    "bytes": 6749,
+    "sha256": "bac294f080bc93514c10a5468166b8ad71fdb45f79ab1cff5804d5b2abb2754b"
   },
   {
     "file": "releases/android/KhoaNAS-v2.0.0-arm64-v8a.apk",
@@ -675,9 +700,24 @@
     "sha256": "304b039a839e5fee21d05cbbdcfc3090ce8a655b3d25a497c6296bc20d99f2da"
   },
   {
+    "file": "releases/android/MyNas-v2.4.30-arm64-v8a.apk",
+    "bytes": 44655685,
+    "sha256": "b6aa7cae329197f004f3b38255d978ca3fd038cb64ebdf46f85a6e0b97fd361e"
+  },
+  {
+    "file": "releases/android/MyNas-v2.4.30-x86_64.apk",
+    "bytes": 47860249,
+    "sha256": "cb8542332cf54947a8ff893460060cb4ebb7f382ad970df911452ff65726cc65"
+  },
+  {
     "file": "releases/android/README.md",
     "bytes": 3642,
     "sha256": "9bde3ef7518dc9c5cc49b77bf6248d5f0710752e59e3ecbf1e022fb7b4e99954"
+  },
+  {
+    "file": "releases/android/verification-2.4.30.json",
+    "bytes": 2233,
+    "sha256": "49aa6b687f37dfce28fbe6cd7a244ef453e35528ad78641e17cba34ddce500bf"
   },
   {
     "file": "releases/dm-zero/6.12.112/README.md",
@@ -696,28 +736,48 @@
   },
   {
     "file": "releases/router/Cai-NAS.cmd",
-    "bytes": 2072,
-    "sha256": "f31669880f65caef8f3e4fd7622ad6a6d38f3b8921ab73685d5d00ad11cbc499"
+    "bytes": 2540,
+    "sha256": "757bb9d1010568696a317732482650954198ddb946ed8222f59f7c332041888c"
   },
   {
     "file": "releases/router/KhoaNAS-Router.tar.gz",
-    "bytes": 55447,
-    "sha256": "1be2fb7275ff1234ab4973bb9ce394f4701f9d2f92533905d8b0baf53309a21b"
+    "bytes": 62043,
+    "sha256": "f8b33bd5bc946e597a019d7decc33b287c19066d1b144e1c6cd61657623cf295"
   },
   {
     "file": "releases/router/SHA256SUMS.txt",
     "bytes": 166,
-    "sha256": "a6d21ffb13bf2eee8c91e4ca2f224329b4418dac1a0ab85e21d3398ec4b8a4f9"
+    "sha256": "b17910480d393e7df15b8e5a8c3821e7a99653e9393848f958236acecd28b03e"
   },
   {
-    "file": "releases/windows-open-nas/KhoaNAS-Open.exe",
+    "file": "releases/windows-open-nas/1.3.1/KhoaNAS-Open.exe",
     "bytes": 69856688,
     "sha256": "7ec17e7aedf0d4f46318db75c67b35d127d0ea9f045eb07ae9c7b24548911ad5"
   },
   {
+    "file": "releases/windows-open-nas/1.6.9/MyNas.exe",
+    "bytes": 87083264,
+    "sha256": "406ed9ce90630e89b41f964b3d9c525033db74c186707dfad8dc0a94a0f79ad1"
+  },
+  {
+    "file": "releases/windows-open-nas/1.6.9/verification-1.6.9.json",
+    "bytes": 2822,
+    "sha256": "e81cafc7c83228b033be7f4c9fa189bdec8006439cba3f5d0a48672abeb95cf1"
+  },
+  {
+    "file": "releases/windows-open-nas/KhoaNAS-Open.exe",
+    "bytes": 87083264,
+    "sha256": "406ed9ce90630e89b41f964b3d9c525033db74c186707dfad8dc0a94a0f79ad1"
+  },
+  {
+    "file": "releases/windows-open-nas/MyNas.exe",
+    "bytes": 87083264,
+    "sha256": "406ed9ce90630e89b41f964b3d9c525033db74c186707dfad8dc0a94a0f79ad1"
+  },
+  {
     "file": "releases/windows-open-nas/README.md",
-    "bytes": 1381,
-    "sha256": "60aa4b530b3615f5b14ee54a380501ff97e962d5ef0e31275e2f34ebc5c4a2b0"
+    "bytes": 1715,
+    "sha256": "90840e5c0eade03935311e2d5aa73e00fae207b4cb6700b774fb15932a46ae9f"
   },
   {
     "file": "releases/windows-open-nas/native-licenses.txt",
@@ -2335,6 +2395,51 @@
     "sha256": "1045096fe11bf6b934101293c42a60d319098acf327a65792774a824d8c19a16"
   },
   {
+    "file": "reports/2026-12-10-final-qa/README.md",
+    "bytes": 8814,
+    "sha256": "6659bd4b60deba7794eeb5fab8c006d32063df24a61fe0846bdc66adaaaec03c"
+  },
+  {
+    "file": "reports/2026-12-10-final-qa/images/01-tong-quan.png",
+    "bytes": 56153,
+    "sha256": "416999672e2b4eba93d689c5cde932721847047ac75f24c3918981664ef6a4b2"
+  },
+  {
+    "file": "reports/2026-12-10-final-qa/images/02-o-mang.png",
+    "bytes": 52143,
+    "sha256": "2270b2660c32efe6fd07a7a1e74be41aae6be5c0061acb89f99d52872862fccc"
+  },
+  {
+    "file": "reports/2026-12-10-final-qa/images/03-dong-bo.png",
+    "bytes": 52590,
+    "sha256": "c4d0d63f68255d91e435e3cc190d3530e7a3d8c013a7f2546206ef96fcbfb749"
+  },
+  {
+    "file": "reports/2026-12-10-final-qa/images/04-tep-tin.png",
+    "bytes": 33150,
+    "sha256": "d63bc4ac9b8c10a96edc60fef4f84107c9bc56ec0b5c36a307fcd6653f159d41"
+  },
+  {
+    "file": "reports/2026-12-10-final-qa/images/05-sao-luu.png",
+    "bytes": 43973,
+    "sha256": "67497293506a0bb3729aead6800f0d85521f07aa4ed0a00e1995e90ea4993588"
+  },
+  {
+    "file": "reports/2026-12-10-final-qa/images/06-ket-noi.png",
+    "bytes": 63046,
+    "sha256": "4d8fadf4776c3eae0393da8b783540451b1b40f79133e600411b3d9309e70269"
+  },
+  {
+    "file": "reports/2026-12-10-final-qa/images/07-cai-dat.png",
+    "bytes": 49922,
+    "sha256": "9b65c3d96a6670e873d41b0682281ad5e00ec7495d5137bdff2c6dd2be153577"
+  },
+  {
+    "file": "reports/2026-12-10-final-qa/summary.json",
+    "bytes": 7187,
+    "sha256": "f72dc7e933eb4914375f05fce63ec4c220046832a92f227ed4e4bd4c30ecacb2"
+  },
+  {
     "file": "reports/Bao-Cao-Hoan-Tat-Router-NAS.md",
     "bytes": 22421,
     "sha256": "a772cd3101696e6926ea84e939f94e1dbaf2d1620edd814432a00d33f404593e"
@@ -2481,18 +2586,18 @@
   },
   {
     "file": "router/luci-disk-manager/nas-connect.js",
-    "bytes": 11924,
-    "sha256": "44faec2dbd77e58e0b7af338964b520bf64e856b5a51e44df7583c1689b8480d"
+    "bytes": 12457,
+    "sha256": "6ee2715e98f4cee3a4b0f099b362d4663fac9fc3d52746cdc87e1a5d9ce48271"
   },
   {
     "file": "router/luci-disk-manager/nas-disks-job",
-    "bytes": 1714,
-    "sha256": "30d9ed71e8424cca44deb94cc59fd321696da4d56d2c18a4c4bb6ffa0119b214"
+    "bytes": 2181,
+    "sha256": "dae2b725affc63a354ee58b3e8a2c32d9864a2cfa09176f8e966a8131433d8a1"
   },
   {
     "file": "router/luci-disk-manager/nas-disks-manager",
-    "bytes": 8549,
-    "sha256": "d30e088287fb24dcd04dc9cef8a8e400d18d7c16a2f7f6d59bc4dd61d9b5b9ed"
+    "bytes": 9477,
+    "sha256": "ad055d51f8b17fa57649ac9579209c8202a4097ba54dfae07fcdbd9b27622e8a"
   },
   {
     "file": "router/luci-disk-manager/nas-disks-scan",
@@ -2501,8 +2606,8 @@
   },
   {
     "file": "router/luci-disk-manager/nas-disks.en.lmo",
-    "bytes": 17848,
-    "sha256": "c04fd238051920d782561ba1637f0c6b6a1649e635dafef23590ebb5dec92904"
+    "bytes": 17492,
+    "sha256": "5296d413894b4fc60c428d1652a5efd3c61e2750281dcf2cef37236424188c2a"
   },
   {
     "file": "router/luci-disk-manager/nas-disks.init",
@@ -2511,18 +2616,18 @@
   },
   {
     "file": "router/luci-disk-manager/nas-disks.js",
-    "bytes": 12820,
-    "sha256": "2094fea70a68d87604525106cd011915e69cf6baf4bd23549cf5f1fa34ee2b09"
+    "bytes": 13004,
+    "sha256": "33babe89c5e1fd25c96e3d2c5e0450dd5be2ba7a41fb9803ec6befb10c58791b"
   },
   {
     "file": "router/luci-disk-manager/nas-disks.vi.lmo",
-    "bytes": 21856,
-    "sha256": "38c567cd72a1b9f5d39adef7c9fa98284f9f3a529924e439327cb35fe801ecff"
+    "bytes": 21552,
+    "sha256": "df85c24c75e2873382738dfc6bf0b62b4b78274806724361f8c509dc06b6b05f"
   },
   {
     "file": "router/luci-disk-manager/nas-service-guard",
-    "bytes": 6815,
-    "sha256": "696719bb3166d44fd17b1ed5379568b2109a6b66f71a129f22d3fe5e1f614c99"
+    "bytes": 6993,
+    "sha256": "7e71d6c172030be35d41cb1b6bc982a816606d728f599cb4bd4c03ed80305363"
   },
   {
     "file": "router/luci-disk-manager/nas-smb-dialog.js",
@@ -2536,8 +2641,8 @@
   },
   {
     "file": "router/luci-disk-manager/nas-smb-userspace.sh",
-    "bytes": 2092,
-    "sha256": "723a838ffea596684fa4f9feca57cdc4e3837bc19e76ccbbdba059e9b31a681a"
+    "bytes": 3143,
+    "sha256": "d05b0a2546755a5be1622749c819e30dde1da4dbe53fa5df6d9b23f2c485d0cd"
   },
   {
     "file": "router/luci-disk-manager/nas-smb-userspace.uc",
@@ -2576,8 +2681,8 @@
   },
   {
     "file": "router/luci-disk-manager/tests/smb-validation.uc",
-    "bytes": 2273,
-    "sha256": "c3fe92fcd857accfd94cbddae2ffea5b16896904753b2a2c277e7b3ac44f7389"
+    "bytes": 2495,
+    "sha256": "7ee783e573cf07084eece10ed40435fe647e6ea6b157eeaf310b6c7673af5066"
   },
   {
     "file": "router/luci-disk-manager/tests/stability-monitor.sh",
@@ -2591,8 +2696,8 @@
   },
   {
     "file": "router/luci-disk-manager/vi.json",
-    "bytes": 22725,
-    "sha256": "8c921a058192834e3b2ad7d3f497406590eef91fdcb47e4c137d5fefd3125c95"
+    "bytes": 22191,
+    "sha256": "7cbd8c924e2abf86c70408b7efaa1115307e79f720e8e9774e1188164ba32c26"
   },
   {
     "file": "scripts/experimental/README.md",
@@ -2746,8 +2851,8 @@
   },
   {
     "file": "software/android/README.md",
-    "bytes": 15926,
-    "sha256": "f41419abc67e0fe46ae2b0e97765c34d22fb9239f0d43f7f9af79464fd4beb25"
+    "bytes": 16094,
+    "sha256": "15fed6fa93bf894061b1a4d0bfafa33bb620607b4676c46dd1c04274f1c641ec"
   },
   {
     "file": "software/android/analysis_options.yaml",
@@ -3106,8 +3211,8 @@
   },
   {
     "file": "software/android/lib/photos_home.dart",
-    "bytes": 42060,
-    "sha256": "95ee61ec9bddc35919a1e20d9540a43d28e25afa7bf28b62fd74da8fae579b65"
+    "bytes": 42172,
+    "sha256": "24fd27fdc85739f81ae3021eaa707788d0cc4b158ee057bf341c94eee68ad906"
   },
   {
     "file": "software/android/lib/playback_buffer.dart",
@@ -3862,7 +3967,7 @@
   {
     "file": "software/android/pubspec.yaml",
     "bytes": 671,
-    "sha256": "5829d2372044182a3fe3c09a7f9c7c3aa6cab29ce8301a476f50062f221bbd0a"
+    "sha256": "d193004b989655f6384c4abb804befdebb085a8f8fe30218768a517db6cc72ab"
   },
   {
     "file": "software/android/test/app_notice_test.dart",
@@ -3961,8 +4066,8 @@
   },
   {
     "file": "software/android/test/ui_report_test.dart",
-    "bytes": 9637,
-    "sha256": "520ef610273fe315dc0ff17aa0df55b482bc0a3b3dc9e28bed3143dfea9ff71b"
+    "bytes": 10519,
+    "sha256": "c0bfedc55d37451f7e5ed7adb217d0a8e1ee9c616650185d4597c87e1c0f91f5"
   },
   {
     "file": "software/android/test/user_errors_test.dart",
@@ -4096,13 +4201,13 @@
   },
   {
     "file": "software/windows-open-nas/README.md",
-    "bytes": 7800,
-    "sha256": "42c300f360767a29416315197f485c9bc576f452079c4b577a2c3b7d367ead4d"
+    "bytes": 13363,
+    "sha256": "62ecf0a147aea7b0381f367e9be01d0aff1b572eedd470d3f131c3578c61fe7b"
   },
   {
     "file": "software/windows-open-nas/assets/THIRD-PARTY-NOTICES.md",
-    "bytes": 2415,
-    "sha256": "cd83f537ec127a54a60ab38948b0e2ac6594b49ff2d80c550df47cc09b6b48a4"
+    "bytes": 2414,
+    "sha256": "28961af27914c5103c0b7b4c8e6e13547b4b00c03dfb73da9f63b6a1d8e98541"
   },
   {
     "file": "software/windows-open-nas/assets/github-avatar.png",
@@ -4125,49 +4230,94 @@
     "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
   },
   {
+    "file": "software/windows-open-nas/assets/mynas.ico",
+    "bytes": 76228,
+    "sha256": "8133fad1105a214c16aeef55ae272f9e23c4bded9d1ccec3aaf46dd84cb3f8b8"
+  },
+  {
     "file": "software/windows-open-nas/backup_ui.py",
-    "bytes": 37364,
-    "sha256": "66335069136e7b32888f52ede2b31adc25eae7e7bca7a1a09cf5742560892dde"
+    "bytes": 37344,
+    "sha256": "22c7c52ebf6d22fe96decd9077406a13ab27f0315ca8786c10fea165c9f73f69"
   },
   {
     "file": "software/windows-open-nas/build.py",
-    "bytes": 4978,
-    "sha256": "696911e12a8b9782a266250192816709fb63ff102dc9962c1c584ca6fbf984aa"
+    "bytes": 8336,
+    "sha256": "dfed660dc5f8ccaacd5f91d1d505103c088a1eba856898e7c588118197db0c3c"
   },
   {
     "file": "software/windows-open-nas/build_native.py",
-    "bytes": 3328,
-    "sha256": "2596a8e5735e48761c4a451da7ceafe4bb6bc8ad0f5c7eeb8bcb008562888b11"
+    "bytes": 3327,
+    "sha256": "3e148b695374d94ccf4fea00a4e87db88305f15db0cb9203409975f4fb71052d"
+  },
+  {
+    "file": "software/windows-open-nas/build_system_vpn.py",
+    "bytes": 13677,
+    "sha256": "d2e1c347164f106a54d99c4319734f852c6e6c33b7181f549a4ea38195258a94"
+  },
+  {
+    "file": "software/windows-open-nas/control_center.py",
+    "bytes": 51337,
+    "sha256": "77e29ca61d22668a722c895b2c326be821199b36ec539480525a1cd20ca5c5f0"
   },
   {
     "file": "software/windows-open-nas/desktop_client.py",
-    "bytes": 14834,
-    "sha256": "0362f19614bc1d9add8c8c23f05bbff7cd0413b8766ea21c286effabd9344c10"
+    "bytes": 17117,
+    "sha256": "979832168e938f159b2ace71ec8090ae8a45d9492896771708510d11a67429f3"
   },
   {
     "file": "software/windows-open-nas/desktop_runtime.py",
-    "bytes": 11366,
-    "sha256": "f982399a7ee4e19fbec95b497b702c4960368ef95556f3df444d33ff62faeb8a"
+    "bytes": 12419,
+    "sha256": "63af18527f9c4c00e1d5e9b1f935920ca077fcdea152f1ff555cdf02df747fc7"
   },
   {
     "file": "software/windows-open-nas/files_ui.py",
-    "bytes": 48628,
-    "sha256": "0d46e5f882e53fb153aad7114eb2aa8237d499ca981f9a7d49db85ec9b523279"
+    "bytes": 51166,
+    "sha256": "3a9db207c0f42baee49ee5eadc93806b57da2d9d5ce3adc5e42d504b9b922a9f"
+  },
+  {
+    "file": "software/windows-open-nas/folder_sync.py",
+    "bytes": 7367,
+    "sha256": "2741d3507817d458f074395b08a1170d3ce359434369d477029a54d18e6a21d3"
+  },
+  {
+    "file": "software/windows-open-nas/independent_network.py",
+    "bytes": 7826,
+    "sha256": "23965d7bc6527bb5e86c6d8922169bebaba15389556b970cbd0717e665e95405"
   },
   {
     "file": "software/windows-open-nas/main_window.py",
-    "bytes": 29788,
-    "sha256": "3a5b601a0f844bcdd1b41a0a89524331c473dc47f47c033a52f38071afcd5138"
+    "bytes": 59970,
+    "sha256": "36517b1fabb9d2068bc47e69724bafcd5f5c3138fdf5af910630af73eab9ab8e"
+  },
+  {
+    "file": "software/windows-open-nas/modern_theme.py",
+    "bytes": 9553,
+    "sha256": "0799abb2c3a888da23c9e0ed4698ebf2648d7eb78f175ceea846382827edced4"
+  },
+  {
+    "file": "software/windows-open-nas/mynas_daemon_guard_windows.go",
+    "bytes": 616,
+    "sha256": "be5c5e31316349d86bf8b11a33a67a42997a7a2465e9937775c89c736dfdcafa"
+  },
+  {
+    "file": "software/windows-open-nas/network_drives.py",
+    "bytes": 7907,
+    "sha256": "84e223279c7c42ba71e9d14729e6a71e759d8636879b637ad47a367c52727b2f"
+  },
+  {
+    "file": "software/windows-open-nas/network_installer_windows.go",
+    "bytes": 9064,
+    "sha256": "efd530c179a70988141f037462762a3abffca73d4569ce1de79f84a8903b3a77"
   },
   {
     "file": "software/windows-open-nas/open_nas.py",
-    "bytes": 12469,
-    "sha256": "e4cf49fd71d8fa357d07d0c3d0602e2a6854657739661146d2b4c83a9a32f387"
+    "bytes": 17679,
+    "sha256": "87b488ddf857925202d1b68157bd6ded07b3e026d6846b143891d7fbd5adafae"
   },
   {
     "file": "software/windows-open-nas/package_check.py",
-    "bytes": 6570,
-    "sha256": "9a315c55e998ffac117a2e318224c137ff6946bc866521c9c566754b01352e0a"
+    "bytes": 11032,
+    "sha256": "ad77d1a0330181eb58f6223387cbb2810f919fd19b18c0cf1290f92b1370ba27"
   },
   {
     "file": "software/windows-open-nas/requirements.txt",
@@ -4176,23 +4326,38 @@
   },
   {
     "file": "software/windows-open-nas/safe_backup.py",
-    "bytes": 5228,
-    "sha256": "344de0de10797889534e478f0b41beb2fcd6acdd3eab90fa0576aebaef24b183"
+    "bytes": 5216,
+    "sha256": "f747b9731e48314e73c195c1a611a0c391217242a5f46c736f8b9fc6cc93630e"
   },
   {
     "file": "software/windows-open-nas/setup_ui.py",
-    "bytes": 7843,
-    "sha256": "118e68298c432ccc7c51b7e1e1a32581bf2020c9f961220c5e5db94e3646c6e4"
+    "bytes": 11459,
+    "sha256": "c31b37a016e488ba0745e9e6ee26bb2679828023008a315c490acedd6a0404ad"
+  },
+  {
+    "file": "software/windows-open-nas/system_network.py",
+    "bytes": 10865,
+    "sha256": "a11414e2af60abde8f08964f528f5bfa3b9a65a78d8d0aad144467b7742955a1"
   },
   {
     "file": "software/windows-open-nas/test_backup_ui.py",
-    "bytes": 14474,
-    "sha256": "4830d59ab7fbc6b36eaf56f74ddb010b239f50f8df38a89fde43f960a64202ae"
+    "bytes": 15885,
+    "sha256": "aab994fe1d561dbdb09f0c7051ca6f69c4b4fd879e4d8974e866ff1043d6bcd0"
+  },
+  {
+    "file": "software/windows-open-nas/test_button_audit.py",
+    "bytes": 27285,
+    "sha256": "940d293f09a68a5a068ea00342a477a757ae4fcbe0c8f523ffd02425bf15880f"
+  },
+  {
+    "file": "software/windows-open-nas/test_control_center.py",
+    "bytes": 8119,
+    "sha256": "6d7e31139f2239d511500d581d4f01465cf5b1efa7773b6cb559dc3c3a978c86"
   },
   {
     "file": "software/windows-open-nas/test_desktop_client.py",
-    "bytes": 7104,
-    "sha256": "749cefdf9b754ac287e74768c5e7823a86582307c9af9ab1643d99537dc87793"
+    "bytes": 7584,
+    "sha256": "d6c2d91d143ac56ae58084aacb96a6265fab3de5b36cae0fa68946777295db78"
   },
   {
     "file": "software/windows-open-nas/test_files_ui.py",
@@ -4201,18 +4366,18 @@
   },
   {
     "file": "software/windows-open-nas/test_main_window.py",
-    "bytes": 13857,
-    "sha256": "179992464c11d36c24b2ba5de755ff7cd6959dbad665042133c70551b71c58b1"
+    "bytes": 21140,
+    "sha256": "d592b028fb6ee5c2e09342e23c877f6fed066151c4816a6638daffd7f83631f2"
   },
   {
     "file": "software/windows-open-nas/test_open_nas.py",
-    "bytes": 1305,
-    "sha256": "26597a6478c62d7ef9b3e258063ef2d6b2d78ece0dcb03d39e5a981e66a540f6"
+    "bytes": 1803,
+    "sha256": "d2b004e3042f8b0c8613834a44c6d18e5cb44d040fb59223b843639d21154c2a"
   },
   {
     "file": "software/windows-open-nas/test_runtime.py",
-    "bytes": 4374,
-    "sha256": "e86182dd631f001d8a987018046d213e01346eef0248a8d16c02258e60d56180"
+    "bytes": 5692,
+    "sha256": "35f335faa2ea73e6d4e4a514383907dc000372998dcd03d0022bee63ce6344d1"
   },
   {
     "file": "software/windows-open-nas/test_safe_backup.py",
@@ -4221,12 +4386,37 @@
   },
   {
     "file": "software/windows-open-nas/test_settings.py",
-    "bytes": 12425,
-    "sha256": "377a3cc76073803713a32612ac03d52668526b215f1887d851eb09de74e52b18"
+    "bytes": 18645,
+    "sha256": "702d7a6ea0fe43aa936b874913cb89b188a1e88b543bd495bca031daf0a0b277"
+  },
+  {
+    "file": "software/windows-open-nas/test_system_network.py",
+    "bytes": 13508,
+    "sha256": "0510763bcf7445deaf745427c4955a4dfd61d8c914042f6fd6566627098c40f6"
+  },
+  {
+    "file": "software/windows-open-nas/test_window_bounds.py",
+    "bytes": 10676,
+    "sha256": "6ee1c40f58b3618a701bf74e7ba9d1b3423c6a1524e3bac7f26e330b46625b73"
+  },
+  {
+    "file": "software/windows-open-nas/test_windows_smb.py",
+    "bytes": 10955,
+    "sha256": "e56c58cc39185dd05bcedc459b770d08d3e4052c55f504fa28b99a121b522126"
   },
   {
     "file": "software/windows-open-nas/transfer_ui.py",
-    "bytes": 15598,
-    "sha256": "8bad2ea75d809b23f837c4310f35cf103dec73dce68cc98dcc717db01df32bb7"
+    "bytes": 15878,
+    "sha256": "69f81faac1acfe8af6c4234447be569379304a37f48103bae164588e699eb26d"
+  },
+  {
+    "file": "software/windows-open-nas/window_bounds.py",
+    "bytes": 9963,
+    "sha256": "d17e71abd28e1a3ad184cf576ab15a8c9c41bad8ea03e6751fd5457c26f14a61"
+  },
+  {
+    "file": "software/windows-open-nas/windows_smb.py",
+    "bytes": 19091,
+    "sha256": "f843f0390a88ba30f7c427ba0faeec8ae309bbfb25ebac2175997df9804f9a19"
   }
 ]

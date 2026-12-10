@@ -13,12 +13,14 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QMenu, QSystemTrayIcon
 
 import open_nas as backend
-from setup_ui import application, show_error
+from setup_ui import application, show_error, ensure_network_component
 
 
 def server_name(directory=None):
-    key = str((Path(directory) if directory is not None else backend.install_dir()).resolve()).casefold().encode('utf-8')
-    return 'KhoaNAS-Open-' + hashlib.sha256(key).hexdigest()[:24]
+    directory = Path(directory) if directory is not None else backend.install_dir()
+    key = str(directory.resolve()).casefold().encode('utf-8')
+    prefix = backend.LEGACY_NAME if directory.name.casefold() == backend.LEGACY_NAME.casefold() else backend.APP_NAME
+    return prefix + '-' + hashlib.sha256(key).hexdigest()[:24]
 
 
 def relay(message, timeout=700, directory=None):
@@ -43,26 +45,41 @@ def relocate(link, background):
     """Downloaded builds hand over to the stable installation, including updates."""
     if not getattr(sys, 'frozen', False):
         return False
-    target = backend.install_dir() / 'KhoaNAS-Open.exe'
+    target = backend.install_dir() / (backend.APP_NAME + '.exe')
     source = Path(sys.executable)
     if source.resolve() == target.resolve():
         return False
     changed = not target.is_file() or hashlib.sha256(source.read_bytes()).digest() != hashlib.sha256(target.read_bytes()).digest()
     legacy = backend.registered_startup_directory()
+    old_data = backend.legacy_data_directory() if changed else None
     legacy_hosts = backend.load_hosts_from(legacy) if legacy is not None else []
-    if legacy is not None and legacy.resolve() != backend.install_dir().resolve():
-        response = relay({'action': 'quit-for-update'}, directory=legacy)
+    if changed and not background:
+        # Install prerequisites before moving or replacing existing application data.
+        ensure_network_component()
+    old_locations = {p for p in (legacy, old_data) if p is not None and p.resolve() != backend.install_dir().resolve()}
+    for directory in old_locations:
+        response = relay({'action': 'quit-for-update'}, directory=directory)
         if response is not None and not response.get('ok'):
-            raise ValueError('Đóng cửa sổ My Nas cũ rồi mở lại bản cập nhật.')
+            raise ValueError('Đóng cửa sổ MyNas cũ rồi mở lại bản cập nhật.')
         if response:
-            time.sleep(0.6)
+            time.sleep(0.8)
     if changed:
         response = relay({'action': 'quit-for-update'})
         if response is not None and not response.get('ok'):
-            raise ValueError('Đóng cửa sổ cài đặt My Nas rồi chạy lại bản cập nhật.')
+            raise ValueError('Đóng cửa sổ cài đặt MyNas rồi chạy lại bản cập nhật.')
         if response:
-            time.sleep(0.6)
-        backend.copy_installed_files()
+            time.sleep(0.8)
+        migrated = backend.migrate_legacy_data(old_data)
+        try:
+            backend.copy_installed_files()
+        except Exception:
+            if migrated and not target.exists():
+                backend.install_dir().rename(old_data)
+            raise
+        # Keep the old binary as a clearly named rollback copy until a live check.
+        previous = backend.install_dir() / (backend.LEGACY_NAME + '.exe')
+        if migrated and previous.is_file():
+            previous.rename(backend.install_dir() / 'MyNas-previous.exe')
     hosts = sorted(set(backend.load_hosts() + legacy_hosts))
     if hosts and changed:
         # Preserve the existing startup choice. Only saving the checkbox changes it.
@@ -131,11 +148,11 @@ class DesktopRuntime:
         if not QSystemTrayIcon.isSystemTrayAvailable():
             return
         if self.tray is None:
-            self.tray = QSystemTrayIcon(QIcon(str(backend.asset('khoa-nas.ico'))), self.app)
-            self.tray.setToolTip('My Nas')
+            self.tray = QSystemTrayIcon(QIcon(str(backend.asset('mynas.ico'))), self.app)
+            self.tray.setToolTip('MyNas')
             self.tray.activated.connect(lambda reason: self.settings() if reason == QSystemTrayIcon.ActivationReason.DoubleClick else None)
         self.menu = QMenu()
-        self.menu.addAction('Mở My Nas', self.settings)
+        self.menu.addAction('Mở MyNas', self.settings)
         hosts = backend.load_hosts()
         if hosts:
             self.menu.addSeparator()
@@ -212,7 +229,7 @@ class DesktopRuntime:
     def open_link(self, link):
         host, _unc = backend.parse_link(link)
         if host not in backend.load_hosts():
-            raise ValueError('IP này chưa được cho phép. Mở My Nas để cập nhật IP router.')
+            raise ValueError('IP này chưa được cho phép. Mở MyNas để cập nhật IP router.')
         self.settings()
         self.window.open_nas_link(link)
 
@@ -225,13 +242,13 @@ class DesktopRuntime:
     def quit(self):
         if self.window and self.window.has_active_jobs():
             self.settings()
-            self.window.notify('Dừng tác vụ đang chạy trước khi thoát My Nas.')
+            self.window.notify('Dừng tác vụ đang chạy trước khi thoát MyNas.')
             return
         self.app.quit()
 
 
 def run(link=None, background=False):
-    app = application(backend.asset('khoa-nas.ico'))
+    app = application(backend.asset('mynas.ico'))
     app.setApplicationVersion(backend.APP_VERSION)
     app.setQuitOnLastWindowClosed(False)
     try:
@@ -244,18 +261,20 @@ def run(link=None, background=False):
             # Validate before forwarding. Receiver also repeats allowlist validation.
             host, _unc = backend.parse_link(link)
             if host not in backend.load_hosts():
-                raise ValueError('IP này chưa được cho phép. Mở My Nas để cập nhật IP router.')
+                raise ValueError('IP này chưa được cho phép. Mở MyNas để cập nhật IP router.')
         response = relay(request, timeout=250)
         if response is not None:
             if not response.get('ok'):
-                raise ValueError('My Nas chưa hoàn tất thao tác. Hãy thử lại.')
+                raise ValueError('MyNas chưa hoàn tất thao tác. Hãy thử lại.')
             return 0
+        if not background and getattr(sys, 'frozen', False):
+            ensure_network_component()
         runtime = DesktopRuntime(app)
         if not runtime.start():
             response = relay(request, timeout=1200)
             if response and response.get('ok'):
                 return 0
-            raise ValueError('My Nas đang khởi động. Hãy mở lại sau giây lát.')
+            raise ValueError('MyNas đang khởi động. Hãy mở lại sau giây lát.')
         runtime.update_tray()
         if link:
             runtime.open_link(link)
@@ -274,5 +293,5 @@ def run(link=None, background=False):
         return app.exec()
     except Exception as exc:
         if not background:
-            show_error(str(exc), backend.asset('khoa-nas.ico'))
+            show_error(str(exc), backend.asset('mynas.ico'))
         return 1

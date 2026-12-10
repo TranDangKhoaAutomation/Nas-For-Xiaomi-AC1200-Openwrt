@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-11
+
+- Windows MyNas 1.6.9 tích hợp VPN Windows, ổ mạng, tệp, đồng bộ và sao lưu trong một EXE; giữ kết nối và thiết lập khi cập nhật. Cửa sổ tự vừa vùng hiển thị và cuộn nội dung dài.
+- Cách ly hồ sơ của bộ kiểm thử sao lưu; nhận diện đúng thư mục dữ liệu cũ không còn chương trình để không chặn cập nhật.
+- Android 2.4.30+39 sửa bộ sưu tập ở cỡ chữ lớn, dựng lại native AAR và hai APK có chữ ký nâng cấp khớp bản trước.
+- Bộ cài chỉ chọn Samba/AES phần mềm cho thiết bị chưa có cấu hình SMB. Chuẩn bị boot và yêu cầu reboot sạch khi module cũ đang hoạt động; không tự chuyển hồ sơ đã cấu hình hay dỡ module đang dùng.
+- Kiểm chứng NAS 361 mẫu trong hơn 30 giờ, hơn 57 giờ cùng boot/tiến trình chính; hai phân vùng đọc/ghi, BitLocker nguyên và 10 canary khớp SHA-256. Bổ sung báo cáo có hình và bộ tải MyNas với tên tương thích cũ.
+
 ## 2026-10-30
 - Thu gọn cửa sổ Qt theo nội dung, bỏ vùng kéo giãn; thêm liên kết/form đổi mật khẩu SMB trong đoạn hướng dẫn kết nối, cập nhật tài khoản hiện có qua RPC được phân quyền.
 - Chuyển cửa sổ cài tiện ích Windows sang Qt 6/PySide6, dùng logo GitHub của chủ repo cho cửa sổ và EXE; có thông báo trực tiếp và bố cục tự co giãn.

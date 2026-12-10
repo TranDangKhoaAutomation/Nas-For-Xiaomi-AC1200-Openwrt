@@ -1,7 +1,7 @@
 name: nas_client
 description: My Nas with embedded Tailscale and SMB management.
 publish_to: none
-version: 2.4.29+38
+version: 2.4.30+39
 environment:
   sdk: ^3.13.2
 dependencies:

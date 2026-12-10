@@ -1,4 +1,4 @@
-"""Transfer centre for the Khoa NAS Windows launcher."""
+"""Transfer centre for the MyNas Windows launcher."""
 import os
 from pathlib import Path
 import subprocess
@@ -8,7 +8,8 @@ from datetime import datetime
 from PySide6.QtCore import QThread, Signal, QTimer, Qt
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
     QPushButton, QComboBox, QFileDialog, QMessageBox, QPlainTextEdit,
-    QDialogButtonBox, QFormLayout, QGroupBox, QTabWidget, QToolButton, QWidget)
+    QDialogButtonBox, QFormLayout, QGroupBox, QScrollArea, QTabWidget,
+    QToolButton, QWidget)
 from safe_backup import backup_args, existing_robocopy, NasHealth, overloaded, NO_WINDOW, source_disk_number, source_disk_error
 
 def logs_dir():
@@ -67,7 +68,7 @@ class TransferWorker(QThread):
                 number = source_disk_number(self.source)
                 folder = logs_dir()
                 folder.mkdir(parents=True, exist_ok=True)
-                log = folder / ('KhoaNAS-' + datetime.now().strftime('%Y%m%d-%H%M%S-%f') + '.log')
+                log = folder / ('MyNas-' + datetime.now().strftime('%Y%m%d-%H%M%S-%f') + '.log')
                 args = backup_args(self.source, self.dest, self.threads, log)
                 self.update.emit('Nhật ký: ' + str(log))
                 proc = subprocess.Popen(args, creationflags=NO_WINDOW, stdout=subprocess.DEVNULL,
@@ -133,13 +134,20 @@ class TransferWorker(QThread):
 class TransferDialog(QDialog):
     def __init__(self, parent=None, hosts=()):
         super().__init__(parent)
-        self.setWindowTitle('My Nas · Sao chép và giám sát')
-        self.setMinimumSize(580, 390)
+        self.setWindowTitle('MyNas · Sao chép và giám sát')
+        self.setMinimumSize(420, 300)
         self.resize(660, 470)
         self.worker = None
-        layout = QVBoxLayout(self)
+        outer = QVBoxLayout(self)
+        body = QWidget()
+        body.setMinimumSize(0, 0)
+        layout = QVBoxLayout(body)
         layout.setContentsMargins(16, 16, 16, 16)
         layout.setSpacing(12)
+        self.body_scroll = QScrollArea(self)
+        self.body_scroll.setWidgetResizable(True)
+        self.body_scroll.setWidget(body)
+        outer.addWidget(self.body_scroll, 1)
         self.tabs = QTabWidget()
         layout.addWidget(self.tabs)
 
@@ -242,7 +250,7 @@ class TransferDialog(QDialog):
         self.monitor.clicked.connect(lambda: self.launch(True))
         self.stop.clicked.connect(self.stop_worker)
         close.clicked.connect(self.reject)
-        layout.addWidget(buttons)
+        outer.addWidget(buttons)
 
     def choose_source(self):
         p = QFileDialog.getExistingDirectory(self, 'Chọn thư mục hoặc ổ đĩa', self.source.text())
@@ -254,7 +262,7 @@ class TransferDialog(QDialog):
             return
         host = self.host.text().strip()
         if not host or not self.user.text().strip():
-            QMessageBox.warning(self,'My Nas','Nhập IP Tailscale và tài khoản router trong tab Giám sát.')
+            QMessageBox.warning(self,'MyNas','Nhập IP Tailscale và tài khoản router trong tab Giám sát.')
             return
         if not monitor_only:
             try:
@@ -263,7 +271,7 @@ class TransferDialog(QDialog):
                 if self.dest.text().strip().split('\\')[2].casefold() != host.casefold():
                     raise ValueError('Đích NAS phải dùng đúng IP đang giám sát.')
             except (ValueError,IndexError) as exc:
-                QMessageBox.warning(self,'My Nas',friendly_error(exc))
+                QMessageBox.warning(self,'MyNas',friendly_error(exc))
                 return
             if QMessageBox.question(self,'Xác nhận sao chép',
                     'Sao chép toàn bộ thư mục nguồn đến đích đã nhập? Không ghi đè file xung đột.') != QMessageBox.StandardButton.Yes:
@@ -298,13 +306,13 @@ class TransferDialog(QDialog):
 
     def reject(self):
         if self.worker is not None and self.worker.isRunning():
-            QMessageBox.information(self,'My Nas','Bấm Dừng và chờ kết thúc trước khi đóng cửa sổ.')
+            QMessageBox.information(self,'MyNas','Bấm Dừng và chờ kết thúc trước khi đóng cửa sổ.')
             return
         super().reject()
 
     def closeEvent(self,event):
         if self.worker is not None and self.worker.isRunning():
             event.ignore()
-            QMessageBox.information(self,'My Nas','Bấm Dừng và chờ kết thúc trước khi đóng cửa sổ.')
+            QMessageBox.information(self,'MyNas','Bấm Dừng và chờ kết thúc trước khi đóng cửa sổ.')
         else:
             super().closeEvent(event)

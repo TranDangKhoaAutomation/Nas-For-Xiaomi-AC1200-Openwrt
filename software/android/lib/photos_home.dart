@@ -739,6 +739,7 @@ class _NasPhotosHomeState extends State<NasPhotosHome> {
     final directories = widget.rootEntries
         .where((e) => e.isDirectory && !e.name.startsWith('.'))
         .toList();
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
     return ListView(
       padding: const EdgeInsets.only(bottom: 120),
       children: [
@@ -747,7 +748,7 @@ class _NasPhotosHomeState extends State<NasPhotosHome> {
           child: Text('Đã ghim', style: Theme.of(context).textTheme.titleLarge),
         ),
         SizedBox(
-          height: 160,
+          height: 160.0 + (textScale - 1.0).clamp(0.0, 3.0) * 64.0,
           child: ListView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),

@@ -1,4 +1,6 @@
-# My Nas 2.4.29 — Android
+# My Nas 2.4.30 — Android
+
+**2.4.30:** cải thiện bố cục Bộ sưu tập khi bật cỡ chữ lớn; hàng mục gợi ý tự tăng chiều cao và tên mục giữ tối đa hai dòng.
 
 **2.4.29:** chia một tệp thành các đoạn truyền song song, dùng chung giới hạn 1–4 luồng cho sao lưu, tải lên và tải xuống. [Cách dùng và kiểm thử](../../reports/2026-12-05-single-file-ranges/README.md).
 

@@ -127,6 +127,11 @@ class ClientTests(unittest.TestCase):
         self.assertIn('ứng dụng', friendly_engine_error('STATUS_SHARING_VIOLATION'))
         self.assertIn('vẫn còn dữ liệu', friendly_engine_error('directory not empty'))
         self.assertNotIn('secret-token', friendly_engine_error('Không mở được http://127.0.0.1:1234/secret-token'))
+        self.assertIn('đăng nhập SMB', friendly_engine_error('STATUS_LOGON_FAILURE'))
+        self.assertIn('chữ ký SMB', friendly_engine_error('invalid signature'))
+        self.assertIn('không hỗ trợ', friendly_engine_error('STATUS_NOT_SUPPORTED'))
+        self.assertIn('STATUS_CUSTOM_FAILURE', friendly_engine_error('response error: STATUS_CUSTOM_FAILURE'))
+        self.assertNotIn('secret-credential', friendly_engine_error('response error: secret-credential'))
 
     @unittest.skipUnless(os.name == 'nt', 'Windows Credential Manager')
     def test_real_windows_vault_roundtrip_only_owns_disposable_target(self):

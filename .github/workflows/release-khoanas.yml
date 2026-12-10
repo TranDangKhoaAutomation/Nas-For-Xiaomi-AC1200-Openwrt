@@ -1,4 +1,4 @@
-name: Publish ready-to-install Khoa NAS
+name: Publish ready-to-install MyNas
 on:
   push:
     tags: ['khoanas-*']

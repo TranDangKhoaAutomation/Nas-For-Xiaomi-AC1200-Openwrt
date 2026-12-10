@@ -1,6 +1,6 @@
 # Third-party notices
 
-My Nas for Windows includes the Qt desktop interface and a native Go networking and SMB helper.
+MyNas for Windows includes the Qt desktop interface and a native Go networking and SMB helper.
 
 ## Qt and PySide6
 

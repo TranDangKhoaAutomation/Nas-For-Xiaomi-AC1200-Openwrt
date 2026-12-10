@@ -1,4 +1,4 @@
-"""Native Qt file browser for the Windows My Nas client."""
+"""Native Qt file browser for the Windows MyNas client."""
 from __future__ import annotations
 
 import json
@@ -196,20 +196,32 @@ class _Preview(QDialog):
 
     def _show_media(self, payload):
         url = str(payload.get('url', ''))
-        try:
-            _validate_preview_url(url)
-        except Exception:
-            self.status.setText('Bản xem trước không khả dụng cho tệp này.')
-            return
+        local_file = payload.get('local_file')
+        from windows_smb import RoutedClient
+        native = isinstance(self.client, RoutedClient) and self.client.native_active
+        if native and isinstance(local_file, str):
+            # The path is supplied by our own Windows adapter, not by the
+            # network server. Windows authenticates the UNC file access.
+            local_path = Path(local_file)
+            if not str(local_path).startswith(chr(92)*2):
+                self.status.setText('Đường dẫn xem trước SMB không hợp lệ.')
+                return
+        else:
+            local_path = None
+            try:
+                _validate_preview_url(url)
+            except Exception:
+                self.status.setText('Bản xem trước không khả dụng cho tệp này.')
+                return
         suffix = Path(self.entry.get('name', '')).suffix.casefold()
         if suffix in ('.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp'):
-            self._start(lambda: self._fetch(url, 32 * 1024 * 1024, self._cancel_fetch), self._show_image)
+            self._start(lambda: self._fetch_local(local_path, 32 * 1024 * 1024, self._cancel_fetch) if local_path else self._fetch(url, 32 * 1024 * 1024, self._cancel_fetch), self._show_image)
             return
         if suffix in ('.txt', '.md', '.log', '.csv', '.json', '.xml', '.yaml', '.yml'):
-            self._start(lambda: self._fetch(url, 2 * 1024 * 1024, self._cancel_fetch), self._show_text)
+            self._start(lambda: self._fetch_local(local_path, 2 * 1024 * 1024, self._cancel_fetch) if local_path else self._fetch(url, 2 * 1024 * 1024, self._cancel_fetch), self._show_text)
             return
         if suffix == '.pdf':
-            self._start(lambda: self._fetch_pdf(url, self._cancel_fetch), self._show_pdf)
+            self._start(lambda: self._fetch_local_pdf(local_path, self._cancel_fetch) if local_path else self._fetch_pdf(url, self._cancel_fetch), self._show_pdf)
             return
         if suffix in ('.mp4', '.m4v', '.mov', '.mp3', '.wav', '.m4a', '.aac'):
             try:
@@ -235,7 +247,7 @@ class _Preview(QDialog):
                 player.setAudioOutput(audio)
                 if is_video:
                     player.setVideoOutput(video)
-                player.setSource(QUrl(url))
+                player.setSource(QUrl.fromLocalFile(str(local_path)) if local_path else QUrl(url))
                 self.play_button.clicked.connect(self._toggle_play)
                 self.seek.sliderMoved.connect(player.setPosition)
                 player.positionChanged.connect(self._media_position)
@@ -264,6 +276,48 @@ class _Preview(QDialog):
         self.image.setPixmap(pixmap.scaled(self.stack.contentsRect().size(), Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
         self.stack.setCurrentWidget(self.image)
         self.status.hide()
+
+    @staticmethod
+    def _fetch_local(path, cap, cancelled=None):
+        chunks, total = [], 0
+        with path.open('rb') as stream:
+            while True:
+                if cancelled and cancelled.is_set():
+                    raise InterruptedError('Preview cancelled')
+                chunk = stream.read(min(256*1024,cap+1-total))
+                if not chunk:
+                    return b''.join(chunks)
+                total += len(chunk)
+                if total > cap:
+                    raise ValueError('Preview exceeds size limit')
+                chunks.append(chunk)
+
+    @staticmethod
+    def _fetch_local_pdf(source, cancelled=None):
+        fd,path=tempfile.mkstemp(prefix='mynas-preview-',suffix='.pdf')
+        try:
+            total=0
+            with os.fdopen(fd,'wb') as out, source.open('rb') as stream:
+                if stream.read(5)!=b'%PDF-':
+                    raise ValueError('Unsupported PDF type')
+                stream.seek(0)
+                while True:
+                    if cancelled and cancelled.is_set():
+                        raise InterruptedError('Preview cancelled')
+                    chunk=stream.read(256*1024)
+                    if not chunk:
+                        break
+                    total+=len(chunk)
+                    if total>100*1024*1024:
+                        raise ValueError('PDF exceeds preview limit')
+                    out.write(chunk)
+            return path
+        except Exception:
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
+            raise
 
     @staticmethod
     def _fetch(url, cap, cancelled=None):
@@ -732,7 +786,7 @@ class FilesWidget(QWidget):
         if share:
             if share != self.share and not self.can_change_share():
                 self._restore_share_choice()
-                QMessageBox.information(self, 'My Nas', 'Hãy đợi tác vụ sao lưu kết thúc trước khi đổi thư mục chia sẻ.')
+                QMessageBox.information(self, 'MyNas', 'Hãy đợi tác vụ sao lưu kết thúc trước khi đổi thư mục chia sẻ.')
                 return
             self.open_share(share)
 
@@ -899,7 +953,7 @@ class FilesWidget(QWidget):
             try:
                 path = _child(self.path, name)
             except ValueError as exc:
-                QMessageBox.warning(self, 'My Nas', str(exc)); return
+                QMessageBox.warning(self, 'MyNas', str(exc)); return
             self._call('mkdir', {'path': path}, success=lambda _: self.refresh(), status='Đang tạo thư mục…')
 
     def file_info(self):
@@ -931,7 +985,7 @@ class FilesWidget(QWidget):
             return
         selected = self._selected()
         if len(selected) != 1:
-            QMessageBox.information(self, 'My Nas', 'Chọn một tệp hoặc thư mục để đổi tên.'); return
+            QMessageBox.information(self, 'MyNas', 'Chọn một tệp hoặc thư mục để đổi tên.'); return
         from PySide6.QtWidgets import QInputDialog
         entry = selected[0]
         name, ok = QInputDialog.getText(self, 'Đổi tên', 'Tên mới:', text=str(entry.get('name', '')))
@@ -940,7 +994,7 @@ class FilesWidget(QWidget):
         try:
             old, new = _child(self.path, entry['name']), _child(self.path, name)
         except ValueError as exc:
-            QMessageBox.warning(self, 'My Nas', str(exc)); return
+            QMessageBox.warning(self, 'MyNas', str(exc)); return
         self._call('rename', {'from': old, 'to': new}, success=lambda _: self.refresh(), status='Đang đổi tên…')
 
     def delete_selected(self):
@@ -977,7 +1031,7 @@ class FilesWidget(QWidget):
             try:
                 transfers = [('upload', source, _child(self.path, Path(source).name), None) for source in sources]
             except ValueError as exc:
-                QMessageBox.warning(self, 'My Nas', str(exc)); return
+                QMessageBox.warning(self, 'MyNas', str(exc)); return
             self._prepare_transfers(transfers)
 
     def download_selected(self):
@@ -993,14 +1047,14 @@ class FilesWidget(QWidget):
             transfers = []
             for entry in selected:
                 if entry.get('directory'):
-                    QMessageBox.information(self, 'My Nas', 'Tải xuống nhiều tệp chỉ hỗ trợ tệp.'); return
+                    QMessageBox.information(self, 'MyNas', 'Tải xuống nhiều tệp chỉ hỗ trợ tệp.'); return
                 target = str(Path(folder) / entry['name'])
                 transfers.append(('download', _child(self.path, entry['name']), target, target if Path(target).exists() else None))
             self._prepare_transfers(transfers)
             return
         entry = selected[0]
         if entry.get('directory'):
-            QMessageBox.information(self, 'My Nas', 'Hãy mở thư mục cần tải xuống trước.'); return
+            QMessageBox.information(self, 'MyNas', 'Hãy mở thư mục cần tải xuống trước.'); return
         destination, _ = QFileDialog.getSaveFileName(self, 'Lưu tệp', entry.get('name', ''))
         if destination:
             self._prepare_transfers([('download', _child(self.path, entry['name']), destination, destination if Path(destination).exists() else None)])

@@ -20,7 +20,8 @@ from PySide6.QtWidgets import (
 
 
 def _data_dir():
-    return Path(os.environ.get('LOCALAPPDATA', Path.home())) / 'KhoaNAS-Open'
+    from open_nas import install_dir
+    return install_dir()
 
 
 def _db_path():
@@ -548,22 +549,22 @@ class BackupWidget(QWidget):
 
     def start_backup(self):
         if not self.host or not self.share:
-            QMessageBox.information(self, 'My Nas', 'Hãy kết nối và chọn chia sẻ NAS trước.')
+            QMessageBox.information(self, 'MyNas', 'Hãy kết nối và chọn chia sẻ NAS trước.')
             return
         if self.worker and self.worker.isRunning():
             return
         if not self._other_file_tasks_clear():
-            QMessageBox.information(self, 'My Nas', 'Đang có tác vụ tệp NAS khác. Hãy chờ tác vụ đó hoàn tất rồi bắt đầu sao lưu.')
+            QMessageBox.information(self, 'MyNas', 'Đang có tác vụ tệp NAS khác. Hãy chờ tác vụ đó hoàn tất rồi bắt đầu sao lưu.')
             return
         source = self.source.text().strip()
         if not source:
-            QMessageBox.warning(self, 'My Nas', 'Chọn thư mục nguồn Windows.')
+            QMessageBox.warning(self, 'MyNas', 'Chọn thư mục nguồn Windows.')
             return
         try:
             _validate_source_location(source)
             destination = _clean_rel(self.destination.text())
         except ValueError as exc:
-            QMessageBox.warning(self, 'My Nas', str(exc))
+            QMessageBox.warning(self, 'MyNas', str(exc))
             return
         if QMessageBox.question(self, 'Xác nhận sao lưu', f'Sao lưu {source} vào {self.share}\\{destination}? Tệp NAS đã tồn tại sẽ được bỏ qua nếu khác nguồn.') != QMessageBox.StandardButton.Yes:
             return

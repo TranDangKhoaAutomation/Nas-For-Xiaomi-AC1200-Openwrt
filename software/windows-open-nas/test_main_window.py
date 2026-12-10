@@ -81,7 +81,7 @@ class FakeClient:
 class MainWindowTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.app = application(Path(__file__).parent / 'assets' / 'khoa-nas.ico')
+        cls.app = application(Path(__file__).parent / 'assets' / 'mynas.ico')
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='mynas-main-window-')
@@ -137,6 +137,69 @@ class MainWindowTests(unittest.TestCase):
         self.assertTrue(self.window.login_button.isEnabled())
         self.assertFalse(self.window.discover_button.isEnabled())
         self.assertFalse(self.vault.calls)
+
+    def test_system_vpn_connect_uses_windows_route_and_separate_scope(self):
+        self.wait_idle()
+        state = {'state':'Running','scope':'c'*64,'ips':['100.100.1.2'],
+                 'peers':[{'name':'NAS','ip':'100.114.53.95','online':True}],'url':''}
+        with patch.object(main_module.vpn, 'status', return_value=state):
+            self.window.mode.setCurrentIndex(2)
+            self.window.refresh_system()
+            self.wait_idle()
+            self.assertEqual(self.window._system_scope, state['scope'])
+            self.assertEqual(self.window.system_peers.count(), 2)
+            self.window.select_system_peer(1)
+            self.assertEqual(self.window.host.currentText(), 'mynas')
+            self.assertEqual(self.window.current_profile()['host'], '100.114.53.95')
+            self.window.user.setText('nas')
+            self.window.password.setText('test-system-secret')
+            with patch.object(main_module.vpn,'require_peer',return_value=state) as guard:
+                self.window.connect_nas()
+                self.wait_idle()
+            self.assertTrue(self.window.connected)
+            self.assertFalse(self.window.active_remote)
+            self.assertEqual(self.window.profile['connection_mode'],'system')
+            self.assertEqual(self.window.profile['network_scope'],state['scope'])
+            guard.assert_called_once_with('100.114.53.95',state['scope'])
+            rpc = [params for method,params,_ in self.client.calls if method=='connect'][-1]
+            self.assertFalse(rpc['remote'])
+        self.window.disconnect_nas()
+        self.wait_idle()
+
+    def test_system_vpn_missing_exposes_repair_and_combined_connect(self):
+        self.wait_idle()
+        self.window.apply_system_state({'state':'Missing','scope':'','ips':[],'peers':[]})
+        self.assertTrue(self.window.system_install.isEnabled())
+        self.assertTrue(self.window.system_connect.isEnabled())
+        self.assertEqual(self.window.system_connect.text(),'Bật / đăng nhập VPN')
+        self.assertFalse(hasattr(self.window,'system_disconnect'))
+
+    def test_modern_dashboard_and_empty_states_render(self):
+        self.wait_idle()
+        window = self.window
+        center = window.control_center
+        window.show()
+        window.resize(1220, 780)
+        for row in range(7):
+            window.navigation.setCurrentRow(row)
+            self.app.processEvents()
+            self.assertEqual(window.tabs.currentIndex(), window._nav_order[row])
+            self.assertFalse(window.grab().isNull())
+        window.navigation.setCurrentRow(0)
+        self.app.processEvents()
+        self.assertEqual(window.workspace_title.text(), 'Tổng quan')
+        self.assertEqual(center.drive_stack.currentIndex(), 0)
+        self.assertEqual(center.sync_stack.currentIndex(), 0)
+        center.inventory = [('X:', r'\\server\\share', 1000000, 600000)]
+        center.render_inventory()
+        center.refresh()
+        self.assertEqual(center.inventory_table.rowCount(), 1)
+        self.assertEqual(center.metrics['drives'].text(), '1')
+        self.assertEqual(center.storage_rows.count(), 1)
+        center.throughput.set_samples([1024, 2048, 3072])
+        self.app.processEvents()
+        self.assertFalse(center.throughput.grab().isNull())
+        self.assertEqual(window.navigation.count(), 7)
 
     def test_settings_license_action_opens_native_read_only_license_viewer(self):
         self.wait_idle()
@@ -229,6 +292,7 @@ class MainWindowTests(unittest.TestCase):
         self.assertTrue(self.window.connected)
         self.assertEqual(self.window.active_host, '192.168.1.10')
         self.assertEqual(self.window.files.share, 'Data')
+        self.assertEqual([self.window.files.share_box.itemText(i) for i in range(self.window.files.share_box.count())], ['Data','Photos'])
         self.assertEqual(self.window.files.items.count(), 1)
         self.assertEqual(self.window.backup.share, 'Data')
         self.assertEqual(self.window.password.text(), '')
@@ -243,6 +307,96 @@ class MainWindowTests(unittest.TestCase):
         self.assertEqual(self.window.files.items.count(), 0)
         self.assertEqual(self.window.backup.share, '')
         self.assertIn('disconnect', [name for name, _, _ in self.client.calls])
+
+    def test_connection_failure_and_validation_preserve_current_page(self):
+        self.wait_idle()
+        w = self.window
+        w.navigation.setCurrentRow(2)
+        w.mode.setCurrentIndex(1)
+        w.host.setEditText('invalid-host')
+        w.connect_nas()
+        self.assertEqual(w.navigation.currentRow(), 2)
+        w.host.setEditText('192.168.1.10')
+        w.user.setText('nas')
+        w.password.setText('fixture-only')
+        original = self.client.call
+        def failed_connect(method, params=None, timeout=30):
+            if method == 'connect':
+                raise RuntimeError('fixture connection failure')
+            return original(method, params, timeout)
+        with patch.object(self.client, 'call', side_effect=failed_connect):
+            w.connect_nas()
+            self.wait_idle()
+        self.assertFalse(w.connected)
+        self.assertEqual(w.navigation.currentRow(), 2)
+        self.assertIn('fixture connection failure', w.notice.text())
+
+    def test_failed_link_and_manual_retry_do_not_steal_navigation(self):
+        self.wait_idle()
+        w=self.window
+        w.mode.setCurrentIndex(1)
+        w.host.setEditText('192.168.1.10')
+        w.user.setText('nas')
+        w.password.setText('fixture-only')
+        w._pending_link=('192.168.1.10','Photos')
+        original=self.client.call
+        def failed(method,params=None,timeout=30):
+            if method=='connect':
+                raise RuntimeError('fixture failed link')
+            return original(method,params,timeout)
+        with patch.object(self.client,'call',side_effect=failed):
+            w.connect_nas()
+            self.wait_idle()
+        self.assertIsNone(w._pending_link)
+        w.navigation.setCurrentRow(2)
+        w.connect_button.click()
+        self.wait_idle()
+        self.assertTrue(w.connected)
+        self.assertEqual(w.navigation.currentRow(),2)
+
+    def test_vpn_poll_does_not_rebuild_unchanged_peer_list(self):
+        self.wait_idle()
+        w=self.window
+        state={'state':'Running','scope':'scope','ips':[],
+               'peers':[{'ip':'100.114.53.95','name':'NAS','online':True}]}
+        w._system_state=state
+        w.render_system_status()
+        w.system_peers.setCurrentIndex(1)
+        model=w.system_peers.model()
+        from PySide6.QtTest import QSignalSpy
+        removed=QSignalSpy(model.rowsRemoved)
+        w.render_system_status()
+        self.assertEqual(removed.count(),0)
+        self.assertEqual(w.system_peers.currentData(),'100.114.53.95')
+
+    def test_external_vpn_stop_closes_only_the_app_session(self):
+        self.wait_idle()
+        w=self.window
+        host='100.114.53.95'
+        scope='c'*64
+        running={'state':'Running','scope':scope,'ips':['100.100.1.2'],
+                 'peers':[{'ip':host,'name':'NAS','online':True}]}
+        with patch.object(main_module.vpn,'status',return_value=running):
+            w.mode.setCurrentIndex(2)
+            self.wait_idle()
+        w.host.setEditText(host)
+        w.user.setText('nas')
+        w.password.setText('fixture-only')
+        w.remember.setChecked(False)
+        with patch.object(main_module.vpn,'require_peer',return_value=running):
+            w.connect_nas()
+            self.wait_idle()
+        self.assertTrue(w.connected)
+        w.navigation.setCurrentRow(2)
+        with patch.object(main_module.vpn,'connect') as restart, patch.object(main_module.vpn,'disconnect') as stop:
+            w.apply_system_state(main_module.vpn.empty('Stopped'))
+            self.wait_idle()
+            restart.assert_not_called()
+            stop.assert_not_called()
+        self.assertFalse(w.connected)
+        self.assertEqual(w.navigation.currentRow(),2)
+        self.assertTrue(w._manual_nas_cancelled)
+        self.assertEqual(w.connect_button.text(),'Kết nối NAS')
 
     def test_closed_window_reopens_as_same_runtime_settings_window(self):
         from desktop_runtime import DesktopRuntime
