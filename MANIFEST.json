@@ -2470,6 +2470,11 @@
     "sha256": "f72dc7e933eb4914375f05fce63ec4c220046832a92f227ed4e4bd4c30ecacb2"
   },
   {
+    "file": "reports/2026-12-11-read-write-performance/README.md",
+    "bytes": 5218,
+    "sha256": "0be32d0ca253a4b39eb930e784ec816abf1dbb594acf16869df9f931b08ffdf5"
+  },
+  {
     "file": "reports/2026-12-11-samsung-metadata/README.md",
     "bytes": 10858,
     "sha256": "44278a0b18dbf40c26ddcdc35414b58c5a7ba840513d2e27bcf1e46a1fe1a767"

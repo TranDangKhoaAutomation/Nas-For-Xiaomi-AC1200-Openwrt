@@ -499,6 +499,7 @@ The generated inventory files MANIFEST.json, MANIFEST.md and SHA256SUMS.txt are 
 | reports/2026-12-10-final-qa/images/06-ket-noi.png | 63046 | `4d8fadf4776c3eae0393da8b783540451b1b40f79133e600411b3d9309e70269` |
 | reports/2026-12-10-final-qa/images/07-cai-dat.png | 49922 | `9b65c3d96a6670e873d41b0682281ad5e00ec7495d5137bdff2c6dd2be153577` |
 | reports/2026-12-10-final-qa/summary.json | 7187 | `f72dc7e933eb4914375f05fce63ec4c220046832a92f227ed4e4bd4c30ecacb2` |
+| reports/2026-12-11-read-write-performance/README.md | 5218 | `0be32d0ca253a4b39eb930e784ec816abf1dbb594acf16869df9f931b08ffdf5` |
 | reports/2026-12-11-samsung-metadata/README.md | 10858 | `44278a0b18dbf40c26ddcdc35414b58c5a7ba840513d2e27bcf1e46a1fe1a767` |
 | reports/2026-12-11-samsung-metadata/images/android-image-cropper.png | 76385 | `22381720e76213d592be5f1aeb7aed911dd2109a5a9b31a7bd92af565323ba4b` |
 | reports/2026-12-11-samsung-metadata/images/android-image-editor.png | 102531 | `824abfdd2977fbe26e5f3e658f9a1105f4ff2b709dcf5b37450af872995c0a13` |
