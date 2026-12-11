@@ -1,4 +1,4 @@
-My Nas Windows — native dependency notices
+MyNas Windows — native dependency notices
 
 
 === Go standard library ===

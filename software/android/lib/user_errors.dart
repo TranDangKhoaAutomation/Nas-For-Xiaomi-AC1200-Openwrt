@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 
 enum UserOperation {
@@ -273,6 +276,16 @@ String readableError(
       'Ổ đĩa báo lỗi đọc/ghi. Tạm dừng ghi dữ liệu và kiểm tra trạng thái ổ, cáp USB cùng nguồn cấp trên router.',
     );
   }
+  if (has([
+    'signing required',
+    'unverified packet',
+    'message signature verification',
+    'signature verification failed',
+  ])) {
+    return explain(
+      'Không xác minh được chữ ký phản hồi từ NAS. Cập nhật My Nas hoặc kiểm tra dịch vụ SMB trên NAS.',
+    );
+  }
   if (has(['35 giây'])) {
     return explain(
       'NAS chưa phản hồi sau 35 giây. Kiểm tra router đang bật, địa chỉ IP và kết nối Tailscale rồi kết nối lại.',
@@ -467,9 +480,84 @@ String readableError(
       'Chưa xác định được nguyên nhân. Chọn lại tệp SRT hoặc VTT, tối đa 1 MiB và lưu bằng bảng mã UTF-8 hoặc UTF-16.',
     );
   }
+  if (operation == UserOperation.connect) {
+    return explain(
+      'Ứng dụng chưa xác định được nguyên nhân. Gửi mã chẩn đoán ${safeConnectionDiagnostic(error)} để được hỗ trợ.',
+    );
+  }
   return explain(
     'Ứng dụng chưa xác định được nguyên nhân. Hãy thử lại; nếu vẫn lỗi, gửi ảnh thông báo kèm thao tác vừa thực hiện để được hỗ trợ.',
   );
+}
+
+/// Produces a diagnostic only from fixed, reviewed values. Never return input
+/// text, paths, addresses, credentials, URLs, or arbitrary exception names.
+String safeConnectionDiagnostic(Object error) {
+  final type = switch (error) {
+    PlatformException() => 'platform',
+    TimeoutException() => 'timeout',
+    SocketException() => 'socket',
+    StateError() => 'state',
+    Exception() => 'exception',
+    Error() => 'error',
+    _ => 'other',
+  };
+  final raw = error is PlatformException
+      ? error.message ?? ''
+      : error.toString();
+  final text = raw.toLowerCase();
+  const platformCodes = {'NAS', 'NETWORK', 'ROUTER', 'TIMEOUT', 'CANCELLED'};
+  final platformCode =
+      error is PlatformException &&
+          platformCodes.contains(error.code.toUpperCase())
+      ? error.code.toUpperCase()
+      : 'other';
+
+  const statuses = <String, String>{
+    'STATUS_LOGON_FAILURE': '0xc000006d',
+    'STATUS_ACCESS_DENIED': '0xc0000022',
+    'STATUS_BAD_NETWORK_NAME': '0xc00000cc',
+    'STATUS_NETWORK_NAME_DELETED': '0xc00000c9',
+    'STATUS_BAD_NETWORK_PATH': '0xc00000be',
+    'STATUS_OBJECT_NAME_NOT_FOUND': '0xc0000034',
+    'STATUS_OBJECT_NAME_COLLISION': '0xc0000035',
+  };
+  var protocol = 'none';
+  for (final status in statuses.entries) {
+    final hex = status.value.substring(2);
+    if (text.contains(status.key.toLowerCase()) ||
+        RegExp('\\b0x$hex\\b', caseSensitive: false).hasMatch(raw)) {
+      protocol = status.key.toLowerCase();
+      break;
+    }
+  }
+
+  final category = protocol != 'none'
+      ? 'smb-status'
+      : text.contains('route') || text.contains('mạng tailscale')
+      ? 'route'
+      : text.contains('signing required') || text.contains('message signing')
+      ? 'signing-required'
+      : text.contains('eof') || text.contains('end of file')
+      ? 'eof'
+      : text.contains('srvsvc')
+      ? 'srvsvc'
+      : text.contains('rpc')
+      ? 'rpc'
+      : text.contains('pipe')
+      ? 'pipe'
+      : text.contains('invalid response') ||
+            text.contains('malformed response') ||
+            text.contains('unexpected response')
+      ? 'invalid-response'
+      : text.contains('unknown status') || text.contains('response error')
+      ? 'server-response'
+      : text.contains('timeout') || text.contains('deadline exceeded')
+      ? 'timeout'
+      : text.contains('logon') || text.contains('authentication')
+      ? 'authentication'
+      : 'other';
+  return 'type=$type; code=$platformCode; protocol=$protocol; category=$category';
 }
 
 String deleteFailureMessage(

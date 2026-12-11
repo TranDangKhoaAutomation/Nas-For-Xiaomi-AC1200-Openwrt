@@ -13,7 +13,7 @@ from urllib.parse import parse_qs, urlsplit
 
 SCHEME = 'mynas'
 LEGACY_SCHEME = 'khoanas'  # Read old router links during migration.
-APP_VERSION = '1.6.9'
+APP_VERSION = '1.6.10'
 NAS_ALIAS = 'mynas'
 NAS_ALIAS_IP = '100.114.53.95'
 APP_NAME = 'MyNas'

@@ -2,15 +2,17 @@
 
 Hướng dẫn cập nhật **11/12/2026**. Các gói router, Windows và Android được phát hành riêng; không giải nén hoặc chạy một bộ cài cho sản phẩm khác.
 
+Release **2026.12.11.2** gồm Windows 1.6.10 và Android 2.4.32+41. Các tệp cài và tên tải tương thích đã được đối chiếu SHA-256; gói Ready chỉ chứa một EXE và APK ARM64.
+
 ## My Nas cho Windows
 
-My Nas **1.6.9** là bản Windows đã được kiểm tra trong QA 10/12. EXE cài và kiểm tra có SHA-256:
+My Nas **1.6.10** đã được cài và kiểm tra qua release 2026.12.11.2. EXE có SHA-256:
 
 ```text
-406ed9ce90630e89b41f964b3d9c525033db74c186707dfad8dc0a94a0f79ad1
+ccb35fb47c14f411d02b44e1864b5219a73fc1110f289a9b58f91c2e0d351cd2
 ```
 
-Build đạt 156/156 kiểm thử Windows, kiểm tra gói đạt, trạng thái ứng dụng qua API báo đã kết nối và mount; kiểm thử SMB thật đạt trên `DANGKHOA` và `BITLOCKER`. Xem [báo cáo QA](../reports/2026-12-10-final-qa/README.md). Bộ nguồn tương ứng tag `khoanas-2026.12.11.1`. Gói `MyNas-Ready.zip` dùng `MyNas.exe` và `MyNas-Android.apk`; `MyNas-Android-x86_64.apk` được cung cấp riêng cho thiết bị phù hợp. Các APK 2.4.30 đã dựng và kiểm tra chữ ký.
+Build đạt 165/165 kiểm thử Windows, kiểm tra gói 22/22 đạt; sau cài đặt API ứng dụng báo đã kết nối và mount. Auto-sync vẫn bật và các hồ sơ người dùng giữ nguyên SHA-256. Tác vụ đang chạy có thể bị gián đoạn khi cập nhật; hãy chờ tác vụ xong trước khi đóng My Nas. Bản EXE 1.6.10 đã kiểm chứng riêng ([manifest](../releases/windows-open-nas/1.6.10/verification-1.6.10.json)); hai APK Android 2.4.32+41 cũng đã dựng, ký và kiểm thử. Bản GitHub công khai 2026.12.11.1 vẫn cung cấp `MyNas-Ready.zip`, `MyNas.exe` và APK Android 2.4.30 cho tới khi gói .2 được xuất bản.
 
 1. Tải gói `MyNas-Ready.zip` từ bản phát hành đã công bố rồi giải nén. Gói chứa một `MyNas.exe`, APK ARM64 `MyNas-Android.apk` và tệp cài router. APK x86_64 được tải riêng ở trang phát hành. Tên `KhoaNAS-Open.exe` cũ là tệp tải tương thích có cùng nội dung với `MyNas.exe`.
 2. Nếu My Nas đang mở, lưu biểu mẫu rồi thoát ứng dụng hoàn toàn, kể cả biểu tượng khay hệ thống.
@@ -24,7 +26,7 @@ Không đưa mật khẩu SMB, khóa BitLocker hay thông tin đăng nhập Tail
 
 ## Android
 
-Android **2.4.30+39** đã build: 133/133 bài Flutter đạt, native AAR build lại và danh tính ký tương thích bản trước. ARM64: `MyNas-v2.4.30-arm64-v8a.apk`, 44.655.685 byte, SHA-256 `b6aa7cae329197f004f3b38255d978ca3fd038cb64ebdf46f85a6e0b97fd361e`. x86_64: `MyNas-v2.4.30-x86_64.apk`, 47.860.249 byte, SHA-256 `cb8542332cf54947a8ff893460060cb4ebb7f382ad970df911452ff65726cc65`. Chưa cài hoặc thử trên Samsung/emulator. Xem [manifest kiểm chứng](../releases/android/verification-2.4.30.json); tag của bộ nguồn là `khoanas-2026.12.11.1`.
+Android **2.4.32+41**: Flutter 148/148, Kotlin 37/37, `flutter analyze lib test` sạch; chữ ký nâng cấp giữ nguyên. ARM64 `MyNas-v2.4.32-arm64-v8a.apk`, 44.876.137 byte, SHA-256 `e002867df00115001065ddf2176ee7aa1b720b42db09d6c31c9535daeff50ab7`. x86_64 `MyNas-v2.4.32-x86_64.apk`, 48.087.517 byte, SHA-256 `5e6b5920b6a802444f3485a637068d71b5813a37a33b29aa7b147babe9fb7bd3`. APK ARM64 sạch đã cài và smoke-test trên Samsung. [Báo cáo QA](../reports/2026-12-11-samsung-metadata/README.md) · [release manifest](../distribution/release.json).
 
 ## Router
 

@@ -1,4 +1,8 @@
-# My Nas 2.4.30 — Android
+# My Nas 2.4.32 — Android
+
+**2.4.32:** chọn ổ và thư mục NAS để gom ảnh/video vào một thư viện; quét có giới hạn và tự tìm mục mới trong các nguồn đã chọn.
+
+**2.4.31:** kết nối NAS hiển thị mã chẩn đoán đã lọc và ghi dấu `MYNAS_CONNECT_ERROR` an toàn để hỗ trợ tìm lỗi mà không ghi thông tin đăng nhập, địa chỉ hoặc đường dẫn.
 
 **2.4.30:** cải thiện bố cục Bộ sưu tập khi bật cỡ chữ lớn; hàng mục gợi ý tự tăng chiều cao và tên mục giữ tối đa hai dòng.
 
@@ -76,7 +80,7 @@ go test ./nasnet
 python build.py
 cd ..
 flutter pub get
-flutter analyze
+flutter analyze lib test
 flutter test
 .\android\gradlew.bat -p android :app:testDebugUnitTest
 flutter build apk --release --split-per-abi --target-platform android-arm64,android-x64

@@ -2,11 +2,14 @@ package nasnet
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"github.com/hirochachacha/go-smb2"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -105,6 +108,52 @@ func TestMediaBackupReusesLegacyCompleteAndPartial(t *testing.T) {
 	}
 }
 
+func TestRecheckLegacyPathSkipsSameBytesOrUsesOriginalNameForChangedBytes(t *testing.T) {
+	for _, same := range []bool{true, false} {
+		t.Run(map[bool]string{true: "same-content-skips-legacy", false: "different-content-uses-new-name"}[same], func(t *testing.T) {
+			input, data := backupFixture(t)
+			fs := &diskBackupFS{root: t.TempDir()}
+			legacy := "Photos/source/2021/04/IMG_1_abc123.jpg"
+			if err := os.MkdirAll(filepath.Dir(fs.p(legacy)), 0700); err != nil {
+				t.Fatal(err)
+			}
+			old := append([]byte(nil), data...)
+			if !same {
+				old[0] ^= 0xff
+			}
+			if err := os.WriteFile(fs.p(legacy), old, 0600); err != nil {
+				t.Fatal(err)
+			}
+			target := "Photos/DCIM/Camera/IMG_1.jpg"
+			reply, err := uploadBackupMedia(&backupSession{fs: fs}, input, target, legacy, int64(len(data)), 1700000000000)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var result map[string]any
+			if err = json.Unmarshal([]byte(reply), &result); err != nil {
+				t.Fatal(err)
+			}
+			if same {
+				if result["path"] != legacy || result["skipped"] != true {
+					t.Fatalf("identical legacy file not reused: %s", reply)
+				}
+			} else {
+				if result["path"] != target || result["skipped"] != false {
+					t.Fatalf("changed file did not use original-name target: %s", reply)
+				}
+				newData, readErr := os.ReadFile(fs.p(target))
+				if readErr != nil || !bytes.Equal(newData, data) {
+					t.Fatal("new target bytes differ", readErr)
+				}
+			}
+			oldData, readErr := os.ReadFile(fs.p(legacy))
+			if readErr != nil || !bytes.Equal(oldData, old) {
+				t.Fatal("legacy file was modified", readErr)
+			}
+		})
+	}
+}
+
 type timestampFailureFS struct {
 	*diskBackupFS
 	failTime bool
@@ -138,5 +187,117 @@ func TestMediaBackupDoesNotCommitUntilMetadataIsStored(t *testing.T) {
 	}
 	if _, err := uploadBackupMedia(b, input, "Photos/next.jpg", "../outside.jpg", int64(len(data)), 0); err == nil {
 		t.Fatal("accepted unsafe legacy path")
+	}
+}
+
+func TestBackupMediaWritesPortableMetadataWithoutChangingBytes(t *testing.T) {
+	input, data := backupFixture(t)
+	fs := &diskBackupFS{root: t.TempDir()}
+	b := &backupSession{fs: fs}
+	metadata := `{"originalName":"IMG_1001.jpg","sourceFolder":"DCIM/Camera","mimeType":"image/jpeg","takenMillis":1699999999000}`
+	result, err := uploadBackupMediaMetadata(b, input, "Photos/DCIM/Camera/IMG_1001.jpg", "", int64(len(data)), 1700000000000, metadata)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var uploaded map[string]any
+	if err := json.Unmarshal([]byte(result), &uploaded); err != nil || uploaded["path"] != "Photos/DCIM/Camera/IMG_1001.jpg" {
+		t.Fatalf("unexpected uploaded path: %v %v", uploaded, err)
+	}
+	actual, err := os.ReadFile(fs.p("Photos/DCIM/Camera/IMG_1001.jpg"))
+	if err != nil || !bytes.Equal(actual, data) {
+		t.Fatal("backup changed image bytes", err)
+	}
+	files, err := filepath.Glob(filepath.Join(fs.root, "Photos", "DCIM", "Camera", ".mynas-metadata", "*.json"))
+	if err != nil || len(files) != 1 {
+		t.Fatalf("portable metadata record missing: %d %v", len(files), err)
+	}
+	encoded, err := os.ReadFile(files[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	var record portableBackupMetadata
+	if err := json.Unmarshal(encoded, &record); err != nil {
+		t.Fatal(err)
+	}
+	digest := sha256.Sum256(data)
+	if record.Version != 1 || record.Path != "Photos/DCIM/Camera/IMG_1001.jpg" || record.OriginalName != "IMG_1001.jpg" ||
+		record.SourceFolder != "DCIM/Camera" || record.MimeType != "image/jpeg" || record.Bytes != int64(len(data)) ||
+		record.ModifiedMS != 1700000000000 || record.TakenMS != 1699999999000 || record.SHA256 != hex.EncodeToString(digest[:]) {
+		t.Fatalf("portable metadata did not preserve source fields: %+v", record)
+	}
+	result, err = uploadBackupMediaMetadata(b, input, "Photos/DCIM/Camera/IMG_1001.jpg", "", int64(len(data)), 1700000000000, metadata)
+	if err != nil || !strings.Contains(result, `"skipped":true`) {
+		t.Fatalf("identical backup was not idempotent: %s %v", result, err)
+	}
+	files, _ = filepath.Glob(filepath.Join(fs.root, "Photos", "DCIM", "Camera", ".mynas-metadata", "*.json"))
+	if len(files) != 1 {
+		t.Fatalf("idempotent upload duplicated metadata records: %d", len(files))
+	}
+}
+
+func TestBackupEnsureMetadataLazilyIndexesExistingBytesWithoutReupload(t *testing.T) {
+	fs := &diskBackupFS{root: t.TempDir()}
+	if err := os.MkdirAll(fs.p("Photos/DCIM"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	original := []byte("old completed media bytes with embedded metadata")
+	if err := os.WriteFile(fs.p("Photos/DCIM/IMG_0001.jpg"), original, 0600); err != nil {
+		t.Fatal(err)
+	}
+	b := &backupSession{fs: fs}
+	const id = "lazy-metadata-fixture"
+	backupMu.Lock()
+	backups[id] = b
+	backupMu.Unlock()
+	defer BackupStop(id)
+	metadata := `{"originalName":"IMG_0001.jpg","sourceFolder":"DCIM","mimeType":"image/jpeg","takenMillis":1699999999000}`
+	wrote, err := BackupEnsureMetadata(id, "Photos/DCIM/IMG_0001.jpg", metadata)
+	if err != nil || !wrote {
+		t.Fatalf("legacy metadata was not added lazily: wrote=%v err=%v", wrote, err)
+	}
+	wrote, err = BackupEnsureMetadata(id, "Photos/DCIM/IMG_0001.jpg", metadata)
+	if err != nil || wrote {
+		t.Fatalf("metadata ensure was not idempotent: wrote=%v err=%v", wrote, err)
+	}
+	actual, err := os.ReadFile(fs.p("Photos/DCIM/IMG_0001.jpg"))
+	if err != nil || !bytes.Equal(actual, original) {
+		t.Fatal("lazy metadata operation changed existing media", err)
+	}
+	data, err := os.ReadFile(fs.p(portableMetadataPath("Photos/DCIM/IMG_0001.jpg")))
+	if err != nil {
+		t.Fatal("portable metadata record missing", err)
+	}
+	var record portableBackupMetadata
+	if err = json.Unmarshal(data, &record); err != nil || record.OriginalName != "IMG_0001.jpg" || record.SourceFolder != "DCIM" || record.MimeType != "image/jpeg" {
+		t.Fatalf("lazy metadata record invalid: %+v %v", record, err)
+	}
+}
+
+func TestPortableMetadataSameContentKeepsFirstSnapshotAndRejectsDifferentHash(t *testing.T) {
+	fs := &diskBackupFS{root: t.TempDir()}
+	record := portableBackupMetadata{Version: 1, Path: "Photos/IMG_1.jpg", OriginalName: "IMG_1.jpg", SourceFolder: "DCIM", MimeType: "image/jpeg", Bytes: 3, ModifiedMS: 1700000000000, TakenMS: 1699999999000, OriginalLocation: false, SHA256: "same-hash"}
+	if err := writePortableBackupMetadata(fs, record); err != nil {
+		t.Fatal(err)
+	}
+	updated := record
+	updated.TakenMS = 1700000000000
+	updated.OriginalLocation = true
+	if err := writePortableBackupMetadata(fs, updated); err != nil {
+		t.Fatalf("same-content metadata should be idempotent: %v", err)
+	}
+	data, err := os.ReadFile(fs.p(portableMetadataPath(record.Path)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stored portableBackupMetadata
+	if err = json.Unmarshal(data, &stored); err != nil {
+		t.Fatal(err)
+	}
+	if stored.TakenMS != record.TakenMS || stored.OriginalLocation != record.OriginalLocation {
+		t.Fatal("existing metadata snapshot was unexpectedly overwritten", stored)
+	}
+	updated.SHA256 = "different-hash"
+	if err := writePortableBackupMetadata(fs, updated); err == nil {
+		t.Fatal("different media hash overwrote metadata")
 	}
 }

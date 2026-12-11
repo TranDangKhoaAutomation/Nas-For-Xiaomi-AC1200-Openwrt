@@ -1,4 +1,23 @@
-# My Nas 2.4.29 — Android
+# My Nas 2.4.32 — Android
+
+## Bản hiện tại
+
+Release 2026.12.11.2 gồm **My Nas 2.4.32+41**. Flutter 148/148, Kotlin 37/37, `flutter analyze lib test` sạch. Native AAR được dựng lại từ 96 tệp đầu vào native không đổi; quá trình dựng APK đối chiếu riêng 61 tệp đầu vào ứng dụng; APK ARM64/x86_64 xác minh signer và versionCode; APK ARM64 sạch cuối cài và smoke-test trên Samsung. APK x86_64 chưa thử trên thiết bị x86_64.
+
+Tải ảnh từ nhiều nguồn NAS qua DocumentsUI/SAF giữ basename, bytes ảnh và EXIF/GPS gốc. Nếu nội dung khác trùng tên, bản mới lưu trong `MyNas-versions/<mã-nội-dung>/<basename-gốc>` để giữ cả phiên bản lẫn tên gốc. Sidecar metadata ghi SHA-256 và thông tin nguồn. SAF provider có thể áp dụng mtime lúc lưu thay vì mtime nguồn.
+
+| APK | Version code | Bytes | SHA-256 |
+|---|---:|---:|---|
+| MyNas-v2.4.32-arm64-v8a.apk | 2041 | 44,876,137 | `e002867df00115001065ddf2176ee7aa1b720b42db09d6c31c9535daeff50ab7` |
+| MyNas-v2.4.32-x86_64.apk | 4041 | 48,087,517 | `5e6b5920b6a802444f3485a637068d71b5813a37a33b29aa7b147babe9fb7bd3` |
+
+[Ghi chú release](../../distribution/RELEASE-NOTES.md) · [QA Samsung](../../reports/2026-12-11-samsung-metadata/README.md).
+
+## Lịch sử phiên bản Android
+
+## Lịch sử phiên bản Android
+
+### 2.4.29
 
 **2.4.29:** chia một tệp thành các đoạn truyền song song, dùng chung giới hạn 1–4 luồng cho sao lưu, tải lên và tải xuống. [Cách dùng và kiểm thử](../../reports/2026-12-05-single-file-ranges/README.md).
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.11.2
+
+- Windows MyNas 1.6.10 đã dựng, kiểm tra 165 bài/22 kiểm tra gói và cài xác minh. Đồng bộ tự động có tiến độ, hủy hợp tác và cache metadata; thử QTimer/SMB xác nhận tệp mới được gửi mà không bấm thủ công, lần quét không đổi không đọc byte nội dung. Cấu hình người dùng và MyNasNetwork được giữ qua cập nhật.
+- Android 2.4.32+41: Flutter 148/148, Kotlin 37/37, `flutter analyze lib test` sạch. ARM64 và x86_64 đã build, versionCode/chữ ký xác minh; APK ARM64 sạch cuối đã cài và smoke-test Samsung. Ảnh tải qua SAF giữ basename, bytes gốc, EXIF/GPS; bản nội dung khác lưu trong thư mục phiên bản có basename gốc. SAF provider không đảm bảo giữ mtime nguồn.
+- Bộ cài 2026.12.11.2 gồm hai APK và Windows 1.6.10; checksum và các tên tải tương thích được đối chiếu với đúng artifact cuối.
+
 ## 2026-12-11
 
 - Windows MyNas 1.6.9 tích hợp VPN Windows, ổ mạng, tệp, đồng bộ và sao lưu trong một EXE; giữ kết nối và thiết lập khi cập nhật. Cửa sổ tự vừa vùng hiển thị và cuộn nội dung dài.

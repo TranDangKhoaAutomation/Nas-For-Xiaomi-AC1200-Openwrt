@@ -1,5 +1,6 @@
 """Screen placement and small-work-area tests for the shared Qt bounds guard."""
 import os
+import time
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
 import unittest
@@ -156,10 +157,23 @@ class WindowBoundsTests(unittest.TestCase):
                 window.resize(1236, 872)
                 window.move(area.left() + 306, area.top() - 50)
                 window.show()
-                self.app.processEvents()
-                QTest.qWait(180)
+                # Resize, move, and show each restart the guard's 160 ms
+                # single-shot timer. On Windows with Segoe UI the resize
+                # cascade can take longer than one fixed timer interval.
+                # Wait for the guard to finish applying its deferred clamp.
+                deadline = time.monotonic() + 1.5
+                while time.monotonic() < deadline:
+                    self.app.processEvents()
+                    timer = getattr(window, '_mynas_bounds_timer', None)
+                    if (area.contains(window.frameGeometry()) and
+                            (timer is None or not timer.isActive())):
+                        break
+                    QTest.qWait(25)
                 self.assertTrue(area.contains(window.frameGeometry()),
                                 (area, window.frameGeometry()))
+                timer = getattr(window, '_mynas_bounds_timer', None)
+                self.assertTrue(timer is None or not timer.isActive(),
+                                'window bounds timer did not quiesce')
                 self.assertTrue(window.connect_button.isVisible())
                 self.assertTrue(window.navigation.isVisible())
                 self.assertIs(window.content_scroll.widget(), window.tabs)

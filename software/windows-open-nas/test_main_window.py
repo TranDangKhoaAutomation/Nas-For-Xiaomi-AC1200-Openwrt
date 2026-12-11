@@ -1,5 +1,6 @@
 """Offscreen MainWindow and tray-reopen checks with an isolated fake engine."""
 import os
+import json
 from pathlib import Path
 import tempfile
 import time
@@ -127,6 +128,62 @@ class MainWindowTests(unittest.TestCase):
                 return
             time.sleep(0.005)
         self.fail('MainWindow or child worker did not become idle')
+
+    def test_auto_sync_timer_propagates_new_file_without_manual_run(self):
+        local = Path(self.temp.name) / 'sync-local'
+        remote = Path(self.temp.name) / 'sync-remote'
+        local.mkdir(); remote.mkdir()
+        (local / 'new.txt').write_text('created while app was running', encoding='utf-8')
+        cc = self.window.control_center
+        task = {'id':'timer-test', 'name':'Timer test', 'local':str(local),
+            'remote':r'\\100.114.53.95\DANGKHOA\HDD\IOT', 'mode':'upload',
+            'minutes':1, 'excludes':'', 'auto':True, 'vpn_scope':''}
+        cc.tasks = [task]
+        cc.last_due[task['id']] = time.monotonic() - 120
+        cc.timer.setInterval(10)
+        with patch('control_center.vpn.check_unc', return_value=str(remote)):
+            cc.timer.start()
+            deadline = time.monotonic() + 5
+            while time.monotonic() < deadline and (not (remote/'new.txt').exists() or cc.busy):
+                self.app.processEvents()
+                time.sleep(.005)
+            cc.timer.stop()
+        self.assertTrue((remote/'new.txt').is_file(), 'QTimer-driven auto task should copy a newly created file')
+        self.assertEqual((remote/'new.txt').read_text(encoding='utf-8'), 'created while app was running')
+        state = json.loads((Path(self.temp.name)/'sync-runs.json').read_text(encoding='utf-8'))
+        self.assertEqual(state['runs']['timer-test']['status'], 'complete')
+
+    def test_sync_cancel_button_cooperatively_stops_worker_and_persists_phase(self):
+        import threading
+        cc = self.window.control_center
+        task = {'id':'cancel-test', 'name':'Cancel test', 'local':str(Path(self.temp.name)),
+            'remote':r'\\100.114.53.95\DANGKHOA\HDD\IOT', 'mode':'upload',
+            'minutes':1, 'excludes':'', 'auto':False, 'vpn_scope':''}
+        cc.tasks = [task]
+        entered = threading.Event()
+        def wait_for_cancel(_local, _remote, _state, _mode, _excludes, progress, cancel):
+            progress({'phase':'scan-local','files':12,'bytes':4096})
+            entered.set()
+            while not cancel.wait(.01):
+                pass
+            from folder_sync import SyncCancelled
+            raise SyncCancelled('cancelled by test')
+        with patch('control_center.vpn.check_unc', return_value=str(Path(self.temp.name))), \
+             patch('control_center.sync_pair', side_effect=wait_for_cancel):
+            cc.run_sync(task)
+            self.assertTrue(entered.wait(2))
+            self.app.processEvents()
+            self.assertTrue(cc.busy)
+            self.assertTrue(cc.sync_cancel.isEnabled())
+            cc.sync_cancel.click()
+            deadline = time.monotonic() + 3
+            while time.monotonic() < deadline and cc.busy:
+                self.app.processEvents()
+                time.sleep(.005)
+        self.assertFalse(cc.busy)
+        state = json.loads((Path(self.temp.name)/'sync-runs.json').read_text(encoding='utf-8'))
+        self.assertEqual(state['runs']['cancel-test']['status'], 'cancelled')
+        self.assertEqual(state['runs']['cancel-test']['phase'], 'scan-local')
 
     def test_construction_starts_fake_engine_and_applies_initial_state(self):
         self.wait_idle()

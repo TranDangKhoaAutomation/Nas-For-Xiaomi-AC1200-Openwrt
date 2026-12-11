@@ -279,8 +279,11 @@ func dial(ctx context.Context, host string, port string, remote bool) (net.Conn,
 	return d.NetstackDialTCP(ctx, endpoint)
 }
 
-func disconnectLocked() {
-	stopMediaLocked()
+func disconnectLocked() error {
+	if err := stopMediaLocked(); err != nil {
+		return err
+	}
+	closeSourceSharesLocked()
 	if socket != nil {
 		socket.SetDeadline(time.Now().Add(3 * time.Second))
 	}
@@ -299,8 +302,14 @@ func disconnectLocked() {
 	activeShare = ""
 	activeHost = ""
 	activeRoute = ""
+	return nil
 }
-func Disconnect() { CancelTransfer(); filesMu.Lock(); defer filesMu.Unlock(); disconnectLocked() }
+func Disconnect() error {
+	CancelTransfer()
+	filesMu.Lock()
+	defer filesMu.Unlock()
+	return disconnectLocked()
+}
 
 // Connect authenticates SMB and discovers actual shares. Password is not saved here.
 func Connect(host, user, password, domain string, remote bool) (string, error) {
@@ -311,7 +320,9 @@ func Connect(host, user, password, domain string, remote bool) (string, error) {
 		return "", connectionError(ctx, err)
 	}
 	defer filesMu.Unlock()
-	disconnectLocked()
+	if err := disconnectLocked(); err != nil {
+		return "", err
+	}
 	if strings.TrimSpace(user) == "" {
 		return "", errors.New("Nhập tài khoản SMB")
 	}
@@ -381,7 +392,9 @@ func Mount(name string) (string, error) {
 			return "", connectionError(ctx, err)
 		}
 	}
-	stopMediaLocked()
+	if err := stopMediaLocked(); err != nil {
+		return "", err
+	}
 	if share != nil {
 		share.Umount()
 		share = nil
@@ -444,6 +457,9 @@ func listLocked(p string, ctx context.Context) (string, error) {
 	entries := []map[string]any{}
 	for _, item := range items {
 		if item.Name() == "." || item.Name() == ".." {
+			continue
+		}
+		if strings.EqualFold(item.Name(), ".mynas-metadata") {
 			continue
 		}
 		if p == "" && strings.EqualFold(item.Name(), trashRoot) && (trashStore{smbTrashFilesystem{fs}}).owned() {

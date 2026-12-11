@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -9,6 +10,7 @@ import 'backup_badge.dart';
 import 'file_browser.dart' show filterNasEntries;
 import 'media_library.dart';
 import 'media_view.dart';
+import 'nas_media_sources.dart';
 import 'smb_service.dart';
 
 /// Photo-first navigation. Every tile refers to a real file on the selected NAS.
@@ -18,6 +20,7 @@ class NasPhotosHome extends StatefulWidget {
     required this.service,
     required this.library,
     required this.share,
+    this.availableShares = const [],
     required this.rootEntries,
     required this.busy,
     required this.onManage,
@@ -26,6 +29,7 @@ class NasPhotosHome extends StatefulWidget {
     required this.onRemove,
     required this.onDownload,
     required this.onTrash,
+    this.onOpenSource,
     this.initialFolder,
     this.available,
     this.total,
@@ -34,6 +38,7 @@ class NasPhotosHome extends StatefulWidget {
   final NasService service;
   final MediaLibrary library;
   final String share;
+  final List<String> availableShares;
   final List<NasEntry> rootEntries;
   final bool busy;
   final String? initialFolder;
@@ -43,6 +48,11 @@ class NasPhotosHome extends StatefulWidget {
   final Future<void> Function(String, NasEntry, List<NasEntry>) onOpen;
   final Future<void> Function(String, List<NasEntry>) onRemove, onDownload;
   final Future<void> Function() onTrash;
+  final Future<void> Function(
+    NasIndexedMedia item,
+    List<NasIndexedMedia> siblings,
+  )?
+  onOpenSource;
   final Future<Map<String, dynamic>> Function(String)? loadFolder;
   @override
   State<NasPhotosHome> createState() => _NasPhotosHomeState();
@@ -60,8 +70,15 @@ class _NasPhotosHomeState extends State<NasPhotosHome> {
   final query = TextEditingController();
   Map<String, dynamic> backup = {}, status = {};
   Timer? timer;
+  Timer? sourceTimer;
   Set<String> nasBacked = {};
   bool checkingNasStates = false;
+  List<NasMediaSource> nasSources = const [];
+  bool scanningSources = false, sourceScanTruncated = false;
+  String? sourceScanError;
+  int sourceScanGeneration = 0;
+  int seenRefreshRequest = 0;
+  Future<void> sourceScanQueue = Future.value();
   String get scope => jsonEncode([
     widget.service.connection?.host,
     widget.service.connection?.username,
@@ -92,18 +109,27 @@ class _NasPhotosHomeState extends State<NasPhotosHome> {
     widget.library.addListener(changed);
     unawaited(start());
     timer = Timer.periodic(const Duration(seconds: 10), (_) => readBackup());
+    sourceTimer = Timer.periodic(const Duration(minutes: 10), (_) {
+      if (nasSources.isNotEmpty) unawaited(refreshNasSources());
+    });
   }
 
   @override
   void dispose() {
     generation++;
     timer?.cancel();
+    sourceTimer?.cancel();
+    sourceScanGeneration++;
     query.dispose();
     widget.library.removeListener(changed);
     super.dispose();
   }
 
   void changed() {
+    if (widget.library.nasRefreshRequest != seenRefreshRequest) {
+      seenRefreshRequest = widget.library.nasRefreshRequest;
+      if (nasSources.isNotEmpty) unawaited(refreshNasSources());
+    }
     if (mounted) setState(() => selected.retainAll(photos.map((e) => e.name)));
   }
 
@@ -165,6 +191,11 @@ class _NasPhotosHomeState extends State<NasPhotosHome> {
   Future<void> start() async {
     await readBackup();
     if (!mounted) return;
+    try {
+      nasSources = await NasMediaSourceStore(widget.service).load();
+    } catch (_) {
+      nasSources = const [];
+    }
     String? remembered;
     try {
       remembered = await storage.read(key: sourceKey);
@@ -208,6 +239,108 @@ class _NasPhotosHomeState extends State<NasPhotosHome> {
       unawaited(readNasStates());
     } else {
       await load();
+    }
+    if (nasSources.isNotEmpty && mounted) {
+      unawaited(refreshNasSources());
+    }
+  }
+
+  Future<void> refreshNasSources() {
+    final token = ++sourceScanGeneration;
+    final operation = sourceScanQueue.then((_) => _scanNasSources(token));
+    sourceScanQueue = operation.catchError((Object _) {});
+    return operation;
+  }
+
+  Future<void> _scanNasSources(int token) async {
+    if (!mounted || token != sourceScanGeneration || nasSources.isEmpty) return;
+    setState(() {
+      scanningSources = true;
+      sourceScanError = null;
+    });
+    final sessions = <String, String>{};
+    var failedStarts = 0;
+    try {
+      for (final shareName
+          in nasSources.map((source) => source.share).toSet()) {
+        if (token != sourceScanGeneration || !mounted) return;
+        try {
+          sessions[shareName] = await widget.service.startMediaSource(
+            shareName,
+          );
+        } catch (_) {
+          failedStarts++;
+        }
+      }
+      final result = await NasMediaScanner().scan(
+        sources: nasSources.where(
+          (source) => sessions.containsKey(source.share),
+        ),
+        list: (shareName, path, offset) {
+          final session = sessions[shareName];
+          if (session == null) throw StateError('NAS source unavailable');
+          return widget.service.listMediaSource(session, path, offset: offset);
+        },
+        isCancelled: () => !mounted || token != sourceScanGeneration,
+      );
+      if (!mounted || token != sourceScanGeneration) return;
+      widget.library.replaceNasMedia(result.items);
+      setState(() {
+        sourceScanTruncated = result.truncated;
+        sourceScanError = failedStarts > 0 && result.items.isEmpty
+            ? 'Chưa quét được thư mục NAS đã chọn. Kết nối lại rồi thử làm mới.'
+            : (failedStarts > 0 || result.skippedDirectories > 0) &&
+                  result.items.isNotEmpty
+            ? 'Một số thư mục chưa đọc được. Kết quả có thể chưa đầy đủ.'
+            : result.skippedDirectories > 0 && result.items.isEmpty
+            ? 'Chưa đọc được các thư mục NAS đã chọn.'
+            : null;
+      });
+    } catch (_) {
+      if (mounted && token == sourceScanGeneration) {
+        setState(
+          () => sourceScanError =
+              'Chưa làm mới được ảnh từ NAS đã chọn. Thử lại sau.',
+        );
+      }
+    } finally {
+      for (final session in sessions.values) {
+        try {
+          await widget.service.stopMediaSource(session);
+        } catch (_) {}
+      }
+      if (mounted && token == sourceScanGeneration) {
+        setState(() => scanningSources = false);
+      }
+    }
+  }
+
+  Future<void> manageNasSources() async {
+    if (widget.busy || widget.availableShares.isEmpty) return;
+    final selected = await showDialog<List<NasMediaSource>>(
+      context: context,
+      builder: (context) => _NasMediaSourceDialog(
+        service: widget.service,
+        shares: widget.availableShares,
+        initial: nasSources,
+      ),
+    );
+    if (selected == null || !mounted) return;
+    try {
+      await NasMediaSourceStore(widget.service).save(selected);
+      if (!mounted) return;
+      setState(() {
+        nasSources = selected;
+        sourceScanTruncated = false;
+      });
+      if (selected.isEmpty) {
+        sourceScanGeneration++;
+        widget.library.replaceNasMedia(const []);
+      } else {
+        await refreshNasSources();
+      }
+    } catch (error) {
+      if (mounted) showAppNotice(context, readableError(error), error: true);
     }
   }
 
@@ -773,6 +906,39 @@ class _NasPhotosHomeState extends State<NasPhotosHome> {
           ),
         ),
         Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 16, 8),
+          child: Text(
+            'Ảnh trên NAS',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.photo_library_outlined),
+          title: Text(
+            nasSources.isEmpty
+                ? 'Chọn ổ hoặc thư mục NAS'
+                : 'Nguồn NAS (${nasSources.length})',
+          ),
+          subtitle: Text(
+            sourceScanError ??
+                (scanningSources
+                    ? 'Đang tìm ảnh trong thư mục đã chọn…'
+                    : sourceScanTruncated
+                    ? '${widget.library.nasMedia.length} mục · đã chạm giới hạn quét'
+                    : '${widget.library.nasMedia.length} ảnh và video'),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          trailing: IconButton(
+            tooltip: 'Chọn ổ hoặc thư mục NAS',
+            onPressed: widget.busy ? null : manageNasSources,
+            icon: const Icon(Icons.tune),
+          ),
+          onTap: widget.busy || nasSources.isEmpty
+              ? manageNasSources
+              : openNasCollection,
+        ),
+        Padding(
           padding: const EdgeInsets.fromLTRB(24, 26, 16, 12),
           child: Row(
             children: [
@@ -871,6 +1037,23 @@ class _NasPhotosHomeState extends State<NasPhotosHome> {
           onTap: () => widget.onManage('disks'),
         ),
       ],
+    );
+  }
+
+  void openNasCollection() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => NasSourceCollectionPage(
+          service: widget.service,
+          sources: nasSources,
+          library: widget.library,
+          loading: scanningSources,
+          truncated: sourceScanTruncated,
+          error: sourceScanError,
+          refresh: refreshNasSources,
+          onOpen: widget.onOpenSource,
+        ),
+      ),
     );
   }
 
@@ -1237,4 +1420,685 @@ class PhotosNavigation extends StatelessWidget {
       ),
     );
   }
+}
+
+class _NasMediaSourceDialog extends StatefulWidget {
+  const _NasMediaSourceDialog({
+    required this.service,
+    required this.shares,
+    required this.initial,
+  });
+
+  final NasService service;
+  final List<String> shares;
+  final List<NasMediaSource> initial;
+
+  @override
+  State<_NasMediaSourceDialog> createState() => _NasMediaSourceDialogState();
+}
+
+class _NasMediaSourceDialogState extends State<_NasMediaSourceDialog> {
+  late final List<NasMediaSource> sources = [...widget.initial];
+  bool adding = false;
+
+  Future<void> add() async {
+    if (adding || sources.length >= NasMediaSourceStore.maxSources) return;
+    final share = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Chọn ổ NAS'),
+        content: SizedBox(
+          width: 360,
+          height: 360,
+          child: ListView(
+            children: [
+              for (final item in widget.shares)
+                ListTile(
+                  leading: const Icon(Icons.storage_outlined),
+                  title: Text(
+                    item,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  onTap: () => Navigator.pop(context, item),
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Hủy'),
+          ),
+        ],
+      ),
+    );
+    if (share == null || !mounted) return;
+    setState(() => adding = true);
+    try {
+      final path = await showDialog<String>(
+        context: context,
+        builder: (context) =>
+            _NasSourceFolderDialog(service: widget.service, share: share),
+      );
+      if (path == null || !mounted) return;
+      final source = NasMediaSource(share: share, path: path);
+      if (sources.any((item) => item.id == source.id)) return;
+      if (sources.any(
+        (item) =>
+            item.share == share &&
+            (item.path.isEmpty || source.path.startsWith('${item.path}/')),
+      )) {
+        return;
+      }
+      sources.removeWhere(
+        (item) =>
+            item.share == share &&
+            source.path.isNotEmpty &&
+            item.path.startsWith('${source.path}/'),
+      );
+      setState(() => sources.add(source));
+    } catch (error) {
+      if (mounted) {
+        showAppNotice(context, readableError(error), error: true);
+      }
+    } finally {
+      if (mounted) setState(() => adding = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Nguồn ảnh trên NAS'),
+    content: SizedBox(
+      width: 420,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: sources.isEmpty
+                ? const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 20),
+                    child: Text('Chọn ổ hoặc thư mục chứa ảnh và video.'),
+                  )
+                : ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: sources.length,
+                    itemBuilder: (context, index) {
+                      final source = sources[index];
+                      return ListTile(
+                        leading: const Icon(Icons.folder_outlined),
+                        title: Text(
+                          source.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: IconButton(
+                          tooltip: 'Bỏ nguồn',
+                          onPressed: adding
+                              ? null
+                              : () => setState(() => sources.removeAt(index)),
+                          icon: const Icon(Icons.remove_circle_outline),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed:
+                  adding ||
+                      sources.length >= NasMediaSourceStore.maxSources ||
+                      widget.shares.isEmpty
+                  ? null
+                  : add,
+              icon: adding
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.add),
+              label: const Text('Thêm thư mục NAS'),
+            ),
+          ),
+          Text(
+            'Tìm ảnh mới tự động trong các thư mục đã chọn.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Hủy'),
+      ),
+      FilledButton(
+        onPressed: adding ? null : () => Navigator.pop(context, [...sources]),
+        child: const Text('Lưu'),
+      ),
+    ],
+  );
+}
+
+class _NasSourceFolderDialog extends StatefulWidget {
+  const _NasSourceFolderDialog({required this.service, required this.share});
+
+  final NasService service;
+  final String share;
+
+  @override
+  State<_NasSourceFolderDialog> createState() => _NasSourceFolderDialogState();
+}
+
+class _NasSourceFolderDialogState extends State<_NasSourceFolderDialog> {
+  String? sessionId, error;
+  String path = '';
+  bool loading = true, truncated = false;
+  int? nextOffset;
+  List<NasEntry> entries = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(open());
+  }
+
+  Future<void> open() async {
+    try {
+      final token = await widget.service.startMediaSource(widget.share);
+      if (!mounted) {
+        unawaited(widget.service.stopMediaSource(token));
+        return;
+      }
+      sessionId = token;
+      await load();
+    } catch (e) {
+      if (mounted) setState(() => error = readableError(e));
+    }
+  }
+
+  Future<void> load({String? next, bool more = false}) async {
+    final token = sessionId;
+    if (token == null) return;
+    final requested = next ?? path;
+    final offset = more ? nextOffset ?? 0 : 0;
+    setState(() {
+      loading = true;
+      error = null;
+    });
+    try {
+      final result = await widget.service.listMediaSource(
+        token,
+        requested,
+        offset: offset,
+      );
+      if (!mounted || token != sessionId) return;
+      setState(() {
+        path = requested;
+        final page = (result['entries'] as List<NasEntry>)
+            .where(
+              (entry) =>
+                  entry.isDirectory &&
+                  !entry.name.startsWith('.') &&
+                  isSafeNasEntryName(entry.name),
+            )
+            .toList(growable: false);
+        entries = more ? [...entries, ...page] : page;
+        nextOffset = (result['nextOffset'] as num?)?.toInt();
+        truncated = nextOffset != null;
+      });
+    } catch (e) {
+      if (mounted) setState(() => error = readableError(e));
+    } finally {
+      if (mounted && token == sessionId) setState(() => loading = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    final token = sessionId;
+    if (token != null) unawaited(widget.service.stopMediaSource(token));
+    super.dispose();
+  }
+
+  String parent() {
+    final parts = path.split('/')..removeLast();
+    return parts.join('/');
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.share, maxLines: 1, overflow: TextOverflow.ellipsis),
+    content: SizedBox(
+      width: 420,
+      height: 440,
+      child: Column(
+        children: [
+          Row(
+            children: [
+              IconButton(
+                tooltip: 'Thư mục cha',
+                onPressed: loading || path.isEmpty
+                    ? null
+                    : () => load(next: parent()),
+                icon: const Icon(Icons.arrow_upward),
+              ),
+              Expanded(
+                child: Text(
+                  path.isEmpty ? widget.share : '${widget.share}/$path',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          if (truncated)
+            TextButton.icon(
+              onPressed: loading ? null : () => load(more: true),
+              icon: const Icon(Icons.expand_more),
+              label: const Text('Tải thêm thư mục'),
+            ),
+          if (error != null) Text(error!, textAlign: TextAlign.center),
+          Expanded(
+            child: loading
+                ? const Center(child: CircularProgressIndicator())
+                : ListView(
+                    children: [
+                      for (final entry in entries)
+                        ListTile(
+                          leading: const Icon(Icons.folder_outlined),
+                          title: Text(
+                            entry.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => load(
+                            next: path.isEmpty
+                                ? entry.name
+                                : '$path/${entry.name}',
+                          ),
+                        ),
+                      if (entries.isEmpty && error == null)
+                        const ListTile(title: Text('Không có thư mục con.')),
+                    ],
+                  ),
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Hủy'),
+      ),
+      FilledButton(
+        onPressed: loading || sessionId == null
+            ? null
+            : () => Navigator.pop(context, path),
+        child: const Text('Chọn thư mục này'),
+      ),
+    ],
+  );
+}
+
+class NasSourceCollectionPage extends StatefulWidget {
+  const NasSourceCollectionPage({
+    super.key,
+    required this.service,
+    required this.sources,
+    required this.library,
+    required this.loading,
+    required this.truncated,
+    required this.refresh,
+    this.error,
+    this.onOpen,
+  });
+
+  final NasService service;
+  final List<NasMediaSource> sources;
+  final MediaLibrary library;
+  final bool loading, truncated;
+  final String? error;
+  final Future<void> Function() refresh;
+  final Future<void> Function(
+    NasIndexedMedia item,
+    List<NasIndexedMedia> siblings,
+  )?
+  onOpen;
+
+  @override
+  State<NasSourceCollectionPage> createState() =>
+      _NasSourceCollectionPageState();
+}
+
+class _NasSourceCollectionPageState extends State<NasSourceCollectionPage> {
+  final sessions = <String, String>{};
+  final metadata = <String, Future<Map<String, dynamic>>>{};
+  bool grid = true;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.library.addListener(changed);
+    unawaited(startSessions());
+  }
+
+  Future<void> startSessions() async {
+    for (final share in widget.sources.map((source) => source.share).toSet()) {
+      try {
+        final token = await widget.service.startMediaSource(share);
+        if (!mounted) {
+          await widget.service.stopMediaSource(token);
+          return;
+        }
+        sessions[share] = token;
+        setState(() {});
+      } catch (_) {}
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant NasSourceCollectionPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.library != widget.library) {
+      oldWidget.library.removeListener(changed);
+      widget.library.addListener(changed);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.library.removeListener(changed);
+    for (final token in sessions.values) {
+      unawaited(widget.service.stopMediaSource(token).catchError((_) {}));
+    }
+    super.dispose();
+  }
+
+  void changed() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final items = [...widget.library.nasMedia]
+      ..sort((a, b) => b.entry.modified.compareTo(a.entry.modified));
+    final hasNotice = widget.truncated || widget.error != null;
+    final itemCount = items.length + (hasNotice ? 1 : 0);
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Ảnh trên NAS'),
+        actions: [
+          IconButton(
+            tooltip: grid ? 'Danh sách' : 'Lưới ảnh',
+            onPressed: () => setState(() => grid = !grid),
+            icon: Icon(grid ? Icons.view_list : Icons.grid_view),
+          ),
+          IconButton(
+            tooltip: 'Làm mới',
+            onPressed: widget.loading ? null : widget.refresh,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: items.isEmpty && widget.loading
+          ? const Center(child: CircularProgressIndicator())
+          : items.isEmpty
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  widget.error ??
+                      'Chưa tìm thấy ảnh hoặc video trong thư mục đã chọn.',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            )
+          : RefreshIndicator(
+              onRefresh: widget.refresh,
+              child: grid
+                  ? LayoutBuilder(
+                      builder: (context, constraints) => GridView.builder(
+                        padding: const EdgeInsets.all(4),
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: constraints.maxWidth < 600 ? 3 : 5,
+                          childAspectRatio: 1,
+                          crossAxisSpacing: 4,
+                          mainAxisSpacing: 4,
+                        ),
+                        itemCount: itemCount,
+                        itemBuilder: (context, index) => _item(
+                          context,
+                          items,
+                          index,
+                          hasNotice: hasNotice,
+                          grid: true,
+                        ),
+                      ),
+                    )
+                  : ListView.builder(
+                      itemCount: itemCount,
+                      itemBuilder: (context, index) => _item(
+                        context,
+                        items,
+                        index,
+                        hasNotice: hasNotice,
+                        grid: false,
+                      ),
+                    ),
+            ),
+    );
+  }
+
+  Widget _item(
+    BuildContext context,
+    List<NasIndexedMedia> items,
+    int index, {
+    required bool hasNotice,
+    required bool grid,
+  }) {
+    if (index == 0 && hasNotice) {
+      final text =
+          widget.error ??
+          'Đã đạt giới hạn quét. Chọn thư mục con trong Thiết lập nguồn NAS để xem thêm.';
+      return grid
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Text(text, textAlign: TextAlign.center),
+              ),
+            )
+          : ListTile(
+              leading: Icon(
+                widget.truncated ? Icons.info_outline : Icons.warning_amber,
+              ),
+              title: Text(text),
+            );
+    }
+    final item = items[index - (hasNotice ? 1 : 0)];
+    final parent = item.path.contains('/')
+        ? item.path.substring(0, item.path.lastIndexOf('/'))
+        : '';
+    final siblings = items
+        .where(
+          (other) =>
+              other.share == item.share &&
+              (other.path.contains('/')
+                      ? other.path.substring(0, other.path.lastIndexOf('/'))
+                      : '') ==
+                  parent &&
+              isImage(other.entry.name) == isImage(item.entry.name),
+        )
+        .toList(growable: false);
+    final token = sessions[item.share];
+    final connection = widget.service.connection;
+    final cacheKey = jsonEncode([
+      connection?.host,
+      connection?.username,
+      connection?.remote,
+      item.share,
+      item.path,
+      item.entry.size,
+      item.entry.modified.millisecondsSinceEpoch,
+    ]);
+    final details = token == null
+        ? null
+        : metadata.putIfAbsent(
+            jsonEncode([token, item.path]),
+            () => widget.service
+                .sourceMetadata(token, item.path)
+                .catchError((_) => <String, dynamic>{}),
+          );
+    return _NasSourceMediaTile(
+      item: item,
+      service: widget.service,
+      token: token,
+      cacheKey: cacheKey,
+      metadata: details,
+      grid: grid,
+      onTap: widget.onOpen == null
+          ? null
+          : () => widget.onOpen!(item, siblings),
+    );
+  }
+}
+
+class _NasSourceMediaTile extends StatelessWidget {
+  const _NasSourceMediaTile({
+    required this.item,
+    required this.service,
+    required this.token,
+    required this.cacheKey,
+    required this.metadata,
+    required this.grid,
+    required this.onTap,
+  });
+
+  final NasIndexedMedia item;
+  final NasService service;
+  final String? token;
+  final String cacheKey;
+  final Future<Map<String, dynamic>>? metadata;
+  final bool grid;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<Map<String, dynamic>>(
+    future: metadata,
+    builder: (context, snapshot) {
+      final displayName = safeBackupFilename(
+        snapshot.data?['originalName'],
+        item.entry.name,
+      );
+      final fallback = Icon(
+        isVideo(item.entry.name)
+            ? Icons.play_circle_outline
+            : Icons.image_outlined,
+      );
+      final previewFuture = token == null
+          ? null
+          : service.sourcePreview(
+              sessionId: token!,
+              path: item.path,
+              entry: item.entry,
+              cacheKey: cacheKey,
+            );
+      return FutureBuilder<Map<String, dynamic>>(
+        future: previewFuture,
+        builder: (context, preview) {
+          Widget picture = fallback;
+          final thumbnailPath = preview.data?['thumbnail'];
+          if (thumbnailPath is String && thumbnailPath.isNotEmpty) {
+            picture = Image.file(
+              File(thumbnailPath),
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) =>
+                  const Icon(Icons.broken_image_outlined),
+            );
+          }
+          if (!grid) {
+            return ListTile(
+              leading: SizedBox(width: 64, height: 64, child: picture),
+              title: Text(
+                displayName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: Text(
+                '${item.share}/${item.path}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              onTap: onTap,
+            );
+          }
+          final durationMs = preview.data?['durationMs'];
+          final duration = durationMs is num && durationMs > 0
+              ? Duration(milliseconds: durationMs.toInt())
+              : null;
+          return InkWell(
+            onTap: onTap,
+            child: Semantics(
+              label: '$displayName · ${item.share}/${item.path}',
+              button: true,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ColoredBox(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerHighest,
+                    child: picture,
+                  ),
+                  if (isVideo(item.entry.name))
+                    const Center(
+                      child: Icon(
+                        Icons.play_circle_fill,
+                        size: 38,
+                        color: Colors.white,
+                      ),
+                    ),
+                  if (duration != null)
+                    Positioned(
+                      right: 5,
+                      bottom: 5,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Colors.black54,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 2,
+                          ),
+                          child: Text(
+                            _durationLabel(duration),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    },
+  );
+}
+
+String _durationLabel(Duration value) {
+  String two(int n) => n.toString().padLeft(2, '0');
+  final hours = value.inHours;
+  return hours > 0
+      ? '$hours:${two(value.inMinutes.remainder(60))}:${two(value.inSeconds.remainder(60))}'
+      : '${value.inMinutes}:${two(value.inSeconds.remainder(60))}';
 }

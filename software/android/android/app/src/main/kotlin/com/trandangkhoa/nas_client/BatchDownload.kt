@@ -1,12 +1,14 @@
 package com.trandangkhoa.nas_client
 
 import android.app.Activity
+import android.content.ContentValues
 import android.content.Intent
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
+import android.provider.MediaStore
 import android.webkit.MimeTypeMap
 import com.trandangkhoa.bridge.nasnet.Nasnet
 import io.flutter.plugin.common.MethodChannel
@@ -31,7 +33,7 @@ internal object ExportNames {
 
 /** One folder picker, then bounded parallel streaming into newly created documents. */
 internal class BatchDownload(private val activity: Activity, private val executor: Executor) {
-    private data class Item(val path: String, val name: String)
+    private data class Item(val path: String, val name: String, val modified: Long = 0, val taken: Long = 0)
     private class Job(val items: List<Item>, val reply: MethodChannel.Result) {
         val cancelled = AtomicBoolean(false)
         val failed = AtomicBoolean(false)
@@ -45,9 +47,14 @@ internal class BatchDownload(private val activity: Activity, private val executo
             require(raw.isNotEmpty()) { "Chọn ít nhất một tệp" }
             val items = raw.map {
                 val value = it as Map<*, *>
-                val path = value["path"] as String; val name = value["name"] as String
+                val path = value["path"] as String
+                val metadata = value["metadata"] as? Map<*, *>
+                val originalName = (metadata?.get("originalName") as? String) ?: (value["originalName"] as? String)
+                val name = originalName?.takeIf { ExportNames.valid(it) } ?: (value["name"] as String)
                 require(path.isNotBlank() && ExportNames.valid(name)) { "Tên tệp không hợp lệ" }
-                Item(path, name)
+                val modified = ((metadata?.get("modifiedMillis") as? Number) ?: (value["modifiedMillis"] as? Number))?.toLong() ?: 0L
+                val taken = ((metadata?.get("takenMillis") as? Number) ?: (value["takenMillis"] as? Number))?.toLong() ?: 0L
+                Item(path, name, modified, taken)
             }
             pending = Job(items, reply)
             activity.startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
@@ -114,6 +121,7 @@ internal class BatchDownload(private val activity: Activity, private val executo
                         val fd = ParcelFileDescriptor.dup(descriptor.fileDescriptor).detachFd()
                         Nasnet.downloadFD(item.path, fd.toLong())
                     }
+                    applyMetadata(resolver, output, item)
                     saved.incrementAndGet()
                 } catch (error: Exception) {
                     try { DocumentsContract.deleteDocument(resolver, output) } catch (_: Exception) { }
@@ -130,5 +138,19 @@ internal class BatchDownload(private val activity: Activity, private val executo
             else { { job.reply.error("EXPORT", error.message, mapOf("kind" to "batchDownload", "saved" to saved.get(), "total" to job.items.size)) } }
         } finally { if (batch.isNotEmpty()) Nasnet.endTransferBatch(batch); active = null }
         main.post { reply() }
+    }
+
+    private fun applyMetadata(resolver: android.content.ContentResolver, uri: Uri, item: Item) {
+        if (item.modified <= 0 && item.taken <= 0) return
+        if (item.modified > 0) try {
+            resolver.update(uri, ContentValues().apply {
+                put(DocumentsContract.Document.COLUMN_LAST_MODIFIED, item.modified)
+            }, null, null)
+        } catch (_: Exception) { /* SAF providers may not allow restoring modified time. */ }
+        if (item.taken > 0) try {
+            resolver.update(uri, ContentValues().apply {
+                put(MediaStore.Images.ImageColumns.DATE_TAKEN, item.taken)
+            }, null, null)
+        } catch (_: Exception) { /* Embedded capture time is already preserved in the raw media bytes. */ }
     }
 }

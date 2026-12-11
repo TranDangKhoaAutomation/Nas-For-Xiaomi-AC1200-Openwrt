@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'smb_service.dart';
+import 'nas_media_sources.dart';
 
 String mediaIdentity(
   NasService service,
@@ -24,6 +25,8 @@ class MediaLibrary extends ChangeNotifier {
   static const key = 'media-favorites-v1';
   static const storage = FlutterSecureStorage();
   final _favorites = <String>{};
+  List<NasIndexedMedia> _nasMedia = const [];
+  int _nasRefreshRequest = 0;
   bool _disposed = false;
   Object? _readFailure;
   Future<void> _queue = Future.value();
@@ -41,6 +44,19 @@ class MediaLibrary extends ChangeNotifier {
   }
 
   bool contains(String id) => _favorites.contains(id);
+  List<NasIndexedMedia> get nasMedia => _nasMedia;
+  int get nasRefreshRequest => _nasRefreshRequest;
+
+  void requestNasRefresh() {
+    _nasRefreshRequest++;
+    if (!_disposed) notifyListeners();
+  }
+
+  void replaceNasMedia(Iterable<NasIndexedMedia> items) {
+    _nasMedia = List.unmodifiable(items);
+    if (!_disposed) notifyListeners();
+  }
+
   Future<void> renamePrefix(
     NasService service,
     String share,

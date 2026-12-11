@@ -1,11 +1,13 @@
 import 'dart:ui' show SemanticsAction;
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nas_client/main.dart' show appTheme;
 import 'package:nas_client/media_library.dart';
+import 'package:nas_client/nas_media_sources.dart';
 import 'package:nas_client/photos_home.dart';
 import 'package:nas_client/smb_service.dart';
 
@@ -53,10 +55,60 @@ void main() {
         }),
       )
       .toList();
+  testWidgets('NAS source gallery uses the native cached thumbnail file', (
+    tester,
+  ) async {
+    final temporary = Directory.systemTemp.createTempSync(
+      'mynas-source-preview-',
+    );
+    addTearDown(() => temporary.deleteSync(recursive: true));
+    final thumbnail = File('${temporary.path}/preview.png')
+      ..writeAsBytesSync(
+        base64Decode(
+          'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEklEQVR4nGNkYPjPwMDAxAAGAAsfAQMU4wsAAAAAAElFTkSuQmCC',
+        ),
+      );
+    messenger.setMockMethodCallHandler(NasService.channel, (call) async {
+      if (call.method == 'sourceStart') return 'fixture-source-token';
+      if (call.method == 'sourceMetadata') return '{}';
+      if (call.method == 'sourcePreview') {
+        return <String, dynamic>{'thumbnail': thumbnail.path, 'durationMs': 0};
+      }
+      return null;
+    });
+    library.replaceNasMedia([
+      NasIndexedMedia(share: 'PHOTOS', path: 'a.jpg', entry: entries.first),
+    ]);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: NasSourceCollectionPage(
+          service: service,
+          sources: const [NasMediaSource(share: 'PHOTOS')],
+          library: library,
+          loading: false,
+          truncated: false,
+          refresh: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final images = tester.widgetList<Image>(find.byType(Image));
+    expect(
+      images.any(
+        (image) =>
+            image.image is FileImage &&
+            (image.image as FileImage).file.path == thumbnail.path,
+      ),
+      isTrue,
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
   Future<void> open(
     WidgetTester tester, {
     List<String>? managed,
     bool canBrowse = true,
+    List<String> shares = const [],
   }) async {
     tester.view.physicalSize = const Size(360, 900);
     tester.view.devicePixelRatio = 1;
@@ -69,6 +121,7 @@ void main() {
           service: service,
           library: library,
           share: 'PHOTOS',
+          availableShares: shares,
           rootEntries: entries,
           busy: false,
           onManage: (s) => managed?.add(s),
@@ -165,6 +218,103 @@ void main() {
       await tester.pumpAndSettle();
       expect(actions, ['disks']);
       expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(milliseconds: 200));
+    },
+  );
+  testWidgets(
+    'Selected NAS folder is indexed without changing the browser mount',
+    (tester) async {
+      String? savedSources;
+      var starts = 0, stops = 0, mounts = 0;
+      final sourcePaths = <String>[];
+      messenger.setMockMethodCallHandler(secure, (call) async {
+        final args = call.arguments as Map;
+        if (call.method == 'read') {
+          return args['key'] == 'nas-media-sources-v1' ? savedSources : null;
+        }
+        if (call.method == 'write' && args['key'] == 'nas-media-sources-v1') {
+          savedSources = args['value'] as String;
+        }
+        return null;
+      });
+      messenger.setMockMethodCallHandler(NasService.channel, (call) async {
+        if (call.method == 'backupGet') {
+          return jsonEncode({'profile': {}, 'status': {}});
+        }
+        if (call.method == 'mediaCachedPreview' ||
+            call.method == 'mediaPreview') {
+          return <String, dynamic>{};
+        }
+        if (call.method == 'sourceStart') return 'token-${starts++}';
+        if (call.method == 'sourceStop') {
+          stops++;
+          return null;
+        }
+        if (call.method == 'sourceList') {
+          final args = call.arguments as Map;
+          final path = args['path'] as String;
+          final offset = args['offset'] as int? ?? 0;
+          sourcePaths.add(path);
+          return jsonEncode({
+            'entries': [
+              if (path.isEmpty && offset == 500)
+                {
+                  'name': 'Camera',
+                  'path': 'Camera',
+                  'directory': true,
+                  'size': 0,
+                  'modified': 10,
+                }
+              else if (path.isNotEmpty)
+                {
+                  'name': 'nas-photo.jpg',
+                  'path': 'Camera/nas-photo.jpg',
+                  'directory': false,
+                  'size': 77,
+                  'modified': 20,
+                },
+            ],
+            'truncated': path.isEmpty && offset == 0,
+            'nextOffset': path.isEmpty && offset == 0 ? 500 : null,
+          });
+        }
+        if (call.method == 'mount') mounts++;
+        return jsonEncode({'entries': []});
+      });
+      await open(tester, shares: const ['ARCHIVE']);
+      await tester.tap(find.text('Bộ sưu tập'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Chọn ổ hoặc thư mục NAS'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Thêm thư mục NAS'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ARCHIVE'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.text('Tải thêm thư mục'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.text('Camera'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.text('Chọn thư mục này'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(savedSources, contains('ARCHIVE'));
+      expect(savedSources, contains('Camera'));
+      expect(savedSources, isNot(contains('password')));
+      expect(mounts, 0);
+      expect(sourcePaths, contains('Camera'));
+      expect(stops, greaterThanOrEqualTo(2));
+      await tester.tap(find.text('Nguồn NAS (1)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Danh sách'));
+      await tester.pumpAndSettle();
+      expect(find.text('nas-photo.jpg'), findsOneWidget);
+      expect(find.text('ARCHIVE/Camera/nas-photo.jpg'), findsOneWidget);
+      expect(mounts, 0);
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(milliseconds: 200));
     },

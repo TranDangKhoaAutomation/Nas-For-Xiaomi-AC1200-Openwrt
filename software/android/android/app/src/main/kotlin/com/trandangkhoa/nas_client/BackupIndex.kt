@@ -10,10 +10,10 @@ import org.json.JSONObject
 /** Completion is recorded only after upload, timestamp and atomic rename succeed. */
 // SQLiteOpenHelper only implements AutoCloseable on newer Android versions.
 // Explicit Closeable keeps Kotlin use() compatible with the minimum API 26.
-internal class BackupIndex(c: Context) : SQLiteOpenHelper(c, "backup-index.db", null, 4), java.io.Closeable {
+internal class BackupIndex(c: Context) : SQLiteOpenHelper(c, "backup-index.db", null, 5), java.io.Closeable {
     init { setWriteAheadLoggingEnabled(true) }
     override fun onCreate(db: SQLiteDatabase) {
-        db.execSQL("CREATE TABLE completed (version TEXT PRIMARY KEY, finished INTEGER NOT NULL, destination TEXT, name TEXT, target TEXT, bytes INTEGER, modified INTEGER, taken INTEGER, search TEXT NOT NULL DEFAULT '')")
+        db.execSQL("CREATE TABLE completed (version TEXT PRIMARY KEY, finished INTEGER NOT NULL, destination TEXT, name TEXT, target TEXT, bytes INTEGER, modified INTEGER, taken INTEGER, search TEXT NOT NULL DEFAULT '', source_folder TEXT NOT NULL DEFAULT '', mime_type TEXT NOT NULL DEFAULT '')")
         db.execSQL("CREATE INDEX completed_destination ON completed(destination, finished)")
         db.execSQL("CREATE INDEX completed_target ON completed(destination, target)")
     }
@@ -34,6 +34,10 @@ internal class BackupIndex(c: Context) : SQLiteOpenHelper(c, "backup-index.db", 
             }
         }
         if (old < 4) db.execSQL("CREATE INDEX IF NOT EXISTS completed_target ON completed(destination, target)")
+        if (old < 5) {
+            db.execSQL("ALTER TABLE completed ADD COLUMN source_folder TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE completed ADD COLUMN mime_type TEXT NOT NULL DEFAULT ''")
+        }
     }
     // null = not completed; empty = legacy record awaiting metadata enrichment.
     fun target(key: String, verifiedAfter: Long = 0): String? = readableDatabase.rawQuery("SELECT target FROM completed WHERE version=? AND finished>=?", arrayOf(key, verifiedAfter.toString())).use {
@@ -43,10 +47,18 @@ internal class BackupIndex(c: Context) : SQLiteOpenHelper(c, "backup-index.db", 
         "SELECT 1 FROM completed WHERE destination=? AND target=? AND bytes=? AND ABS(modified-?)<=2000 AND finished>=? LIMIT 1",
         arrayOf(destination, path, size.toString(), modified.toString(), verifiedAfter.toString())
     ).use { it.moveToFirst() }
-    fun record(key: String, destination: String, name: String, target: String, size: Long, modified: Long, taken: Long, enrichOnly: Boolean = false, verifiedAfter: Long = 0) {
+    fun needsPortableMetadata(key: String): Boolean = readableDatabase.rawQuery(
+        "SELECT 1 FROM completed WHERE version=? AND (source_folder='' AND mime_type='') LIMIT 1", arrayOf(key)
+    ).use { it.moveToFirst() }
+    fun enrichPortableMetadata(key: String, sourceFolder: String, mimeType: String) {
+        val values = ContentValues().apply { put("source_folder", sourceFolder); put("mime_type", mimeType) }
+        writableDatabase.update("completed", values, "version=?", arrayOf(key))
+    }
+    fun record(key: String, destination: String, name: String, target: String, size: Long, modified: Long, taken: Long, enrichOnly: Boolean = false, verifiedAfter: Long = 0, sourceFolder: String = "", mimeType: String = "") {
         val values = ContentValues().apply {
             put("destination", destination); put("name", name); put("target", target)
             put("bytes", size); put("modified", modified); put("taken", taken)
+            put("source_folder", sourceFolder); put("mime_type", mimeType)
             put("search", BackupSearch.fold(name + "\n" + target))
         }
         if (enrichOnly) {

@@ -38,6 +38,7 @@ class NasService {
   String _mountedShare = '';
   int _connectionEpoch = 0;
   final Map<String, Future<Map<String, dynamic>>> _previews = {};
+  final Map<String, Future<Map<String, dynamic>>> _sourcePreviews = {};
   Future<void>? _startingNetwork;
   Future<Map<String, dynamic>>? _readingNetwork;
   bool get isConnected => connection != null;
@@ -82,6 +83,7 @@ class NasService {
     _connectionEpoch++;
     connection = null;
     _previews.clear();
+    _sourcePreviews.clear();
     try {
       await channel
           .invokeMethod<void>('cancelConnection')
@@ -92,6 +94,7 @@ class NasService {
   Future<List<String>> connect(NasConnection config) async {
     final epoch = ++_connectionEpoch;
     _previews.clear();
+    _sourcePreviews.clear();
     connection = null;
     final result = await _json('connect', {
       'host': config.host.trim(),
@@ -114,6 +117,7 @@ class NasService {
   Future<void> disconnect() async {
     _connectionEpoch++;
     _previews.clear();
+    _sourcePreviews.clear();
     try {
       await channel.invokeMethod<void>('disconnect');
     } finally {
@@ -128,6 +132,97 @@ class NasService {
 
   Future<void> probeFile(String path) =>
       channel.invokeMethod<void>('probeFile', {'path': path});
+
+  Future<String> startMediaSource(String share) async {
+    final session = await channel.invokeMethod<String>('sourceStart', {
+      'share': share,
+    });
+    if (session == null || session.isEmpty) {
+      throw StateError('Chưa mở được thư mục nguồn trên NAS.');
+    }
+    return session;
+  }
+
+  Future<Map<String, dynamic>> listMediaSource(
+    String sessionId,
+    String path, {
+    int offset = 0,
+    int limit = 500,
+  }) async {
+    final raw = await channel.invokeMethod<String>('sourceList', {
+      'sessionId': sessionId,
+      'path': path,
+      'offset': offset,
+      'limit': limit.clamp(1, 500),
+    });
+    final result = jsonDecode(raw ?? '{}') as Map<String, dynamic>;
+    return {
+      'entries': (result['entries'] as List? ?? [])
+          .map(
+            (entry) =>
+                NasEntry.fromJson(Map<String, dynamic>.from(entry as Map)),
+          )
+          .toList(growable: false),
+      'truncated': result['truncated'] == true,
+      'nextOffset': result['nextOffset'],
+    };
+  }
+
+  Future<void> stopMediaSource(String sessionId) =>
+      channel.invokeMethod<void>('sourceStop', {'sessionId': sessionId});
+
+  Future<Map<String, dynamic>> backupMetadata(String path) async {
+    final raw = await channel.invokeMethod<String>('backupMetadata', {
+      'path': path,
+    });
+    final value = jsonDecode(raw ?? '{}');
+    return value is Map ? Map<String, dynamic>.from(value) : const {};
+  }
+
+  Future<Map<String, dynamic>> sourceMetadata(
+    String sessionId,
+    String path,
+  ) async {
+    final raw = await channel.invokeMethod<String>('sourceMetadata', {
+      'sessionId': sessionId,
+      'path': path,
+    });
+    final value = jsonDecode(raw ?? '{}');
+    return value is Map ? Map<String, dynamic>.from(value) : const {};
+  }
+
+  Future<Map<String, dynamic>> sourcePreview({
+    required String sessionId,
+    required String path,
+    required NasEntry entry,
+    required String cacheKey,
+  }) {
+    if (_sourcePreviews.length > 160) {
+      _sourcePreviews.remove(_sourcePreviews.keys.first);
+    }
+    return _sourcePreviews.putIfAbsent(cacheKey, () async {
+      try {
+        final result =
+            await channel
+                .invokeMapMethod<String, dynamic>('sourcePreview', {
+                  'sessionId': sessionId,
+                  'path': path,
+                  'kind': isVideo(entry.name) ? 'video' : 'image',
+                  'cacheKey': cacheKey,
+                })
+                .timeout(const Duration(seconds: 20)) ??
+            <String, dynamic>{};
+        if (result['thumbnail'] is! String ||
+            (result['thumbnail'] as String).isEmpty) {
+          _sourcePreviews.remove(cacheKey);
+        }
+        return result;
+      } catch (_) {
+        _sourcePreviews.remove(cacheKey);
+        return {};
+      }
+    });
+  }
 
   Future<Map<String, dynamic>> trashList({int offset = 0}) =>
       _json('trashList', {'offset': offset});
@@ -212,7 +307,7 @@ class NasService {
   Future<void> removeTree(String path) =>
       channel.invokeMethod<void>('removeTree', {'path': path});
   Future<Map<String, dynamic>> downloadSelection(
-    List<Map<String, String>> items,
+    List<Map<String, dynamic>> items,
   ) async => Map<String, dynamic>.from(
     await channel.invokeMapMethod<String, dynamic>('downloadSelection', {
           'items': items,
@@ -226,10 +321,17 @@ class NasService {
         'path': path,
         'destination': destination,
       });
-  Future<bool> exportFile(String path, String name) async =>
+  Future<bool> exportFile(
+    String path,
+    String name, {
+    int? modifiedMillis,
+    int? takenMillis,
+  }) async =>
       await channel.invokeMethod<bool>('exportFile', {
         'path': path,
         'name': name,
+        'modifiedMillis': ?modifiedMillis,
+        'takenMillis': ?takenMillis,
       }) ??
       false;
   Future<Map<String, dynamic>> rpc(

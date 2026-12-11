@@ -100,6 +100,9 @@ func (tc *treeConn) recv(rr *requestResponse) (pkt []byte, err error) {
 	if err != nil {
 		return nil, err
 	}
+	if len(pkt) < smb2HeaderSize {
+		return nil, &InvalidResponseError{"SMB2 response header is truncated"}
+	}
 	if rr.asyncId != 0 {
 		if asyncId := PacketCodec(pkt).AsyncId(); asyncId != rr.asyncId {
 			return nil, &InvalidResponseError{fmt.Sprintf("expected async id: %v, got %v", rr.asyncId, asyncId)}

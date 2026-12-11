@@ -1,4 +1,12 @@
-# Ảnh, video và sao lưu trong My Nas 2.4.29
+# Ảnh, video và sao lưu trong My Nas 2.4.32
+
+## Chọn nơi lấy ảnh trên NAS
+
+Trong **Bộ sưu tập**, mở **Chọn ổ hoặc thư mục NAS / Nguồn NAS**, chọn **Thêm thư mục NAS**, rồi chọn ổ chia sẻ và thư mục chứa ảnh. Có thể chọn nhiều nguồn ở DANGKHOA, BITLOCKER hoặc ổ chia sẻ khác mà tài khoản được phép đọc. Ổ BitLocker cần được mở khóa và gắn trước.
+
+**Ảnh trên NAS** gom ảnh/video từ các nguồn này để xem; không chép hoặc di chuyển dữ liệu. App tự kiểm tra mục mới khi đang mở và kết nối, đồng thời có nút Làm mới. Thiết lập nguồn được lưu riêng theo NAS và tài khoản. Đây là nơi lấy ảnh để xem, độc lập với nguồn ảnh điện thoại và thư mục đích của tác vụ sao lưu.
+
+Mỗi lượt duyệt có giới hạn 300 thư mục, 5.000 ảnh/video, 12 cấp thư mục và 200 trang; trang thư mục tối đa 500 mục. Khi đạt giới hạn, app thông báo để chọn nguồn cụ thể hơn. Không tự quét mọi ổ hoặc dữ liệu riêng của ứng dụng khác.
 
 **Trạng thái từng ảnh (2.4.26):** mở **Ảnh trên điện thoại** trong màn Ảnh/Sao lưu để thấy Đã sao lưu, Chưa sao lưu hoặc Đang gửi. Cùng dùng chỉ mục của bộ sao lưu; bản đã hoàn tất không gửi lại khi quét. [Hướng dẫn](../reports/2026-12-05-backup-badges/README.md).
 
@@ -55,13 +63,16 @@ Tệp tải lên chỉ xuất hiện ở tên đích khi các đoạn đã xong,
 ## Cách lưu dữ liệu
 
 - Một chiều từ thư mục được chọn trên điện thoại lên NAS; không xóa ảnh điện thoại và không đồng bộ thao tác xóa từ NAS về điện thoại.
-- Bản sao mới lưu thẳng tại `<thu-muc-dich>/<ten>_<ma-phien-ban>.<duoi>`, không tạo thư mục thiết bị/năm/tháng. Mã phiên bản tránh trùng tên giữa tệp hoặc thiết bị.
+- Bản sao mới giữ tên tệp và thư mục nguồn: `<thu-muc-dich>/<thu-muc-nguon>/<ten-goc>`, không tự tạo thư mục năm/tháng. Ví dụ `DCIM/Camera/IMG_0001.jpg` được sao lưu thành `Albums/DCIM/Camera/IMG_0001.jpg`. Ký tự mà hệ thống tệp không hỗ trợ được thay bằng ký tự an toàn; tên gốc vẫn được lưu trong metadata.
+- Khi cùng đường dẫn đã có tệp khác nội dung, app giữ cả hai: phiên bản sau nằm trong `MyNas-versions/<ma-noi-dung>/<ten-goc>`. Tên ảnh không bị thêm mã hash hoặc số thứ tự; không ghi đè bản đã có. Nếu nội dung đã giống nhau, app nhận lại bản đó thay vì gửi thêm.
 - Phiên bản được nhận bằng URI, kích thước và thời điểm sửa; provider thiếu thời điểm sửa dùng hash nội dung. Chỉnh sửa ảnh tại nguồn được sao lưu thành phiên bản mới khi metadata phản ánh thay đổi. Provider báo sai metadata có thể cần chọn nguồn từ bộ nhớ máy để hoạt động chính xác.
 - Chỉ ghi hoàn tất sau khi đã gửi đủ, lưu thời gian sửa và đổi tên tệp tạm thành công. Lượt sau bỏ qua các phiên bản đã có trong chỉ mục, tiếp tục tệp chưa hoàn tất; cài đè giữ chỉ mục cũ. Nếu bạn xóa bản sao trên NAS, quét thường không tự tải lại. Dùng **Sao lưu lại từ đầu** để chủ động kiểm tra và gửi bù. Đổi thư mục đích sẽ tạo tập sao lưu mới.
-- **Đã sao lưu** hiển thị số phiên bản đã ghi nhận tại nơi lưu hiện tại và 50 mục hoàn tất gần nhất. Bấm một mục để xem tên, đường dẫn, dung lượng và ngày. Ngày chụp/quay lấy từ MediaStore nếu có; nếu thiếu thì ghi rõ **Sửa**, không coi ngày gửi lên là ngày chụp. Bản sao mới giữ thời gian sửa nguồn trên hệ thống tệp NAS; metadata nằm trong ảnh/video được truyền theo dữ liệu nguồn mà Android cho phép đọc.
+- **Đã sao lưu** hiển thị số phiên bản đã ghi nhận tại nơi lưu hiện tại và 50 mục hoàn tất gần nhất. Bấm một mục để xem tên, đường dẫn, dung lượng và ngày. Ngày chụp/quay lấy từ MediaStore nếu có; nếu Android không cung cấp thì JSON ghi `takenMillis: 0` và giao diện ghi rõ **Sửa**, không coi ngày gửi lên là ngày chụp. Ngày chụp nhúng trong EXIF vẫn nằm trong dữ liệu gốc. Bản sao mới giữ thời gian sửa nguồn trên hệ thống tệp NAS; metadata nằm trong ảnh/video được truyền theo dữ liệu nguồn mà Android cho phép đọc.
 - Cấu trúc năm/tháng cũ được giữ nguyên. Khi quét lại, app bổ sung thông tin lịch sử cho chỉ mục cũ; không gửi lại chỉ vì đổi bố cục. Nếu còn bản cũ/gửi dở đúng phiên bản trên NAS, app nhận lại đường dẫn đó để hoàn tất. Không tự di chuyển hoặc xóa dữ liệu cũ.
 - Tệp gửi dở nằm ở tên ẩn `.khoanas-*.part` rồi đổi tên khi hoàn tất. Sau mất mạng, lượt sau có thể gửi tiếp. Nếu đổi nguồn/đích, tệp tạm cũ có thể còn lại; chỉ xóa khi chắc không có lượt sao lưu đang dùng.
-- Không nén lại hoặc giảm độ phân giải ảnh/video trong sao lưu. Android có thể ẩn metadata vị trí ảnh khi app chưa được cấp quyền đọc metadata đó; bản hiện tại không xin quyền vị trí ảnh. Kiểm thử hash trong báo cáo áp dụng cho các tệp mẫu đã nêu, không khẳng định mọi ảnh cá nhân giữ nguyên EXIF. [Cách Android xử lý metadata ảnh](https://developer.android.com/training/data-storage/shared/media#location-info-photos). Bản sửa từ trình cắt ảnh là JPEG riêng. NAS BitLocker vẫn được mã hóa ở lớp ổ đĩa.
+- Sao lưu truyền dữ liệu gốc, không nén lại hoặc giảm độ phân giải. EXIF, XMP, hồ sơ màu và metadata nằm trong video được giữ theo các byte mà Android cho phép đọc. Với ảnh trong thư viện Android 10 trở lên, **Giữ metadata gốc** yêu cầu quyền đọc vị trí ảnh để đọc bản chưa bị Android ẩn GPS; app hiển thị trạng thái quyền. Nếu chưa cấp quyền, không nên coi bản sao là đã giữ đầy đủ GPS. [Cách Android xử lý metadata ảnh](https://developer.android.com/training/data-storage/shared/media#location-info-photos). Bản sửa từ trình cắt ảnh là JPEG riêng. NAS BitLocker vẫn được mã hóa ở lớp ổ đĩa.
+- Ngày chụp/quay, MIME, tên và thư mục gốc, kích thước, thời gian sửa và SHA-256 còn được ghi vào tệp JSON trong thư mục ẩn `.mynas-metadata` cạnh bản sao. Thông tin này không chỉ nằm trong cơ sở dữ liệu của điện thoại; khi sao chép cả bộ sao lưu sang ổ khác, hãy giữ thư mục ẩn này. Dữ liệu ảnh/video gốc không phụ thuộc tệp JSON để mở được.
+- Tải xuống gợi ý tên gốc khi có metadata tương ứng; nội dung ảnh/video vẫn được truyền nguyên vẹn. Android hoặc nơi lưu có thể đặt thời gian tạo/sửa của hệ thống tệp theo lúc tải; ngày chụp được nhúng trong ảnh vẫn giữ nguyên. Các bản sao cũ giữ đường dẫn và chỉ mục cũ để tránh gửi trùng; không tự đổi tên hàng loạt hoặc đọc hash toàn bộ thư viện khi mở app.
 
 ## Theo dõi ảnh mới và thông báo
 

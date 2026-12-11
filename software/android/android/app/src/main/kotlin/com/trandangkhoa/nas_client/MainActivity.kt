@@ -2,6 +2,7 @@ package com.trandangkhoa.nas_client
 
 import android.app.Activity
 import android.content.Intent
+import android.content.ContentValues
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.LinkProperties
@@ -28,6 +29,8 @@ import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
 import android.media.MediaDataSource
 import android.os.Build
+import android.provider.DocumentsContract
+import android.provider.MediaStore
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
@@ -45,6 +48,8 @@ class MainActivity : FlutterActivity() {
     private var playbackChannel: MethodChannel? = null
     private var exportResult: MethodChannel.Result? = null
     private var exportPath: String? = null
+    private var exportModified = 0L
+    private var exportTaken = 0L
     private var folderResult: MethodChannel.Result? = null
     private var mediaPermissionResult: MethodChannel.Result? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
@@ -157,7 +162,7 @@ class MainActivity : FlutterActivity() {
                 } catch (_: Exception) { folderResult = null; result.error("FOLDER", "Thiết bị chưa có trình chọn thư mục", null) }
                 return@setMethodCallHandler
             }
-            if (call.method == "mediaPreview") {
+            if (call.method == "mediaPreview" || call.method == "sourcePreview") {
                 if (mediaPlaying) { result.success(cachedPreview(text("cacheKey"))); return@setMethodCallHandler }
                 val queued = System.nanoTime()
                 val generation = previewGeneration.get()
@@ -165,7 +170,8 @@ class MainActivity : FlutterActivity() {
                     previews.execute {
                         try {
                             val value = if (!mediaPlaying && generation == previewGeneration.get() && System.nanoTime() - queued < 10_000_000_000L)
-                                preview(text("path"), text("kind"), text("cacheKey"), generation) else emptyMap()
+                                preview(text("path"), text("kind"), text("cacheKey"), generation,
+                                    if (call.method == "sourcePreview") text("sessionId") else null) else emptyMap()
                             main.post { result.success(value) }
                         } catch (_: Exception) {
                             main.post { result.success(emptyMap<String, Any>()) }
@@ -181,6 +187,8 @@ class MainActivity : FlutterActivity() {
                     result.error("FILE", "Tệp tải xuống không hợp lệ", null); return@setMethodCallHandler
                 }
                 exportPath = file.path; exportResult = result
+                exportModified = (args["modifiedMillis"] as? Number)?.toLong() ?: 0L
+                exportTaken = (args["takenMillis"] as? Number)?.toLong() ?: 0L
                 val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE); type = "application/octet-stream"
                     putExtra(Intent.EXTRA_TITLE, text("name").substringAfterLast('/').substringAfterLast('\\'))
@@ -218,6 +226,12 @@ class MainActivity : FlutterActivity() {
                         "backupRun" -> { BackupStore.run(applicationContext, true); null }
                         "backupStop" -> { BackupStore.stop(applicationContext); null }
                         "networkDiscover" -> Nasnet.discover()
+                        "sourceStart" -> Nasnet.sourceStart(text("share"))
+                        "sourceList" -> Nasnet.sourceList(text("sessionId"), text("path"), (args["offset"] as? Number)?.toLong() ?: 0L, (args["limit"] as? Number)?.toLong() ?: 500L)
+                        "sourceMetadata" -> Nasnet.sourceMetadata(text("sessionId"), text("path"))
+                        "sourceMediaURL" -> Nasnet.sourceMediaURL(text("sessionId"), text("path"))
+                        "sourceStop" -> { Nasnet.sourceStop(text("sessionId")); null }
+                        "backupMetadata" -> Nasnet.backupMetadata(text("path"))
                         "mediaURL" -> Nasnet.mediaURL(text("path"))
                         "mediaCachedPreview" -> cachedPreview(text("cacheKey"))
                         "pdfOpen" -> pdfs.open(text("url"))
@@ -315,7 +329,7 @@ class MainActivity : FlutterActivity() {
         } catch (_: Exception) { emptyMap() }
     }
 
-    private fun preview(path: String, kind: String, cacheKey: String, generation: Int): Map<String, Any> {
+    private fun preview(path: String, kind: String, cacheKey: String, generation: Int, sourceSession: String? = null): Map<String, Any> {
         val folder = File(cacheDir, "media-previews").apply { mkdirs() }
         val key = MessageDigest.getInstance("SHA-256").digest(cacheKey.toByteArray()).joinToString("") { "%02x".format(it) }
         val output = File(folder, "$key.jpg")
@@ -332,7 +346,7 @@ class MainActivity : FlutterActivity() {
                 }
             } catch (_: Exception) { /* Rebuild damaged cache metadata. */ }
         }
-        val url = Nasnet.mediaURL(path)
+        val url = if (sourceSession == null) Nasnet.mediaURL(path) else Nasnet.sourceMediaURL(sourceSession, path)
         if (generation != previewGeneration.get()) return emptyMap()
         var bitmap: Bitmap? = null
         var duration = 0L
@@ -433,11 +447,24 @@ class MainActivity : FlutterActivity() {
         if (requestCode != 6201) return
         val result = exportResult ?: return
         val source = exportPath
+        val modified = exportModified
+        val taken = exportTaken
         exportResult = null; exportPath = null
+        exportModified = 0L; exportTaken = 0L
         if (resultCode != Activity.RESULT_OK || data?.data == null || source == null) { result.success(false); return }
         workers.execute {
             try {
                 contentResolver.openOutputStream(data.data!!, "w")!!.use { output -> File(source).inputStream().use { it.copyTo(output) } }
+                if (modified > 0) try {
+                    contentResolver.update(data.data!!, ContentValues().apply {
+                        put(DocumentsContract.Document.COLUMN_LAST_MODIFIED, modified)
+                    }, null, null)
+                } catch (_: Exception) { /* Some SAF providers do not support modified-time restoration. */ }
+                if (taken > 0) try {
+                    contentResolver.update(data.data!!, ContentValues().apply {
+                        put(MediaStore.Images.ImageColumns.DATE_TAKEN, taken)
+                    }, null, null)
+                } catch (_: Exception) { /* Embedded capture time remains in the downloaded bytes. */ }
                 main.post { result.success(true) }
             } catch (error: Exception) { main.post { result.error("EXPORT", error.message, null) } }
         }

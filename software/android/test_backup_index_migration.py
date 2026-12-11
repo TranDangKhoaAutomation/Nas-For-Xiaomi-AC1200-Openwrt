@@ -46,6 +46,24 @@ class BackupIndexMigrationTests(unittest.TestCase):
             self.assertFalse(saved(size=1025))
             self.assertFalse(saved(modified=1796400010000))
 
+    def test_v4_to_v5_adds_portable_source_metadata_without_rewriting_history(self):
+        source = SOURCE.read_text(encoding='utf-8')
+        upgrade = source.split('override fun onUpgrade', 1)[1].split('fun target(', 1)[0]
+        statements = re.findall(r'if \(old < 5\) \{(.*?)\n        }', upgrade, re.S)
+        self.assertTrue(statements, 'v5 migration must be present')
+        sql = re.findall(r'db.execSQL\("([^"]+)"\)', statements[0])
+        self.assertEqual(len(sql), 2)
+        with sqlite3.connect(':memory:') as db:
+            db.execute("CREATE TABLE completed (version TEXT PRIMARY KEY, finished INTEGER NOT NULL, destination TEXT, name TEXT, target TEXT, bytes INTEGER, modified INTEGER, taken INTEGER, search TEXT NOT NULL DEFAULT '')")
+            db.execute('INSERT INTO completed(version,finished,destination,name,target,bytes,modified,taken) VALUES (?,?,?,?,?,?,?,?)',
+                       ('existing', 1700000000123, 'nas', 'IMG_1.jpg', 'Photos/IMG_1.jpg', 123, 1700000000000, 1699999999000))
+            for statement in sql:
+                db.execute(statement)
+            row = db.execute('SELECT version,finished,name,target,source_folder,mime_type FROM completed').fetchone()
+            self.assertEqual(row, ('existing', 1700000000123, 'IMG_1.jpg', 'Photos/IMG_1.jpg', '', ''))
+            db.execute("UPDATE completed SET source_folder=?,mime_type=? WHERE version=?", ('DCIM/Camera', 'image/jpeg', 'existing'))
+            self.assertEqual(db.execute('SELECT COUNT(*),MIN(finished),MAX(source_folder) FROM completed').fetchone(), (1, 1700000000123, 'DCIM/Camera'))
+
     def test_history_search_schema_handles_literal_wildcards_and_pages(self):
         source = SOURCE.read_text(encoding='utf-8')
         create = source.split('override fun onCreate', 1)[1].split('override fun onUpgrade', 1)[0]

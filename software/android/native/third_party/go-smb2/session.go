@@ -302,6 +302,9 @@ func (s *session) recv(rr *requestResponse) (pkt []byte, err error) {
 	if err != nil {
 		return nil, err
 	}
+	if len(pkt) < smb2HeaderSize {
+		return nil, &InvalidResponseError{"SMB2 response header is truncated"}
+	}
 	if sessionId := PacketCodec(pkt).SessionId(); sessionId != s.sessionId {
 		return nil, &InvalidResponseError{fmt.Sprintf("expected session id: %v, got %v", s.sessionId, sessionId)}
 	}

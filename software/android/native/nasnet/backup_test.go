@@ -3,7 +3,9 @@ package nasnet
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
+	"io"
 	"net"
 	"os"
 	"path/filepath"
@@ -43,9 +45,10 @@ type diskBackupFS struct {
 func (f *diskBackupFS) p(p string) string {
 	return filepath.Join(f.root, strings.ReplaceAll(p, "\\", "/"))
 }
-func (f *diskBackupFS) Stat(p string) (os.FileInfo, error)     { return os.Stat(f.p(p)) }
-func (f *diskBackupFS) MkdirAll(p string, m os.FileMode) error { return os.MkdirAll(f.p(p), m) }
-func (f *diskBackupFS) Chtimes(p string, a, m time.Time) error { return os.Chtimes(f.p(p), a, m) }
+func (f *diskBackupFS) Stat(p string) (os.FileInfo, error)       { return os.Stat(f.p(p)) }
+func (f *diskBackupFS) OpenRead(p string) (io.ReadCloser, error) { return os.Open(f.p(p)) }
+func (f *diskBackupFS) MkdirAll(p string, m os.FileMode) error   { return os.MkdirAll(f.p(p), m) }
+func (f *diskBackupFS) Chtimes(p string, a, m time.Time) error   { return os.Chtimes(f.p(p), a, m) }
 func (f *diskBackupFS) OpenFile(p string, flags int, m os.FileMode) (backupFile, error) {
 	file, e := os.OpenFile(f.p(p), flags, m)
 	if e != nil {
@@ -118,12 +121,22 @@ func TestBackupResumesInterruptedFileWithoutDuplicatingBytes(t *testing.T) {
 	if e = os.WriteFile(fs.p(target), []byte("existing user data"), 0600); e != nil {
 		t.Fatal(e)
 	}
-	if _, e = uploadBackupSource(b, source, target, int64(len(data))); e == nil {
-		t.Fatal("must refuse different existing file")
+	result, e = uploadBackupSource(b, source, target, int64(len(data)))
+	var collision map[string]any
+	if e == nil {
+		e = json.Unmarshal([]byte(result), &collision)
+	}
+	collisionPath, _ := collision["path"].(string)
+	if e != nil || !strings.Contains(collisionPath, "MyNas-versions/") || !strings.HasSuffix(collisionPath, "image_version.jpg") {
+		t.Fatal("different same-name media did not get a collision-safe name", result, e)
 	}
 	actual, _ = os.ReadFile(fs.p(target))
 	if string(actual) != "existing user data" {
 		t.Fatal("overwrote existing file")
+	}
+	actual, e = os.ReadFile(fs.p(strings.ReplaceAll(collisionPath, "/", "\\")))
+	if e != nil || !bytes.Equal(actual, data) {
+		t.Fatal("collision copy bytes differ", e)
 	}
 	actual, _ = os.ReadFile(sourcePath)
 	if !bytes.Equal(actual, data) {

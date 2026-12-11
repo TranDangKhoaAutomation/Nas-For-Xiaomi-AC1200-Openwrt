@@ -2,9 +2,11 @@
 from pathlib import Path
 import os
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
+import folder_sync
 from folder_sync import sync_pair
 from network_drives import unc_path, free_letter, connect_drive, disconnect_drive
 
@@ -77,6 +79,112 @@ class FolderSyncTests(unittest.TestCase):
         (self.a/'nested').mkdir()
         with self.assertRaises(ValueError):
             sync_pair(self.a, self.a/'nested', self.state)
+
+    def test_unchanged_scans_reuse_cached_digests_and_changed_file_is_rehashed(self):
+        source, destination = self.a/'large.bin', self.b/'large.bin'
+        content = b'a' * (1024 * 1024)
+        source.write_bytes(content)
+        with patch('folder_sync.fingerprint_with_signature', wraps=folder_sync.fingerprint_with_signature) as digest:
+            first = self.run_sync()
+            self.assertEqual(first['files'], 1)
+            self.assertEqual(digest.call_count, 6, 'initial scan and transfer checks should hash the new file')
+            digest.reset_mock()
+
+            unchanged = self.run_sync()
+            self.assertEqual(unchanged['files'], 0)
+            self.assertEqual(digest.call_count, 0, 'unchanged local and SMB files should reuse cached hashes')
+
+            source.write_bytes(b'b' * len(content))
+            st = source.stat()
+            os.utime(source, ns=(st.st_atime_ns, st.st_mtime_ns + 2_000_000_000))
+            changed = self.run_sync()
+            self.assertEqual(changed['files'], 1)
+            self.assertEqual(destination.read_bytes(), b'b' * len(content))
+            self.assertGreaterEqual(digest.call_count, 1, 'metadata change must trigger content hashing')
+
+    def test_metadata_cache_is_invalidated_by_identity_change(self):
+        (self.a/'same.txt').write_text('same content')
+        self.run_sync('both')
+        with patch('folder_sync.fingerprint_with_signature', wraps=folder_sync.fingerprint_with_signature) as digest:
+            sync_pair(self.a, self.b, self.state, 'upload')
+            self.assertGreater(digest.call_count, 0, 'new path/mode identity must not reuse prior cache records')
+
+    def test_metadata_cache_is_rehashed_after_bounded_interval(self):
+        import json
+        (self.a/'aged.txt').write_text('periodic verification')
+        self.run_sync()
+        state = json.loads(self.state.read_text(encoding='utf-8'))
+        for row in state['observed'].values():
+            for side in row.values():
+                side['checked'] = 1
+        self.state.write_text(json.dumps(state), encoding='utf-8')
+        with patch('folder_sync.fingerprint_with_signature', wraps=folder_sync.fingerprint_with_signature) as digest:
+            self.run_sync()
+            self.assertGreater(digest.call_count, 0, 'metadata cache must force periodic full hashing')
+
+    def test_cache_hits_do_not_extend_verification_deadline(self):
+        import json
+        (self.a/'deadline.txt').write_text('verify by age, not by scan count')
+        self.run_sync()
+        state = json.loads(self.state.read_text(encoding='utf-8'))
+        now = time.time()
+        checked = now - 23 * 60 * 60
+        for row in state['observed'].values():
+            for side in row.values():
+                side['checked'] = checked
+        self.state.write_text(json.dumps(state), encoding='utf-8')
+
+        with patch('folder_sync.time.time', return_value=now), \
+             patch('folder_sync.fingerprint_with_signature', wraps=folder_sync.fingerprint_with_signature) as digest:
+            self.run_sync()
+            self.assertEqual(digest.call_count, 0, '23-hour-old unchanged digests should still be cached')
+        state = json.loads(self.state.read_text(encoding='utf-8'))
+        timestamps = [side['checked'] for row in state['observed'].values() for side in row.values()]
+        self.assertTrue(timestamps)
+        self.assertTrue(all(value == checked for value in timestamps),
+                        'a metadata-only cache hit must retain the original verification time')
+
+        with patch('folder_sync.time.time', return_value=now + 25 * 60 * 60), \
+             patch('folder_sync.fingerprint_with_signature', wraps=folder_sync.fingerprint_with_signature) as digest:
+            self.run_sync()
+            self.assertGreater(digest.call_count, 0, 'an unchanged file must be rehashed after 24 hours')
+
+    def test_metadata_cache_rejects_future_verification_timestamp(self):
+        import json
+        (self.a/'future.txt').write_text('clock moved backwards')
+        self.run_sync()
+        state = json.loads(self.state.read_text(encoding='utf-8'))
+        for row in state['observed'].values():
+            for side in row.values():
+                side['checked'] = time.time() + folder_sync.FULL_REHASH_SECONDS
+        self.state.write_text(json.dumps(state), encoding='utf-8')
+        with patch('folder_sync.fingerprint_with_signature', wraps=folder_sync.fingerprint_with_signature) as digest:
+            self.run_sync()
+            self.assertGreater(digest.call_count, 0, 'future clock values must not keep cached hashes fresh')
+
+    def test_change_after_scan_is_rejected_without_uploading_stale_bytes(self):
+        source, destination = self.a/'race.txt', self.b/'race.txt'
+        source.write_text('scanned version')
+        changed = False
+        def progress(update):
+            nonlocal changed
+            if update['phase'] == 'transfer' and not changed:
+                changed = True
+                source.write_text('changed after scan')
+        result = sync_pair(self.a, self.b, self.state, progress=progress)
+        self.assertEqual(result['files'], 0)
+        self.assertTrue(result['errors'])
+        self.assertFalse(destination.exists())
+
+    def test_cancel_during_scan_preserves_old_state(self):
+        (self.a/'cancel.txt').write_text('cancel me')
+        cancel = __import__('threading').Event()
+        def progress(update):
+            if update['phase'] == 'scan-local' and update['files'] == 0:
+                cancel.set()
+        with self.assertRaises(folder_sync.SyncCancelled):
+            sync_pair(self.a, self.b, self.state, progress=progress, cancel=cancel)
+        self.assertFalse(self.state.exists())
 
 class DriveTests(unittest.TestCase):
     def test_unc_private_only(self):

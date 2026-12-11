@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"crypto/sha512"
 	"fmt"
+	"io"
 	"os"
 	"sync"
 	"sync/atomic"
@@ -314,6 +315,8 @@ type conn struct {
 	_useSession int32 // receiver use session?
 }
 
+const smb2HeaderSize = 64
+
 func (conn *conn) useSession() bool {
 	return atomic.LoadInt32(&conn._useSession) != 0
 }
@@ -473,9 +476,24 @@ func (conn *conn) makeRequestResponse(req Packet, tc *treeConn, ctx context.Cont
 
 func (conn *conn) recv(rr *requestResponse) ([]byte, error) {
 	select {
-	case pkt := <-rr.recv:
+	case pkt, ok := <-rr.recv:
+		if !ok {
+			// A normal logoff may close the transport without an outstanding
+			// request error. Prefer the request cancellation if it raced with
+			// shutdown; otherwise never pass the zero-value packet to PacketCodec.
+			if err := rr.ctx.Err(); err != nil {
+				return nil, &ContextError{Err: err}
+			}
+			if rr.err != nil {
+				return nil, rr.err
+			}
+			return nil, &TransportError{io.EOF}
+		}
 		if rr.err != nil {
 			return nil, rr.err
+		}
+		if len(pkt) < smb2HeaderSize {
+			return nil, &InvalidResponseError{"SMB2 response header is truncated"}
 		}
 		return pkt, nil
 	case <-rr.ctx.Done():
@@ -579,7 +597,9 @@ func (conn *conn) runReciever() {
 exit:
 	select {
 	case <-conn.rdone:
-		err = nil
+		// rdone is the caller's intentional transport shutdown signal. Any
+		// requests still registered here must fail rather than receiving nil.
+		err = os.ErrClosed
 	default:
 		logger.Println("error:", err)
 	}
@@ -699,12 +719,34 @@ func (conn *conn) tryDecrypt(pkt []byte) ([]byte, error, bool) {
 	return pkt, nil, false
 }
 
+func validAsyncPending(p PacketCodec) bool {
+	asyncResponse := uint32(SMB2_FLAGS_SERVER_TO_REDIR | SMB2_FLAGS_ASYNC_COMMAND)
+	if p.Flags()&asyncResponse != asyncResponse || p.AsyncId() == 0 {
+		return false
+	}
+	errorResponse := ErrorResponseDecoder(p.Data())
+	return !errorResponse.IsInvalid() && errorResponse.ByteCount() == 0
+}
+
 func (conn *conn) tryVerify(pkt []byte, isEncrypted bool) error {
 	p := PacketCodec(pkt)
 
 	msgId := p.MessageId()
 
 	if msgId != 0xFFFFFFFFFFFFFFFF {
+		if NtStatus(p.Status()) == STATUS_PENDING {
+			if !validAsyncPending(p) {
+				return &InvalidResponseError{"malformed asynchronous pending response"}
+			}
+			if conn.session == nil || conn.session.sessionId != p.SessionId() {
+				return &InvalidResponseError{"unknown session id returned"}
+			}
+			// MS-SMB2 requires clients to skip signature processing for the
+			// interim STATUS_PENDING response. Its final response is verified
+			// normally when it arrives with the same message and async IDs.
+			return nil
+		}
+
 		if p.Flags()&SMB2_FLAGS_SIGNED != 0 {
 			if conn.session == nil || conn.session.sessionId != p.SessionId() {
 				return &InvalidResponseError{"unknown session id returned"}
@@ -743,10 +785,20 @@ func (conn *conn) tryHandle(pkt []byte, e error) error {
 
 		close(rr.recv)
 	case NtStatus(p.Status()) == STATUS_PENDING:
+		if !validAsyncPending(p) || rr.asyncId != 0 {
+			rr.err = &InvalidResponseError{"malformed asynchronous pending response"}
+			close(rr.recv)
+			return nil
+		}
 		rr.asyncId = p.AsyncId()
 		conn.account.charge(p.CreditResponse(), rr.creditRequest)
 		conn.outstandingRequests.set(msgId, rr)
 	default:
+		if rr.asyncId != 0 && (p.Flags()&SMB2_FLAGS_ASYNC_COMMAND == 0 || p.AsyncId() != rr.asyncId) {
+			rr.err = &InvalidResponseError{"asynchronous response id mismatch"}
+			close(rr.recv)
+			return nil
+		}
 		conn.account.charge(p.CreditResponse(), rr.creditRequest)
 
 		rr.recv <- pkt

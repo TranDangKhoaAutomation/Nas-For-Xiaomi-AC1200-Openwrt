@@ -5,12 +5,21 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import stat
 import tempfile
 import time
 
 DEFAULT_EXCLUDES = '.git;__pycache__;*.tmp;*.part;*.pyc;~$*;Thumbs.db;desktop.ini;.mynas-sync-*'
+FULL_REHASH_SECONDS = 24 * 60 * 60
+
+class SyncCancelled(Exception):
+    pass
+
+def _cancelled(cancel):
+    if cancel is not None and cancel.is_set():
+        raise SyncCancelled('Đã hủy đồng bộ an toàn.')
 
 def load_json(path, default):
     try:
@@ -56,58 +65,118 @@ def safe_parent(root, relative, create=False):
         check_directory(parent)
     return parent
 
-def fingerprint(path):
-    before = path.lstat()
+def _stat_signature(info):
+    return (info.st_size, info.st_mtime_ns, getattr(info, 'st_ino', 0), getattr(info, 'st_ctime_ns', 0))
+
+def fingerprint_with_signature(path, before=None, cancel=None, progress=None):
+    before = before or path.lstat()
     if reparse(before) or not stat.S_ISREG(before.st_mode):
         raise ValueError('Không đồng bộ liên kết hoặc tệp đặc biệt: ' + str(path))
     h = hashlib.sha256()
+    read_bytes = 0
     with path.open('rb') as stream:
         for data in iter(lambda: stream.read(1024 * 1024), b''):
+            _cancelled(cancel)
             h.update(data)
+            read_bytes += len(data)
+            if progress:
+                progress(read_bytes)
     after = path.lstat()
-    if (before.st_size, before.st_mtime_ns, before.st_ino) != (after.st_size, after.st_mtime_ns, after.st_ino):
+    if _stat_signature(before) != _stat_signature(after):
         raise OSError('Tệp thay đổi trong lúc đọc: ' + str(path))
-    return h.hexdigest()
+    return h.hexdigest(), _stat_signature(after)
 
-def scan(root, patterns):
+def fingerprint(path, cancel=None, progress=None):
+    return fingerprint_with_signature(path, cancel=cancel, progress=progress)[0]
+
+def scan(root, patterns, cached=None, cancel=None, progress=None, phase='scan'):
     check_directory(root)
+    cached = cached or {}
     result = {}
+    scanned = read_bytes = 0
     def visit(folder):
+        nonlocal scanned, read_bytes
+        _cancelled(cancel)
         check_directory(folder)
-        for entry in folder.iterdir():
-            relative = entry.relative_to(root).as_posix()
-            if any(fnmatch.fnmatch(entry.name.casefold(), p) or fnmatch.fnmatch(relative.casefold(), p) for p in patterns):
-                continue
-            info = entry.lstat()
-            if reparse(info):
-                continue
-            key = relative.casefold()
-            if stat.S_ISDIR(info.st_mode):
-                visit(entry)
-            elif stat.S_ISREG(info.st_mode):
-                if key in result:
-                    raise ValueError('Trùng tên tệp không phân biệt hoa thường: ' + relative)
-                result[key] = (relative, fingerprint(entry))
+        with os.scandir(folder) as entries:
+            for entry in entries:
+                _cancelled(cancel)
+                path = Path(entry.path)
+                relative = path.relative_to(root).as_posix()
+                if any(fnmatch.fnmatch(entry.name.casefold(), p) or fnmatch.fnmatch(relative.casefold(), p) for p in patterns):
+                    continue
+                # Path.lstat is consistent with the before/after file identity
+                # check on Windows, where DirEntry.stat may omit st_ino.
+                info = path.lstat()
+                if reparse(info):
+                    continue
+                key = relative.casefold()
+                if stat.S_ISDIR(info.st_mode):
+                    visit(path)
+                elif stat.S_ISREG(info.st_mode):
+                    if key in result:
+                        raise ValueError('Trùng tên tệp không phân biệt hoa thường: ' + relative)
+                    signature = _stat_signature(info)
+                    record = cached.get(key)
+                    checked = record.get('checked', 0) if isinstance(record, dict) else 0
+                    now = time.time()
+                    age = now - checked if isinstance(checked, (int, float)) else None
+                    fresh = age is not None and 0 <= age < FULL_REHASH_SECONDS
+                    digest = record.get('hash') if isinstance(record, dict) and record.get('stat') == list(signature) and fresh else None
+                    cache_hit = (isinstance(digest, str) and len(digest) == 64 and
+                                 all(c in '0123456789abcdef' for c in digest.casefold()))
+                    if not cache_hit:
+                        last_read = 0
+                        def hashed(n):
+                            nonlocal last_read, read_bytes
+                            read_bytes += n - last_read
+                            last_read = n
+                            if progress:
+                                progress({'phase': phase, 'files': scanned, 'bytes': read_bytes})
+                        digest, signature = fingerprint_with_signature(path, info, cancel, hashed)
+                    scanned += 1
+                    # A cached digest retains its original verification time;
+                    # otherwise frequent scans would postpone full rehashing
+                    # forever. Only a real content read resets the interval.
+                    checked = checked if cache_hit else time.time()
+                    result[key] = (relative, digest, signature, checked)
+                    if progress:
+                        progress({'phase': phase, 'files': scanned, 'bytes': read_bytes})
     visit(root)
     return result
 
-def current(path):
+def current(path, cancel=None, progress=None, phase='verify'):
     try:
-        return fingerprint(path)
+        def report(n):
+            if progress:
+                progress({'phase': phase, 'files': 0, 'bytes': n})
+        return fingerprint(path, cancel, report if progress else None)
     except FileNotFoundError:
         return None
 
-def transfer(source_root, target_root, source_rel, target_rel, expected, previous):
+def transfer(source_root, target_root, source_rel, target_rel, expected, previous, cancel=None, progress=None):
     safe_parent(source_root, source_rel)
     parent = safe_parent(target_root, target_rel, create=True)
     source, target = source_root / source_rel, target_root / target_rel
-    if current(source) != expected or current(target) != previous:
+    if current(source, cancel, progress, 'verify-source') != expected or current(target, cancel, progress, 'verify-destination') != previous:
         raise OSError('Tệp đã thay đổi sau khi quét; thử lại sau: ' + source_rel)
     fd, temp = tempfile.mkstemp(prefix='.mynas-sync-', dir=parent)
     os.close(fd)
     try:
-        shutil.copy2(source, temp)
-        if fingerprint(Path(temp)) != expected or current(source) != expected or current(target) != previous:
+        copied = 0
+        with source.open('rb') as src, open(temp, 'wb') as dst:
+            while True:
+                _cancelled(cancel)
+                block = src.read(1024 * 1024)
+                if not block:
+                    break
+                dst.write(block)
+                copied += len(block)
+                if progress:
+                    progress({'phase': 'transfer', 'files': 1, 'bytes': copied})
+        shutil.copystat(source, temp, follow_symlinks=False)
+        _cancelled(cancel)
+        if current(Path(temp), cancel, progress, 'verify-copy') != expected or current(source, cancel, progress, 'verify-source') != expected or current(target, cancel, progress, 'verify-destination') != previous:
             raise OSError('Tệp thay đổi trong lúc sao chép: ' + source_rel)
         size = Path(temp).stat().st_size
         # On Windows rename refuses an existing destination. Never replace a newly
@@ -125,7 +194,7 @@ def transfer(source_root, target_root, source_rel, target_rel, expected, previou
         if os.path.exists(temp):
             os.unlink(temp)
 
-def sync_pair(local, remote, state_path, mode='both', excludes=DEFAULT_EXCLUDES):
+def sync_pair(local, remote, state_path, mode='both', excludes=DEFAULT_EXCLUDES, progress=None, cancel=None):
     local, remote = Path(local), Path(remote)
     if mode not in ('both', 'upload', 'download'):
         raise ValueError('Chế độ đồng bộ không hợp lệ.')
@@ -138,8 +207,13 @@ def sync_pair(local, remote, state_path, mode='both', excludes=DEFAULT_EXCLUDES)
     started = time.monotonic()
     old = load_json(state_path, {})
     identity = [str(lreal), str(rreal), mode]
-    baseline = old.get('files', {}) if old.get('identity') == identity else {}
-    left, right = scan(local, patterns), scan(remote, patterns)
+    same_identity = old.get('identity') == identity
+    baseline = old.get('files', {}) if same_identity else {}
+    observed = old.get('observed', {}) if same_identity and isinstance(old.get('observed'), dict) else {}
+    local_cache = {key: row.get('local') for key, row in observed.items() if isinstance(row, dict)}
+    remote_cache = {key: row.get('remote') for key, row in observed.items() if isinstance(row, dict)}
+    left = scan(local, patterns, local_cache, cancel, progress, 'scan-local')
+    right = scan(remote, patterns, remote_cache, cancel, progress, 'scan-remote')
     common, conflicts, errors = {}, [], []
     files = size = uploaded = downloaded = 0
     for key in sorted(left.keys() | right.keys()):
@@ -163,21 +237,36 @@ def sync_pair(local, remote, state_path, mode='both', excludes=DEFAULT_EXCLUDES)
                 common[key] = prior
             continue
         try:
+            _cancelled(cancel)
             if direction == 'upload':
-                n = transfer(local, remote, a[0], b[0] if b else a[0], ah, bh)
+                target_rel = b[0] if b else a[0]
+                n = transfer(local, remote, a[0], target_rel, ah, bh, cancel, progress)
                 common[key] = ah
                 uploaded += n
+                info = (remote / target_rel).lstat()
+                right[key] = (target_rel, ah, _stat_signature(info), time.time())
             else:
-                n = transfer(remote, local, b[0], a[0] if a else b[0], bh, ah)
+                target_rel = a[0] if a else b[0]
+                n = transfer(remote, local, b[0], target_rel, bh, ah, cancel, progress)
                 common[key] = bh
                 downloaded += n
+                info = (local / target_rel).lstat()
+                left[key] = (target_rel, bh, _stat_signature(info), time.time())
             files += 1
             size += n
         except (OSError, ValueError) as error:
             errors.append(str(error))
             if prior:
                 common[key] = prior
-    save_json(state_path, {'identity': identity, 'files': common})
+    next_observed = {}
+    for key in left.keys() | right.keys():
+        record = {}
+        if key in left:
+            record['local'] = {'stat': list(left[key][2]), 'hash': left[key][1], 'checked': left[key][3]}
+        if key in right:
+            record['remote'] = {'stat': list(right[key][2]), 'hash': right[key][1], 'checked': right[key][3]}
+        next_observed[key] = record
+    save_json(state_path, {'identity': identity, 'files': common, 'observed': next_observed})
     return {'files': files, 'bytes': size, 'upload': uploaded, 'download': downloaded,
             'seconds': max(time.monotonic() - started, .001), 'scanned': len(left) + len(right),
             'conflicts': conflicts, 'errors': errors}

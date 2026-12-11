@@ -21,15 +21,20 @@ var mediaMu sync.Mutex
 var mediaServer *http.Server
 var mediaAddress, mediaToken string
 var mediaPaths = map[string]string{}
+var sourceMediaPaths = map[string]sourceMediaEntry{}
+var sourceMediaOrder []string
 var mediaOrder []string
 var mediaSlots = make(chan struct{}, 3)
 
 type activeMediaRequest struct {
 	path       string
+	sourceID   string
 	cancel     context.CancelFunc
 	done       chan struct{}
 	closeError error
 }
+
+type sourceMediaEntry struct{ sessionID, path string }
 
 var mediaRequests = map[*activeMediaRequest]struct{}{}
 
@@ -80,22 +85,44 @@ func randomToken() (string, error) {
 }
 
 // It revokes every playback URL/request on share/session change.
-func stopMediaLocked() {
+func stopMediaLocked() error {
 	mediaMu.Lock()
 	server := mediaServer
 	mediaServer = nil
 	mediaPaths = map[string]string{}
+	sourceMediaPaths = map[string]sourceMediaEntry{}
+	sourceMediaOrder = nil
 	mediaOrder = nil
 	mediaAddress, mediaToken = "", ""
-	mediaMu.Unlock()
-	if server != nil {
-		server.Close()
+	pending := make([]*activeMediaRequest, 0, len(mediaRequests))
+	for request := range mediaRequests {
+		pending = append(pending, request)
 	}
+	mediaMu.Unlock()
+	for _, request := range pending {
+		request.cancel()
+	}
+	if server != nil {
+		_ = server.Close()
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	for _, request := range pending {
+		select {
+		case <-request.done:
+			if request.closeError != nil {
+				return errors.New("Chưa đóng được phiên xem trước; hãy thử lại sau")
+			}
+		case <-ctx.Done():
+			return errors.New("Phiên xem trước chưa dừng; hãy thử lại trước khi ngắt kết nối NAS")
+		}
+	}
+	return nil
 }
 
 // StopMedia revokes loopback playback URLs without closing the SMB session.
 func StopMedia() {
-	stopMediaLocked()
+	_ = stopMediaLocked()
 }
 
 // MediaURL exposes one authenticated SMB file to this app's loopback.
@@ -152,8 +179,14 @@ func serveMedia(w http.ResponseWriter, r *http.Request) {
 	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/"), "/")
 	mediaMu.Lock()
 	p, ok := "", false
+	sourceID := ""
 	if len(parts) == 2 && mediaToken != "" && parts[0] == mediaToken {
 		p, ok = mediaPaths[parts[1]]
+		if !ok {
+			if entry, exists := sourceMediaPaths[parts[1]]; exists {
+				p, sourceID, ok = entry.path, entry.sessionID, true
+			}
+		}
 	}
 	mediaMu.Unlock()
 	if !ok {
@@ -179,16 +212,31 @@ func serveMedia(w http.ResponseWriter, r *http.Request) {
 	}
 	// Recheck after waiting: a logout/mount must not expose the same path in a new share.
 	mediaMu.Lock()
-	stillCurrent := len(parts) == 2 && mediaToken != "" && parts[0] == mediaToken && mediaPaths[parts[1]] == p
+	stillCurrent := false
+	if len(parts) == 2 && mediaToken != "" && parts[0] == mediaToken {
+		stillCurrent = mediaPaths[parts[1]] == p
+		if !stillCurrent && sourceID != "" {
+			entry, exists := sourceMediaPaths[parts[1]]
+			stillCurrent = exists && entry.path == p && entry.sessionID == sourceID
+		}
+	}
 	mediaMu.Unlock()
-	if !stillCurrent || share == nil || r.Context().Err() != nil {
+	fileShare := share
+	if sourceID != "" {
+		if state := sourceShares[sourceID]; state != nil {
+			fileShare = state.fs
+		} else {
+			fileShare = nil
+		}
+	}
+	if !stillCurrent || fileShare == nil || r.Context().Err() != nil {
 		filesMu.RUnlock()
 		w.WriteHeader(410)
 		return
 	}
 	ctx, cancel := context.WithCancel(r.Context())
 	r = r.WithContext(ctx)
-	request := &activeMediaRequest{path: p, cancel: cancel, done: make(chan struct{})}
+	request := &activeMediaRequest{path: p, sourceID: sourceID, cancel: cancel, done: make(chan struct{})}
 	mediaMu.Lock()
 	mediaRequests[request] = struct{}{}
 	mediaMu.Unlock()
@@ -199,7 +247,7 @@ func serveMedia(w http.ResponseWriter, r *http.Request) {
 		mediaMu.Unlock()
 		close(request.done)
 	}()
-	file, err := share.WithContext(r.Context()).Open(p)
+	file, err := fileShare.WithContext(r.Context()).Open(p)
 	filesMu.RUnlock()
 	if err != nil {
 		w.WriteHeader(404)

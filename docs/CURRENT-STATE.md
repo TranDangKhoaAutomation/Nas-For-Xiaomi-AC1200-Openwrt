@@ -1,4 +1,4 @@
-# Trạng thái hiện tại — 10/12/2026
+# Trạng thái hiện tại — 11/12/2026
 
 ## NAS
 
@@ -8,7 +8,7 @@ Mười canary giữa Windows và NAS có SHA-256 khớp; các tệp/thư mục 
 
 ## Windows
 
-My Nas **1.6.9** đã cài và khởi chạy; API của ứng dụng báo đã kết nối và mount share. 156/156 kiểm thử mã nguồn và toàn bộ kiểm tra gói đạt; bốn hồ sơ cấu hình chuẩn giữ nguyên, 18 module sản xuất khớp manifest phát hành. [Manifest Windows](../releases/windows-open-nas/1.6.9/verification-1.6.9.json). Chín kiểm tra hình học cửa sổ đạt; thử nghiệm widget Qt với dữ liệu mẫu bao gồm 1536×816, 1024×600 và hộp thoại 800×480.
+My Nas **1.6.10** đã cài và khởi chạy; API của ứng dụng báo đã kết nối và mount share. 165/165 kiểm thử mã nguồn và 22/22 kiểm tra gói đạt. SHA-256 EXE `ccb35fb47c14f411d02b44e1864b5219a73fc1110f289a9b58f91c2e0d351cd2`. Hồ sơ Control Center, lịch sao lưu, ledger, desktop profile và danh sách host giữ nguyên SHA-256 qua cập nhật; MyNasNetwork tiếp tục chạy cùng tiến trình dịch vụ. Tác vụ tự đồng bộ vẫn bật mỗi 2 phút. Bộ kiểm thử 1.6.10 gồm tiến độ/hủy hợp tác, cache digest và tệp mới đến trong lúc ứng dụng chạy. [Manifest Windows 1.6.10](../releases/windows-open-nas/1.6.10/verification-1.6.10.json) · [ghi chú phát hành](../distribution/RELEASE-NOTES.md).
 
 Duyệt, thao tác tệp, tải lên/xuống, sao lưu, đồng bộ hai chiều, quét không đổi và ánh xạ ổ tạm đã đạt trên cả hai share thật. Đây là kiểm thử Qt/SMB trong môi trường riêng. Không điều khiển lại cửa sổ foreground sau khi người dùng nhấn Escape; không xem đây là kiểm thử thủ công xuyên mọi ứng dụng Windows.
 
@@ -16,7 +16,7 @@ Trong **Sao lưu**, chọn thư mục nguồn Windows và thư mục đích tron
 
 ## Android
 
-Android **2.4.30+39** đạt 133/133 bài Flutter; native AAR được build lại và hai APK ABI đã build, chữ ký nâng cấp được giữ nguyên. Hai APK đã dựng và xác minh; chưa cài trên Samsung trong đợt này. ARM64 SHA-256 `b6aa7cae329197f004f3b38255d978ca3fd038cb64ebdf46f85a6e0b97fd361e`; x86_64 SHA-256 `cb8542332cf54947a8ff893460060cb4ebb7f382ad970df911452ff65726cc65`. Chưa cài hoặc thử trên Samsung/emulator. [Manifest công khai](../releases/android/verification-2.4.30.json).
+Android **2.4.32+41**: Flutter 148/148, Kotlin 37/37 trong 11 bộ, `flutter analyze lib test` sạch. AAR được dựng lại từ 96 tệp đầu vào native không đổi. Riêng quá trình dựng APK đối chiếu 61 tệp đầu vào ứng dụng trước/sau, không có thay đổi. ARM64 APK 44.876.137 byte (version code 2041), x86_64 48.087.517 byte (code 4041); cùng signer với bản đang cài. APK ARM64 sạch cuối đã cài và smoke-test trên Samsung; x86_64 qua kiểm tra build/manifest/chữ ký nhưng chưa thử trên thiết bị x86_64. Chọn nhiều nguồn NAS, tải ảnh qua SAF giữ basename, bytes gốc và EXIF/GPS; khi tên trùng nhưng nội dung khác, lưu bản mới dưới `MyNas-versions/<mã-nội-dung>/<basename-gốc>`. Android DocumentsUI có thể đặt mtime tải xuống theo lúc lưu, không đảm bảo giữ mtime nguồn. SHA và QA ở [ghi chú release](../distribution/RELEASE-NOTES.md) và [báo cáo Samsung](../reports/2026-12-11-samsung-metadata/README.md).
 
 ## Chính sách cài mới router
 

@@ -312,7 +312,7 @@ object BackupSweep {
         val scope = BackupIdentity.scope(p.getString("host"), p.getString("share"), p.getString("path"), version)
         return !index.target(scope, p.optLong("verifyAfter")).isNullOrEmpty()
     }
-    private fun copy(c: Context, p: JSONObject, source: String, id: String, uri: Uri, name: String, size: Long, modified: Long, index: BackupIndex, session: () -> String, check: () -> Unit, count: Int, taken: Long = 0, beforeTransfer: (String) -> Unit, claimed: MutableSet<String>): Boolean {
+    private fun copy(c: Context, p: JSONObject, source: String, id: String, uri: Uri, name: String, size: Long, modified: Long, index: BackupIndex, session: () -> String, check: () -> Unit, count: Int, taken: Long = 0, relativeFolder: String = "", mimeType: String = "", requestOriginalLocation: Boolean = false, beforeTransfer: (String) -> Unit, claimed: MutableSet<String>): Boolean {
         val revision = if (modified>0) "$modified" else c.contentResolver.openInputStream(uri)!!.use { stream ->
             val digest=MessageDigest.getInstance("SHA-256");val buffer=ByteArray(1024*1024)
             while (true) { check();val n=stream.read(buffer);if(n<0)break;digest.update(buffer,0,n) }
@@ -320,21 +320,28 @@ object BackupSweep {
         }
         val version = BackupIdentity.version(source, id, size, revision)
         val scope = BackupIdentity.scope(p.getString("host"), p.getString("share"), p.getString("path"), version)
-        val safeName = name.replace(Regex("[<>:\"/\\\\|?*\u0000-\u001f]"),"_").trim('.',' ').take(100).ifEmpty { "media" }
+        val safeName = BackupTarget.safeName(name)
         val dot = safeName.lastIndexOf('.')
         val stem=if(dot>0)safeName.substring(0,dot) else safeName
         val suffix=if(dot>0)safeName.substring(dot) else ""
-        val month=if(modified>0)SimpleDateFormat("yyyy/MM",Locale.ROOT).format(Date(modified)) else "Khong-ro-ngay"
         val sourceName=BackupStore.hash(source).take(8)
-        val filename = "${stem}_${version.take(24)}$suffix"
-        val legacy = "${p.getString("path")}/$sourceName/$month/$filename"
-        val target = "${p.getString("path")}/$filename"
+        val filename = safeName
+        val oldFilename = "${stem}_${version.take(24)}$suffix"
+        val month=if(modified>0)SimpleDateFormat("yyyy/MM",Locale.ROOT).format(Date(modified)) else "Khong-ro-ngay"
+        val legacy = "${p.getString("path")}/$sourceName/$month/$oldFilename"
+        val cleanFolder = BackupTarget.safeFolder(relativeFolder)
+        val target = BackupTarget.path(p.getString("path"), cleanFolder, filename)
         val destination = BackupStore.destination(p)
         val completedTarget = index.target(scope, p.optLong("verifyAfter"))
         if (completedTarget != null) {
-            if (completedTarget.isEmpty()) index.record(scope, destination, name, legacy, size, modified, taken, enrichOnly = true)
+            if (completedTarget.isEmpty()) index.record(scope, destination, name, legacy, size, modified, taken, enrichOnly = true, sourceFolder = cleanFolder, mimeType = mimeType)
             return false
         }
+        // Explicit recheck invalidates only the receipt timestamp. If this exact
+        // revision already has an indexed legacy target, let native content-hash
+        // verification reuse it instead of creating a second original-name copy.
+        val priorTarget = index.target(scope, 0)
+        val legacyFallback = BackupTarget.legacyFallback(priorTarget, legacy)
         if (!claimed.add(scope)) return false
         val ownSession = session()
         check()
@@ -342,11 +349,14 @@ object BackupSweep {
         try {
         beforeTransfer(name)
         BackupStore.status(c,"Đang sao lưu",name,count,scope)
-        val result = c.contentResolver.openFileDescriptor(uri,"r")!!.use { descriptor ->
-            val fd = ParcelFileDescriptor.dup(descriptor.fileDescriptor).detachFd()
-            JSONObject(Nasnet.backupUploadMediaFD(ownSession,fd.toLong(),target,legacy,size,modified))
+        val result = BackupMediaLibrary.openReadDescriptor(c, uri, requestOriginalLocation)!!.use { descriptor ->
+            val fd = ParcelFileDescriptor.dup(descriptor.descriptor.fileDescriptor).detachFd()
+            val metadata = JSONObject().put("originalName", name).put("sourceFolder", cleanFolder)
+                .put("mimeType", mimeType).put("takenMillis", taken)
+                .put("originalLocation", descriptor.originalLocation).toString()
+            JSONObject(Nasnet.backupUploadMediaWithMetadataFD(ownSession,fd.toLong(),target,legacyFallback,size,modified,metadata))
         }
-        index.record(scope, destination, name, result.getString("path"), size, modified, taken, verifiedAfter = p.optLong("verifyAfter"))
+        index.record(scope, destination, name, result.getString("path"), size, modified, taken, verifiedAfter = p.optLong("verifyAfter"), sourceFolder = cleanFolder, mimeType = mimeType)
         return true
         } finally { BackupWorker.activeKeys.remove(scope) }
     }
@@ -366,7 +376,7 @@ object BackupSweep {
                         if (alreadyCompleted(p, source, item.uri.toString(), item.size, item.modified, scanIndex)) return@scan
                         queue.submit { BackupIndex(c).use { index ->
                             checkBudget()
-                            if (copy(c, p, source, item.uri.toString(), item.uri, item.name, item.size, item.modified, index, session, ::checkBudget, count.get(), item.taken, beforeTransfer, claimed)) count.incrementAndGet()
+                            if (copy(c, p, source, item.uri.toString(), item.uri, item.name, item.size, item.modified, index, session, ::checkBudget, count.get(), item.taken, item.relativePath, item.mimeType, true, beforeTransfer, claimed)) count.incrementAndGet()
                         } }
                     }
                     queue.finish()
@@ -376,12 +386,15 @@ object BackupSweep {
                 for (i in 0 until sources.length()) {
                     val source = sources.getJSONObject(i)
                     val tree = Uri.parse(source.getString("uri"))
-                    val pending = ArrayDeque<Pair<String,Int>>()
-                    pending.add(DocumentsContract.getTreeDocumentId(tree) to 0)
+                    data class SourceFolder(val id: String, val depth: Int, val relative: String)
+                    val pending = ArrayDeque<SourceFolder>()
+                    pending.add(SourceFolder(DocumentsContract.getTreeDocumentId(tree), 0, ""))
                     val seen = mutableSetOf<String>()
                     while (pending.isNotEmpty()) {
                         checkBudget()
-                        val (parent, depth) = pending.removeFirst()
+                        val folder = pending.removeFirst()
+                        val parent = folder.id
+                        val depth = folder.depth
                         if (!seen.add(parent)) continue
                         require(seen.size <= 10000 && depth <= 64) { "Quá nhiều thư mục nguồn" }
                         val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree,parent)
@@ -392,7 +405,7 @@ object BackupSweep {
                                 checkBudget()
                                 val id = it.getString(0);val name = it.getString(1) ?: "media"
                                 val mime = it.getString(2) ?: ""
-                                if (mime == DocumentsContract.Document.MIME_TYPE_DIR) { pending.add(id to depth+1);continue }
+                                if (mime == DocumentsContract.Document.MIME_TYPE_DIR) { pending.add(SourceFolder(id, depth + 1, listOf(folder.relative, name).filter { it.isNotEmpty() }.joinToString("/")));continue }
                                 val ext = name.substringAfterLast('.', "").lowercase(Locale.ROOT)
                                 val image = mime.startsWith("image/") || ext in listOf("jpg","jpeg","png","webp","heic","heif","gif","bmp")
                                 val video = mime.startsWith("video/") || ext in listOf("mp4","mov","mkv","webm","m4v","3gp","avi")
@@ -404,7 +417,7 @@ object BackupSweep {
                                 // Providers without timestamps need a content fingerprint to detect edits.
                                 queue.submit { BackupIndex(c).use { index ->
                                     checkBudget()
-                                    if (copy(c, p, tree.toString(), id, uri, name, size, modified, index, session, ::checkBudget, count.get(), beforeTransfer = beforeTransfer, claimed = claimed)) count.incrementAndGet()
+                                    if (copy(c, p, tree.toString(), id, uri, name, size, modified, index, session, ::checkBudget, count.get(), relativeFolder = folder.relative, mimeType = mime, beforeTransfer = beforeTransfer, claimed = claimed)) count.incrementAndGet()
                                 } }
                             }
                         }

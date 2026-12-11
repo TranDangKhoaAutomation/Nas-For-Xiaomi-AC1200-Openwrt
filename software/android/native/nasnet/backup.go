@@ -1,14 +1,17 @@
 package nasnet
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"io"
 	"net"
 	"os"
 	"path"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -150,7 +153,75 @@ func BackupUploadMediaFD(id string, fd int64, target, legacy string, size, modif
 	return backupUploadFD(id, fd, target, legacy, size, modifiedMillis)
 }
 
+// BackupUploadMediaWithMetadataFD also stores portable source metadata beside
+// the backup in a hidden, versioned metadata index. The media stream stays raw.
+func BackupUploadMediaWithMetadataFD(id string, fd int64, target, legacy string, size, modifiedMillis int64, metadataJSON string) (string, error) {
+	return backupUploadFDMetadata(id, fd, target, legacy, size, modifiedMillis, metadataJSON)
+}
+
+// BackupEnsureMetadata lazily adds a portable record to an already completed
+// backup. It hashes only the NAS copy, never reuploads or rewrites the media.
+func BackupEnsureMetadata(id, target, metadataJSON string) (bool, error) {
+	backupMu.Lock()
+	b := backups[id]
+	backupMu.Unlock()
+	if b == nil {
+		return false, errors.New("Phiên sao lưu đã dừng")
+	}
+	target, err := cleanPath(target, false)
+	if err != nil {
+		return false, errors.New("Đích sao lưu không hợp lệ")
+	}
+	var sourceMeta backupSourceMetadata
+	if err = json.Unmarshal([]byte(metadataJSON), &sourceMeta); err != nil || strings.TrimSpace(sourceMeta.OriginalName) == "" {
+		return false, errors.New("Metadata sao lưu không hợp lệ")
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	info, err := b.fs.Stat(target)
+	if err != nil {
+		return false, err
+	}
+	if info.IsDir() {
+		return false, errors.New("Đường dẫn sao lưu là thư mục")
+	}
+	metadataPath := portableMetadataPath(target)
+	if _, err = b.fs.Stat(metadataPath); err == nil {
+		return false, nil
+	} else if !os.IsNotExist(err) {
+		return false, err
+	}
+	remote, err := b.fs.OpenRead(target)
+	if err != nil {
+		return false, err
+	}
+	digest := sha256.New()
+	n, hashErr := io.Copy(digest, io.LimitReader(remote, info.Size()))
+	closeErr := remote.Close()
+	if hashErr != nil {
+		return false, hashErr
+	}
+	if n != info.Size() {
+		return false, io.ErrUnexpectedEOF
+	}
+	if closeErr != nil {
+		return false, closeErr
+	}
+	record := portableBackupMetadata{Version: 1, Path: strings.ReplaceAll(target, "\\", "/"),
+		OriginalName: sourceMeta.OriginalName, SourceFolder: sourceMeta.SourceFolder,
+		MimeType: sourceMeta.MimeType, Bytes: info.Size(), ModifiedMS: info.ModTime().UnixMilli(),
+		TakenMS: sourceMeta.TakenMillis, OriginalLocation: sourceMeta.OriginalLocation, SHA256: hex.EncodeToString(digest.Sum(nil))}
+	if err = writePortableBackupMetadata(b.fs, record); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
 func backupUploadFD(id string, fd int64, target, legacy string, size, modifiedMillis int64) (string, error) {
+	return backupUploadFDMetadata(id, fd, target, legacy, size, modifiedMillis, "")
+}
+
+func backupUploadFDMetadata(id string, fd int64, target, legacy string, size, modifiedMillis int64, metadataJSON string) (string, error) {
 	source := os.NewFile(uintptr(fd), "backup-source")
 	if source == nil {
 		return "", errors.New("Không mở được ảnh/video nguồn")
@@ -162,7 +233,7 @@ func backupUploadFD(id string, fd int64, target, legacy string, size, modifiedMi
 	if b == nil {
 		return "", errors.New("Phiên sao lưu đã dừng")
 	}
-	return uploadBackupMedia(b, source, target, legacy, size, modifiedMillis)
+	return uploadBackupMediaMetadata(b, source, target, legacy, size, modifiedMillis, metadataJSON)
 }
 
 func uploadBackupSource(b *backupSession, source *os.File, target string, size int64) (string, error) {
@@ -172,6 +243,38 @@ func uploadBackupSource(b *backupSession, source *os.File, target string, size i
 func backupPartialPath(target string) string {
 	hash := sha256.Sum256([]byte(target))
 	return strings.ReplaceAll(path.Join(path.Dir(strings.ReplaceAll(target, "\\", "/")), ".khoanas-"+hex.EncodeToString(hash[:16])+".part"), "/", "\\")
+}
+
+func backupVersionPath(target, digest string, n int) string {
+	base := strings.ReplaceAll(target, "\\", "/")
+	versionDir := "MyNas-versions/" + digest[:16]
+	if n > 1 {
+		versionDir += "-" + strconv.Itoa(n)
+	}
+	return strings.ReplaceAll(path.Join(path.Dir(base), versionDir, path.Base(base)), "/", "\\")
+}
+
+func backupFilesEqual(fs backupFilesystem, source *os.File, target string, size int64) (bool, error) {
+	remote, err := fs.OpenRead(target)
+	if err != nil {
+		return false, err
+	}
+	defer remote.Close()
+	if _, err = source.Seek(0, io.SeekStart); err != nil {
+		return false, err
+	}
+	localHash := sha256.New()
+	if _, err = io.Copy(localHash, io.LimitReader(source, size)); err != nil {
+		return false, err
+	}
+	if _, err = source.Seek(0, io.SeekStart); err != nil {
+		return false, err
+	}
+	remoteHash := sha256.New()
+	if _, err = io.Copy(remoteHash, io.LimitReader(remote, size)); err != nil {
+		return false, err
+	}
+	return bytes.Equal(localHash.Sum(nil), remoteHash.Sum(nil)), nil
 }
 
 func chooseBackupTarget(fs backupFilesystem, target, legacy string) (string, error) {
@@ -189,6 +292,31 @@ func chooseBackupTarget(fs backupFilesystem, target, legacy string) (string, err
 }
 
 func uploadBackupMedia(b *backupSession, source *os.File, target, legacy string, size, modifiedMillis int64) (string, error) {
+	return uploadBackupMediaMetadata(b, source, target, legacy, size, modifiedMillis, "")
+}
+
+type backupSourceMetadata struct {
+	OriginalName     string `json:"originalName"`
+	SourceFolder     string `json:"sourceFolder"`
+	MimeType         string `json:"mimeType"`
+	TakenMillis      int64  `json:"takenMillis"`
+	OriginalLocation bool   `json:"originalLocation"`
+}
+
+type portableBackupMetadata struct {
+	Version          int    `json:"version"`
+	Path             string `json:"path"`
+	OriginalName     string `json:"originalName"`
+	SourceFolder     string `json:"sourceFolder"`
+	MimeType         string `json:"mimeType"`
+	Bytes            int64  `json:"bytes"`
+	ModifiedMS       int64  `json:"modifiedMillis"`
+	TakenMS          int64  `json:"takenMillis"`
+	OriginalLocation bool   `json:"originalLocation"`
+	SHA256           string `json:"sha256"`
+}
+
+func uploadBackupMediaMetadata(b *backupSession, source *os.File, target, legacy string, size, modifiedMillis int64, metadataJSON string) (string, error) {
 	target, err := cleanPath(target, false)
 	if err != nil || size < 0 {
 		return "", errors.New("Đích sao lưu không hợp lệ")
@@ -199,6 +327,7 @@ func uploadBackupMedia(b *backupSession, source *os.File, target, legacy string,
 			return "", errors.New("Đích sao lưu cũ không hợp lệ")
 		}
 	}
+	requestedTarget := target
 	paths := []string{target, backupPartialPath(target), rangePartialPath(target), rangeJournalPath(target)}
 	if legacy != "" {
 		paths = append(paths, legacy, backupPartialPath(legacy), rangePartialPath(legacy), rangeJournalPath(legacy))
@@ -215,6 +344,24 @@ func uploadBackupMedia(b *backupSession, source *os.File, target, legacy string,
 	if before.Size() != size {
 		return "", errors.New("Ảnh nguồn đã thay đổi kích thước")
 	}
+	var sourceMeta backupSourceMetadata
+	var sourceDigest string
+	if metadataJSON != "" {
+		if err = json.Unmarshal([]byte(metadataJSON), &sourceMeta); err != nil || strings.TrimSpace(sourceMeta.OriginalName) == "" {
+			return "", errors.New("Metadata sao lưu không hợp lệ")
+		}
+		digest := sha256.New()
+		if _, err = source.Seek(0, io.SeekStart); err != nil {
+			return "", err
+		}
+		if _, err = io.Copy(digest, io.LimitReader(source, size)); err != nil {
+			return "", err
+		}
+		if _, err = source.Seek(0, io.SeekStart); err != nil {
+			return "", err
+		}
+		sourceDigest = hex.EncodeToString(digest.Sum(nil))
+	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if legacy != "" {
@@ -230,19 +377,69 @@ func uploadBackupMedia(b *backupSession, source *os.File, target, legacy string,
 		timestamp := time.UnixMilli(modifiedMillis)
 		return b.fs.Chtimes(p, timestamp, timestamp)
 	}
-	b.done.Store(0)
-	b.total.Store(size)
-	if info, e := b.fs.Stat(target); e == nil {
-		if !info.IsDir() && info.Size() == size {
-			if err = setModified(target); err != nil {
+	finish := func(skipped bool) (string, error) {
+		pathValue := strings.ReplaceAll(target, "\\", "/")
+		if metadataJSON != "" {
+			record := portableBackupMetadata{Version: 1, Path: pathValue, OriginalName: sourceMeta.OriginalName,
+				SourceFolder: sourceMeta.SourceFolder, MimeType: sourceMeta.MimeType, Bytes: size,
+				ModifiedMS: modifiedMillis, TakenMS: sourceMeta.TakenMillis, OriginalLocation: sourceMeta.OriginalLocation, SHA256: sourceDigest}
+			if err := writePortableBackupMetadata(b.fs, record); err != nil {
 				return "", err
 			}
-			b.done.Store(size)
-			return encode(map[string]any{"skipped": true, "path": strings.ReplaceAll(target, "\\", "/")}), nil
 		}
-		return "", errors.New("Tệp đích đã tồn tại với kích thước khác; không ghi đè")
-	} else if !os.IsNotExist(e) {
-		return "", e
+		return encode(map[string]any{"skipped": skipped, "path": pathValue}), nil
+	}
+	b.done.Store(0)
+	b.total.Store(size)
+	versionDigest := sourceDigest
+	collision := 0
+	triedRequestedTarget := target == requestedTarget
+	for {
+		if collision > 0 {
+			if versionDigest == "" {
+				digest := sha256.New()
+				if _, err = source.Seek(0, io.SeekStart); err != nil {
+					return "", err
+				}
+				if _, err = io.Copy(digest, io.LimitReader(source, size)); err != nil {
+					return "", err
+				}
+				if _, err = source.Seek(0, io.SeekStart); err != nil {
+					return "", err
+				}
+				versionDigest = hex.EncodeToString(digest.Sum(nil))
+			}
+			target = backupVersionPath(requestedTarget, versionDigest, collision)
+		}
+		info, statErr := b.fs.Stat(target)
+		if os.IsNotExist(statErr) {
+			break
+		}
+		if statErr != nil {
+			return "", statErr
+		}
+		if !info.IsDir() && info.Size() == size {
+			equal, compareErr := backupFilesEqual(b.fs, source, target, size)
+			if compareErr != nil {
+				return "", compareErr
+			}
+			if equal {
+				if err = setModified(target); err != nil {
+					return "", err
+				}
+				b.done.Store(size)
+				return finish(true)
+			}
+		}
+		if !triedRequestedTarget {
+			target = requestedTarget
+			triedRequestedTarget = true
+			continue
+		}
+		collision++
+		if collision > 99 {
+			return "", errors.New("Quá nhiều tệp trùng tên trong thư mục sao lưu")
+		}
 	}
 	normalized := strings.ReplaceAll(target, "\\", "/")
 	directory := path.Dir(normalized)
@@ -264,7 +461,7 @@ func uploadBackupMedia(b *backupSession, source *os.File, target, legacy string,
 		if cleanup, ok := b.fs.(interface{ Remove(string) error }); ok {
 			_ = cleanup.Remove(rangeJournalPath(target))
 		}
-		return encode(map[string]any{"skipped": false, "path": strings.ReplaceAll(target, "\\", "/")}), nil
+		return finish(false)
 	}
 	partial := backupPartialPath(target)
 	destination, err := b.fs.OpenFile(partial, os.O_CREATE|os.O_RDWR, 0600)
@@ -325,7 +522,66 @@ func uploadBackupMedia(b *backupSession, source *os.File, target, legacy string,
 	if err = b.fs.Rename(partial, target); err != nil {
 		return "", err
 	}
-	return encode(map[string]any{"skipped": false, "path": strings.ReplaceAll(target, "\\", "/")}), nil
+	return finish(false)
+}
+
+func writePortableBackupMetadata(fs backupFilesystem, record portableBackupMetadata) error {
+	encoded, err := json.Marshal(record)
+	if err != nil {
+		return err
+	}
+	metadataPath := portableMetadataPath(record.Path)
+	metadataDir := strings.ReplaceAll(path.Dir(strings.ReplaceAll(metadataPath, "\\", "/")), "/", "\\")
+	metadataPart := backupPartialPath(metadataPath)
+	if _, err = fs.Stat(metadataPath); err == nil {
+		remote, openErr := fs.OpenRead(metadataPath)
+		if openErr != nil {
+			return openErr
+		}
+		defer remote.Close()
+		existing, readErr := io.ReadAll(io.LimitReader(remote, int64(len(encoded))+1))
+		if readErr != nil {
+			return readErr
+		}
+		var old portableBackupMetadata
+		if bytes.Equal(existing, encoded) {
+			return nil
+		}
+		if json.Unmarshal(existing, &old) != nil || old.Version != 1 || old.Path != record.Path || old.SHA256 != record.SHA256 {
+			return errors.New("Metadata của bản sao lưu đã tồn tại; không ghi đè")
+		}
+		// The immutable record already authenticates the exact same media bytes.
+		// Keep the first metadata snapshot if optional source fields later differ.
+		return nil
+	} else if !os.IsNotExist(err) {
+		return err
+	}
+	if err = fs.MkdirAll(metadataDir, 0700); err != nil {
+		return err
+	}
+	file, err := fs.OpenFile(metadataPart, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0600)
+	if err != nil {
+		return err
+	}
+	_, writeErr := file.Write(encoded)
+	syncErr := file.Sync()
+	closeErr := file.Close()
+	if writeErr != nil {
+		return writeErr
+	}
+	if syncErr != nil {
+		return syncErr
+	}
+	if closeErr != nil {
+		return closeErr
+	}
+	return fs.Rename(metadataPart, metadataPath)
+}
+
+func portableMetadataPath(target string) string {
+	normalized := strings.ReplaceAll(target, "\\", "/")
+	key := sha256.Sum256([]byte(normalized))
+	return strings.ReplaceAll(path.Join(path.Dir(normalized), ".mynas-metadata", hex.EncodeToString(key[:])+".json"), "/", "\\")
 }
 
 type backupReader struct {
@@ -352,6 +608,7 @@ type backupFile interface {
 }
 type backupFilesystem interface {
 	Stat(string) (os.FileInfo, error)
+	OpenRead(string) (io.ReadCloser, error)
 	MkdirAll(string, os.FileMode) error
 	OpenFile(string, int, os.FileMode) (backupFile, error)
 	Rename(string, string) error
@@ -373,6 +630,8 @@ func (s smbBackupFilesystem) Stat(p string) (os.FileInfo, error) {
 	info, err := s.Share.Stat(p)
 	return info, normalizeBackupStatError(p, err)
 }
+
+func (s smbBackupFilesystem) OpenRead(p string) (io.ReadCloser, error) { return s.Share.Open(p) }
 
 func (s smbBackupFilesystem) OpenFile(p string, f int, m os.FileMode) (backupFile, error) {
 	return s.Share.OpenFile(p, f, m)

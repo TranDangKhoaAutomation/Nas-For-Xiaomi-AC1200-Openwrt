@@ -22,6 +22,7 @@ import 'device_photos.dart';
 import 'disk_view.dart';
 import 'app_notice.dart';
 import 'media_library.dart';
+import 'nas_media_sources.dart';
 import 'photo_gallery.dart';
 import 'trash_page.dart';
 import 'photos_home.dart';
@@ -121,6 +122,8 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
   String? transferRate;
   Timer? networkTimer, transferTimer;
   bool connecting = false;
+  Future<void>? activeForegroundTask;
+  Future<void>? galleryDownloadCompletion;
   String connectionStage = '';
   int connectionGeneration = 0;
   Completer<void>? connectionCancellation;
@@ -453,6 +456,8 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     UserOperation operation = UserOperation.general,
   }) async {
     if (busy) return;
+    final completion = Completer<void>();
+    activeForegroundTask = completion.future;
     setState(() {
       busy = true;
       progress = null;
@@ -481,6 +486,9 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     try {
       await action();
     } catch (e) {
+      if (operation == UserOperation.connect) {
+        debugPrint('MYNAS_CONNECT_ERROR ${safeConnectionDiagnostic(e)}');
+      }
       if (mounted) {
         notify(readableError(e, operation: operation), error: true);
       }
@@ -493,6 +501,10 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
           transferRate = null;
         });
       }
+      if (identical(activeForegroundTask, completion.future)) {
+        activeForegroundTask = null;
+      }
+      if (!completion.isCompleted) completion.complete();
     }
   }
 
@@ -687,6 +699,69 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> openNasMedia(
+    NasIndexedMedia item,
+    List<NasIndexedMedia> siblings,
+  ) async {
+    if (busy || !service.isConnected) return;
+    final previousShare = share;
+    final previousPath = path;
+    final previousFiles = files;
+    final previousEntries = [...entries];
+    final previousRoot = [...sharedRootEntries];
+    final changedShare = share != item.share;
+    final parent = item.path.contains('/')
+        ? item.path.substring(0, item.path.lastIndexOf('/'))
+        : '';
+    var ready = false;
+    try {
+      await task(() async {
+        if (share != item.share) {
+          files = await service.mount(item.share);
+          share = item.share;
+          path = '';
+          parseFiles();
+        }
+        files = await readWithRecovery(() => service.list(parent));
+        path = parent;
+        setState(parseFiles);
+        ready = true;
+      }, operation: UserOperation.list);
+      if (!ready || !mounted) return;
+      if (isImage(item.entry.name)) {
+        final gallery = siblings
+            .where((source) => isImage(source.entry.name))
+            .map((source) => source.entry)
+            .toList(growable: false);
+        await openPhotos(item.entry, gallery);
+      } else {
+        await openEntry(item.entry);
+      }
+    } finally {
+      final galleryDownload = galleryDownloadCompletion;
+      if (galleryDownload != null) await galleryDownload;
+      final foregroundAction = activeForegroundTask;
+      if (foregroundAction != null) await foregroundAction;
+      if (mounted && changedShare) {
+        await task(() async {
+          await service.mount(previousShare);
+          share = previousShare;
+          path = previousPath;
+          files = previousFiles;
+          entries = previousEntries;
+          sharedRootEntries = previousRoot;
+          setState(() {});
+        }, operation: UserOperation.list);
+      } else if (mounted) {
+        path = previousPath;
+        files = previousFiles;
+        entries = previousEntries;
+        sharedRootEntries = previousRoot;
+        setState(() {});
+      }
+    }
+  }
+
   void managePhotos(String action) {
     if (busy) return;
     if (action == 'devicePhotos') {
@@ -776,6 +851,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
   Future<void> reloadAfterChange(String completed) async {
     try {
       await reloadFiles();
+      library.requestNasRefresh();
     } catch (_) {
       throw UserMessage(
         '$completed Chưa cập nhật được danh sách. Nhấn Làm mới để kiểm tra kết quả trước khi thực hiện lại.',
@@ -963,7 +1039,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
           initial: entry.name,
           library: library,
           resolveUrl: photoUrl,
-          download: download,
+          download: downloadFromGallery,
           edit: editEntry,
           remove: (entry) async {
             await remove(entry);
@@ -975,12 +1051,48 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     );
   }
 
+  Future<void> downloadFromGallery(NasEntry entry) {
+    final completion = Completer<void>();
+    final pending = completion.future;
+    galleryDownloadCompletion = pending;
+    unawaited(
+      download(entry).whenComplete(() {
+        if (identical(galleryDownloadCompletion, pending)) {
+          galleryDownloadCompletion = null;
+        }
+        if (!completion.isCompleted) completion.complete();
+      }),
+    );
+    return pending;
+  }
+
   Future<void> downloadEntries(List<NasEntry> selected) => task(
     () async {
-      final result = await service.downloadSelection([
-        for (final entry in selected)
-          {'path': child(entry.name), 'name': entry.name},
-      ]);
+      final items = <Map<String, dynamic>>[];
+      for (var i = 0; i < selected.length; i += 8) {
+        final batch = selected.skip(i).take(8);
+        items.addAll(
+          await Future.wait(
+            batch.map((entry) async {
+              final filePath = child(entry.name);
+              final metadata = await _backupMetadataOrEmpty(filePath);
+              final item = <String, dynamic>{
+                'path': filePath,
+                'name': safeBackupFilename(
+                  metadata['originalName'],
+                  entry.name,
+                ),
+              };
+              for (final field in ['modifiedMillis', 'takenMillis']) {
+                final value = metadata[field];
+                if (value is num && value >= 0) item[field] = value.toInt();
+              }
+              return item;
+            }),
+          ),
+        );
+      }
+      final result = await service.downloadSelection([...items]);
       if (!mounted) return;
       final saved = (result['saved'] as num? ?? 0).toInt();
       if (saved > 0) {
@@ -1021,26 +1133,49 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
     );
   }
 
-  Future<void> download(NasEntry entry) => task(
-    () async {
-      final dir = await getTemporaryDirectory();
-      final file = File(
-        '${dir.path}/nas-${DateTime.now().microsecondsSinceEpoch}.download',
-      );
-      try {
-        await service.download(child(entry.name), file.path);
-        final saved = await service.exportFile(file.path, entry.name);
-        if (mounted && saved) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(const SnackBar(content: Text('Đã lưu tệp')));
+  Future<void> download(NasEntry entry) {
+    final sourcePath = child(entry.name);
+    return task(
+      () async {
+        final dir = await getTemporaryDirectory();
+        final file = File(
+          '${dir.path}/nas-${DateTime.now().microsecondsSinceEpoch}.download',
+        );
+        try {
+          await service.download(sourcePath, file.path);
+          final metadata = await _backupMetadataOrEmpty(sourcePath);
+          final name = safeBackupFilename(metadata['originalName'], entry.name);
+          int? metadataMillis(String key) {
+            final value = metadata[key];
+            return value is num && value >= 0 ? value.toInt() : null;
+          }
+
+          final saved = await service.exportFile(
+            file.path,
+            name,
+            modifiedMillis: metadataMillis('modifiedMillis'),
+            takenMillis: metadataMillis('takenMillis'),
+          );
+          if (mounted && saved) {
+            ScaffoldMessenger.of(context)
+                .showSnackBar(const SnackBar(content: Text('Đã lưu tệp')));
+          }
+        } finally {
+          if (await file.exists()) await file.delete();
         }
-      } finally {
-        if (await file.exists()) await file.delete();
-      }
-    },
-    transfer: true,
-    operation: UserOperation.download,
-  );
+      },
+      transfer: true,
+      operation: UserOperation.download,
+    );
+  }
+
+  Future<Map<String, dynamic>> _backupMetadataOrEmpty(String path) async {
+    try {
+      return await service.backupMetadata(path);
+    } catch (_) {
+      return const {};
+    }
+  }
 
   Future<Map<String, dynamic>> call(
     String object,
@@ -1754,6 +1889,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
                               service: service,
                               library: library,
                               share: share,
+                              availableShares: shares,
                               initialFolder: photosFolderOverride,
                               rootEntries: sharedRootEntries,
                               busy: busy,
@@ -1769,6 +1905,7 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
                               loadFolder: (folder) =>
                                   readWithRecovery(() => service.list(folder)),
                               onOpen: openTimeline,
+                              onOpenSource: openNasMedia,
                               onTrash: openTrash,
                               onRemove: (folder, selected) async {
                                 if (await selectPhotosFolder(folder)) {

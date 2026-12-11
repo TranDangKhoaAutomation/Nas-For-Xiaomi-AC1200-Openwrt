@@ -10,7 +10,7 @@ import threading
 import time
 import uuid
 
-from PySide6.QtCore import QObject, QTimer, Qt
+from PySide6.QtCore import QObject, QTimer, Qt, Signal
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog,
     QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QGridLayout, QHBoxLayout,
@@ -157,11 +157,14 @@ def windows_inventory():
     return rows
 
 class ControlCenter(QObject):
+    sync_progress = Signal(object)
+
     def __init__(self, window, directory):
         super().__init__(window)
         self.window = window
         self.directory = Path(directory)
         self.config = self.directory / 'control-center.json'
+        self.sync_runs_path = self.directory / 'sync-runs.json'
         self.vault = CredentialVault('windows-drive')
         try:
             config = load_json(self.config, {})
@@ -173,6 +176,10 @@ class ControlCenter(QObject):
             self.drives, self.tasks = [], []
             window.notify('Không đọc được cấu hình Control Center; chưa chạy tác vụ tự động.')
         self.busy = False
+        self.sync_cancel_event = None
+        self.sync_task_id = ''
+        self._sync_last_saved = 0.0
+        self.sync_progress.connect(self._apply_sync_progress)
         self._editing = False
         self.stopped = False
         self.last_due = {}
@@ -191,6 +198,7 @@ class ControlCenter(QObject):
         self.timer.setInterval(5000)
         self.timer.timeout.connect(self.tick)
         self.timer.start()
+        self._restore_sync_status()
         self.refresh()
         if os.environ.get('QT_QPA_PLATFORM') != 'offscreen':
             QTimer.singleShot(100, self.refresh_inventory)
@@ -201,6 +209,91 @@ class ControlCenter(QObject):
     def shutdown(self):
         self.stopped = True
         self.timer.stop()
+        if self.sync_cancel_event is not None:
+            self.sync_cancel_event.set()
+
+    def _sync_state_path(self, task_id):
+        return self.directory / 'sync-state' / (task_id + '.json')
+
+    def _restore_sync_status(self):
+        try:
+            runs = load_json(self.sync_runs_path, {}).get('runs', {})
+        except (OSError, ValueError, AttributeError):
+            runs = {}
+        if not isinstance(runs, dict):
+            runs = {}
+        for task in self.tasks:
+            record = runs.get(task['id'], {})
+            if not isinstance(record, dict):
+                continue
+            state = record.get('status')
+            if state == 'running':
+                self.status[task['id']] = 'Bị gián đoạn · ' + str(record.get('phase', 'đang chạy'))
+            elif state in ('error', 'cancelled'):
+                self.status[task['id']] = ('Lỗi lần trước' if state == 'error' else 'Đã hủy') + ' · ' + str(record.get('phase', ''))
+            elif state == 'complete':
+                warnings = int(record.get('conflicts', 0)) + int(record.get('errors', 0))
+                label = 'Cần xem lại lần trước' if warnings else 'Hoàn tất lần trước'
+                self.status[task['id']] = f"{label} · {record.get('files', 0)} tệp · {record.get('bytes', 0)} byte · {record.get('finished', '')}"
+
+    def _save_sync_run(self, task, status, phase, details=None, error=''):
+        try:
+            state = load_json(self.sync_runs_path, {})
+        except (OSError, ValueError):
+            state = {}
+        runs = state.get('runs', {}) if isinstance(state, dict) else {}
+        if not isinstance(runs, dict):
+            runs = {}
+        previous = runs.get(task['id'], {})
+        record = dict(previous) if isinstance(previous, dict) else {}
+        now = datetime.now().isoformat(timespec='seconds')
+        record.update({'status': status, 'phase': phase, 'updated': now})
+        if status == 'running' and phase == 'preflight':
+            record['started'] = now
+        elif status == 'complete':
+            record['finished'] = now
+        if details:
+            record.update({key: details[key] for key in ('files', 'bytes') if key in details})
+            for key in ('conflicts', 'errors'):
+                if key in details:
+                    record[key] = int(details[key])
+        if error:
+            record['error'] = str(error)[:300]
+        elif status in ('running', 'complete', 'cancelled'):
+            record.pop('error', None)
+        runs[task['id']] = record
+        if len(runs) > 50:
+            keep = sorted(runs, key=lambda key: str(runs[key].get('updated', '')), reverse=True)[:50]
+            runs = {key: runs[key] for key in keep}
+        state = {'runs': runs}
+        try:
+            save_json(self.sync_runs_path, state)
+        except OSError:
+            pass
+        return record
+
+    def _apply_sync_progress(self, update):
+        if update.get('task_id') != self.sync_task_id:
+            return
+        task = next((row for row in self.tasks if row.get('id') == self.sync_task_id), None)
+        if task is None:
+            return
+        phase = update.get('phase', 'sync')
+        count = int(update.get('files', 0))
+        size = human(int(update.get('bytes', 0)))
+        self.status[self.sync_task_id] = f"Đang chạy · {phase} · {count} tệp · {size}"
+        self.refresh()
+        now = time.monotonic()
+        if now - self._sync_last_saved >= 5:
+            self._save_sync_run(task, 'running', phase, update)
+            self._sync_last_saved = now
+
+    def cancel_sync(self):
+        if self.busy and self.sync_cancel_event is not None:
+            self.sync_cancel_event.set()
+            if self.sync_task_id:
+                self.status[self.sync_task_id] = 'Đang hủy an toàn…'
+                self.refresh()
 
     def save(self):
         save_json(self.config, {'drives': self.drives, 'tasks': self.tasks})
@@ -331,7 +424,10 @@ class ControlCenter(QObject):
         self.sync_actions = QWidget()
         actions = QVBoxLayout(self.sync_actions)
         actions.setContentsMargins(0,0,0,0)
-        _, self.sync_auto = action_row(actions, [('Đồng bộ ngay', self.run_selected), ('Bật lịch', self.toggle_task)])
+        self.sync_now, self.sync_auto = action_row(actions, [('Đồng bộ ngay', self.run_selected), ('Bật lịch', self.toggle_task)])
+        self.sync_cancel = button('Dừng đồng bộ', self.cancel_sync, 'danger')
+        self.sync_cancel.setEnabled(False)
+        actions.addWidget(self.sync_cancel)
         self.sync_table.itemSelectionChanged.connect(self.refresh_sync_actions)
         self.sync_detail = QTextEdit()
         self.sync_detail.setReadOnly(True)
@@ -441,7 +537,11 @@ class ControlCenter(QObject):
         row = self.sync_table.currentRow()
         item = self.tasks[row] if 0 <= row < len(self.tasks) else None
         self.sync_auto.setText('Tắt lịch' if item and item.get('auto') else 'Bật lịch')
-        self.sync_auto.setEnabled(bool(item) and not self.busy and not self._editing)
+        self.sync_now.setEnabled(bool(item) and not self.busy and not self._editing)
+        self.sync_auto.setEnabled(bool(item) and not self._editing)
+        can_cancel = bool(self.busy and self.sync_cancel_event is not None)
+        self.sync_cancel.setVisible(can_cancel)
+        self.sync_cancel.setEnabled(can_cancel)
 
     def toggle_selected_drive(self):
         if self.drive_toggle.text() == 'Ngắt ổ':
@@ -510,6 +610,12 @@ class ControlCenter(QObject):
         result = self.results.get(task['id'])
         if not result:
             detail = self.status.get(task['id'], 'Chưa chạy.')
+            try:
+                record = load_json(self.sync_runs_path, {}).get('runs', {}).get(task['id'], {})
+            except (OSError, ValueError, AttributeError):
+                record = {}
+            if isinstance(record, dict) and record.get('error'):
+                detail += '\nGiai đoạn: ' + str(record.get('phase', '')) + '\n' + str(record['error'])
             if self.sync_detail.toPlainText() != detail:
                 self.sync_detail.setPlainText(detail)
             return
@@ -738,7 +844,7 @@ class ControlCenter(QObject):
         self.last_due[existing['id']] = time.monotonic()
         self.work(existing,work,done)
 
-    def work(self, item, callback, success):
+    def work(self, item, callback, success, failure=None):
         if self.busy or self.stopped or self._editing:
             return
         self.busy = True
@@ -749,6 +855,9 @@ class ControlCenter(QObject):
             success(result)
         def fail(message):
             self.busy = False
+            if failure is not None:
+                failure(message)
+                return
             self.status[item['id']] = 'Lỗi: ' + message
             self.log(item['name'] + ' — ' + message)
         if self.window.run_job(callback, done, fail) is None:
@@ -950,22 +1059,56 @@ class ControlCenter(QObject):
             self.run_sync(item)
 
     def run_sync(self, item):
-        if self.busy:
+        if self.busy or self.stopped or self._editing:
             return
         self.last_due[item['id']] = time.monotonic()
-        state = self.directory / 'sync-state' / (item['id'] + '.json')
+        state = self._sync_state_path(item['id'])
+        cancel = threading.Event()
+        self.sync_cancel_event = cancel
+        self.sync_task_id = item['id']
+        self._sync_last_saved = 0.0
+        self._save_sync_run(item, 'running', 'preflight', {'files': 0, 'bytes': 0})
+        phase_state = {'phase': 'preflight', 'files': 0, 'bytes': 0}
+        progress_emit = {'phase': '', 'at': 0.0}
+        def progress(update):
+            update = dict(update)
+            phase_state.update({key: update[key] for key in ('phase', 'files', 'bytes') if key in update})
+            now = time.monotonic()
+            if update.get('phase') != progress_emit['phase'] or now - progress_emit['at'] >= 0.5:
+                progress_emit.update({'phase': update.get('phase', ''), 'at': now})
+            else:
+                return
+            update['task_id'] = item['id']
+            self.sync_progress.emit(update)
+        def run():
+            progress({'phase': 'preflight', 'files': 0, 'bytes': 0})
+            remote = vpn.check_unc(unc_path(item['remote']), item.get('vpn_scope',''))
+            return sync_pair(item['local'], remote, state, item['mode'], item['excludes'], progress, cancel)
         def success(result):
+            self._save_sync_run(item, 'complete', 'finished', {'files': result['scanned'], 'bytes': result['bytes'], 'conflicts': len(result['conflicts']), 'errors': len(result['errors'])})
             self.results.pop(item['id'], None)
             self.results[item['id']] = result
             self.samples = (self.samples + [result['bytes'] / result['seconds']])[-12:]
             warnings = len(result['conflicts']) + len(result['errors'])
             self.status[item['id']] = ('Cần xem lại' if warnings else 'Hoàn tất') + ' · ' + stamp()
             self.log(f"{item['name']} — {result['files']} tệp, {human(result['bytes'])}, {warnings} cảnh báo")
-        self.work(item, lambda: sync_pair(item['local'], vpn.check_unc(unc_path(item['remote']), item.get('vpn_scope','')), state, item['mode'], item['excludes']), success)
+            self.sync_cancel_event = None
+            self.sync_task_id = ''
+            self.refresh_sync_actions()
+        def failed(message):
+            cancelled = cancel.is_set()
+            status = 'cancelled' if cancelled else 'error'
+            self._save_sync_run(item, status, phase_state['phase'], phase_state, error=message)
+            self.status[item['id']] = ('Đã hủy đồng bộ' if cancelled else 'Lỗi: ' + message)
+            self.log(item['name'] + (' — đã hủy đồng bộ an toàn' if cancelled else ' — lỗi: ' + message))
+            self.sync_cancel_event = None
+            self.sync_task_id = ''
+            self.refresh_sync_actions()
+        self.work(item, run, success, failed)
 
     def toggle_task(self):
         item = self.choose(self.sync_table, self.tasks)
-        if item and self.can_edit():
+        if item and not self._editing:
             item['auto'] = not item.get('auto')
             self.last_due.pop(item['id'], None)
             self.save(); self.refresh()

@@ -1,13 +1,15 @@
 {
-  "version": "2026.12.11.1",
-  "windows_version": "1.6.9",
-  "android_version": "2.4.30",
-  "android_arm64": "releases/android/MyNas-v2.4.30-arm64-v8a.apk",
-  "android_x86_64": "releases/android/MyNas-v2.4.30-x86_64.apk",
+  "version": "2026.12.11.2",
+  "windows_version": "1.6.10",
+  "android_version": "2.4.32",
+  "android_build_number": 41,
+  "release_status": "verified",
+  "android_arm64": "releases/android/MyNas-v2.4.32-arm64-v8a.apk",
+  "android_x86_64": "releases/android/MyNas-v2.4.32-x86_64.apk",
   "windows": "releases/windows-open-nas/MyNas.exe",
   "sha256": {
-    "android_arm64": "b6aa7cae329197f004f3b38255d978ca3fd038cb64ebdf46f85a6e0b97fd361e",
-    "android_x86_64": "cb8542332cf54947a8ff893460060cb4ebb7f382ad970df911452ff65726cc65",
-    "windows": "406ed9ce90630e89b41f964b3d9c525033db74c186707dfad8dc0a94a0f79ad1"
+    "android_arm64": "e002867df00115001065ddf2176ee7aa1b720b42db09d6c31c9535daeff50ab7",
+    "android_x86_64": "5e6b5920b6a802444f3485a637068d71b5813a37a33b29aa7b147babe9fb7bd3",
+    "windows": "ccb35fb47c14f411d02b44e1864b5219a73fc1110f289a9b58f91c2e0d351cd2"
   }
 }

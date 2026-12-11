@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "date": "2026-12-11",
+  "version": "1.6.10",
+  "sha256": "ccb35fb47c14f411d02b44e1864b5219a73fc1110f289a9b58f91c2e0d351cd2",
+  "bytes": 87174463,
+  "native_engine_sha256": "85a450c3e3b00531a86f6965d050e98abd2f8cfdc60b947e72d9704eafcb1574",
+  "source_digest_normalization": "raw file bytes",
+  "production_module_sha256": {
+    "open_nas": "3ce1604700d34ad3197be1b6906eb7b36807ef6fb07dec69791708e3d74561c4",
+    "setup_ui": "a7902d05231c218013838800e7aae2d064210c29e6854d7100605111839d64ac",
+    "desktop_runtime": "674d077f95b3ef52c3072f380d37c4123317ca2662e432d089f3d4fbc8c834e1",
+    "transfer_ui": "5a5d461bb50d607fa6a0233585c15c209a98496b767519e25f84a030b8b24b85",
+    "safe_backup": "8ac601341a59ef18ac834f21a5b024401b509cae7dc65bc96ebf34a0a5d02ecd",
+    "desktop_client": "1bc0147a4936690c00282f4438df48ebb7bf55f773119c885b74c15abba34a19",
+    "main_window": "e9a150d1901b486cb8ffc5d6d8f2af417d1f5e25cb5cf0e06660deb1034e369d",
+    "files_ui": "a6c0fde8abbeface1c791d0f2a69bf0b11f0c362a5919336f529782a8cb8246a",
+    "backup_ui": "5542d8489620e468874f806a639147ff3fc1509ebf08a12953d70a1363f38618",
+    "package_check": "51345b39a39b417066611cf167511a5cdba420adfbf2b351798a310e1148912c",
+    "control_center": "7a8ab1fc3789b5b2b0bfdbfea9d341e1fa6cd1519293cd6ef7f33a3cb41525be",
+    "folder_sync": "69c3cdabdc79245e436e33512a2089467d02be20cd87ce120459e738ca0e6089",
+    "network_drives": "af6552f305006e1b256a4e37ade021443605e23dbe9aeeec5128a5396b462c4a",
+    "modern_theme": "043dccd3ca22d2a22ab5870580dbe5b97fc511b7c23f6494f25802044dd56574",
+    "system_network": "665a9b810687b7ef6a7b230b897b6d59c839bc7c42e9ae10171359ab76224dd8",
+    "independent_network": "0192f75c33c1f3949f615d2f7ac07d378f57eaaf05804e0fd0b93e8277413ef2",
+    "windows_smb": "77598bb3c792f0ff29621588dafc20f665e10026531a08e686f35532673bec8f",
+    "window_bounds": "d17e71abd28e1a3ad184cf576ab15a8c9c41bad8ea03e6751fd5457c26f14a61"
+  },
+  "native_source_file_count": 102,
+  "build_go_version": "1.27.3",
+  "checks": {
+    "unit_tests_passed": 165,
+    "unit_tests_failed": 0,
+    "unit_test_source_matches_final_build": true,
+    "private_profiles_unchanged_during_unit_suite": true,
+    "packaged_runtime_passed": true,
+    "packaged_runtime_checks": 22,
+    "embedded_modules_and_engine_verified": true,
+    "installed_runtime_version": "1.6.10",
+    "installed_runtime_connected_and_mounted": true,
+    "automatic_sync_task_preserved": true,
+    "backup_schedule_and_ledger_preserved": true,
+    "system_network_running_and_uninterrupted": true,
+    "sync_qtimer_new_file_fixture_passed": true,
+    "sync_qtimer_unchanged_rescan_content_read_bytes": 0
+  },
+  "sync_fixture_metrics": {
+    "scope": "owner-marked QA fixture; route and Windows SMB checked",
+    "initial": {
+      "seconds": 4.578,
+      "files_copied": 1,
+      "bytes_copied": 65536,
+      "content_hash_bytes": 262144
+    },
+    "new_file_while_app_running": {
+      "seconds": 3.734,
+      "files_copied": 1,
+      "bytes_copied": 49152,
+      "content_hash_bytes": 196608
+    },
+    "unchanged_rescan": {
+      "seconds": 0.86,
+      "files_copied": 0,
+      "bytes_copied": 0,
+      "content_hash_bytes": 0
+    }
+  },
+  "system_network": {
+    "service": "MyNasNetwork",
+    "payload_unchanged_from_trusted_1_6_9": true,
+    "installer_sha256": "d6815e73cba2254df12e172ee0e70b7b21ad98b999334076e10190523bb4eba6",
+    "manifest_sha256": "b868415a12c4462c070622ae8f35196f8a514ce47841f42c43aa9aa59553b0b5"
+  },
+  "native_license_notices": {
+    "sha256": "6e4f4bfd9957c5e342db5bd102cf7b584aa63b1da4f7ca4f644595ef9c37244c",
+    "bytes": 573569,
+    "go_stdlib_included": true,
+    "tailscale_license_included": true
+  },
+  "installed_profile_preservation": {
+    "profile_config_unchanged": true,
+    "backup_schedule_unchanged": true,
+    "backup_ledger_unchanged": true,
+    "desktop_profile_unchanged": true,
+    "allowed_hosts_unchanged": true
+  },
+  "passed": true
+}

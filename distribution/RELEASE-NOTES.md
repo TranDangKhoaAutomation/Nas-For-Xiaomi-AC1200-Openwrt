@@ -1,17 +1,30 @@
-# MyNas 2026.12.11.1
+# MyNas 2026.12.11.2
 
-Windows 1.6.9 gộp quản lý tệp, sao lưu, đồng bộ, ổ mạng và VPN trong một ứng dụng. Cửa sổ tự vừa vùng hiển thị, có cuộn nội dung khi màn hình nhỏ; không giật khung khi đang kéo giữa các màn hình. Chế độ toàn màn hình video được giữ riêng. Cập nhật giữ tài khoản và thiết lập, không nhầm thư mục chỉ còn dữ liệu sao lưu cũ với bản cài đang chạy. Bộ kiểm thử đã tách cấu hình tạm để không thay đổi lịch sao lưu thật.
+Windows 1.6.10 sửa tự đồng bộ tệp mới. Android 2.4.32 thêm nguồn ảnh NAS và sao lưu giữ nguyên tên cùng dữ liệu gốc; đã cài đè và kiểm tra trên Samsung.
 
-MyNas.exe bao gồm trình cài thành phần VPN MyNas Network cấp route cho cả ứng dụng và File Explorer. Windows có thể yêu cầu người dùng tự xác nhận UAC. Không cần cài thêm ứng dụng Tailscale riêng. Lần đăng nhập mạng riêng và mật khẩu SMB vẫn thuộc người dùng, không có trong bộ tải công khai.
+## Windows 1.6.10 — đã dựng và cài kiểm chứng
 
-Android 2.4.30 sửa thẻ bộ sưu tập khi cỡ chữ lớn và giữ giao diện ảnh/video, tìm kiếm, chọn nhiều, xem trước, phát nền, thông tin tệp và sao lưu liên tục. Hai APK ARM64 và x86_64 có cùng định danh và chứng chỉ ký như 2.4.29 để cài đè giữ dữ liệu. Đã dựng lại engine native từ mã nguồn được đối chiếu; không dùng AAR không truy được nguồn.
+EXE có SHA-256 `ccb35fb47c14f411d02b44e1864b5219a73fc1110f289a9b58f91c2e0d351cd2`. Bộ kiểm thử Windows đạt 165/165; kiểm tra gói đóng băng đạt 22/22. Bản này thêm tiến độ theo giai đoạn/tệp/byte và hủy đồng bộ hợp tác; cache metadata tránh đọc lại nội dung tệp không đổi, đồng thời buộc băm lại định kỳ. Kiểm thử QTimer với SMB Windows thật xác nhận tệp mới tự được gửi mà không bấm đồng bộ thủ công, còn lần quét không đổi không đọc lại byte nội dung.
 
-Bộ tải dùng các tên MyNas.exe, MyNas-Android.apk, MyNas-Android-x86_64.apk và MyNas-Ready.zip. ZIP chỉ chứa một bản Windows và APK ARM64, không làm người dùng nhầm nhiều tệp cài. Các tên KhoaNAS cũ ở trang release là liên kết tải tương thích có cùng nội dung; bản lịch sử vẫn được giữ trong kho.
+EXE 1.6.10 đã được cài trên Windows và API ứng dụng báo kết nối, share đã mount. Hồ sơ Control Center, lịch sao lưu, ledger, danh sách host và hồ sơ desktop giữ nguyên SHA-256 qua cập nhật. Tiến trình MyNasNetwork tiếp tục chạy xuyên suốt. Bộ dựng đã xác nhận mã Windows và native engine hiện tại trong EXE; engine độc lập cho Windows vẫn dùng payload MyNas Network tin cậy từ 1.6.9. [Manifest kiểm chứng 1.6.10](../releases/windows-open-nas/1.6.10/verification-1.6.10.json).
 
-Hồ sơ router đang chạy đã vượt đợt kiểm tra 30 giờ: 361 mẫu, khoảng cách lớn nhất 302 giây; sau hơn 57 giờ vẫn cùng phiên khởi động và thời điểm khởi động Samba/Tailscale, không có lỗi kernel/I/O tương ứng. Hai phân vùng đọc/ghi, BitLocker vẫn nguyên. Hai tệp giữ từ trước và tám tệp 8 MiB mới khớp SHA-256 qua Windows lẫn đọc trực tiếp NAS; tệp mẫu được dọn đúng phạm vi. Hồ sơ sử dụng Samba ngoài kernel và AES phần mềm, ghi có fsync trước xác nhận. Tailscale có thể dùng relay, nên tốc độ còn tùy đường mạng.
+## Android 2.4.32+41 — ARM64 và x86_64
 
-Bộ cài kiểm tra đúng OpenWrt 25.12.6 / MT7621 / kernel 6.12.112. Trạng thái NAS đã cấu hình được giữ, không tự chuyển backend hoặc thay hồ sơ crypto đang dùng. Phần cài mới chỉ chọn Samba/AES phần mềm khi xác nhận chưa có cấu hình, tài khoản hay chia sẻ SMB. Nếu module cũ còn hoạt động, chỉ chuẩn bị chính sách khởi động và yêu cầu reboot sạch rồi chạy lại; không tự dỡ module, cắt dịch vụ hay reboot. Hướng dẫn trạng thái và phạm vi kiểm thử cuối cùng xem báo cáo đi kèm.
+Hai APK 2.4.32+41 (version code ARM64 2041, x86_64 4041) đã dựng, xác minh ABI/chữ ký cùng danh tính ký nâng cấp, cài APK ARM64 sạch cuối lên Samsung và smoke-test đạt. APK x86_64 đã qua kiểm tra build/manifest/chữ ký, chưa thử trên thiết bị x86_64. Flutter: 148/148; `flutter analyze lib test` sạch. Kotlin: 37/37 trong 11 bộ. Native AAR được dựng lại từ 96 tệp đầu vào native không đổi; quá trình dựng APK đối chiếu riêng 61 tệp đầu vào ứng dụng trước/sau.
 
-Kiểm thử: Windows 156 bài, chín trường hợp khung cửa sổ, kiểm tra EXE đã dựng và thao tác SMB/sao lưu/đồng bộ/ánh xạ ổ với dữ liệu mẫu trên cả hai phân vùng; Android 133 bài và kiểm chứng manifest/ABI/chữ ký APK. Chưa thử bản Android mới trên Samsung trong đợt này. Kiểm thử dài hạn là trên hồ sơ NAS đang dùng; không phải thử cắt điện hoặc thử cài mới trên phần cứng trắng. Đề xuất khôi phục/reboot tự động mới vẫn là tài liệu, chưa kích hoạt.
+Có thể chọn nhiều thư mục NAS làm nguồn thư viện ảnh để xem. Nguồn sao lưu là ảnh/video trên điện thoại, được thiết lập riêng. Tệp tải qua Android DocumentsUI/SAF giữ nguyên basename và bytes ảnh gốc, gồm EXIF/GPS; sidecar metadata ghi nguồn tương đối, tên, MIME, kích thước, thời gian và SHA-256. Khi cùng tên có nội dung khác, bản mới vào `MyNas-versions/<mã-nội-dung>/<basename-gốc>` để giữ tên tệp và bản cũ. JPEG/PNG thử nghiệm ở cùng và khác nguồn NAS khớp SHA. SAF provider có thể đặt mtime theo lúc lưu và bỏ qua gợi ý mtime nguồn, vì vậy không khẳng định timestamp filesystem được giữ ở mọi nơi. SMB `STATUS_PENDING` được bỏ qua kiểm chữ ký chỉ trong trường hợp async hợp lệ; chữ ký phản hồi cuối vẫn được kiểm tra. Hủy backup/đóng phiên SMB không làm crash hoặc treo app trong QA cuối. Xem [báo cáo QA Samsung](../reports/2026-12-11-samsung-metadata/README.md).
 
-Xem [báo cáo và hình minh họa](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/khoanas-2026.12.11.1/reports/2026-12-10-final-qa/README.md), [cài đặt](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/khoanas-2026.12.11.1/docs/INSTALL.md), [kết nối](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/khoanas-2026.12.11.1/docs/REMOTE-ACCESS.md), [khôi phục](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/blob/khoanas-2026.12.11.1/docs/RECOVERY.md) trong kho. Kiểm tra SHA256SUMS.txt của các tệp tải xuống. Bản sao riêng chứa khóa hay cấu hình cá nhân không được đưa lên Git.
+## Artifact SHA-256
+
+| Artifact | Bytes | SHA-256 |
+|---|---:|---|
+| Windows 1.6.10 `MyNas.exe` | 87,174,463 | `ccb35fb47c14f411d02b44e1864b5219a73fc1110f289a9b58f91c2e0d351cd2` |
+| Android 2.4.32+41 ARM64, version code 2041 | 44,876,137 | `e002867df00115001065ddf2176ee7aa1b720b42db09d6c31c9535daeff50ab7` |
+| Android 2.4.32+41 x86_64, version code 4041 | 48,087,517 | `5e6b5920b6a802444f3485a637068d71b5813a37a33b29aa7b147babe9fb7bd3` |
+
+Các bản Android dùng chứng thư nâng cấp hiện hành SHA-256 `826d488dda7a4d91e8e79b647ac08b18ea94e71f42364e280f076c9a20fe9bd1`. Gói MyNas-Ready.zip chứa một bản Windows và APK ARM64; SHA256SUMS.txt xác minh các tệp tải. Các tên tải KhoaNAS cũ trỏ tới cùng nội dung để giữ tương thích.
+
+
+Bộ cài router dùng OpenWrt 25.12.6 / MT7621 / kernel 6.12.112 và giữ cấu hình đang dùng. Đợt này không thay firmware, cắt điện hoặc chuyển backend NAS. Hai phân vùng được xác nhận đọc/ghi, cùng phiên khởi động và không có cảnh báo kernel mới trong snapshot cuối.
+
+[Hướng dẫn cài](../docs/INSTALL.md) · [Ảnh/video và sao lưu](../docs/ANDROID-BACKUP.md) · [Báo cáo có hình](../reports/2026-12-11-samsung-metadata/README.md).

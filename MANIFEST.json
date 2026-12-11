@@ -1,8 +1,8 @@
 [
   {
     "file": ".gitattributes",
-    "bytes": 870,
-    "sha256": "dc925ebfe0dcc679f4eec924a228b1eb87a947f3e7f6017b01b5d8baea35b3a1"
+    "bytes": 989,
+    "sha256": "d2c1881327afea353d1742a310294493690f38082a0571fd39cb33afbdf1f58c"
   },
   {
     "file": ".github/workflows/build-dm-zero.yml",
@@ -21,8 +21,8 @@
   },
   {
     "file": "CHANGELOG.md",
-    "bytes": 4092,
-    "sha256": "62fda79f8d449ce12ab82c3adf1a1f3fdf498690de9f83d8787a8cd2cd47834a"
+    "bytes": 5061,
+    "sha256": "49bc5725dd7d9d9f7fd398523eddcf148732c7fda0030fbafb3018c8b34a8c0e"
   },
   {
     "file": "NOTICE.md",
@@ -31,8 +31,8 @@
   },
   {
     "file": "README.md",
-    "bytes": 11913,
-    "sha256": "c5bacb863d2f70d10afd696892ef03a5d15d48d2badceeb03e286a3a2384f96b"
+    "bytes": 11817,
+    "sha256": "9b907eba5896bb178c079a4bf58c0b402ef691d09e285c943f5c241349aa7b41"
   },
   {
     "file": "SECURITY.md",
@@ -241,8 +241,8 @@
   },
   {
     "file": "distribution/RELEASE-NOTES.md",
-    "bytes": 4297,
-    "sha256": "f92f51c408b7c19d527fff61f0949b4793ea8b9a6c77cebba5a0fd2455363cf4"
+    "bytes": 4339,
+    "sha256": "0e739c40c20ff3681917f59d349171cfe665c01b8db86ecaf238368f157fb3cf"
   },
   {
     "file": "distribution/build.py",
@@ -261,8 +261,8 @@
   },
   {
     "file": "distribution/release.json",
-    "bytes": 557,
-    "sha256": "3efa0331ecf3bbd65e2bc3c800aee58f9c147877b0a132e47fe5a850144dd1be"
+    "bytes": 620,
+    "sha256": "f7ad6b8800386e0a02bef1a85980267d2934606f54a6e5fb6601e13b04be90ff"
   },
   {
     "file": "distribution/service-helper.sh",
@@ -321,8 +321,8 @@
   },
   {
     "file": "docs/ANDROID-BACKUP.md",
-    "bytes": 15589,
-    "sha256": "bccadea6194a62dff271c1bca5e3b58f65e159e76a8595919a2ecde7b09a6f1b"
+    "bytes": 18387,
+    "sha256": "9f95f53a382ddf0ee33c75f33a1bab20b993ea438bc492600c1881dc0344cede"
   },
   {
     "file": "docs/ANDROID-FILES.md",
@@ -336,8 +336,8 @@
   },
   {
     "file": "docs/APPS.md",
-    "bytes": 3249,
-    "sha256": "3560d740f0e9eea640907b9089e4c5ce48d3f3f74a98aa44b1acea433a1b7a4c"
+    "bytes": 3445,
+    "sha256": "00b9c44bbf6d78a9cf9bfa7b060d66efd47f64620c30319d5f7ab7cc5add534b"
   },
   {
     "file": "docs/BACKUP-RESTORE.md",
@@ -356,13 +356,13 @@
   },
   {
     "file": "docs/CURRENT-STATE.md",
-    "bytes": 5038,
-    "sha256": "ebda3e97d56a223087966796929774f61a4f749d287b640b31693bff4e3c256b"
+    "bytes": 5820,
+    "sha256": "ca55dd0e0b848bb22353f0092b9d4a178b330367126095d6392e98781a16ad2b"
   },
   {
     "file": "docs/INSTALL.md",
-    "bytes": 4935,
-    "sha256": "0ca9a8d2106841d119f90117eef055771dd536e28b8a10407d1a85eee988bbc4"
+    "bytes": 5268,
+    "sha256": "1f4c723d4faf99f4deb6725ca24fdb2822366b2efdac35c1294e9acfeeb44356"
   },
   {
     "file": "docs/OPERATIONS.md",
@@ -386,8 +386,8 @@
   },
   {
     "file": "docs/REMOTE-ACCESS.md",
-    "bytes": 4008,
-    "sha256": "69ea78452d03f089536dd7721c512f0d0bf79f9dc90ddbb8d46f5cc616051290"
+    "bytes": 4048,
+    "sha256": "cab0decb2ac4afb648c5b2bf08acc921334354c674e68fb118ae84a0a08945e2"
   },
   {
     "file": "docs/ROUTER-CONFIG.md",
@@ -456,8 +456,8 @@
   },
   {
     "file": "releases/SHA256SUMS.txt",
-    "bytes": 6749,
-    "sha256": "bac294f080bc93514c10a5468166b8ad71fdb45f79ab1cff5804d5b2abb2754b"
+    "bytes": 7374,
+    "sha256": "1260f37093182d73d13531e5ebbffd4c262f26d61fce09b7ddd2e88c9f9f034f"
   },
   {
     "file": "releases/android/KhoaNAS-v2.0.0-arm64-v8a.apk",
@@ -710,14 +710,29 @@
     "sha256": "cb8542332cf54947a8ff893460060cb4ebb7f382ad970df911452ff65726cc65"
   },
   {
+    "file": "releases/android/MyNas-v2.4.32-arm64-v8a.apk",
+    "bytes": 44876137,
+    "sha256": "e002867df00115001065ddf2176ee7aa1b720b42db09d6c31c9535daeff50ab7"
+  },
+  {
+    "file": "releases/android/MyNas-v2.4.32-x86_64.apk",
+    "bytes": 48087517,
+    "sha256": "5e6b5920b6a802444f3485a637068d71b5813a37a33b29aa7b147babe9fb7bd3"
+  },
+  {
     "file": "releases/android/README.md",
-    "bytes": 3642,
-    "sha256": "9bde3ef7518dc9c5cc49b77bf6248d5f0710752e59e3ecbf1e022fb7b4e99954"
+    "bytes": 5007,
+    "sha256": "001b5c420082dcb0dde988a60d8baa75c951987223ce7e0e72ecf686e383b4d9"
   },
   {
     "file": "releases/android/verification-2.4.30.json",
     "bytes": 2233,
     "sha256": "49aa6b687f37dfce28fbe6cd7a244ef453e35528ad78641e17cba34ddce500bf"
+  },
+  {
+    "file": "releases/android/verification-2.4.32.json",
+    "bytes": 20551,
+    "sha256": "d4d4f0e12dad37074867f69f97ab306c989c147d2a0bb74a4a5a8a3f98dffcf6"
   },
   {
     "file": "releases/dm-zero/6.12.112/README.md",
@@ -737,22 +752,37 @@
   {
     "file": "releases/router/Cai-NAS.cmd",
     "bytes": 2540,
-    "sha256": "757bb9d1010568696a317732482650954198ddb946ed8222f59f7c332041888c"
+    "sha256": "6c6da94db8c38f880052e7b1609b13095cc683fc633157c9e308fc2a427d1e9b"
   },
   {
     "file": "releases/router/KhoaNAS-Router.tar.gz",
-    "bytes": 62043,
-    "sha256": "f8b33bd5bc946e597a019d7decc33b287c19066d1b144e1c6cd61657623cf295"
+    "bytes": 62046,
+    "sha256": "71cbe15b47f8a872377285fc7c1caa191511289639fcd92f649218078f68fc4b"
   },
   {
     "file": "releases/router/SHA256SUMS.txt",
     "bytes": 166,
-    "sha256": "b17910480d393e7df15b8e5a8c3821e7a99653e9393848f958236acecd28b03e"
+    "sha256": "375ea879cc8a2787021f854becebd12f0ad1088b038a60e599f78a03f6875ef0"
   },
   {
     "file": "releases/windows-open-nas/1.3.1/KhoaNAS-Open.exe",
     "bytes": 69856688,
     "sha256": "7ec17e7aedf0d4f46318db75c67b35d127d0ea9f045eb07ae9c7b24548911ad5"
+  },
+  {
+    "file": "releases/windows-open-nas/1.6.10/MyNas.exe",
+    "bytes": 87174463,
+    "sha256": "ccb35fb47c14f411d02b44e1864b5219a73fc1110f289a9b58f91c2e0d351cd2"
+  },
+  {
+    "file": "releases/windows-open-nas/1.6.10/native-licenses.txt",
+    "bytes": 563600,
+    "sha256": "aa6ed68a42df11bfc1f322d02a0efa30111c07dd80a89f662e1665afdc20f0d2"
+  },
+  {
+    "file": "releases/windows-open-nas/1.6.10/verification-1.6.10.json",
+    "bytes": 3935,
+    "sha256": "58dda0059d78f24f54711f552ebba6a898a765daf63e685a595a27b4dd37d716"
   },
   {
     "file": "releases/windows-open-nas/1.6.9/MyNas.exe",
@@ -766,23 +796,23 @@
   },
   {
     "file": "releases/windows-open-nas/KhoaNAS-Open.exe",
-    "bytes": 87083264,
-    "sha256": "406ed9ce90630e89b41f964b3d9c525033db74c186707dfad8dc0a94a0f79ad1"
+    "bytes": 87174463,
+    "sha256": "ccb35fb47c14f411d02b44e1864b5219a73fc1110f289a9b58f91c2e0d351cd2"
   },
   {
     "file": "releases/windows-open-nas/MyNas.exe",
-    "bytes": 87083264,
-    "sha256": "406ed9ce90630e89b41f964b3d9c525033db74c186707dfad8dc0a94a0f79ad1"
+    "bytes": 87174463,
+    "sha256": "ccb35fb47c14f411d02b44e1864b5219a73fc1110f289a9b58f91c2e0d351cd2"
   },
   {
     "file": "releases/windows-open-nas/README.md",
-    "bytes": 1715,
-    "sha256": "90840e5c0eade03935311e2d5aa73e00fae207b4cb6700b774fb15932a46ae9f"
+    "bytes": 2227,
+    "sha256": "f2641dbfffbad5633805b67e7b985a04451a8724f818421b58d2e3f1225e4fe2"
   },
   {
     "file": "releases/windows-open-nas/native-licenses.txt",
-    "bytes": 563601,
-    "sha256": "c0403d35eaa6b5fd9c25a3db1935e1812012ad8a674a2edb59bd7274b90f84e4"
+    "bytes": 563600,
+    "sha256": "aa6ed68a42df11bfc1f322d02a0efa30111c07dd80a89f662e1665afdc20f0d2"
   },
   {
     "file": "reports/01_CHKDSK_F_REPAIR.txt",
@@ -2440,6 +2470,46 @@
     "sha256": "f72dc7e933eb4914375f05fce63ec4c220046832a92f227ed4e4bd4c30ecacb2"
   },
   {
+    "file": "reports/2026-12-11-samsung-metadata/README.md",
+    "bytes": 10858,
+    "sha256": "44278a0b18dbf40c26ddcdc35414b58c5a7ba840513d2e27bcf1e46a1fe1a767"
+  },
+  {
+    "file": "reports/2026-12-11-samsung-metadata/images/android-image-cropper.png",
+    "bytes": 76385,
+    "sha256": "22381720e76213d592be5f1aeb7aed911dd2109a5a9b31a7bd92af565323ba4b"
+  },
+  {
+    "file": "reports/2026-12-11-samsung-metadata/images/android-image-editor.png",
+    "bytes": 102531,
+    "sha256": "824abfdd2977fbe26e5f3e658f9a1105f4ff2b709dcf5b37450af872995c0a13"
+  },
+  {
+    "file": "reports/2026-12-11-samsung-metadata/images/android-image-preview.png",
+    "bytes": 102374,
+    "sha256": "681352760a2a098aa08d6bdeb819004fc04465a5fc859284630bf658990a3c3e"
+  },
+  {
+    "file": "reports/2026-12-11-samsung-metadata/images/android-source-download-picker.png",
+    "bytes": 305950,
+    "sha256": "4d34b2fa593eff7cf52b4ce1394cee25d7839f2d7cf066d65f239ad968d7136b"
+  },
+  {
+    "file": "reports/2026-12-11-samsung-metadata/images/android-two-source-gallery.png",
+    "bytes": 113287,
+    "sha256": "e4fc22e575697049a98186d11fca63c89f17fae4a60fdba9ecaa9b80d06a757f"
+  },
+  {
+    "file": "reports/2026-12-11-samsung-metadata/images/android-video-at-two-minutes.png",
+    "bytes": 406266,
+    "sha256": "1f3b9a1703c11b006459d9e4dc61d29a37b8fd859af32c7a121c7bbaadce7996"
+  },
+  {
+    "file": "reports/2026-12-11-samsung-metadata/images/android-video-fullscreen.png",
+    "bytes": 399759,
+    "sha256": "487f8fa960c4c31453010fb89255d5c1e5e34de8e8c8f7d3f9e4860c3d719ac9"
+  },
+  {
     "file": "reports/Bao-Cao-Hoan-Tat-Router-NAS.md",
     "bytes": 22421,
     "sha256": "a772cd3101696e6926ea84e939f94e1dbaf2d1620edd814432a00d33f404593e"
@@ -2586,8 +2656,8 @@
   },
   {
     "file": "router/luci-disk-manager/nas-connect.js",
-    "bytes": 12457,
-    "sha256": "6ee2715e98f4cee3a4b0f099b362d4663fac9fc3d52746cdc87e1a5d9ce48271"
+    "bytes": 12458,
+    "sha256": "809b237a0f3268f2fa610acfd2db9aa85a3612e6cd51c5de0c9d63d5fb89d33d"
   },
   {
     "file": "router/luci-disk-manager/nas-disks-job",
@@ -2851,8 +2921,8 @@
   },
   {
     "file": "software/android/README.md",
-    "bytes": 16094,
-    "sha256": "15fed6fa93bf894061b1a4d0bfafa33bb620607b4676c46dd1c04274f1c641ec"
+    "bytes": 16495,
+    "sha256": "120efb67385d458f792c494fb570422623199345f7442017473424d22703c481"
   },
   {
     "file": "software/android/analysis_options.yaml",
@@ -2876,8 +2946,8 @@
   },
   {
     "file": "software/android/android/app/src/main/AndroidManifest.xml",
-    "bytes": 4221,
-    "sha256": "4d4bc34d043c7ec1d2587d657410691822f7f1040e53ea7c3c53588daaf23c1d"
+    "bytes": 4301,
+    "sha256": "5b8ba74dd57df621bc4a67c41fbffcb10794f56228f17a0323608975de12e862"
   },
   {
     "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/BackupContinuousService.kt",
@@ -2891,8 +2961,8 @@
   },
   {
     "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/BackupIndex.kt",
-    "bytes": 5485,
-    "sha256": "f2723648de64ef2fe3b34a0006f0930e9ead3129a0e6994a132a9a3f33a64aef"
+    "bytes": 6417,
+    "sha256": "a8e1e45cc6059d5504965816613934d38684e1b87e5824f680e2ce8df505e198"
   },
   {
     "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/BackupLoopPolicy.kt",
@@ -2901,8 +2971,8 @@
   },
   {
     "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/BackupMediaLibrary.kt",
-    "bytes": 4618,
-    "sha256": "d0f962203bbc1b5125a19649c821acf1bce00973981db7f9b81d3394569528f8"
+    "bytes": 6627,
+    "sha256": "cf29464e9d0da447a071e09f89bcd718d14e8dc15301ef97dc9cc7436a24d559"
   },
   {
     "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/BackupNoticeLifetime.kt",
@@ -2920,14 +2990,19 @@
     "sha256": "33366bb003726688c1831c3567905c3ace0222becae5c506a1424f57e7e4f07f"
   },
   {
+    "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/BackupTarget.kt",
+    "bytes": 1134,
+    "sha256": "68d3bc025ef8308b387dacf674ba0644991823efc111502404dca64d76b865fb"
+  },
+  {
     "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/BackupWorker.kt",
-    "bytes": 28078,
-    "sha256": "4f7ced7943118a45bdcca3260d347fbab1e9568c57c564e3352b933066c07785"
+    "bytes": 29394,
+    "sha256": "fdb81b4b8bd0527312ba7e8038006d3a27bd3ab27c11659d677e70f69383c802"
   },
   {
     "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/BatchDownload.kt",
-    "bytes": 6988,
-    "sha256": "1224e5567add23e2ded4c753e5c64b1cdb7fbe8dbdf5f3d823a78c2a1dcb6e05"
+    "bytes": 8447,
+    "sha256": "3959503e4ac1036e768c698455c19131d63e0ec5767c4a7e72ed4869f5cb2072"
   },
   {
     "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/BatchUpload.kt",
@@ -2946,8 +3021,8 @@
   },
   {
     "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/MainActivity.kt",
-    "bytes": 27890,
-    "sha256": "2f9e23298743de4fa00c7ed1c74c55bcdac83d6eebb17d867dbbf21dd8418678"
+    "bytes": 29902,
+    "sha256": "12522ebf2b040778c4736820bb2622402badb4940875c34e62d52a41bdad7e00"
   },
   {
     "file": "software/android/android/app/src/main/kotlin/com/trandangkhoa/nas_client/OfficePreview.kt",
@@ -3061,8 +3136,8 @@
   },
   {
     "file": "software/android/android/app/src/test/kotlin/com/trandangkhoa/nas_client/BackupMediaPolicyTest.kt",
-    "bytes": 719,
-    "sha256": "b2837b58a0b2d2c3e0931917bda6c1172eaa8a634f7721d2f7448e9a7a40712c"
+    "bytes": 1106,
+    "sha256": "e185755ffb3088948d2000788a1f3a51b7efbb093b13d4b7fbcb09317c89fb73"
   },
   {
     "file": "software/android/android/app/src/test/kotlin/com/trandangkhoa/nas_client/BackupNoticeLifetimeTest.kt",
@@ -3073,6 +3148,11 @@
     "file": "software/android/android/app/src/test/kotlin/com/trandangkhoa/nas_client/BackupSearchTest.kt",
     "bytes": 555,
     "sha256": "f153bfe9498e43e19df0b707dfed4c50f286cab7c77568c64968d9d1da321352"
+  },
+  {
+    "file": "software/android/android/app/src/test/kotlin/com/trandangkhoa/nas_client/BackupTargetTest.kt",
+    "bytes": 1382,
+    "sha256": "178eae68193e194c69828ffc85f8cc15c521aa44c06234b6916ffffc81584b6f"
   },
   {
     "file": "software/android/android/app/src/test/kotlin/com/trandangkhoa/nas_client/ExportNamesTest.kt",
@@ -3151,8 +3231,8 @@
   },
   {
     "file": "software/android/lib/backup_page.dart",
-    "bytes": 22124,
-    "sha256": "05f944afeae02773dce4d941def82d9eb7a0e00abf30b21f1c1acb2919a4e71a"
+    "bytes": 23062,
+    "sha256": "e706cffe9bb46cbb4834853763cbb0c31c599f721378e9c33339ad663c20ac29"
   },
   {
     "file": "software/android/lib/device_photos.dart",
@@ -3181,13 +3261,13 @@
   },
   {
     "file": "software/android/lib/main.dart",
-    "bytes": 63004,
-    "sha256": "72ba1584c2c5de02558da21543fa3fc0533bb999b3145cb0a3d43dfcdeaa4046"
+    "bytes": 67717,
+    "sha256": "b428483ff8982f147373f659aa5f6fb1630936853551d6e76456871bbaaa59b5"
   },
   {
     "file": "software/android/lib/media_library.dart",
-    "bytes": 3993,
-    "sha256": "b3ab31d87392324e3f3d3715862a2a844c7f02f811fbfb47a203205c82955b26"
+    "bytes": 4448,
+    "sha256": "e2f83d9a49671ce80d5d539217e63866ecc87b2c7af477f2db5dd367da7e6137"
   },
   {
     "file": "software/android/lib/media_player.dart",
@@ -3198,6 +3278,11 @@
     "file": "software/android/lib/media_view.dart",
     "bytes": 3718,
     "sha256": "1289d891fdb407f29d977d1a9ea73f2a0b9461221ef0a32c0b974052b8526e83"
+  },
+  {
+    "file": "software/android/lib/nas_media_sources.dart",
+    "bytes": 9881,
+    "sha256": "2b476263a66d990161ef38681e82c6d82a7ce723a6d4f4377439a960b0a46a96"
   },
   {
     "file": "software/android/lib/network_startup.dart",
@@ -3211,8 +3296,8 @@
   },
   {
     "file": "software/android/lib/photos_home.dart",
-    "bytes": 42172,
-    "sha256": "24fd27fdc85739f81ae3021eaa707788d0cc4b158ee057bf341c94eee68ad906"
+    "bytes": 69967,
+    "sha256": "0f99d8921a94cef5f845690dc2823a4bf1ebf4cdc8ce09f777b22f720570a97a"
   },
   {
     "file": "software/android/lib/playback_buffer.dart",
@@ -3226,8 +3311,8 @@
   },
   {
     "file": "software/android/lib/smb_service.dart",
-    "bytes": 11545,
-    "sha256": "8311c60b00caa6396fa8279cf59a4e3b2532863d9a13d27af902ae7d99bc15df"
+    "bytes": 14678,
+    "sha256": "e50e9061feb93faf4218f414d6a68ef9a5ef6a4beedd5dd6d5f2580d27c33e43"
   },
   {
     "file": "software/android/lib/trash_page.dart",
@@ -3236,8 +3321,8 @@
   },
   {
     "file": "software/android/lib/user_errors.dart",
-    "bytes": 25903,
-    "sha256": "85595b0f08b24ccc7601127d165ff354b492ee486b3d3b37b3dc33492ebeceb9"
+    "bytes": 28988,
+    "sha256": "8e3a5cc1de8382651c69a8c819cfe84427c004cc8c6c8a6c1904cf08e0e8306e"
   },
   {
     "file": "software/android/native/build.py",
@@ -3276,13 +3361,13 @@
   },
   {
     "file": "software/android/native/nasnet/backup.go",
-    "bytes": 11468,
-    "sha256": "0c1dd989cb4d16cb886643cc7d30fb8af5c78c714cd62ac6e7acb4e5150d7ba7"
+    "bytes": 20068,
+    "sha256": "f191ee0e15ec9e405be3fe956a344c2724ff7d12ed23f6e31fd3c9a67095850d"
   },
   {
     "file": "software/android/native/nasnet/backup_layout_test.go",
-    "bytes": 4663,
-    "sha256": "c9149f6e155e632746eedb50e17b06fc5617d2b6a8831bfbe9a746b47b39f5ef"
+    "bytes": 11372,
+    "sha256": "7cd8b687a13d59ca1ab71471aa4fc84725de5c3cb6ab25387f89908b4e7cdb6b"
   },
   {
     "file": "software/android/native/nasnet/backup_loopback_test.go",
@@ -3291,13 +3376,13 @@
   },
   {
     "file": "software/android/native/nasnet/backup_test.go",
-    "bytes": 4065,
-    "sha256": "105d1506d28ffbc3c69ea3f6a57b379bd954ba2b68b04ad283ea64a002f1130a"
+    "bytes": 4653,
+    "sha256": "c50ab49dc0436e76ff34e3c2e7d848736d4b5cfbc31acc69c10b040b4eba611f"
   },
   {
     "file": "software/android/native/nasnet/bridge.go",
-    "bytes": 24315,
-    "sha256": "f72a7771c80fc252b1682b9da5e1620913320688dd34f03d772f9cbaaab02f5d"
+    "bytes": 24575,
+    "sha256": "7f322214fe7f5b59b45e5146004921d5568d09f422c5fe901293b5544e5695b0"
   },
   {
     "file": "software/android/native/nasnet/bridge_test.go",
@@ -3356,8 +3441,8 @@
   },
   {
     "file": "software/android/native/nasnet/media.go",
-    "bytes": 7369,
-    "sha256": "b82867529966723f7fd39034938a256670bd1bef947b16fffbea3b1f6ac0bac5"
+    "bytes": 8779,
+    "sha256": "c5d15f05e8beb03503c3fd2cba1804d5173a66b992cfebf7aca91594b7ae3660"
   },
   {
     "file": "software/android/native/nasnet/media_test.go",
@@ -3420,6 +3505,11 @@
     "sha256": "d495687c4ba18621c5cb29a5dbb07acf95380bb0d0f5b1cd690847249bbbe9cc"
   },
   {
+    "file": "software/android/native/nasnet/source_browse.go",
+    "bytes": 14339,
+    "sha256": "1c18c63a9417d4e7ded9dd1b848869835384934b24bfcef3c492981a48b6d8a5"
+  },
+  {
     "file": "software/android/native/nasnet/transfer_group_test.go",
     "bytes": 1267,
     "sha256": "f6c8ebc4314612457dc4de0d3651094953bb917038b3170dce0651e84d34b540"
@@ -3465,14 +3555,19 @@
     "sha256": "caf55aa970b9812089bd9a1d51591933d97f590e7b965ac9e80ab7486b4c8a36"
   },
   {
+    "file": "software/android/native/third_party/go-smb2/async_signing_test.go",
+    "bytes": 7916,
+    "sha256": "188fb7abc2e8fdef2ace0568cfb20d5407d1a363ed7257fa96e2d034706138c0"
+  },
+  {
     "file": "software/android/native/third_party/go-smb2/client.go",
     "bytes": 50324,
     "sha256": "7a2adfa34e75e3f0445b30092fb58c4073fda4b05f822abf6f5fb7eb3c434e6a"
   },
   {
     "file": "software/android/native/third_party/go-smb2/client_fs.go",
-    "bytes": 2019,
-    "sha256": "f5efcc508b4b533fd7d0d16ee6ca4e1f6c4beb369208d8836a6110255b5a61c7"
+    "bytes": 2037,
+    "sha256": "799fa22efcc52f76a76e03addd1fb5a302bb1ea967f94d0e3ac91d089d5d2249"
   },
   {
     "file": "software/android/native/third_party/go-smb2/client_test.go",
@@ -3481,8 +3576,13 @@
   },
   {
     "file": "software/android/native/third_party/go-smb2/conn.go",
-    "bytes": 16311,
-    "sha256": "cbb45007d135bf8c346bc020d9b3600f36a83455e52080e46bd44d9a9954201a"
+    "bytes": 18232,
+    "sha256": "da9d492170e8d88f5108232d722d2f71252a68577b1590b597602500ec0ddfea"
+  },
+  {
+    "file": "software/android/native/third_party/go-smb2/conn_recv_test.go",
+    "bytes": 3253,
+    "sha256": "b027fd36411815584c18930abd0bb4785f10d04194d530c0e2a05703409f3ccf"
   },
   {
     "file": "software/android/native/third_party/go-smb2/credit.go",
@@ -3691,8 +3791,8 @@
   },
   {
     "file": "software/android/native/third_party/go-smb2/session.go",
-    "bytes": 9007,
-    "sha256": "55c09113e90db89b135d49182e3e26cdc71572ac01f361f2bd699b95b707f305"
+    "bytes": 9115,
+    "sha256": "011278159ebd3e1f0ca36fa86435c4f084dd505d297976efd1be9df23c582985"
   },
   {
     "file": "software/android/native/third_party/go-smb2/sign_test.go",
@@ -3706,8 +3806,8 @@
   },
   {
     "file": "software/android/native/third_party/go-smb2/smb2_fs_test.go",
-    "bytes": 2541,
-    "sha256": "5c22d6736e7cad6e91e452ca2c02375c0f4716ab129a43c8d90cf807d0839400"
+    "bytes": 2559,
+    "sha256": "afda45b336aa1ac8f4aa16696e3ac61a0105eb855cd8ce36052cf77e2e66e389"
   },
   {
     "file": "software/android/native/third_party/go-smb2/smb2_test.go",
@@ -3726,8 +3826,8 @@
   },
   {
     "file": "software/android/native/third_party/go-smb2/tree_conn.go",
-    "bytes": 2346,
-    "sha256": "cc3a5bf217378fdd9275862ff5b906036b0d36a5d878a8f376855b08b843006b"
+    "bytes": 2454,
+    "sha256": "afddc8177f7f3b96cdaf471c911427ece0c6533ff8f0a1217391f05b539ed515"
   },
   {
     "file": "software/android/native/tools.go",
@@ -3967,7 +4067,7 @@
   {
     "file": "software/android/pubspec.yaml",
     "bytes": 671,
-    "sha256": "d193004b989655f6384c4abb804befdebb085a8f8fe30218768a517db6cc72ab"
+    "sha256": "c4645a2b84d662955d9fd2a4388bd7492e608a9a597fcb38617ce0ba29bf7e82"
   },
   {
     "file": "software/android/test/app_notice_test.dart",
@@ -4020,6 +4120,16 @@
     "sha256": "99d070354f1edff2632b80c8d5303ce8f4e92167f2d04ea77f09525d7b4ae8d8"
   },
   {
+    "file": "software/android/test/nas_media_sources_test.dart",
+    "bytes": 9275,
+    "sha256": "967d165968aa792766fda5dd719b058dd71997ec8180d47d78611089e30e0155"
+  },
+  {
+    "file": "software/android/test/nas_source_download_context_test.dart",
+    "bytes": 8700,
+    "sha256": "bac577db1ac04ee41c6fab8612396e9a110b2bdffaff86dde27c6488a748cca3"
+  },
+  {
     "file": "software/android/test/navigation_ui_test.dart",
     "bytes": 5684,
     "sha256": "efb9f4d7355b8ef03a917f822f80adeda8a564af9a5c851c9b27ca60b653db01"
@@ -4036,8 +4146,8 @@
   },
   {
     "file": "software/android/test/photos_home_test.dart",
-    "bytes": 8980,
-    "sha256": "56206bc20ff39cb88de684a8d7cf01a8ca4ed22525c8d194a5e25d5824b48a8e"
+    "bytes": 14647,
+    "sha256": "ebe226048ee3b3a00aaa6206843dae2523e349ea5cc0ff8bb272fc99fd85b0ea"
   },
   {
     "file": "software/android/test/photos_test_nav.dart",
@@ -4071,8 +4181,8 @@
   },
   {
     "file": "software/android/test/user_errors_test.dart",
-    "bytes": 12503,
-    "sha256": "851f61609259f23c41c5f2386868a8d80851cbddad988fa1d872b403f4241b37"
+    "bytes": 16038,
+    "sha256": "4145a310f12a9aaee35a5b28378f211d850e8a68e0aa8f526f9e798770c1c97b"
   },
   {
     "file": "software/android/test/widget_test.dart",
@@ -4081,8 +4191,8 @@
   },
   {
     "file": "software/android/test_backup_index_migration.py",
-    "bytes": 6842,
-    "sha256": "bf74877edc844f30a3ea5cac67fae09fe776c37193eb62f12a8f7cc0dc7c2d72"
+    "bytes": 8448,
+    "sha256": "3ebfd7cfc9dcc695635bbe2d6de873d9d77447caf13be44338813496cddce2e0"
   },
   {
     "file": "software/android/windows/.gitignore",
@@ -4256,8 +4366,8 @@
   },
   {
     "file": "software/windows-open-nas/control_center.py",
-    "bytes": 51337,
-    "sha256": "77e29ca61d22668a722c895b2c326be821199b36ec539480525a1cd20ca5c5f0"
+    "bytes": 58324,
+    "sha256": "716ff742622c0ca9232399d17f03f5851e9c9909ee242f7f09a543c68023b47c"
   },
   {
     "file": "software/windows-open-nas/desktop_client.py",
@@ -4276,8 +4386,8 @@
   },
   {
     "file": "software/windows-open-nas/folder_sync.py",
-    "bytes": 7367,
-    "sha256": "2741d3507817d458f074395b08a1170d3ce359434369d477029a54d18e6a21d3"
+    "bytes": 12384,
+    "sha256": "152a8e594cb8e75e9ee22af9e1a21e8fd42372c8042ea07771a91b12f75451c1"
   },
   {
     "file": "software/windows-open-nas/independent_network.py",
@@ -4311,8 +4421,8 @@
   },
   {
     "file": "software/windows-open-nas/open_nas.py",
-    "bytes": 17679,
-    "sha256": "87b488ddf857925202d1b68157bd6ded07b3e026d6846b143891d7fbd5adafae"
+    "bytes": 17680,
+    "sha256": "8790c741e5003a78e2b51c443d9bcd2dcdc630854806e0f72554c2e110ec6d7d"
   },
   {
     "file": "software/windows-open-nas/package_check.py",
@@ -4351,8 +4461,8 @@
   },
   {
     "file": "software/windows-open-nas/test_control_center.py",
-    "bytes": 8119,
-    "sha256": "6d7e31139f2239d511500d581d4f01465cf5b1efa7773b6cb559dc3c3a978c86"
+    "bytes": 13893,
+    "sha256": "5f583b7c0954a8a0902d642defd0d240b8e1349ef6bda08890d57d2ece93b63c"
   },
   {
     "file": "software/windows-open-nas/test_desktop_client.py",
@@ -4366,8 +4476,8 @@
   },
   {
     "file": "software/windows-open-nas/test_main_window.py",
-    "bytes": 21140,
-    "sha256": "d592b028fb6ee5c2e09342e23c877f6fed066151c4816a6638daffd7f83631f2"
+    "bytes": 24253,
+    "sha256": "7dddcafaaa317c9828746952a9e5df5b07a3cf919d8252cae6e0b2146c7ccf27"
   },
   {
     "file": "software/windows-open-nas/test_open_nas.py",
@@ -4396,8 +4506,8 @@
   },
   {
     "file": "software/windows-open-nas/test_window_bounds.py",
-    "bytes": 10676,
-    "sha256": "6ee1c40f58b3618a701bf74e7ba9d1b3423c6a1524e3bac7f26e330b46625b73"
+    "bytes": 11541,
+    "sha256": "4be78e0441b6626cfa251c20888a988162229cf5540fabf24946f6811019b54b"
   },
   {
     "file": "software/windows-open-nas/test_windows_smb.py",

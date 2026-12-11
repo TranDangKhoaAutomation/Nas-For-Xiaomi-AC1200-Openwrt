@@ -1,4 +1,5 @@
 import 'photos_test_nav.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -38,6 +39,8 @@ void main() {
     'input/output error': 'Ổ đĩa báo lỗi đọc/ghi',
     'connection error: read tcp 100.64.1.2:445: i/o timeout':
         'Kết nối tới NAS bị gián đoạn',
+    'srvsvc: invalid response error: signing required':
+        'Không xác minh được chữ ký',
     'context canceled': 'Đã dừng thao tác',
     'MYNAS_PREVIEW_TOO_LARGE': '32 MiB',
     'MYNAS_PREVIEW_LOCKED': 'có mật khẩu',
@@ -82,6 +85,100 @@ void main() {
           expect(message, isNot(contains('SECRET')));
           expect(message, isNot(contains('private/file')));
         }
+      }
+    },
+  );
+  test(
+    'Connection diagnostics retain only allowlisted type, code and cause',
+    () {
+      final error = PlatformException(
+        code: 'NAS',
+        message: 'connect https://user:secret@example.invalid/private/share password=SECRET STATUS_BAD_NETWORK_NAME',
+      );
+      final diagnostic = safeConnectionDiagnostic(error);
+      expect(
+        diagnostic,
+        'type=platform; code=NAS; protocol=status_bad_network_name; category=smb-status',
+      );
+      expect(diagnostic, isNot(contains('secret')));
+      expect(diagnostic, isNot(contains('example.invalid')));
+      expect(diagnostic, isNot(contains('/private')));
+      expect(diagnostic, isNot(contains('SECRET')));
+
+      final message = readableError(
+        PlatformException(
+          code: 'NAS',
+          message: 'connect https://user:secret@example.invalid/private/share unknown status 999 password=SECRET',
+        ),
+        operation: UserOperation.connect,
+      );
+      expect(message, contains('mã chẩn đoán type=platform; code=NAS'));
+      expect(message, contains('category=server-response'));
+      expect(message, isNot(contains('example.invalid')));
+      expect(message, isNot(contains('/private')));
+      expect(message, isNot(contains('SECRET')));
+    },
+  );
+  test(
+    'Connection diagnostic protocol and transport categories are curated',
+    () {
+      expect(
+        safeConnectionDiagnostic(
+          PlatformException(code: 'NAS', message: 'unexpected EOF at /secret'),
+        ),
+        'type=platform; code=NAS; protocol=none; category=eof',
+      );
+      expect(
+        safeConnectionDiagnostic(
+          PlatformException(
+            code: 'NAS',
+            message: 'RPC srvsvc pipe invalid response',
+          ),
+        ),
+        'type=platform; code=NAS; protocol=none; category=srvsvc',
+      );
+      expect(
+        safeConnectionDiagnostic(
+          PlatformException(
+            code: 'NAS',
+            message: 'srvsvc: invalid response error: signing required',
+          ),
+        ),
+        'type=platform; code=NAS; protocol=none; category=signing-required',
+      );
+      expect(
+        safeConnectionDiagnostic(
+          PlatformException(code: 'NAS', message: 'status 0xC000006D'),
+        ),
+        'type=platform; code=NAS; protocol=status_logon_failure; category=smb-status',
+      );
+      expect(
+        safeConnectionDiagnostic(
+          PlatformException(
+            code: 'NAS password=SECRET',
+            message: 'unknown server error https://private.invalid/token',
+          ),
+        ),
+        'type=platform; code=other; protocol=none; category=other',
+      );
+    },
+  );
+  test(
+    'SMB signature failures explain safe next steps without weakening signing',
+    () {
+      for (final raw in [
+        'srvsvc: invalid response error: signing required',
+        'unverified packet: message signature verification failed',
+        'SMB signature verification failed',
+      ]) {
+        final message = readableError(
+          PlatformException(code: 'NAS', message: 'connect private/path $raw'),
+          operation: UserOperation.connect,
+        );
+        expect(message.toLowerCase(), contains('không xác minh được chữ ký'));
+        expect(message, contains('Cập nhật My Nas'));
+        expect(message, contains('kiểm tra dịch vụ SMB trên NAS'));
+        expect(message, isNot(contains('private/path')));
       }
     },
   );

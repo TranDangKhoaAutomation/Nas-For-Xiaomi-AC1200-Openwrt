@@ -305,6 +305,7 @@ class _BackupPageState extends State<BackupPage> {
         (!images || mediaAccess['images'] == 'full') &&
         (!videos || mediaAccess['videos'] == 'full');
     final partialMediaAccess = mediaAccess.values.contains('partial');
+    final originalLocation = mediaAccess['locationMetadata'] == 'original';
     final total = (transfer['total'] as num? ?? 0).toDouble();
     final done = (transfer['done'] as num? ?? 0).toDouble();
     Widget inset(Widget child) => Padding(
@@ -450,6 +451,30 @@ class _BackupPageState extends State<BackupPage> {
                 : (v) => edit(() => sourceMode = v ?? 'library'),
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Text(
+            originalLocation
+                ? 'Có thể đọc metadata GPS gốc.'
+                : 'Chưa cấp quyền đọc GPS gốc.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+        if (!originalLocation)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: saving || running
+                  ? null
+                  : () => action(() async {
+                      await NasService.channel.invokeMethod(
+                        'backupMediaPermission',
+                      );
+                    }),
+              icon: const Icon(Icons.location_on_outlined),
+              label: const Text('Cho phép giữ vị trí GPS gốc'),
+            ),
+          ),
         if (sourceMode == 'library') ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -612,9 +637,7 @@ class _BackupPageState extends State<BackupPage> {
         ListTile(
           leading: const Icon(Icons.swap_vert),
           title: const Text('Luồng truyền dữ liệu'),
-          subtitle: const Text(
-            'Truyền nhiều đoạn của một tệp',
-          ),
+          subtitle: const Text('Truyền nhiều đoạn của một tệp'),
           trailing: DropdownButton<int>(
             value: parallel,
             items: [
