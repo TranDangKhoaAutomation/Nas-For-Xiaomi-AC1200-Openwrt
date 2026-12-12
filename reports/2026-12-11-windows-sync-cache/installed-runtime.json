@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "status": {
+    "version": "1.6.11",
+    "connected": true,
+    "mounted": true,
+    "tailnet": null
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "temporary_peer_only_firewall_rule": true,
+  "completed": true,
+  "payload_bytes": 6729087,
+  "sha256": "5c298b75b06eb3e5bfb33a74bc084f98f3a51c4a52179c255f76614545e7178d",
+  "upload_sink": "hash/discard; no NAS data writes",
+  "Cloudflare_protocol": "http2; one HA connection",
+  "RAM_limit_bytes": 29360128,
+  "samples": [
+    {
+      "route": "tailscale",
+      "direction": "download",
+      "trial": 0,
+      "seconds": 6.75,
+      "ttfb_seconds": 0.109,
+      "sha256_match": true,
+      "edge_cache": "",
+      "cf_colo": "",
+      "MiB_per_second": 0.9507
+    },
+    {
+      "route": "tailscale",
+      "direction": "upload",
+      "trial": 0,
+      "seconds": 8.031,
+      "ttfb_seconds": 8.031,
+      "sha256_match": true,
+      "edge_cache": "",
+      "cf_colo": "",
+      "MiB_per_second": 0.7991
+    },
+    {
+      "route": "cloudflare",
+      "direction": "download",
+      "trial": 0,
+      "seconds": 7.859,
+      "ttfb_seconds": 0.5,
+      "sha256_match": true,
+      "edge_cache": "DYNAMIC",
+      "cf_colo": "HKG",
+      "MiB_per_second": 0.8166
+    },
+    {
+      "route": "cloudflare",
+      "direction": "upload",
+      "trial": 0,
+      "seconds": 11.532,
+      "ttfb_seconds": 11.532,
+      "sha256_match": true,
+      "edge_cache": "DYNAMIC",
+      "cf_colo": "HKG",
+      "MiB_per_second": 0.5565
+    },
+    {
+      "route": "cloudflare",
+      "direction": "download",
+      "trial": 1,
+      "seconds": 8.015,
+      "ttfb_seconds": 0.468,
+      "sha256_match": true,
+      "edge_cache": "DYNAMIC",
+      "cf_colo": "HKG",
+      "MiB_per_second": 0.8007
+    },
+    {
+      "route": "cloudflare",
+      "direction": "upload",
+      "trial": 1,
+      "seconds": 10.75,
+      "ttfb_seconds": 10.735,
+      "sha256_match": true,
+      "edge_cache": "DYNAMIC",
+      "cf_colo": "HKG",
+      "MiB_per_second": 0.597
+    },
+    {
+      "route": "tailscale",
+      "direction": "download",
+      "trial": 1,
+      "seconds": 6.828,
+      "ttfb_seconds": 0.11,
+      "sha256_match": true,
+      "edge_cache": "",
+      "cf_colo": "",
+      "MiB_per_second": 0.9399
+    },
+    {
+      "route": "tailscale",
+      "direction": "upload",
+      "trial": 1,
+      "seconds": 8.187,
+      "ttfb_seconds": 8.172,
+      "sha256_match": true,
+      "edge_cache": "",
+      "cf_colo": "",
+      "MiB_per_second": 0.7838
+    },
+    {
+      "route": "tailscale",
+      "direction": "download",
+      "trial": 2,
+      "seconds": 6.484,
+      "ttfb_seconds": 0.109,
+      "sha256_match": true,
+      "edge_cache": "",
+      "cf_colo": "",
+      "MiB_per_second": 0.9897
+    },
+    {
+      "route": "tailscale",
+      "direction": "upload",
+      "trial": 2,
+      "seconds": 8.079,
+      "ttfb_seconds": 8.079,
+      "sha256_match": true,
+      "edge_cache": "",
+      "cf_colo": "",
+      "MiB_per_second": 0.7943
+    },
+    {
+      "route": "cloudflare",
+      "direction": "download",
+      "trial": 2,
+      "seconds": 8.562,
+      "ttfb_seconds": 1.046,
+      "sha256_match": true,
+      "edge_cache": "DYNAMIC",
+      "cf_colo": "HKG",
+      "MiB_per_second": 0.7495
+    },
+    {
+      "route": "cloudflare",
+      "direction": "upload",
+      "trial": 2,
+      "seconds": 11.5,
+      "ttfb_seconds": 11.422,
+      "sha256_match": true,
+      "edge_cache": "DYNAMIC",
+      "cf_colo": "HKG",
+      "MiB_per_second": 0.558
+    }
+  ],
+  "medians": {
+    "tailscale": {
+      "download": 0.9507,
+      "upload": 0.7943
+    },
+    "cloudflare": {
+      "download": 0.8007,
+      "upload": 0.558
+    }
+  },
+  "supervisor": [
+    "BASELINE_MEM_KIB 90100",
+    "TEMP_RULE peer-limited tailscale port18089",
+    "OWN_PIDS cf=21297 http=21296",
+    "HEALTH mem_kib=78756 cg_bytes=9060352 elapsed=16",
+    "HEALTH mem_kib=80172 cg_bytes=11685888 elapsed=27",
+    "HEALTH mem_kib=75008 cg_bytes=12103680 elapsed=37",
+    "HEALTH mem_kib=75160 cg_bytes=18477056 elapsed=48",
+    "HEALTH mem_kib=74488 cg_bytes=19722240 elapsed=58",
+    "HEALTH mem_kib=76688 cg_bytes=18890752 elapsed=68",
+    "HEALTH mem_kib=75648 cg_bytes=19537920 elapsed=79",
+    "HEALTH mem_kib=76180 cg_bytes=18739200 elapsed=89",
+    "HEALTH mem_kib=78232 cg_bytes=18612224 elapsed=100",
+    "HEALTH mem_kib=74824 cg_bytes=19755008 elapsed=110",
+    "HEALTH mem_kib=74344 cg_bytes=19202048 elapsed=121",
+    "STOP_REQUESTED",
+    "MEM_EVENTS low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0",
+    "MEM_PEAK 21049344",
+    "CPU_STATS usage_usec 76804337 user_usec 59977945 system_usec 16826392 nice_usec 57460000 nr_periods 1155 nr_throttled 627 throttled_usec 51220653 nr_bursts 0 burst_usec 0",
+    "MIN_MEM_KIB 72280",
+    "FINAL_MEM_KIB 88152",
+    "FINAL_MOUNTS",
+    "/mnt/dangkhoa rw,nosuid,nodev,noexec,relatime,uid=1000,gid=1000,dmask=0077,fmask=0077,iocharset=utf8",
+    "/mnt/bitlocker rw,nosuid,nodev,noexec,relatime,uid=1000,gid=1000,dmask=0077,fmask=0077,iocharset=utf8",
+    "KERNEL_ERRORS 0",
+    "GROUP_REMOVED yes",
+    "ROOT_CONTROLLERS 2026-12-11T16:43:18Z WRN ICMP proxy feature is disabled error=\"cannot create ICMPv4 proxy: Group ID 0 is not between ping group 1 to 0 nor ICMPv6 proxy: socket: permission denied\"",
+    "2026/12/11 16:43:20 Unsolicited response received on idle HTTP channel starting with \"Authorization Required\\n\"; err=<nil>",
+    "2026-12-11T16:45:12Z ERR Connection terminated connIndex=0",
+    "2026-12-11T16:45:12Z ERR no more connections active and exiting",
+    "CLEANUP_FINISHED"
+  ],
+  "ssh_errors": []
+}

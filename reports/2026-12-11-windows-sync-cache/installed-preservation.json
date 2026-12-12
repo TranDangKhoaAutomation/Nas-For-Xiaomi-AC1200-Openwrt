@@ -1,0 +1,16 @@
+{
+  "profile_sha256_preserved": {
+    "control-center.json": true,
+    "backup-schedule.json": true,
+    "backup-ledger.sqlite3": true,
+    "desktop-profile.json": true,
+    "allowed-hosts.json": true
+  },
+  "all_profiles_preserved": true,
+  "automatic_task_count": 1,
+  "task_count": 1,
+  "automatic_task_minutes": [
+    2
+  ],
+  "installed_exe_sha256": "e304bb07e12538364f6d6a17bb17b2c70fd11c6bc5debeba6d4cee1a52dadd2f"
+}

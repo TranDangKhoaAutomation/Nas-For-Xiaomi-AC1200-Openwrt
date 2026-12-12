@@ -11,6 +11,7 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
 from PySide6.QtCore import QBuffer, QIODevice
 from PySide6.QtGui import QImage, QPainter, QPdfWriter, QPixmap
+from PySide6.QtMultimedia import QMediaPlayer
 from PySide6.QtWidgets import QApplication, QInputDialog
 
 import files_ui
@@ -147,6 +148,192 @@ class FilesWidgetTests(unittest.TestCase):
         self.assertEqual(widget.items.count(), 0)
         self.assertFalse(widget.has_active_jobs())
         self.assertEqual(widget.status.text(), 'Chưa kết nối')
+        widget.close()
+
+    def test_native_image_preview_cache_reuses_bytes_but_rechecks_file_version(self):
+        client = FakeClient()
+        widget = FilesWidget(client)
+        widget.set_connection('nas', ['Photos'])
+        self.wait_jobs(widget)
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / 'photo.jpg'
+            source.write_bytes(b'first image bytes')
+            client.on_call = lambda method, _params: {'local_file': str(source)} if method == 'media' else None
+            entry = {'name': 'photo.jpg', 'size': source.stat().st_size, 'modified': source.stat().st_mtime}
+            preview = _Preview(client, 'photo.jpg', entry, widget)
+            self.wait_jobs(widget)
+            payload = preview._fetch_image_preview(source, '')
+            preview._show_image(payload)
+            self.assertEqual(payload[0], b'first image bytes')
+            self.assertEqual(widget._preview_cache.byte_count, len(payload[0]))
+            reused = preview._fetch_image_preview(source, '')
+            self.assertEqual(reused[0], b'first image bytes')
+            self.assertEqual(widget._preview_cache.hits, 1)
+            source.write_bytes(b'changed bytes with a new version')
+            changed = preview._fetch_image_preview(source, '')
+            self.assertEqual(changed[0], b'changed bytes with a new version')
+            self.assertEqual(widget._preview_cache.misses, 2)
+            preview.reject()
+            self.wait_jobs(widget)
+        widget.close()
+
+    def test_image_cache_is_cleared_on_disconnect_and_new_connection(self):
+        widget = FilesWidget(FakeClient())
+        widget.set_connection('nas', ['Photos'])
+        self.wait_jobs(widget)
+        old_epoch = widget._connection_epoch
+        key = widget._preview_cache_key('a.jpg', {'size': 1, 'modified': 1})
+        self.assertTrue(widget._preview_cache.put(key, b'x'))
+        widget.set_connection('nas', ['Photos'])
+        self.wait_jobs(widget)
+        self.assertNotEqual(old_epoch, widget._connection_epoch)
+        self.assertIsNone(widget._preview_cache.get(key))
+        widget.disconnect_view()
+        self.assertEqual(widget._preview_cache.byte_count, 0)
+        widget.close()
+
+    def test_image_changed_while_reading_is_not_cached(self):
+        client = FakeClient()
+        widget = FilesWidget(client)
+        widget.set_connection('nas', ['Photos'])
+        self.wait_jobs(widget)
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / 'photo.jpg'
+            source.write_bytes(b'before')
+            client.on_call = lambda method, _params: {'local_file': str(source)} if method == 'media' else None
+            preview = _Preview(client, 'photo.jpg', {'name': 'photo.jpg', 'size': 6, 'modified': 1}, widget)
+            self.wait_jobs(widget)
+            def mutate_during_read(path, cap, cancelled=None):
+                path.write_bytes(b'after changed')
+                return b'mixed bytes'
+            with patch.object(_Preview, '_fetch_local', side_effect=mutate_during_read):
+                data, key = preview._fetch_image_preview(source, '')
+            self.assertEqual(data, b'mixed bytes')
+            self.assertIsNone(key)
+            preview.reject()
+            self.wait_jobs(widget)
+        widget.close()
+
+    def test_adjacent_image_prefetch_uses_one_replaceable_worker(self):
+        from files_ui import _ImagePrefetchWorker
+        worker = _ImagePrefetchWorker(FakeClient(), files_ui.PreviewCache())
+        first_started, release_first, second_started = threading.Event(), threading.Event(), threading.Event()
+        first_cancel = []
+        def work(remote_path, _entry, _epoch, _share, _session, cancel):
+            if remote_path == 'one.jpg':
+                first_cancel.append(cancel)
+                first_started.set()
+                release_first.wait(2)
+            elif remote_path == 'two.jpg':
+                second_started.set()
+        worker._prefetch = work
+        session = threading.Event(); session.set()
+        entry = {'name': 'one.jpg', 'size': 10}
+        worker.submit('one.jpg', entry, 'epoch', 'Photos', session)
+        self.assertTrue(first_started.wait(1))
+        worker.submit('two.jpg', {'name': 'two.jpg', 'size': 10}, 'epoch', 'Photos', session)
+        self.assertTrue(first_cancel[0].is_set())
+        release_first.set()
+        self.assertTrue(second_started.wait(1))
+        self.assertTrue(worker.close(timeout=2))
+        self.assertFalse(worker._thread.is_alive())
+
+    def test_foreground_image_waits_for_cancelled_prefetch_reader_slot(self):
+        from files_ui import _ImagePrefetchWorker
+        client = FakeClient()
+        client.on_call = lambda method, _params: {'url': 'http://127.0.0.1:1234/token/file'} if method == 'media' else None
+        widget = FilesWidget(client)
+        widget.set_connection('nas', ['Photos'])
+        self.wait_jobs(widget)
+        worker = _ImagePrefetchWorker(client, widget._preview_cache)
+        widget._image_prefetch_worker = worker
+        started, release, read_started, finished = (threading.Event() for _ in range(4))
+        def blocked_prefetch(_path, _entry, _epoch, _share, _session, _cancel):
+            started.set()
+            release.wait(2)
+        worker._prefetch = blocked_prefetch
+        worker.submit('next.jpg', {'name': 'next.jpg', 'size': 20},
+                      widget._connection_epoch, widget.share, widget._cache_session)
+        self.assertTrue(started.wait(1))
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / 'photo.jpg'
+            source.write_bytes(b'foreground image')
+            preview = _Preview(client, 'photo.jpg', {'name': 'photo.unknown', 'size': 20, 'modified': 1}, widget)
+            self.wait_jobs(widget)
+            result = []
+            def read_foreground():
+                try:
+                    with patch.object(_Preview, '_fetch_local', side_effect=lambda *_args, **_kw: (read_started.set(), b'current image')[1]):
+                        result.append(preview._fetch_image_preview(source, ''))
+                finally:
+                    finished.set()
+            thread = threading.Thread(target=read_foreground)
+            thread.start()
+            time.sleep(.05)
+            self.assertFalse(read_started.is_set(), 'foreground must wait while CancelIoEx cleanup owns the reader slot')
+            release.set()
+            self.assertTrue(finished.wait(2))
+            thread.join(1)
+            self.assertTrue(read_started.is_set())
+            self.assertEqual(result[0][0], b'current image')
+            preview.reject()
+            self.wait_jobs(widget)
+        self.assertTrue(worker.close(timeout=2))
+        widget.close()
+
+    def test_adjacent_prefetch_schedules_only_one_next_image(self):
+        from windows_smb import RoutedClient
+        class RecordingWorker:
+            def __init__(self): self.tasks, self._stopping, self._thread = [], False, None
+            def submit(self, *args): self.tasks.append(args)
+            def close(self, timeout=3.0): return True
+        client = object.__new__(RoutedClient)
+        client.native_active = True
+        widget = FilesWidget(FakeClient())
+        widget.host, widget.share, widget.path = 'nas', 'Photos', 'Album'
+        widget._connection_epoch = 'test-epoch'
+        widget._cache_session.set()
+        widget.entries = [
+            {'name': 'current.jpg', 'directory': False, 'size': 50},
+            {'name': 'notes.txt', 'directory': False, 'size': 20},
+            {'name': 'next.png', 'directory': False, 'size': 100},
+            {'name': 'later.gif', 'directory': False, 'size': 100},
+        ]
+        widget.client = client
+        worker = RecordingWorker()
+        widget._image_prefetch_worker = worker
+        widget._schedule_adjacent_image_prefetch('Album\\current.jpg')
+        self.assertEqual(len(worker.tasks), 1)
+        self.assertEqual(worker.tasks[0][0], 'Album\\next.png')
+        widget.close()
+
+    def test_preview_shutdown_revokes_session_before_worker_can_cache(self):
+        from files_ui import _ImagePrefetchWorker
+        client = FakeClient()
+        widget = FilesWidget(client)
+        widget.set_connection('nas', ['Photos'])
+        self.wait_jobs(widget)
+        worker = _ImagePrefetchWorker(client, widget._preview_cache)
+        widget._image_prefetch_worker = worker
+        started, release = threading.Event(), threading.Event()
+        key = (widget._connection_epoch, widget.share, 'next.jpg', 4, (4, 1, 1, 1))
+        cache = widget._preview_cache
+        def delayed_work(_path, _entry, _epoch, _share, session, _cancel):
+            started.set()
+            release.wait(2)
+            if session.is_set():
+                cache.put(key, b'data')
+        worker._prefetch = delayed_work
+        worker.submit('next.jpg', {'name': 'next.jpg', 'size': 4},
+                      widget._connection_epoch, widget.share, widget._cache_session)
+        self.assertTrue(started.wait(1))
+        self.assertFalse(widget.shutdown_previews(timeout=.02))
+        self.assertFalse(widget._cache_session.is_set())
+        self.assertEqual(widget._connection_epoch, '')
+        release.set()
+        self.assertTrue(worker.wait_idle(1))
+        self.assertEqual(widget._preview_cache.byte_count, 0)
+        self.assertTrue(widget.shutdown_previews(timeout=1))
         widget.close()
 
     def test_share_change_guard_preserves_active_mount(self):
@@ -455,6 +642,38 @@ class FilesWidgetTests(unittest.TestCase):
         shown = preview.image.pixmap()
         self.assertGreater(shown.width(), 200)
         self.assertGreater(shown.height(), 100)
+        preview.reject()
+        self.wait_jobs(widget)
+        widget.close()
+
+    def test_media_no_error_event_clears_stale_failure_banner(self):
+        client = FakeClient()
+        widget = FilesWidget(client)
+        preview = _Preview(client, 'clip.mp4', {'name': 'clip.mp4'}, widget)
+        self.wait_jobs(widget)
+        class Player:
+            def error(self): return QMediaPlayer.Error.NoError
+        preview._player = Player()
+        preview.status.setText('Không đọc được tệp để phát.')
+        preview.status.show()
+        preview._media_error('backend error text can be stale')
+        self.assertFalse(preview.status.isVisible())
+        self.assertEqual(preview.status.text(), '')
+        preview.reject()
+        self.wait_jobs(widget)
+        widget.close()
+
+    def test_real_media_error_still_shows_specific_message(self):
+        client = FakeClient()
+        widget = FilesWidget(client)
+        preview = _Preview(client, 'clip.mp4', {'name': 'clip.mp4'}, widget)
+        self.wait_jobs(widget)
+        class Player:
+            def error(self): return QMediaPlayer.Error.NetworkError
+        preview._player = Player()
+        preview._media_error('network issue')
+        self.assertFalse(preview.status.isHidden())
+        self.assertIn('Kết nối xem trước đã gián đoạn', preview.status.text())
         preview.reject()
         self.wait_jobs(widget)
         widget.close()

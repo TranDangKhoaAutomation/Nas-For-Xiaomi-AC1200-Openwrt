@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "tests": 216,
+  "failures": 0,
+  "errors": 0,
+  "private_profiles_unchanged": true,
+  "guarded_profile_files": 5,
+  "frozen_source_unchanged": true
+}

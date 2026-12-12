@@ -1,6 +1,6 @@
 # MyNas trên Windows
 
-**MyNas 1.6.9** là ứng dụng Windows để quản lý NAS. Thanh điều hướng Qt 6 / PySide6 gồm bảy mục: **Tổng quan · Ổ mạng · Đồng bộ · Tệp tin · Sao lưu · Kết nối · Cài đặt**. © Trần Đăng Khoa.
+**MyNas 1.6.11** là ứng dụng Windows để quản lý NAS. Thanh điều hướng Qt 6 / PySide6 gồm bảy mục: **Tổng quan · Ổ mạng · Đồng bộ · Tệp tin · Sao lưu · Kết nối · Cài đặt**. © Trần Đăng Khoa.
 
 Bản Windows là một tệp `MyNas.exe`, nhúng bộ cài VPN độc lập cùng giao diện và trình trợ giúp. Dịch vụ `MyNasNetwork`, adapter `MyNas`, driver Wintun có chữ ký số, socket, thư mục trạng thái và danh tính VPN riêng. Không cần MSI Tailscale. Xác nhận UAC để cài thành phần mạng vào Program Files và ProgramData. Nếu Tailscale cũ đang chạy, phải xác nhận chuyển VPN và đăng nhập thiết bị MyNas mới. Chỉ gỡ Tailscale sau khi kiểm chứng VPN MyNas và SMB. Dữ liệu ứng dụng vẫn nằm trong `%LOCALAPPDATA%\MyNas`.
 
@@ -39,11 +39,15 @@ Khi thêm ổ cùng NAS đang kết nối, mặc định dùng phiên SMB MyNas 
 - Tên ổ là nhãn trong MyNas; Windows Explorer tự quản lý tên hiển thị. Chế độ đồng bộ không phải mirror xóa 1-1. Thư mục rỗng riêng lẻ chưa được nhân bản.
 - Cấu hình nằm trong `control-center.json`, trạng thái đồng bộ trong `sync-state` tại thư mục cài đặt. Không sửa file cấu hình bằng tay khi app đang chạy.
 
+Từ 1.6.11, thư mục có tối đa tám mục giữ cách kiểm tra từng đường dẫn; thư mục lớn lấy metadata theo lô khi Windows/SMB cung cấp danh tính tệp đáng tin cậy; nếu không kiểm chứng được, tự dùng lại cách đọc từng tệp. Bản quét không đổi vẫn kiểm tra metadata và băm lại định kỳ. Khi chép, ứng dụng băm ngay trong lượt đọc nguồn để bỏ một lượt đọc lặp, nhưng vẫn kiểm tra lại nguồn, băm tệp tạm, flush/fsync và xác minh đích trước khi đổi tên. Không bỏ kiểm tra dữ liệu để đổi lấy tốc độ.
+
 ## Tệp tin
 
 Duyệt share và thư mục, tìm trong danh sách hiện tại, tạo thư mục, xem thông tin tệp, đổi tên, xóa tệp hoặc thư mục rỗng, tải tệp lên và tải xuống. MyNas từ chối tải lên khi tên tệp đã tồn tại trên NAS. Khi tệp đích trên Windows đã tồn tại, ứng dụng hỏi trước khi ghi đè. Không có thao tác ghi đè âm thầm.
 
 Giới hạn xem trước: ảnh tối đa 32 MiB, định dạng văn bản được hỗ trợ tối đa 2 MiB, PDF tối đa 100 MiB. Ảnh và tài liệu được xem trong ứng dụng. Âm thanh/video được phát theo luồng từ NAS qua địa chỉ loopback riêng trên máy tính. Việc phát phụ thuộc bộ giải mã Qt Multimedia có trên Windows. Các loại tên tệp được hỗ trợ gồm MP4, M4V, MOV, MP3, WAV, M4A và AAC; phần mở rộng phù hợp không đảm bảo máy có codec tương ứng. Có thể tải xuống tệp không phát được.
+
+Với SMB Windows, ảnh đã xem được cache trong RAM tối đa 16 MiB, mỗi ảnh tối đa 8 MiB. Ứng dụng chỉ đọc trước một ảnh kế tiếp không quá 2 MiB; đổi thư mục hoặc kết nối sẽ hủy lượt đọc cũ. Cache kiểm tra lại danh tính, kích thước và thời điểm sửa tệp trước khi dùng. Video/âm thanh dùng bộ đệm RAM 8 MiB, đọc từng đoạn 256 KiB và chuẩn bị tối đa hai đoạn kế tiếp. Tua xa hủy đoạn đọc trước không còn cần; tạm dừng ngừng xếp thêm đoạn dự đoán. Đóng trình xem hoặc ngắt NAS xóa cache. Không ghi cache media lên NAS hay giữ bản sao trên đĩa Windows. Các giới hạn này bảo vệ router nhỏ; không thay đổi băng thông Internet và không bảo đảm hết chờ nếu bitrate video cao hơn tốc độ mạng.
 
 ## Sao lưu
 

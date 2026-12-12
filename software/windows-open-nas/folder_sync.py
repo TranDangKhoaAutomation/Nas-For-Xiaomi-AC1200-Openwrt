@@ -10,6 +10,7 @@ import shutil
 import stat
 import tempfile
 import time
+import windows_directory
 
 DEFAULT_EXCLUDES = '.git;__pycache__;*.tmp;*.part;*.pyc;~$*;Thumbs.db;desktop.ini;.mynas-sync-*'
 FULL_REHASH_SECONDS = 24 * 60 * 60
@@ -68,6 +69,12 @@ def safe_parent(root, relative, create=False):
 def _stat_signature(info):
     return (info.st_size, info.st_mtime_ns, getattr(info, 'st_ino', 0), getattr(info, 'st_ctime_ns', 0))
 
+def _open_identity(info):
+    # Windows may report a different ctime through fstat than lstat even for
+    # the same file handle. Keep ctime in pathname snapshots; compare the
+    # handle using size, mtime and file identity only.
+    return _stat_signature(info)[:3]
+
 def fingerprint_with_signature(path, before=None, cancel=None, progress=None):
     before = before or path.lstat()
     if reparse(before) or not stat.S_ISREG(before.st_mode):
@@ -98,16 +105,17 @@ def scan(root, patterns, cached=None, cancel=None, progress=None, phase='scan'):
         nonlocal scanned, read_bytes
         _cancelled(cancel)
         check_directory(folder)
-        with os.scandir(folder) as entries:
-            for entry in entries:
+        def visit_rows(rows, lstat_rows):
+            nonlocal scanned, read_bytes
+            for name, path, info in rows:
                 _cancelled(cancel)
-                path = Path(entry.path)
-                relative = path.relative_to(root).as_posix()
-                if any(fnmatch.fnmatch(entry.name.casefold(), p) or fnmatch.fnmatch(relative.casefold(), p) for p in patterns):
+                if name in ('.', '..'):
                     continue
-                # Path.lstat is consistent with the before/after file identity
-                # check on Windows, where DirEntry.stat may omit st_ino.
-                info = path.lstat()
+                if lstat_rows:
+                    info = path.lstat()
+                relative = path.relative_to(root).as_posix()
+                if any(fnmatch.fnmatch(name.casefold(), p) or fnmatch.fnmatch(relative.casefold(), p) for p in patterns):
+                    continue
                 if reparse(info):
                     continue
                 key = relative.casefold()
@@ -142,6 +150,30 @@ def scan(root, patterns, cached=None, cancel=None, progress=None, phase='scan'):
                     result[key] = (relative, digest, signature, checked)
                     if progress:
                         progress({'phase': phase, 'files': scanned, 'bytes': read_bytes})
+
+        # SMB directory enumeration already supplies names without per-entry
+        # metadata calls. Probe only nine names: sparse folders retain the old
+        # direct lstat path; larger folders amortize the calibrated batch API.
+        probe = []
+        has_more_than_eight = False
+        with os.scandir(folder) as entries:
+            for entry in entries:
+                _cancelled(cancel)
+                probe.append((entry.name, Path(entry.path), None))
+                if len(probe) > 8:
+                    has_more_than_eight = True
+                    break
+        _cancelled(cancel)
+        if not has_more_than_eight:
+            visit_rows(probe, True)
+        else:
+            batched = windows_directory.enumerate_directory(folder, lambda: _cancelled(cancel))
+            _cancelled(cancel)
+            if batched is None:
+                with os.scandir(folder) as entries:
+                    visit_rows(((entry.name, Path(entry.path), None) for entry in entries), True)
+            else:
+                visit_rows(((name, folder / name, info) for name, info in batched), False)
     visit(root)
     return result
 
@@ -154,27 +186,51 @@ def current(path, cancel=None, progress=None, phase='verify'):
     except FileNotFoundError:
         return None
 
-def transfer(source_root, target_root, source_rel, target_rel, expected, previous, cancel=None, progress=None):
+def transfer(source_root, target_root, source_rel, target_rel, expected, previous, cancel=None, progress=None,
+             source_signature=None):
     safe_parent(source_root, source_rel)
     parent = safe_parent(target_root, target_rel, create=True)
     source, target = source_root / source_rel, target_root / target_rel
-    if current(source, cancel, progress, 'verify-source') != expected or current(target, cancel, progress, 'verify-destination') != previous:
+    source_info = source.lstat()
+    if reparse(source_info) or not stat.S_ISREG(source_info.st_mode):
+        raise OSError('Tệp nguồn không còn hợp lệ: ' + source_rel)
+    source_signature = source_signature or _stat_signature(source_info)
+    if (_stat_signature(source_info) != source_signature or
+            current(target, cancel, progress, 'verify-destination') != previous):
         raise OSError('Tệp đã thay đổi sau khi quét; thử lại sau: ' + source_rel)
     fd, temp = tempfile.mkstemp(prefix='.mynas-sync-', dir=parent)
     os.close(fd)
     try:
         copied = 0
+        copied_hash = hashlib.sha256()
         with source.open('rb') as src, open(temp, 'wb') as dst:
+            if _open_identity(os.fstat(src.fileno())) != source_signature[:3]:
+                raise OSError('Tệp nguồn đã được thay thế sau khi quét: ' + source_rel)
             while True:
                 _cancelled(cancel)
                 block = src.read(1024 * 1024)
                 if not block:
                     break
                 dst.write(block)
+                copied_hash.update(block)
                 copied += len(block)
                 if progress:
                     progress({'phase': 'transfer', 'files': 1, 'bytes': copied})
-        shutil.copystat(source, temp, follow_symlinks=False)
+            dst.flush()
+            _cancelled(cancel)
+            os.fsync(dst.fileno())
+            if _open_identity(os.fstat(src.fileno())) != source_signature[:3]:
+                raise OSError('Tệp nguồn thay đổi trong lúc sao chép: ' + source_rel)
+        if copied_hash.hexdigest() != expected:
+            raise OSError('Nội dung nguồn thay đổi sau khi quét: ' + source_rel)
+        if _stat_signature(source.lstat()) != source_signature:
+            raise OSError('Đường dẫn nguồn thay đổi trong lúc sao chép: ' + source_rel)
+        # Keep a writable handle open while copystat applies source attributes;
+        # a read-only source can otherwise make reopening the temp fail on NTFS.
+        with open(temp, 'rb+') as durable_temp:
+            shutil.copystat(source, temp, follow_symlinks=False)
+            durable_temp.flush()
+            os.fsync(durable_temp.fileno())
         _cancelled(cancel)
         if current(Path(temp), cancel, progress, 'verify-copy') != expected or current(source, cancel, progress, 'verify-source') != expected or current(target, cancel, progress, 'verify-destination') != previous:
             raise OSError('Tệp thay đổi trong lúc sao chép: ' + source_rel)
@@ -183,15 +239,22 @@ def transfer(source_root, target_root, source_rel, target_rel, expected, previou
         # created file when the scan expected no destination.
         if previous is None:
             if os.name == 'nt':
+                _cancelled(cancel)
                 os.rename(temp, target)
             else:
+                _cancelled(cancel)
                 os.link(temp, target)
                 os.unlink(temp)
         else:
+            _cancelled(cancel)
             os.replace(temp, target)
         return size
     finally:
         if os.path.exists(temp):
+            try:
+                os.chmod(temp, stat.S_IREAD | stat.S_IWRITE)
+            except OSError:
+                pass
             os.unlink(temp)
 
 def sync_pair(local, remote, state_path, mode='both', excludes=DEFAULT_EXCLUDES, progress=None, cancel=None):
@@ -214,7 +277,7 @@ def sync_pair(local, remote, state_path, mode='both', excludes=DEFAULT_EXCLUDES,
     remote_cache = {key: row.get('remote') for key, row in observed.items() if isinstance(row, dict)}
     left = scan(local, patterns, local_cache, cancel, progress, 'scan-local')
     right = scan(remote, patterns, remote_cache, cancel, progress, 'scan-remote')
-    common, conflicts, errors = {}, [], []
+    common, conflicts, errors, retry_hash = {}, [], [], set()
     files = size = uploaded = downloaded = 0
     for key in sorted(left.keys() | right.keys()):
         a, b = left.get(key), right.get(key)
@@ -240,14 +303,14 @@ def sync_pair(local, remote, state_path, mode='both', excludes=DEFAULT_EXCLUDES,
             _cancelled(cancel)
             if direction == 'upload':
                 target_rel = b[0] if b else a[0]
-                n = transfer(local, remote, a[0], target_rel, ah, bh, cancel, progress)
+                n = transfer(local, remote, a[0], target_rel, ah, bh, cancel, progress, a[2])
                 common[key] = ah
                 uploaded += n
                 info = (remote / target_rel).lstat()
                 right[key] = (target_rel, ah, _stat_signature(info), time.time())
             else:
                 target_rel = a[0] if a else b[0]
-                n = transfer(remote, local, b[0], target_rel, bh, ah, cancel, progress)
+                n = transfer(remote, local, b[0], target_rel, bh, ah, cancel, progress, b[2])
                 common[key] = bh
                 downloaded += n
                 info = (local / target_rel).lstat()
@@ -256,15 +319,21 @@ def sync_pair(local, remote, state_path, mode='both', excludes=DEFAULT_EXCLUDES,
             size += n
         except (OSError, ValueError) as error:
             errors.append(str(error))
+            # A failed transfer can reveal content drift even when size and
+            # timestamps were restored. Preserve the baseline ledger, but force
+            # both sides to be rehashed on the next attempt.
+            retry_hash.add(key)
             if prior:
                 common[key] = prior
     next_observed = {}
     for key in left.keys() | right.keys():
         record = {}
         if key in left:
-            record['local'] = {'stat': list(left[key][2]), 'hash': left[key][1], 'checked': left[key][3]}
+            record['local'] = {'stat': list(left[key][2]), 'hash': left[key][1],
+                               'checked': 0 if key in retry_hash else left[key][3]}
         if key in right:
-            record['remote'] = {'stat': list(right[key][2]), 'hash': right[key][1], 'checked': right[key][3]}
+            record['remote'] = {'stat': list(right[key][2]), 'hash': right[key][1],
+                                'checked': 0 if key in retry_hash else right[key][3]}
         next_observed[key] = record
     save_json(state_path, {'identity': identity, 'files': common, 'observed': next_observed})
     return {'files': files, 'bytes': size, 'upload': uploaded, 'download': downloaded,

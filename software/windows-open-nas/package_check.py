@@ -188,6 +188,52 @@ def verify(destination):
                 app.processEvents(); time.sleep(0.02)
             report['checks']['qt_multimedia'] = player.error() == QMediaPlayer.Error.NoError and player.duration() >= 200
             player.stop(); document.close()
+            from media_cache import PreviewCache
+            cache = PreviewCache(max_bytes=7, max_item_bytes=4)
+            cache.put(('session', 'share', 'a', 4, 1), b'abcd')
+            cache.put(('session', 'share', 'b', 4, 1), b'efgh')
+            report['checks']['bounded_image_preview_cache'] = (
+                cache.byte_count == 4 and
+                cache.get(('session', 'share', 'a', 4, 1)) is None and
+                cache.get(('session', 'share', 'b', 4, 1)) == b'efgh')
+            from media_stream import BufferedMedia, read_small_file
+            original_audio = audio_file.read_bytes()
+            report['checks']['cancellable_native_preview_reader'] = (
+                read_small_file(audio_file, 2 * 1024 * 1024, lambda: True) == original_audio)
+            from http.client import HTTPConnection
+            from urllib.parse import urlsplit
+            stream = BufferedMedia(audio_file, lambda: True).start()
+            try:
+                endpoint = urlsplit(stream.wait_ready(5))
+                connection = HTTPConnection(endpoint.hostname, endpoint.port, timeout=5)
+                try:
+                    connection.request('GET', endpoint.path, headers={'Range': 'bytes=4-29'})
+                    response = connection.getresponse()
+                    report['checks']['buffered_media_exact_range'] = (
+                        response.status == 206 and response.read() == original_audio[4:30])
+                finally:
+                    connection.close()
+                player.setSource(QUrl(stream.url))
+                player.play()
+                deadline = time.monotonic() + 5
+                while time.monotonic() < deadline and player.mediaStatus() != QMediaPlayer.MediaStatus.EndOfMedia:
+                    app.processEvents(); time.sleep(0.02)
+                report['checks']['qt_buffered_media_playback'] = (
+                    player.error() == QMediaPlayer.Error.NoError and player.duration() >= 200)
+                player.stop(); player.setSource(QUrl())
+            finally:
+                stream.close()
+            stream_state = stream.stats()
+            report['checks']['buffered_media_clean_shutdown'] = (
+                stream_state['closed'] and not stream_state['active_nas_reads'] and
+                stream_state['cache_bytes'] == 0)
+            from windows_directory import enumerate_directory
+            metadata = enumerate_directory(root)
+            audio_metadata = dict(metadata or []).get(audio_file.name)
+            exact_audio = audio_file.lstat()
+            report['checks']['batched_directory_file_identity'] = bool(audio_metadata and
+                (audio_metadata.st_size, audio_metadata.st_mtime_ns, audio_metadata.st_ino) ==
+                (exact_audio.st_size, exact_audio.st_mtime_ns, exact_audio.st_ino))
             window.poll.stop()
             # All network calls are on the private fresh node; no login or NAS I/O.
             window.shutdown()

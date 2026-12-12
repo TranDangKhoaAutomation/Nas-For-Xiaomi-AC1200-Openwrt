@@ -1,0 +1,2 @@
+all three source media hashes unchanged PASS
+owned generated fixture cleanup PASS (78 files); explicit remaining two fixture names removed after first enumeration

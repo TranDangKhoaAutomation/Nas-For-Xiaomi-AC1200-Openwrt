@@ -1,0 +1,12 @@
+{
+  "source": "installed candidate GUI before final sparse-directory addition",
+  "scanned": 8140,
+  "copied_files": 0,
+  "bytes": 0,
+  "seconds": 559.9,
+  "conflicts": 0,
+  "errors": 0,
+  "prior_1610_seconds": 874.2,
+  "controlled_AB": false,
+  "note": "Different times, Windows cache/network load may affect timing."
+}

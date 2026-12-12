@@ -13,7 +13,7 @@ from urllib.parse import parse_qs, urlsplit
 
 SCHEME = 'mynas'
 LEGACY_SCHEME = 'khoanas'  # Read old router links during migration.
-APP_VERSION = '1.6.10'
+APP_VERSION = '1.6.11'
 NAS_ALIAS = 'mynas'
 NAS_ALIAS_IP = '100.114.53.95'
 APP_NAME = 'MyNas'
@@ -251,7 +251,8 @@ def copy_installed_files():
             shutil.copy2(__file__, target)
         for name in ('setup_ui.py', 'desktop_runtime.py', 'transfer_ui.py', 'safe_backup.py',
                      'desktop_client.py', 'main_window.py', 'files_ui.py', 'backup_ui.py',
-                     'package_check.py', 'control_center.py', 'folder_sync.py', 'network_drives.py', 'modern_theme.py', 'system_network.py', 'independent_network.py', 'windows_smb.py', 'window_bounds.py'):
+                     'package_check.py', 'control_center.py', 'folder_sync.py', 'network_drives.py', 'modern_theme.py', 'system_network.py', 'independent_network.py', 'windows_smb.py', 'window_bounds.py',
+                     'media_cache.py', 'media_stream.py', 'windows_directory.py'):
             source_ui = Path(__file__).resolve().parent / name
             if source_ui.is_file() and source_ui.resolve() != (destination / name).resolve():
                 shutil.copy2(source_ui, destination / name)

@@ -1,0 +1,22 @@
+{
+  "owner": "MYNAS_OPT_20261211_0c87",
+  "fixture": "owner-marked bulk-directory child; 64 files x 128 bytes",
+  "fixture_file_count": 64,
+  "fixture_payload_bytes": 8192,
+  "provider": "both64",
+  "extended_128_supported": false,
+  "extended_128_error": "ERROR_INVALID_PARAMETER (87); unsupported result cached for this share anchor",
+  "metadata_signature_parity_files": 64,
+  "scan_result_signature_parity": true,
+  "timed_scans_per_mode": 1,
+  "content_hash_reads_during_timed_scans_bytes": 0,
+  "batch": {
+    "seconds": 0.6195,
+    "lstat_calls": 4
+  },
+  "path_lstat_fallback": {
+    "seconds": 7.4077,
+    "lstat_calls": 67
+  },
+  "timing_note": "One cached-metadata scan per mode on the 64-file owned fixture; no unrelated NAS paths accessed."
+}

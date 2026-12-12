@@ -1,0 +1,11 @@
+{
+  "source": "OpenWrt25.12 pinned keyring source archive",
+  "pinned_commit": "f0670054fd3aa9616bcd8d0d0357a1a15c65b758",
+  "archive_sha256": "a8e0c09678109c576a54ed5101ac83131015533da899c10d9e276c200cf97b1b",
+  "official_public_key_sha256": "27d61d827d64ccf2f46dce5f52aec6279404d4a00686dafb22f52f3b4ee675f8",
+  "key_bytes": 178,
+  "helper_files": [
+    "openwrt-keyring-pinned.tar.zst",
+    "openwrt-25.12.pem"
+  ]
+}

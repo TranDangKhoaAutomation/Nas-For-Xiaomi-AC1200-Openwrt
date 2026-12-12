@@ -1,0 +1,24 @@
+{
+  "distribution_windows": {
+    "tests": 77,
+    "passed": 67,
+    "skipped": 10,
+    "failed": 0,
+    "note": "Earlier invocation returned nonzero without retained subprocess detail; full rerun with saved log passed. Linux release CI is an additional required validation."
+  },
+  "android_migration_tests": 6,
+  "android_migration_passed": true,
+  "asset_sha256": {
+    "Cai-NAS.cmd": true,
+    "KhoaNAS-Android-x86_64.apk": true,
+    "KhoaNAS-Android.apk": true,
+    "KhoaNAS-Open.exe": true,
+    "KhoaNAS-Ready.zip": true,
+    "KhoaNAS-Router.tar.gz": true,
+    "MyNas-Android-x86_64.apk": true,
+    "MyNas-Android.apk": true,
+    "MyNas-Ready.zip": true,
+    "MyNas.exe": true
+  },
+  "passed": true
+}

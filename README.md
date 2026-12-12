@@ -1,10 +1,10 @@
 # MyNas — NAS trên Xiaomi/OpenWrt
 
-**© Trần Đăng Khoa** · Release 2026.12.11.2: Windows 1.6.10 · Android 2.4.32+41.
+**© Trần Đăng Khoa** · Release 2026.12.12.1: Windows 1.6.11 · Android 2.4.32+41.
 
 **10/12/2026 — kiểm chứng NAS:** gate theo dõi 30 giờ đạt: 361 mẫu trong 108.230 giây; hai phân vùng đọc/ghi ở snapshot cuối, BitLocker vẫn mã hóa. Mười canary Windows↔NAS khớp SHA-256 và đã dọn mẫu. [Báo cáo QA](reports/2026-12-10-final-qa/README.md) · [Vận hành Samba](docs/SMB-USERSPACE.md).
 
-**Windows MyNas 1.6.10:** 165 kiểm thử và 22 kiểm tra gói đạt; EXE đã cài, app báo kết nối và mount share. Đồng bộ có tiến độ/hủy; quét tự động nhận tệp mới, lần quét không đổi không đọc nội dung. [Manifest](releases/windows-open-nas/1.6.10/verification-1.6.10.json) · [Cài đặt](docs/INSTALL.md).
+**Windows MyNas 1.6.11:** tối ưu quét đồng bộ theo lô, giảm đọc nguồn lặp và thêm cache RAM/đọc trước ảnh, video có giới hạn. 216 kiểm thử đạt; giữ kiểm tra hash, ghi tạm và fsync. [Báo cáo đo và kiểm thử](reports/2026-12-11-windows-sync-cache/README.md) · [Cài đặt](docs/INSTALL.md).
 
 **Android My Nas 2.4.32+41:** APK ARM64 và x86_64 đã xác minh; Flutter 148/148, Kotlin 37/37, phân tích Flutter sạch. APK ARM64 cuối đã cài và smoke-test trên Samsung. Tải từ nhiều nguồn NAS giữ basename, bytes ảnh và EXIF/GPS; va chạm tên tạo thư mục phiên bản giữ tên gốc. [SHA và QA](distribution/RELEASE-NOTES.md) · [Báo cáo Samsung](reports/2026-12-11-samsung-metadata/README.md).
 

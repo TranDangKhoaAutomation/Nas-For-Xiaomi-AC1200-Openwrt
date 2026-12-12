@@ -99,7 +99,7 @@ return view.extend({
                             'href':'khoanas://open?host=' + encodeURIComponent(host) + '&share=' + encodeURIComponent(share.name)}, [_('Open NAS folder')]),
                         E('a', {'class':'cbi-button',
                             'href':'https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/MyNas.exe',
-                            'target':'_blank','rel':'noopener noreferrer'}, [_('Download My Nas for Windows') + ' · v1.6.10'])
+                            'target':'_blank','rel':'noopener noreferrer'}, [_('Download My Nas for Windows') + ' · v1.6.11'])
                     ]),
                     E('p', {}, [_('Install My Nas once. It includes its own VPN and file browsing and backup. On first install, approve the Windows UAC prompt. Sign in to VPN MyNas in the app, select this NAS and enter your SMB account. The VPN MyNas Windows route also supports File Explorer.')]),
                     E('details', {}, [E('summary', {}, [_('Map this share in File Explorer')]),

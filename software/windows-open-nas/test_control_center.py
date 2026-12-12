@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 import folder_sync
+import windows_directory
 from folder_sync import sync_pair
 from network_drives import unc_path, free_letter, connect_drive, disconnect_drive
 
@@ -87,7 +88,7 @@ class FolderSyncTests(unittest.TestCase):
         with patch('folder_sync.fingerprint_with_signature', wraps=folder_sync.fingerprint_with_signature) as digest:
             first = self.run_sync()
             self.assertEqual(first['files'], 1)
-            self.assertEqual(digest.call_count, 6, 'initial scan and transfer checks should hash the new file')
+            self.assertEqual(digest.call_count, 5, 'the transfer hashes source bytes while copying instead of rereading before copy')
             digest.reset_mock()
 
             unchanged = self.run_sync()
@@ -185,6 +186,300 @@ class FolderSyncTests(unittest.TestCase):
         with self.assertRaises(folder_sync.SyncCancelled):
             sync_pair(self.a, self.b, self.state, progress=progress, cancel=cancel)
         self.assertFalse(self.state.exists())
+
+    def test_source_changed_after_scan_same_size_and_restored_mtime_is_rejected(self):
+        import json
+        source, destination = self.a/'race.bin', self.b/'race.bin'
+        original = b'a' * (1024 * 1024)
+        source.write_bytes(original)
+        original_mtime = source.stat().st_mtime_ns
+        changed = False
+        def progress(update):
+            nonlocal changed
+            if update['phase'] == 'transfer' and not changed:
+                changed = True
+                source.write_bytes(b'b' * len(original))
+                os.utime(source, ns=(original_mtime, original_mtime))
+        result = sync_pair(self.a, self.b, self.state, 'upload', progress=progress)
+        self.assertTrue(result['errors'])
+        self.assertFalse(destination.exists())
+        self.assertEqual(source.read_bytes(), b'b' * len(original))
+        failed_state = json.loads(self.state.read_text(encoding='utf-8'))
+        self.assertNotIn('race.bin', failed_state['files'])
+        self.assertEqual(failed_state['observed']['race.bin']['local']['checked'], 0)
+        retry = sync_pair(self.a, self.b, self.state, 'upload')
+        self.assertEqual(retry['files'], 1)
+        self.assertEqual(destination.read_bytes(), b'b' * len(original))
+
+    def test_source_changed_between_scan_and_transfer_is_rejected(self):
+        source, destination = self.a/'after-scan.bin', self.b/'after-scan.bin'
+        source.write_bytes(b'scanned bytes')
+        changed = False
+        def progress(update):
+            nonlocal changed
+            if update['phase'] == 'scan-local' and update['files'] == 1 and not changed:
+                changed = True
+                source.write_bytes(b'changed bytes!')
+        result = sync_pair(self.a, self.b, self.state, 'upload', progress=progress)
+        self.assertTrue(result['errors'])
+        self.assertFalse(destination.exists())
+        self.assertEqual(source.read_bytes(), b'changed bytes!')
+
+    def test_destination_change_during_copy_is_preserved_and_not_overwritten(self):
+        source, destination = self.a/'race.bin', self.b/'race.bin'
+        source.write_bytes(b'previous destination')
+        self.run_sync('upload')
+        source.write_bytes(b'next source version')
+        changed = False
+        def progress(update):
+            nonlocal changed
+            if update['phase'] == 'transfer' and not changed:
+                changed = True
+                destination.write_bytes(b'concurrent destination edit')
+        result = sync_pair(self.a, self.b, self.state, 'upload', progress=progress)
+        self.assertTrue(result['errors'])
+        self.assertEqual(destination.read_bytes(), b'concurrent destination edit')
+        self.assertEqual(self.a.joinpath('race.bin').read_bytes(), b'next source version')
+
+    def test_new_destination_created_during_copy_is_not_overwritten(self):
+        source, destination = self.a/'new.bin', self.b/'new.bin'
+        source.write_bytes(b'scanned source')
+        created = False
+        def progress(update):
+            nonlocal created
+            if update['phase'] == 'transfer' and not created:
+                created = True
+                destination.write_bytes(b'created concurrently')
+        result = sync_pair(self.a, self.b, self.state, 'upload', progress=progress)
+        self.assertTrue(result['errors'])
+        self.assertEqual(destination.read_bytes(), b'created concurrently')
+        self.assertEqual(folder_sync.load_json(self.state, {}).get('files'), {})
+
+    def test_temp_corruption_is_rejected_before_publish(self):
+        source, destination = self.a/'corrupt.bin', self.b/'corrupt.bin'
+        source.write_bytes(b'original bytes')
+        real_current = folder_sync.current
+        corrupted = False
+        def corrupt_before_independent_hash(path, cancel=None, progress=None, phase='verify'):
+            nonlocal corrupted
+            if phase == 'verify-copy' and not corrupted:
+                corrupted = True
+                Path(path).write_bytes(b'corrupted temp')
+            return real_current(path, cancel, progress, phase)
+        with patch('folder_sync.current', side_effect=corrupt_before_independent_hash):
+            result = sync_pair(self.a, self.b, self.state, 'upload')
+        self.assertTrue(result['errors'])
+        self.assertFalse(destination.exists())
+        self.assertEqual(source.read_bytes(), b'original bytes')
+
+    def test_cancel_during_copy_preserves_source_target_and_ledger(self):
+        import threading
+        source, destination = self.a/'cancel.bin', self.b/'cancel.bin'
+        source.write_bytes(b'old destination')
+        self.run_sync('upload')
+        source.write_bytes(b'b' * (1024 * 1024))
+        before_state = self.state.read_bytes()
+        cancel = threading.Event()
+        def progress(update):
+            if update['phase'] == 'transfer':
+                cancel.set()
+        with self.assertRaises(folder_sync.SyncCancelled):
+            sync_pair(self.a, self.b, self.state, 'upload', progress=progress, cancel=cancel)
+        self.assertEqual(source.read_bytes(), b'b' * (1024 * 1024))
+        self.assertEqual(destination.read_bytes(), b'old destination')
+        self.assertEqual(self.state.read_bytes(), before_state)
+
+    def test_temp_is_fsynced_before_publication(self):
+        source, destination = self.a/'durable.bin', self.b/'durable.bin'
+        source.write_bytes(b'durable')
+        events = []
+        real_fsync = os.fsync
+        real_replace = os.replace
+        real_rename = os.rename
+        real_link = os.link
+        def observed_fsync(fd):
+            events.append('fsync')
+            return real_fsync(fd)
+        with patch('folder_sync.os.fsync', side_effect=observed_fsync), \
+             patch('folder_sync.os.replace', side_effect=lambda src, dst: (events.append('publish'), real_replace(src, dst))):
+            # On Windows a new file is published with rename; on other systems
+            # it is linked without replacement, so instrument that path too.
+            if os.name != 'nt':
+                with patch('folder_sync.os.link', side_effect=lambda src, dst: (events.append('publish'), real_link(src, dst))):
+                    result = sync_pair(self.a, self.b, self.state, 'upload')
+            else:
+                with patch('folder_sync.os.rename', side_effect=lambda src, dst: (events.append('publish'), real_rename(src, dst))):
+                    result = sync_pair(self.a, self.b, self.state, 'upload')
+        self.assertEqual(result['files'], 1)
+        self.assertIn('publish', events)
+        self.assertGreaterEqual(events.index('publish'), 1)
+        self.assertEqual(events[0], 'fsync')
+
+    def test_readonly_source_metadata_can_be_published_and_failed_temp_is_removed(self):
+        import stat
+        source, destination = self.a/'readonly.bin', self.b/'readonly.bin'
+        source.write_bytes(b'read-only source')
+        source.chmod(stat.S_IREAD)
+        result = sync_pair(self.a, self.b, self.state, 'upload')
+        self.assertEqual(result['files'], 1)
+        self.assertEqual(destination.read_bytes(), b'read-only source')
+        self.assertFalse(destination.stat().st_mode & stat.S_IWRITE)
+
+        bad_source = self.a/'readonly-fail.bin'
+        bad_source.write_bytes(b'temp should be cleaned')
+        bad_source.chmod(stat.S_IREAD)
+        real_current = folder_sync.current
+        def mismatch_temp(path, cancel=None, progress=None, phase='verify'):
+            if phase == 'verify-copy':
+                return '0' * 64
+            return real_current(path, cancel, progress, phase)
+        with patch('folder_sync.current', side_effect=mismatch_temp):
+            failed = sync_pair(self.a, self.b, self.state, 'upload')
+        self.assertTrue(failed['errors'])
+        self.assertFalse((self.b/'readonly-fail.bin').exists())
+        self.assertFalse(list(self.b.glob('.mynas-sync-*')))
+
+    def test_cancel_after_final_checks_still_prevents_publication(self):
+        import threading
+        source, destination = self.a/'cancel-final.bin', self.b/'cancel-final.bin'
+        source.write_bytes(b'do not publish')
+        cancel = threading.Event()
+        real_current = folder_sync.current
+        final_destination_checks = 0
+        def cancel_at_final_check(path, cancel=None, progress=None, phase='verify'):
+            nonlocal final_destination_checks
+            result = real_current(path, cancel, progress, phase)
+            if phase == 'verify-destination':
+                final_destination_checks += 1
+                if final_destination_checks == 2:
+                    cancel_event.set()
+            return result
+        cancel_event = cancel
+        with patch('folder_sync.current', side_effect=cancel_at_final_check):
+            with self.assertRaises(folder_sync.SyncCancelled):
+                sync_pair(self.a, self.b, self.state, 'upload', cancel=cancel)
+        self.assertFalse(destination.exists())
+        self.assertEqual(source.read_bytes(), b'do not publish')
+        self.assertFalse(self.state.exists())
+
+    def test_small_directory_skips_batch_metadata_probe(self):
+        for index in range(8):
+            (self.a/f'small-{index}.txt').write_text(str(index))
+        with patch('windows_directory.enumerate_directory', side_effect=AssertionError('small folder must use lstat')) as batch:
+            result = folder_sync.scan(self.a, [])
+        self.assertEqual(len(result), 8)
+        batch.assert_not_called()
+
+    def test_ninth_entry_uses_batch_metadata(self):
+        for index in range(9):
+            (self.a/f'large-{index}.txt').write_text(str(index))
+        with patch('windows_directory.enumerate_directory', wraps=windows_directory.enumerate_directory) as batch:
+            result = folder_sync.scan(self.a, [])
+        self.assertEqual(len(result), 9)
+        batch.assert_called_once()
+
+    def test_large_directory_uses_lstat_fallback_when_batch_is_untrusted(self):
+        for index in range(9):
+            (self.a/f'fallback-{index}.txt').write_text(str(index))
+        with patch('windows_directory.enumerate_directory', return_value=None):
+            result = folder_sync.scan(self.a, [])
+        self.assertEqual(len(result), 9)
+        for index in range(9):
+            path = self.a/f'fallback-{index}.txt'
+            self.assertEqual(result[path.name.casefold()][2], folder_sync._stat_signature(path.lstat()))
+
+    def test_cancel_during_small_folder_probe_prevents_child_stat_or_hash(self):
+        import threading
+        for index in range(8):
+            (self.a/f'cancel-probe-{index}.txt').write_text('x')
+        cancel = threading.Event()
+        real_scandir, real_lstat = os.scandir, Path.lstat
+        lstat_paths = []
+        class CancellingScandir:
+            def __init__(self, path):
+                self.inner = real_scandir(path)
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return self.inner.__exit__(*args)
+            def __iter__(self):
+                for index, entry in enumerate(self.inner):
+                    if index == 0:
+                        cancel.set()
+                    yield entry
+        def counted_lstat(path):
+            lstat_paths.append(Path(path))
+            return real_lstat(path)
+        with patch('folder_sync.os.scandir', side_effect=lambda path: CancellingScandir(path)), \
+             patch.object(Path, 'lstat', counted_lstat), \
+             patch('folder_sync.fingerprint_with_signature', wraps=folder_sync.fingerprint_with_signature) as digest, \
+             patch('windows_directory.enumerate_directory') as batch:
+            with self.assertRaises(folder_sync.SyncCancelled):
+                folder_sync.scan(self.a, [], cancel=cancel)
+        self.assertTrue(lstat_paths)
+        self.assertTrue(all(path == self.a for path in lstat_paths), 'no child metadata may be fetched after cancellation')
+        digest.assert_not_called()
+        batch.assert_not_called()
+
+    def test_transfer_hash_byte_accounting_keeps_destination_checks(self):
+        size = 2 * 1024 * 1024
+        payload = b'x' * size
+        real_fingerprint = folder_sync.fingerprint_with_signature
+
+        def measure(action):
+            hashed = {}
+            copied = 0
+            def counted(path, before=None, cancel=None, progress=None):
+                name = str(path)
+                last = 0
+                def count_bytes(amount):
+                    nonlocal last
+                    hashed[name] = hashed.get(name, 0) + amount - last
+                    last = amount
+                    if progress:
+                        progress(amount)
+                return real_fingerprint(path, before, cancel, count_bytes if progress else None)
+            def progress(update):
+                nonlocal copied
+                if update['phase'] == 'transfer':
+                    copied = update['bytes']
+            with patch('folder_sync.fingerprint_with_signature', side_effect=counted):
+                action(progress)
+            return hashed, copied
+
+        # New upload: only scan and post-copy source digests read the source;
+        # the copy itself computes the expected SHA while writing. The old
+        # pre-copy source digest would add another `size` bytes read.
+        upload_source = self.a/'upload.bin'
+        upload_source.write_bytes(payload)
+        hashed, copied = measure(lambda progress: sync_pair(
+            self.a, self.b, self.state, 'upload', progress=progress))
+        self.assertEqual(copied, size)
+        self.assertEqual(hashed[str(upload_source)], 2 * size)
+        self.assertEqual(sum(v for k, v in hashed.items() if '.mynas-sync-' in k), size)
+
+        # New download follows the same single-copy-pass behavior.
+        download_source = self.b/'download.bin'
+        download_source.write_bytes(payload)
+        hashed, copied = measure(lambda progress: sync_pair(
+            self.a, self.b, self.state, 'download', progress=progress))
+        self.assertEqual(copied, size)
+        self.assertEqual(hashed[str(download_source)], 2 * size)
+        self.assertEqual(sum(v for k, v in hashed.items() if '.mynas-sync-' in k), size)
+
+        # Existing target verification remains two full hashes (before and
+        # after the copy); only the redundant source pre-read is removed.
+        existing_source = self.a/'existing.bin'
+        existing_source.write_bytes(payload)
+        sync_pair(self.a, self.b, self.state, 'upload')
+        existing_target = self.b/'existing.bin'
+        existing_source.write_bytes(b'y' * size)
+        hashed, copied = measure(lambda progress: sync_pair(
+            self.a, self.b, self.state, 'upload', progress=progress))
+        self.assertEqual(copied, size)
+        self.assertEqual(hashed[str(existing_source)], 2 * size)
+        self.assertEqual(hashed[str(existing_target)], 2 * size)
+        self.assertEqual(sum(v for k, v in hashed.items() if '.mynas-sync-' in k), size)
 
 class DriveTests(unittest.TestCase):
     def test_unc_private_only(self):

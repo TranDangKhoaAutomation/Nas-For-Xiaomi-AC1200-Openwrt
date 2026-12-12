@@ -1,6 +1,6 @@
 {
-  "version": "2026.12.11.2",
-  "windows_version": "1.6.10",
+  "version": "2026.12.12.1",
+  "windows_version": "1.6.11",
   "android_version": "2.4.32",
   "android_build_number": 41,
   "release_status": "verified",
@@ -10,6 +10,6 @@
   "sha256": {
     "android_arm64": "e002867df00115001065ddf2176ee7aa1b720b42db09d6c31c9535daeff50ab7",
     "android_x86_64": "5e6b5920b6a802444f3485a637068d71b5813a37a33b29aa7b147babe9fb7bd3",
-    "windows": "ccb35fb47c14f411d02b44e1864b5219a73fc1110f289a9b58f91c2e0d351cd2"
+    "windows": "e304bb07e12538364f6d6a17bb17b2c70fd11c6bc5debeba6d4cee1a52dadd2f"
   }
 }

@@ -120,7 +120,7 @@ def fingerprint(code):
 for name in ('open_nas', 'setup_ui', 'desktop_runtime', 'transfer_ui', 'safe_backup',
              'desktop_client', 'main_window', 'files_ui', 'backup_ui', 'package_check',
              'control_center', 'folder_sync', 'network_drives', 'modern_theme', 'system_network',
-             'independent_network', 'windows_smb', 'window_bounds'):
+             'independent_network', 'windows_smb', 'window_bounds', 'media_cache', 'media_stream', 'windows_directory'):
     current = compile((source / (name + '.py')).read_text(encoding='utf-8'), name + '.py', 'exec')
     if fingerprint(embedded.extract(name)) != fingerprint(current):
         raise RuntimeError('Bundled code differs from source: ' + name)

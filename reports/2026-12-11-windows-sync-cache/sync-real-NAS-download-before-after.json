@@ -1,0 +1,24 @@
+[
+  {
+    "version": "1.6.10",
+    "case": "new-download",
+    "bytes": 2097152,
+    "seconds": 4.797,
+    "NAS_hash_read_bytes": 6291456,
+    "local_hash_read_bytes": 2097152,
+    "NAS_copy_read_bytes": 2097152,
+    "total_NAS_read_bytes": 8388608,
+    "integrity": true
+  },
+  {
+    "version": "1.6.11",
+    "case": "new-download",
+    "bytes": 2097152,
+    "seconds": 4.766,
+    "NAS_hash_read_bytes": 4194304,
+    "local_hash_read_bytes": 2097152,
+    "NAS_copy_read_bytes": 2097152,
+    "total_NAS_read_bytes": 6291456,
+    "integrity": true
+  }
+]

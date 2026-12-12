@@ -1,18 +1,20 @@
 # Cài đặt và cập nhật
 
-Hướng dẫn cập nhật **11/12/2026**. Các gói router, Windows và Android được phát hành riêng; không giải nén hoặc chạy một bộ cài cho sản phẩm khác.
+Hướng dẫn cập nhật **12/12/2026**. Các gói router, Windows và Android được phát hành riêng; không giải nén hoặc chạy một bộ cài cho sản phẩm khác.
 
-Release **2026.12.11.2** gồm Windows 1.6.10 và Android 2.4.32+41. Các tệp cài và tên tải tương thích đã được đối chiếu SHA-256; gói Ready chỉ chứa một EXE và APK ARM64.
+Release **2026.12.12.1** gồm Windows 1.6.11 và Android 2.4.32+41. Các tệp cài và tên tải tương thích đã được đối chiếu SHA-256; gói Ready chỉ chứa một EXE và APK ARM64.
 
 ## My Nas cho Windows
 
-My Nas **1.6.10** đã được cài và kiểm tra qua release 2026.12.11.2. EXE có SHA-256:
+My Nas **1.6.11** đã được cài và kiểm tra qua release 2026.12.12.1. EXE có SHA-256:
 
 ```text
-ccb35fb47c14f411d02b44e1864b5219a73fc1110f289a9b58f91c2e0d351cd2
+e304bb07e12538364f6d6a17bb17b2c70fd11c6bc5debeba6d4cee1a52dadd2f
 ```
 
-Build đạt 165/165 kiểm thử Windows, kiểm tra gói 22/22 đạt; sau cài đặt API ứng dụng báo đã kết nối và mount. Auto-sync vẫn bật và các hồ sơ người dùng giữ nguyên SHA-256. Tác vụ đang chạy có thể bị gián đoạn khi cập nhật; hãy chờ tác vụ xong trước khi đóng My Nas. Bản EXE 1.6.10 đã kiểm chứng riêng ([manifest](../releases/windows-open-nas/1.6.10/verification-1.6.10.json)); hai APK Android 2.4.32+41 cũng đã dựng, ký và kiểm thử. Bản GitHub công khai 2026.12.11.1 vẫn cung cấp `MyNas-Ready.zip`, `MyNas.exe` và APK Android 2.4.30 cho tới khi gói .2 được xuất bản.
+Build đạt 216/216 kiểm thử Windows, 27 kiểm tra runtime trong gói và đối chiếu hash native engine. Đồng bộ lấy metadata theo lô khi kiểm chứng được, giảm đọc nguồn lặp; ảnh/video có cache RAM và đọc trước giới hạn. Đã sửa timeout phản hồi video dài và cảnh báo NoError bị hiện nhầm. [Báo cáo đo/QA](../reports/2026-12-11-windows-sync-cache/README.md) · [Manifest](../releases/windows-open-nas/1.6.11/verification-1.6.11.json).
+
+Cập nhật giữ tài khoản, hồ sơ và tác vụ. Chờ tác vụ xong hoặc dùng Dừng đồng bộ trước khi thoát để cập nhật; không cắt tiến trình đang ghi tệp. VPN MyNas dùng engine Tailscale; không cần đổi sang Cloudflare. Khi Tailscale ngoài cùng chạy sau khởi động Windows, MyNas yêu cầu chuyển VPN và xác nhận UAC; không tự chạy hai VPN đồng thời.
 
 1. Tải gói `MyNas-Ready.zip` từ bản phát hành đã công bố rồi giải nén. Gói chứa một `MyNas.exe`, APK ARM64 `MyNas-Android.apk` và tệp cài router. APK x86_64 được tải riêng ở trang phát hành. Tên `KhoaNAS-Open.exe` cũ là tệp tải tương thích có cùng nội dung với `MyNas.exe`.
 2. Nếu My Nas đang mở, lưu biểu mẫu rồi thoát ứng dụng hoàn toàn, kể cả biểu tượng khay hệ thống.

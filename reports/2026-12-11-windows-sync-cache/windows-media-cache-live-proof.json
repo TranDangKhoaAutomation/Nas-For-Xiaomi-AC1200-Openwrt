@@ -1,0 +1,33 @@
+{
+  "owner": "MYNAS_OPT_20261211_0c87",
+  "ownership_marker_verified": true,
+  "fixture_scope": "owned media child only",
+  "native_route": "verified",
+  "nas_writes": 0,
+  "fixtures": {
+    "MYNAS_OPT_photo.jpg": {
+      "sha256_verified": true,
+      "first_open_read_bytes": 11122,
+      "cache_bytes": 11122,
+      "repeat_open_payload_read_bytes": 0,
+      "repeat_cache_hit": true
+    },
+    "MYNAS_OPT_image.png": {
+      "sha256_verified": true,
+      "prefetch_read_bytes": 8854,
+      "cache_bytes": 8854
+    }
+  },
+  "prefetch": {
+    "adjacent_candidates": 1,
+    "max_candidate_bytes": 2097152,
+    "actual_candidate_bytes": 8854,
+    "completed": true
+  },
+  "shutdown": {
+    "worker_stopped": true,
+    "session_revoked": true,
+    "cache_bytes_after_shutdown": 0,
+    "active_prefetch_cancelled": true
+  }
+}

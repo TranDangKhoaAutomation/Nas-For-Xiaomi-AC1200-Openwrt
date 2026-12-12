@@ -1204,4 +1204,5 @@ class MainWindow(QDialog):
         self.poll.stop()
         self.vpn_poll.stop()
         self.control_center.shutdown()
+        self.files.shutdown_previews()
         self.client.close()

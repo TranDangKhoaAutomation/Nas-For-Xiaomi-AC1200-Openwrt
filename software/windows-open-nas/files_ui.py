@@ -3,12 +3,16 @@ from __future__ import annotations
 
 import json
 import os
+import stat
+import threading
+import time
 from datetime import datetime
 from pathlib import Path
 import tempfile
+import uuid
+from media_cache import PreviewCache
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 from urllib.parse import urlsplit
-import uuid
 
 from PySide6.QtCore import QThread, QTimer, Qt, Signal, QUrl, Slot
 from PySide6.QtCore import QSize
@@ -93,6 +97,12 @@ class _NoProxy(ProxyHandler):
 
 
 _PREVIEW_OPENER = build_opener(_NoProxy(), _NoRedirect())
+_IMAGE_SUFFIXES = {'.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp'}
+_IMAGE_PREFETCH_CAP = 2 * 1024 * 1024
+
+
+class _PreviewReadBusyError(RuntimeError):
+    pass
 
 
 def _validate_preview_url(url):
@@ -114,10 +124,129 @@ def _preview_request(url, timeout):
     return response
 
 
+class _ImagePrefetchWorker:
+    """One cancellable sequential image read-ahead worker per file view."""
+
+    def __init__(self, client, cache):
+        self.client, self.cache = client, cache
+        self._condition = threading.Condition()
+        self._pending = None
+        self._active_cancel = None
+        self._thread = None
+        self._stopping = False
+
+    def submit(self, remote_path, entry, epoch, share, session):
+        name = str(entry.get('name', ''))
+        try:
+            size = int(entry.get('size'))
+        except (TypeError, ValueError):
+            return
+        if (Path(name).suffix.casefold() not in _IMAGE_SUFFIXES or
+                size > _IMAGE_PREFETCH_CAP or size < 0):
+            return
+        self.cancel()
+        cancel = threading.Event()
+        task = (str(remote_path), dict(entry), epoch, share, session, cancel)
+        with self._condition:
+            if self._stopping:
+                return
+            self._pending = task
+            if self._thread is None:
+                self._thread = threading.Thread(target=self._run, name='MyNas-image-prefetch', daemon=True)
+                self._thread.start()
+            self._condition.notify_all()
+
+    def cancel(self):
+        with self._condition:
+            if self._pending:
+                self._pending[-1].set()
+                self._pending = None
+            if self._active_cancel:
+                self._active_cancel.set()
+            self._condition.notify_all()
+
+    def close(self, timeout=3.0):
+        with self._condition:
+            self._stopping = True
+        self.cancel()
+        with self._condition:
+            self._condition.notify_all()
+            thread = self._thread
+        if thread and thread is not threading.current_thread():
+            thread.join(max(0.0, float(timeout)))
+            return not thread.is_alive()
+        return True
+
+    def wait_idle(self, timeout=2.5):
+        deadline = time.monotonic() + max(0.0, float(timeout))
+        with self._condition:
+            while self._pending is not None or self._active_cancel is not None:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    return False
+                self._condition.wait(min(remaining, 0.1))
+            return True
+
+    def _run(self):
+        while True:
+            with self._condition:
+                while not self._stopping and self._pending is None:
+                    self._condition.wait()
+                if self._stopping:
+                    return
+                task, self._pending = self._pending, None
+                remote_path, entry, epoch, share, session, cancel = task
+                self._active_cancel = cancel
+            try:
+                self._prefetch(remote_path, entry, epoch, share, session, cancel)
+            except Exception:
+                # Prefetch is optional; the foreground open reports its own errors.
+                pass
+            finally:
+                with self._condition:
+                    if self._active_cancel is cancel:
+                        self._active_cancel = None
+                    self._condition.notify_all()
+
+    def _prefetch(self, remote_path, entry, epoch, share, session, cancel):
+        from windows_smb import RoutedClient
+        from media_stream import read_small_file
+        if (cancel.is_set() or not session.is_set() or
+                not isinstance(self.client, RoutedClient) or not self.client.native_active):
+            return
+        payload = _object(self.client.call('media', {'remote_path': remote_path}, timeout=20))
+        source = payload.get('local_file')
+        if not isinstance(source, str) or not source.startswith(chr(92) * 2):
+            return
+        path = Path(source)
+        info = _Preview._local_file_info(path)
+        identity = _Preview._local_identity(info)
+        if info.st_size > _IMAGE_PREFETCH_CAP or cancel.is_set() or not session.is_set():
+            return
+        normalized = remote_path.replace('/', '\\').strip('\\').casefold()
+        key = (epoch, share, normalized, info.st_size, identity)
+        if self.cache.get(key) is not None:
+            return
+
+        def validate():
+            if cancel.is_set() or not session.is_set() or not self.client.native_active:
+                return False
+            self.client.native.check_route()
+            current = _Preview._local_file_info(path)
+            return _Preview._local_identity(current) == identity
+
+        data = read_small_file(path, _IMAGE_PREFETCH_CAP, validate, cancel_event=cancel)
+        if not cancel.is_set() and session.is_set() and validate():
+            self.cache.put(key, data)
+
+
 class _Preview(QDialog):
     def __init__(self, client, path, entry, parent=None):
         super().__init__(parent)
         self.client, self.path, self.entry = client, path, entry
+        self._owner = parent if isinstance(parent, FilesWidget) else None
+        if self._owner:
+            self._owner._cancel_image_prefetch()
         self.setWindowTitle(entry.get('name', 'Xem tệp'))
         self.resize(760, 540)
         layout = QVBoxLayout(self)
@@ -143,6 +272,8 @@ class _Preview(QDialog):
         self._delete_scheduled = False
         self._cancel_fetch = __import__('threading').Event()
         self._source_pixmap = QPixmap()
+        self._image_cache_key = None
+        self._media_stream = None
         controls = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         controls.rejected.connect(self.reject)
         controls.accepted.connect(self.accept)
@@ -150,7 +281,42 @@ class _Preview(QDialog):
         self._load()
 
     def _load(self):
-        self._start(lambda: _object(self.client.call('media', {'remote_path': self.path}, timeout=20)), self._show_media)
+        self._start(self._load_media, self._show_media)
+
+    def _load_media(self):
+        payload = _object(self.client.call('media', {'remote_path': self.path}, timeout=20))
+        local_file = payload.get('local_file')
+        from windows_smb import RoutedClient
+        native = isinstance(self.client, RoutedClient) and self.client.native_active
+        if isinstance(local_file, str) and native:
+            if not local_file.startswith(chr(92) * 2):
+                raise ValueError('Đường dẫn xem trước SMB không hợp lệ.')
+            info = self._local_file_info(Path(local_file))
+            payload['_local_identity'] = self._local_identity(info)
+            suffix = Path(self.entry.get('name', '')).suffix.casefold()
+            owner = self._owner
+            if suffix in ('.mp4', '.m4v', '.mov') and owner and getattr(self.client, 'native_active', False):
+                from media_stream import BufferedMedia
+                epoch, share, path = owner._connection_epoch, owner.share, Path(local_file)
+                identity = payload['_local_identity']
+                def validate_stream():
+                    if (self._closed or not owner._cache_key_current((epoch, share, '', 0, ''))):
+                        return False
+                    if not getattr(self.client, 'native_active', False):
+                        return False
+                    self.client.native.check_route()
+                    current = self._local_file_info(path)
+                    return self._local_identity(current) == identity
+                stream = BufferedMedia(local_file, validate_stream).start()
+                try:
+                    stream.wait_ready(8)
+                    if self._closed:
+                        raise InterruptedError('Preview closed')
+                except Exception:
+                    stream.close()
+                    raise
+                payload['_stream'] = stream
+        return payload
 
     def _start(self, fn, callback):
         owner = self.parent() if isinstance(self.parent(), FilesWidget) else None
@@ -167,6 +333,12 @@ class _Preview(QDialog):
     def _preview_result(self, job, callback, result, error):
         try:
             if self._closed:
+                stream = result.get('_stream') if isinstance(result, dict) else None
+                if stream is not None:
+                    try:
+                        stream.close()
+                    except Exception as exc:
+                        self._media_close_error = type(exc).__name__
                 if job.method == 'media' or (not error and isinstance(result, dict) and result.get('url')):
                     self._request_stop_media()
                 if not error and isinstance(result, str) and result.lower().endswith('.pdf'):
@@ -176,7 +348,10 @@ class _Preview(QDialog):
                         pass
                 return
             if error:
-                self.status.setText('Không xem trước được tệp này. Bạn vẫn có thể tải tệp xuống.')
+                if isinstance(error, _PreviewReadBusyError):
+                    self.status.setText('NAS vẫn đang hủy lượt tải trước. Hãy đợi một chút rồi mở ảnh lại.')
+                else:
+                    self.status.setText('Không xem trước được tệp này. Bạn vẫn có thể tải tệp xuống.')
                 return
             callback(result)
         finally:
@@ -197,6 +372,8 @@ class _Preview(QDialog):
     def _show_media(self, payload):
         url = str(payload.get('url', ''))
         local_file = payload.get('local_file')
+        prepared_stream = payload.get('_stream')
+        self._media_stream = prepared_stream
         from windows_smb import RoutedClient
         native = isinstance(self.client, RoutedClient) and self.client.native_active
         if native and isinstance(local_file, str):
@@ -215,7 +392,7 @@ class _Preview(QDialog):
                 return
         suffix = Path(self.entry.get('name', '')).suffix.casefold()
         if suffix in ('.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp'):
-            self._start(lambda: self._fetch_local(local_path, 32 * 1024 * 1024, self._cancel_fetch) if local_path else self._fetch(url, 32 * 1024 * 1024, self._cancel_fetch), self._show_image)
+            self._start(lambda: self._fetch_image_preview(local_path, url), self._show_image)
             return
         if suffix in ('.txt', '.md', '.log', '.csv', '.json', '.xml', '.yaml', '.yml'):
             self._start(lambda: self._fetch_local(local_path, 2 * 1024 * 1024, self._cancel_fetch) if local_path else self._fetch(url, 2 * 1024 * 1024, self._cancel_fetch), self._show_text)
@@ -247,7 +424,12 @@ class _Preview(QDialog):
                 player.setAudioOutput(audio)
                 if is_video:
                     player.setVideoOutput(video)
-                player.setSource(QUrl.fromLocalFile(str(local_path)) if local_path else QUrl(url))
+                if is_video and prepared_stream:
+                    player.setSource(QUrl(prepared_stream.url))
+                    player.playbackStateChanged.connect(
+                        lambda state: prepared_stream.set_paused(state != QMediaPlayer.PlaybackState.PlayingState))
+                else:
+                    player.setSource(QUrl.fromLocalFile(str(local_path)) if local_path else QUrl(url))
                 self.play_button.clicked.connect(self._toggle_play)
                 self.seek.sliderMoved.connect(player.setPosition)
                 player.positionChanged.connect(self._media_position)
@@ -271,11 +453,12 @@ class _Preview(QDialog):
             pixmap.loadFromData(data)
         if pixmap.isNull():
             self.status.setText('Không giải mã được ảnh xem trước.')
-            return
+            return False
         self._source_pixmap = pixmap
         self.image.setPixmap(pixmap.scaled(self.stack.contentsRect().size(), Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
         self.stack.setCurrentWidget(self.image)
         self.status.hide()
+        return True
 
     @staticmethod
     def _fetch_local(path, cap, cancelled=None):
@@ -368,7 +551,79 @@ class _Preview(QDialog):
             raise
 
     def _show_image(self, data):
-        self._set_image(data)
+        if isinstance(data, tuple) and len(data) == 2:
+            data, self._image_cache_key = data
+        owner = self.parent() if isinstance(self.parent(), FilesWidget) else None
+        if owner and self._image_cache_key and owner._cache_key_current(self._image_cache_key):
+            owner._preview_cache.put(self._image_cache_key, data)
+        if self._set_image(data) and owner:
+            owner._schedule_adjacent_image_prefetch(self.path)
+
+    def _fetch_image_preview(self, local_path, url):
+        owner = self._owner
+        key = None
+        info = None
+        if owner is not None:
+            if local_path is not None:
+                # A fresh stat on the worker thread prevents stale directory rows
+                # from serving an obsolete cached image after an external edit.
+                from windows_smb import RoutedClient
+                if isinstance(self.client, RoutedClient) and self.client.native_active:
+                    self.client.native.check_route()
+                info = self._local_file_info(local_path)
+                key = owner._preview_cache_key(self.path, self.entry, info=info)
+            if key:
+                cached = owner._preview_cache.get(key)
+                if cached is not None:
+                    return cached, key
+        if local_path is not None and owner and owner._image_prefetch_worker:
+            worker = owner._image_prefetch_worker
+            worker.cancel()
+            if not worker.wait_idle(2.5):
+                raise _PreviewReadBusyError('The previous image prefetch is still stopping.')
+            if key:
+                cached = owner._preview_cache.get(key)
+                if cached is not None:
+                    return cached, key
+        if local_path is not None and info is not None and info.st_size <= _IMAGE_PREFETCH_CAP:
+            from windows_smb import RoutedClient
+            if isinstance(self.client, RoutedClient) and self.client.native_active:
+                epoch, share = owner._connection_epoch, owner.share
+                identity = self._local_identity(info)
+                def validate():
+                    if (self._cancel_fetch.is_set() or self._closed or
+                            not owner._cache_key_current((epoch, share, '', 0, '')) or
+                            not self.client.native_active):
+                        return False
+                    self.client.native.check_route()
+                    return self._local_identity(self._local_file_info(local_path)) == identity
+                from media_stream import read_small_file, wait_source_idle
+                if not wait_source_idle(1.5, self._cancel_fetch):
+                    raise _PreviewReadBusyError('A canceled NAS reader is still releasing its handle.')
+                data = read_small_file(local_path, _IMAGE_PREFETCH_CAP, validate,
+                                       cancel_event=self._cancel_fetch)
+            else:
+                data = self._fetch_local(local_path, 32 * 1024 * 1024, self._cancel_fetch)
+        else:
+            data = (self._fetch_local(local_path, 32 * 1024 * 1024, self._cancel_fetch)
+                    if local_path else self._fetch(url, 32 * 1024 * 1024, self._cancel_fetch))
+        if local_path is not None and key:
+            current = self._local_file_info(local_path)
+            if self._local_identity(current) != key[4]:
+                key = None
+        return data, key
+
+    @staticmethod
+    def _local_file_info(path):
+        info = path.lstat()
+        if (stat.S_ISLNK(info.st_mode) or
+                bool(getattr(info, 'st_file_attributes', 0) & 0x400)):
+            raise ValueError('Không xem trước liên kết tệp trên NAS.')
+        return info
+
+    @staticmethod
+    def _local_identity(info):
+        return (info.st_size, info.st_mtime_ns, getattr(info, 'st_ino', 0), info.st_ctime_ns)
 
     def _show_pdf(self, path):
         document = view = None
@@ -435,6 +690,13 @@ class _Preview(QDialog):
     def _media_error(self, message):
         from PySide6.QtMultimedia import QMediaPlayer
         error = self._player.error()
+        # QMediaPlayer emits errorOccurred during backend state changes where
+        # error() can already have reset to NoError. Treat that as a cleared
+        # status, never as a generic playback failure.
+        if error == QMediaPlayer.Error.NoError:
+            self.status.clear()
+            self.status.hide()
+            return
         if error == QMediaPlayer.Error.FormatError:
             text = 'Windows chưa giải mã được định dạng này. Bạn có thể tải tệp xuống hoặc dùng bản video có định dạng tương thích.'
         elif error == QMediaPlayer.Error.NetworkError:
@@ -470,6 +732,17 @@ class _Preview(QDialog):
                 self._player.setVideoOutput(None)
             except RuntimeError:
                 pass
+        if self._media_stream:
+            stream = self._media_stream
+            try:
+                stream.close()
+                self._media_stream = None
+            except Exception as exc:
+                # Close is bounded and cancels the reader. If Windows is still
+                # releasing a blocked SMB I/O, retain the object until its worker
+                # finishes and make the status explicit instead of hiding it.
+                self._media_close_error = type(exc).__name__
+                self.status.setText('Đang hủy luồng video từ NAS. Windows sẽ hoàn tất khi lượt đọc đang dừng.')
         self.image.clear()
         if self._temporary_preview:
             document, self.pdf_document = self.pdf_document, None
@@ -529,6 +802,11 @@ class FilesWidget(QWidget):
         super().__init__(parent)
         self.client = client
         self.host = ''
+        self._connection_epoch = ''
+        self._cache_session = threading.Event()
+        self._preview_cache = PreviewCache()
+        self._image_prefetch_worker = None
+        self._previews_shutdown = False
         self.shares = []
         self.share = ''
         self._mounted_share = ''
@@ -643,7 +921,14 @@ class FilesWidget(QWidget):
             self.status.setText('Đợi tác vụ hiện tại kết thúc trước khi đổi kết nối NAS.')
             return
         old_share = self.share
+        self._previews_shutdown = False
+        self._cancel_image_prefetch()
+        self._cache_session.clear()
         self.host = str(host or '')
+        self._connection_epoch = uuid.uuid4().hex
+        self._cache_session = threading.Event()
+        self._cache_session.set()
+        self._preview_cache.clear()
         self.shares = [str(x) for x in (shares or []) if str(x)]
         self.share_box.blockSignals(True)
         self.share_box.clear()
@@ -665,6 +950,10 @@ class FilesWidget(QWidget):
             self.status.setText('Chưa có thư mục chia sẻ')
 
     def disconnect_view(self):
+        self._cancel_image_prefetch()
+        self._cache_session.clear()
+        self._preview_cache.clear()
+        self._connection_epoch = ''
         self.host = self.share = self.path = ''
         self._mounted_share = ''
         self._transfer_error = None
@@ -758,6 +1047,8 @@ class FilesWidget(QWidget):
         self._set_actions(False)
         job = _Job(lambda: self.client.call(method, params or {}, timeout=timeout), self)
         job.method = method
+        job.params = dict(params or {})
+        job.connection_epoch = self._connection_epoch
         job.callback = success
         self._register_job(job)
         job.start()
@@ -775,6 +1066,8 @@ class FilesWidget(QWidget):
             elif job.method in ('stop_media', 'cancel'):
                 pass
             elif job.callback:
+                if job.method in ('mkdir', 'rename', 'remove'):
+                    self._invalidate_cache_for_mutation(job)
                 callback, job.callback = job.callback, None
                 self.status.setText('Đã xong')
                 callback(result)
@@ -816,6 +1109,13 @@ class FilesWidget(QWidget):
             self.status.setText('Đợi tác vụ tệp hiện tại kết thúc trước khi đổi thư mục chia sẻ.')
             self._restore_share_choice()
             return
+        self._cancel_image_prefetch()
+        if name != self.share:
+            self._cache_session.clear()
+            self._cache_session = threading.Event()
+            self._cache_session.set()
+            self._connection_epoch = uuid.uuid4().hex
+            self._preview_cache.clear()
         self.share, self.path = name, ''
         self.history = []
         self.entries = []
@@ -854,6 +1154,8 @@ class FilesWidget(QWidget):
         if mounted:
             actual_share = str(data.get('share') or self.share)
             changed = actual_share != self._mounted_share
+            if changed:
+                self._preview_cache.clear()
             self.share = self._mounted_share = actual_share
             if changed:
                 self.share_changed.emit(actual_share)
@@ -881,6 +1183,85 @@ class FilesWidget(QWidget):
         self.location.setText(location)
         self._set_actions(bool(self.share and not self._jobs and not self._active_transfers))
 
+    def _preview_cache_key(self, path, entry, info=None):
+        """Only cache with server metadata so external edits naturally miss."""
+        if not self._connection_epoch or not self.share:
+            return None
+        size = info.st_size if info is not None else entry.get('size')
+        modified = _Preview._local_identity(info) if info is not None else entry.get('modified')
+        if size is None or modified is None:
+            return None
+        normalized = str(path).replace('/', '\\').strip('\\').casefold()
+        return (self._connection_epoch, self.share, normalized, int(size), modified)
+
+    def _cache_key_current(self, key):
+        return bool(key and self._connection_epoch and key[0] == self._connection_epoch and
+                    key[1] == self.share and self.host and self._cache_session.is_set())
+
+    def shutdown_previews(self, timeout=3.0):
+        """Stop background media prefetch before the shared SMB client closes."""
+        self._previews_shutdown = True
+        self._cache_session.clear()
+        self._connection_epoch = ''
+        self._preview_cache.clear()
+        worker = self._image_prefetch_worker
+        stopped = worker.close(timeout=timeout) if worker else True
+        # A canceled reader cannot repopulate the cache because its session
+        # event is revoked; clear again after join for an orderly shutdown.
+        self._preview_cache.clear()
+        return stopped
+
+    def _cancel_image_prefetch(self):
+        if self._image_prefetch_worker:
+            self._image_prefetch_worker.cancel()
+
+    def _schedule_adjacent_image_prefetch(self, current_path):
+        from windows_smb import RoutedClient
+        if (self._previews_shutdown or not self._cache_session.is_set() or
+                not isinstance(self.client, RoutedClient) or not self.client.native_active):
+            return
+        current = str(current_path).replace('/', '\\').casefold()
+        rows = self.entries
+        index = next((i for i, row in enumerate(rows)
+                      if _child(self.path, str(row.get('name', ''))).casefold() == current), None)
+        if index is None:
+            return
+        for row in rows[index + 1:]:
+            if row.get('directory'):
+                continue
+            if Path(str(row.get('name', ''))).suffix.casefold() not in _IMAGE_SUFFIXES:
+                continue
+            try:
+                remote = _child(self.path, row.get('name'))
+            except ValueError:
+                return
+            if self._image_prefetch_worker is None or (
+                    self._image_prefetch_worker._stopping and
+                    (self._image_prefetch_worker._thread is None or
+                     not self._image_prefetch_worker._thread.is_alive())):
+                self._image_prefetch_worker = _ImagePrefetchWorker(self.client, self._preview_cache)
+            self._image_prefetch_worker.submit(remote, row, self._connection_epoch,
+                                               self.share, self._cache_session)
+            return
+
+    def closeEvent(self, event):
+        if not self.shutdown_previews(timeout=3.0):
+            self.status.setText('Đang hủy tác vụ xem trước ảnh; ứng dụng sẽ hoàn tất khi Windows dừng lượt đọc NAS.')
+        super().closeEvent(event)
+
+    def _invalidate_cache_for_mutation(self, job):
+        if job.connection_epoch != self._connection_epoch:
+            return
+        params = getattr(job, 'params', {})
+        paths = []
+        if job.method == 'rename':
+            paths.extend((params.get('from'), params.get('to')))
+        else:
+            paths.append(params.get('path'))
+        for path in paths:
+            if path:
+                self._preview_cache.invalidate_path(self._connection_epoch, self.share, path)
+
     def _selected(self):
         return [item.data(Qt.ItemDataRole.UserRole) for item in self.items.selectedItems()]
 
@@ -889,6 +1270,7 @@ class FilesWidget(QWidget):
             self.status.setText('Đang xử lý. Chờ một chút rồi mở mục này.')
             return
         entry = item.data(Qt.ItemDataRole.UserRole)
+        self._cancel_image_prefetch()
         path = _child(self.path, entry['name'])
         if entry.get('directory'):
             self.history.append(self.path)
@@ -1112,6 +1494,8 @@ class FilesWidget(QWidget):
         self.status.setText(label)
         job = _Job(lambda: self.client.call(kind, params, timeout=3600), self)
         job.kind, job.transfer_destination, job.final_destination = kind, transfer_destination, b
+        job.remote_path = b if kind == 'upload' else a
+        job.connection_epoch = self._connection_epoch
         job.replace_approved = bool(replace_target)
         job.done_handler = self._transfer_done
         self._register_job(job)
@@ -1140,6 +1524,9 @@ class FilesWidget(QWidget):
             self._transfer_queue.clear()
             self._end_batch()
         else:
+            if job.kind == 'upload':
+                if job.connection_epoch == self._connection_epoch:
+                    self._preview_cache.invalidate_path(self._connection_epoch, self.share, job.remote_path)
             self.status.setText('Đã xong')
             self._run_next_transfer()
 

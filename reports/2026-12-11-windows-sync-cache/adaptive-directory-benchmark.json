@@ -1,0 +1,36 @@
+{
+  "owner": "MYNAS_OPT_20261211_0c87",
+  "adaptive_scan": [
+    {
+      "case": "sparse4",
+      "files": 4,
+      "scans_per_mode": 1,
+      "hash_payload_bytes": 0,
+      "old": {
+        "seconds": 0.765,
+        "lstat_calls": 6
+      },
+      "new": {
+        "seconds": 0.782,
+        "lstat_calls": 6
+      },
+      "identical_results": true
+    },
+    {
+      "case": "dense64",
+      "files": 64,
+      "scans_per_mode": 1,
+      "hash_payload_bytes": 0,
+      "old": {
+        "seconds": 8.234,
+        "lstat_calls": 66
+      },
+      "new": {
+        "seconds": 0.657,
+        "lstat_calls": 4
+      },
+      "identical_results": true
+    }
+  ],
+  "note": "One warm cached metadata scan per mode on owned synthetic fixtures; no content hashing during timed scans. Other background NAS work may affect time."
+}

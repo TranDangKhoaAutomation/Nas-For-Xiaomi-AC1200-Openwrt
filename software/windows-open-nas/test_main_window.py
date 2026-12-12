@@ -80,6 +80,19 @@ class FakeClient:
 
 
 class MainWindowTests(unittest.TestCase):
+    def test_shutdown_revokes_preview_reads_before_closing_client(self):
+        self.wait_idle()
+        order = []
+        original_close = self.client.close
+        def close_client():
+            order.append('client')
+            original_close()
+        with patch.object(self.window.files, 'shutdown_previews',
+                          side_effect=lambda: order.append('previews') or True), \
+                patch.object(self.client, 'close', side_effect=close_client):
+            self.window.shutdown()
+        self.assertEqual(order, ['previews', 'client'])
+
     @classmethod
     def setUpClass(cls):
         cls.app = application(Path(__file__).parent / 'assets' / 'mynas.ico')

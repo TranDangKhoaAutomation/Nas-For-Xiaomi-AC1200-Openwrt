@@ -1,0 +1,8 @@
+/mnt/dangkhoa rw+fsync+SHA256 PASS (4096 bytes)
+/mnt/bitlocker rw+fsync+SHA256 PASS (4096 bytes)
+uptime 319194.90 1177378.05
+MemAvailable:      83200 kB
+/mnt/dangkhoa ntfs3 rw,nosuid,nodev,noexec,relatime,uid=1000,gid=1000,dmask=0077,fmask=0077,iocharset=utf8
+/mnt/bitlocker ntfs3 rw,nosuid,nodev,noexec,relatime,uid=1000,gid=1000,dmask=0077,fmask=0077,iocharset=utf8
+tailscaled 2779
+kernel_error_lines 0
