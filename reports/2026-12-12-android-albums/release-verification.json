@@ -1,0 +1,78 @@
+{
+  "release": "2026.12.12.2",
+  "release_CI": "success",
+  "CI_url": "https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/actions/runs/48919117859",
+  "release_url": "https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/tag/khoanas-2026.12.12.2",
+  "asset_count": 11,
+  "all_published_sizes_and_SHA256_match_local": true,
+  "assets": {
+    "Cai-NAS.cmd": {
+      "bytes": 2540,
+      "digest": "sha256:aa186ab08540fd882b4d3458f3979bac37f644ce739d0395c48223049e62e3a6",
+      "url": "https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/download/khoanas-2026.12.12.2/Cai-NAS.cmd"
+    },
+    "KhoaNAS-Android-x86_64.apk": {
+      "bytes": 48087517,
+      "digest": "sha256:f4c4ad5ae696ffcf5912c2a6099cdb4a0b9dcbb86af2b7357f56eed784801046",
+      "url": "https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/download/khoanas-2026.12.12.2/KhoaNAS-Android-x86_64.apk"
+    },
+    "KhoaNAS-Android.apk": {
+      "bytes": 44876137,
+      "digest": "sha256:1828f1945336cded928839be7155a5051b3a9bcff72717442eebe921ac4ce342",
+      "url": "https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/download/khoanas-2026.12.12.2/KhoaNAS-Android.apk"
+    },
+    "KhoaNAS-Open.exe": {
+      "bytes": 87302371,
+      "digest": "sha256:e304bb07e12538364f6d6a17bb17b2c70fd11c6bc5debeba6d4cee1a52dadd2f",
+      "url": "https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/download/khoanas-2026.12.12.2/KhoaNAS-Open.exe"
+    },
+    "KhoaNAS-Ready.zip": {
+      "bytes": 105799550,
+      "digest": "sha256:6d018ce168099fcb3b0d05a30767310030b5e6c0f6ea73e102ba2c97e9196387",
+      "url": "https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/download/khoanas-2026.12.12.2/KhoaNAS-Ready.zip"
+    },
+    "KhoaNAS-Router.tar.gz": {
+      "bytes": 62038,
+      "digest": "sha256:55c3960ca1b1c9d803733a2c10da601eab1926e2803a9c64881b84b1c9026ad3",
+      "url": "https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/download/khoanas-2026.12.12.2/KhoaNAS-Router.tar.gz"
+    },
+    "MyNas-Android-x86_64.apk": {
+      "bytes": 48087517,
+      "digest": "sha256:f4c4ad5ae696ffcf5912c2a6099cdb4a0b9dcbb86af2b7357f56eed784801046",
+      "url": "https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/download/khoanas-2026.12.12.2/MyNas-Android-x86_64.apk"
+    },
+    "MyNas-Android.apk": {
+      "bytes": 44876137,
+      "digest": "sha256:1828f1945336cded928839be7155a5051b3a9bcff72717442eebe921ac4ce342",
+      "url": "https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/download/khoanas-2026.12.12.2/MyNas-Android.apk"
+    },
+    "MyNas-Ready.zip": {
+      "bytes": 105799550,
+      "digest": "sha256:6d018ce168099fcb3b0d05a30767310030b5e6c0f6ea73e102ba2c97e9196387",
+      "url": "https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/download/khoanas-2026.12.12.2/MyNas-Ready.zip"
+    },
+    "MyNas.exe": {
+      "bytes": 87302371,
+      "digest": "sha256:e304bb07e12538364f6d6a17bb17b2c70fd11c6bc5debeba6d4cee1a52dadd2f",
+      "url": "https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/download/khoanas-2026.12.12.2/MyNas.exe"
+    },
+    "SHA256SUMS.txt": {
+      "bytes": 845,
+      "digest": "sha256:1456af690a31303690d4fe3e9efdef9b440ca7e4e5cdfa4b1303ed83d921f4c2",
+      "url": "https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/download/khoanas-2026.12.12.2/SHA256SUMS.txt"
+    }
+  },
+  "android_build_source_commit": "ff0e2ce0db43c4d945f7bbf111957b0289b5f58b",
+  "local_windows_distribution_suite": {
+    "tests": 77,
+    "passed": 55,
+    "errors": 12,
+    "skipped": 10,
+    "seconds": 730.444,
+    "all_errors": "subprocess.TimeoutExpired in Git Bash fixtures",
+    "timeout_30_seconds_errors": 2,
+    "timeout_10_seconds_errors": 10,
+    "Linux_release_CI_passed_same_distribution_suite": true,
+    "production_router_installer_code_changed_in_this_release": false
+  }
+}

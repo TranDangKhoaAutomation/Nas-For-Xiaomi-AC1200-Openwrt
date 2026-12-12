@@ -41,3 +41,9 @@ Chưa đo độ trễ Album hay thử tương tác toàn luồng trên Samsung �
 [APK và SHA-256](../../releases/android/README.md) · [Manifest dựng/cài](../../releases/android/verification-2.4.33.json).
 
 Gói phát hành 2026.12.12.2 đã kiểm tra 11 tệp và checksum bên trong Ready.zip. Tên tải tương thích trỏ cùng bytes; gói chung chỉ có một EXE và APK ARM64. EXE Windows 1.6.11 giữ nguyên SHA-256. [Bằng chứng đóng gói](packages.json).
+
+## Xác minh bản đã công bố
+
+[CI phát hành trên Linux](https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/actions/runs/48919117859) đã đạt, gồm bộ thử distribution, migration chỉ mục và xác minh gói cài. Toàn bộ **11 asset** của release 2026.12.12.2 khớp dung lượng và SHA-256 với gói dựng cục bộ; source/APK của tag là commit `ff0e2ce0db43c4d945f7bbf111957b0289b5f58b`. [Bằng chứng sau phát hành](release-verification.json).
+
+Bộ distribution chạy cục bộ trên Windows có 77 bài: 55 đạt, 10 bỏ qua, 12 lỗi `subprocess.TimeoutExpired` khi chạy fixture bằng Git Bash (2 mốc 30 giây, 10 mốc 10 giây). Không coi lượt Windows này là đạt. Mã installer/crypto/bootstrap của router không đổi trong đợt Android này; cùng bộ kiểm tra đã đạt trên CI Linux dùng để phát hành. Không nới timeout hay bỏ kiểm tra nguồn để phát hành APK.
