@@ -1946,7 +1946,7 @@ class _NasSourceCollectionPageState extends State<NasSourceCollectionPage> {
     ]);
     final details = token == null
         ? null
-        : metadata.putIfAbsent(
+        : () => metadata.putIfAbsent(
             jsonEncode([token, item.path]),
             () => widget.service
                 .sourceMetadata(token, item.path)
@@ -1966,7 +1966,7 @@ class _NasSourceCollectionPageState extends State<NasSourceCollectionPage> {
   }
 }
 
-class _NasSourceMediaTile extends StatelessWidget {
+class _NasSourceMediaTile extends StatefulWidget {
   const _NasSourceMediaTile({
     required this.item,
     required this.service,
@@ -1981,9 +1981,68 @@ class _NasSourceMediaTile extends StatelessWidget {
   final NasService service;
   final String? token;
   final String cacheKey;
-  final Future<Map<String, dynamic>>? metadata;
+  final Future<Map<String, dynamic>> Function()? metadata;
   final bool grid;
   final VoidCallback? onTap;
+
+  @override
+  State<_NasSourceMediaTile> createState() => _NasSourceMediaTileState();
+}
+
+class _NasSourceMediaTileState extends State<_NasSourceMediaTile> {
+  NasIndexedMedia get item => widget.item;
+  NasService get service => widget.service;
+  String? get token => widget.token;
+  String get cacheKey => widget.cacheKey;
+  Future<Map<String, dynamic>>? metadata;
+  bool get grid => widget.grid;
+  VoidCallback? get onTap => widget.onTap;
+  Future<Map<String, dynamic>>? previewFuture;
+  int request = 0;
+
+  void load() {
+    final current = ++request;
+    previewFuture = token == null
+        ? null
+        : service.requestSourcePreview(
+            sessionId: token!,
+            path: item.path,
+            entry: item.entry,
+            cacheKey: cacheKey,
+            isCurrent: () => mounted && current == request,
+          );
+    metadata = previewFuture?.then((_) {
+      if (!mounted || current != request || widget.metadata == null) {
+        return <String, dynamic>{};
+      }
+      return service.requestPreviewMetadata(
+        widget.metadata!,
+        isCurrent: () => mounted && current == request,
+      );
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    load();
+  }
+
+  @override
+  void didUpdateWidget(covariant _NasSourceMediaTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.cacheKey != cacheKey ||
+        oldWidget.token != token ||
+        oldWidget.service != service) {
+      load();
+    }
+  }
+
+  @override
+  void dispose() {
+    request++;
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => FutureBuilder<Map<String, dynamic>>(
@@ -1998,14 +2057,6 @@ class _NasSourceMediaTile extends StatelessWidget {
             ? Icons.play_circle_outline
             : Icons.image_outlined,
       );
-      final previewFuture = token == null
-          ? null
-          : service.sourcePreview(
-              sessionId: token!,
-              path: item.path,
-              entry: item.entry,
-              cacheKey: cacheKey,
-            );
       return FutureBuilder<Map<String, dynamic>>(
         future: previewFuture,
         builder: (context, preview) {
@@ -2015,6 +2066,7 @@ class _NasSourceMediaTile extends StatelessWidget {
             picture = Image.file(
               File(thumbnailPath),
               fit: BoxFit.cover,
+              cacheWidth: 320,
               errorBuilder: (_, _, _) =>
                   const Icon(Icons.broken_image_outlined),
             );

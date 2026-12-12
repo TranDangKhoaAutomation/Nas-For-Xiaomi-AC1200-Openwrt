@@ -1,12 +1,12 @@
 # MyNas — NAS trên Xiaomi/OpenWrt
 
-**© Trần Đăng Khoa** · Release 2026.12.12.1: Windows 1.6.11 · Android 2.4.32+41.
+**© Trần Đăng Khoa** · Release 2026.12.12.2: Windows 1.6.11 · Android 2.4.33+42.
 
 **10/12/2026 — kiểm chứng NAS:** gate theo dõi 30 giờ đạt: 361 mẫu trong 108.230 giây; hai phân vùng đọc/ghi ở snapshot cuối, BitLocker vẫn mã hóa. Mười canary Windows↔NAS khớp SHA-256 và đã dọn mẫu. [Báo cáo QA](reports/2026-12-10-final-qa/README.md) · [Vận hành Samba](docs/SMB-USERSPACE.md).
 
 **Windows MyNas 1.6.11:** tối ưu quét đồng bộ theo lô, giảm đọc nguồn lặp và thêm cache RAM/đọc trước ảnh, video có giới hạn. 216 kiểm thử đạt; giữ kiểm tra hash, ghi tạm và fsync. [Báo cáo đo và kiểm thử](reports/2026-12-11-windows-sync-cache/README.md) · [Cài đặt](docs/INSTALL.md).
 
-**Android My Nas 2.4.32+41:** APK ARM64 và x86_64 đã xác minh; Flutter 148/148, Kotlin 37/37, phân tích Flutter sạch. APK ARM64 cuối đã cài và smoke-test trên Samsung. Tải từ nhiều nguồn NAS giữ basename, bytes ảnh và EXIF/GPS; va chạm tên tạo thư mục phiên bản giữ tên gốc. [SHA và QA](distribution/RELEASE-NOTES.md) · [Báo cáo Samsung](reports/2026-12-11-samsung-metadata/README.md).
+**Android My Nas 2.4.33+42:** tăng tốc ảnh Album bằng thumbnail EXIF khi có sẵn, cache 2.048 mục/64 MiB, hai lượt đọc song song có giới hạn và ưu tiên tải tệp lên. Flutter 157/157, Kotlin 50/50, phân tích Flutter sạch. Giữ tên, bytes ảnh gốc và metadata. [Báo cáo và phạm vi kiểm chứng](reports/2026-12-12-android-albums/README.md) · [SHA và cập nhật](distribution/RELEASE-NOTES.md).
 
 Thư viện có lưới/danh sách, tìm kiếm/lọc, nhấn giữ chọn nhiều, yêu thích, thùng rác và trạng thái sao lưu trên từng ảnh. Sao lưu tự nhận ảnh/video mới được cấp quyền và bỏ qua bản hoàn tất; mặc định tắt cho tới khi bạn chọn nguồn/đích. Xem trước ảnh, video, âm thanh, PDF và nội dung Office được hỗ trợ; tải xuống là lựa chọn riêng. [Sao lưu Android](docs/ANDROID-BACKUP.md) · [Định dạng tệp](docs/ANDROID-FILES.md) · [Video](docs/ANDROID-VIDEO.md).
 
@@ -31,12 +31,12 @@ Bộ cài router chỉ dùng với **OpenWrt 25.12.6 / ramips/mt7621 / kernel 6.
 
 ## Bắt đầu sử dụng
 
-Android **2.4.32** dùng bảng cài đặt nổi trên video, mở từ nút bánh răng, không trượt từ đáy màn hình. Tốc độ, phụ đề, phát nền và Thông tin tệp nằm trong bảng này; mục ít dùng gom ở Cài đặt khác. Giữ thumbnail/thời lượng, mở một chạm và bộ đệm SMB thích ứng và timeout Range Media3 60 giây để chờ phản hồi NAS chậm; điều khiển tự ẩn sau 3 giây khi video đang phát, tạm dừng hoặc đã kết thúc. Khi nút đang ẩn, chạm lần đầu chỉ hiện nút; thoát trình phát trả lại chế độ xoay bình thường. [Hướng dẫn](docs/ANDROID-VIDEO.md) · [Kiểm thử Samsung và router](reports/2026-12-02-hls-transcoding/README.md). Windows có My Nas với thành phần mạng Windows đi kèm để duyệt, xem trước, sao lưu và cung cấp route hệ điều hành cho Explorer; không cần cài ứng dụng Tailscale riêng. Engine mạng nhúng là phương án dự phòng cho kết nối bên trong My Nas, không tự tạo route Explorer. NAS không cần Windows để phục vụ tệp.
+Android **2.4.33** dùng bảng cài đặt nổi trên video, mở từ nút bánh răng, không trượt từ đáy màn hình. Tốc độ, phụ đề, phát nền và Thông tin tệp nằm trong bảng này; mục ít dùng gom ở Cài đặt khác. Giữ thumbnail/thời lượng, mở một chạm và bộ đệm SMB thích ứng và timeout Range Media3 60 giây để chờ phản hồi NAS chậm; điều khiển tự ẩn sau 3 giây khi video đang phát, tạm dừng hoặc đã kết thúc. Khi nút đang ẩn, chạm lần đầu chỉ hiện nút; thoát trình phát trả lại chế độ xoay bình thường. [Hướng dẫn](docs/ANDROID-VIDEO.md) · [Kiểm thử Samsung và router](reports/2026-12-02-hls-transcoding/README.md). Windows có My Nas với thành phần mạng Windows đi kèm để duyệt, xem trước, sao lưu và cung cấp route hệ điều hành cho Explorer; không cần cài ứng dụng Tailscale riêng. Engine mạng nhúng là phương án dự phòng cho kết nối bên trong My Nas, không tự tạo route Explorer. NAS không cần Windows để phục vụ tệp.
 
 Giao diện NAS đã gộp thành một mục **Các dịch vụ → NAS** với bốn tab **Ổ đĩa · Chia sẻ · Tài khoản SMB · Hướng dẫn kết nối**. Tab tài khoản có nút thêm user, chọn thư mục được phép và đổi mật khẩu. Đường dẫn cũ vẫn hoạt động qua alias. Xem [kiểm thử bổ sung và ảnh giao diện](reports/2026-10-30-nas-consolidation/README.md).
 
 - **[Truy cập NAS từ xa trên Windows và Android](docs/REMOTE-ACCESS.md)**: dùng VPN My Nas và thành phần mạng Windows đi kèm, truy cập Explorer qua `mynas`, map ổ vào This PC, thêm SMB trên Android và xử lý lỗi kết nối.
-- **[My Nas 2.4.32 cho Android](software/android/README.md)**: quản lý tệp, nguồn NAS và sao lưu; tích hợp Tailscale ngay trong app.
+- **[My Nas 2.4.33 cho Android](software/android/README.md)**: quản lý tệp, nguồn NAS và sao lưu; tích hợp Tailscale ngay trong app.
 - **[Báo cáo kiểm thử cuối và hướng dẫn có hình](reports/2026-10-30-final-verification/README.md)**: PDF 11 trang, ảnh thực tế, ma trận kết quả và phạm vi chưa xác minh.
 - **[Hướng dẫn quản lý ổ đĩa trong LuCI](router/luci-disk-manager/README.md)**: quét ổ, tùy chỉnh mount, mở khóa/tự mở và cài lại giao diện.
 - [Trạng thái đã kiểm chứng](docs/CURRENT-STATE.md) và [báo cáo triển khai 29/10](reports/2026-10-29-disk-manager/README.md).

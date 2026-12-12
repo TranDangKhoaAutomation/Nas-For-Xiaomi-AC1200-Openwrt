@@ -1,0 +1,118 @@
+{
+  "flutter_tests": 157,
+  "flutter_passed": true,
+  "flutter_analyze_issues": 0,
+  "kotlin_jvm_tests": 50,
+  "kotlin_jvm_passed": true,
+  "kotlin_suites": [
+    {
+      "suite": "com.trandangkhoa.nas_client.BackupIdentityTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "suite": "com.trandangkhoa.nas_client.BackupLoopPolicyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "suite": "com.trandangkhoa.nas_client.BackupMediaPolicyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "suite": "com.trandangkhoa.nas_client.BackupNoticeLifetimeTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "suite": "com.trandangkhoa.nas_client.BackupSearchTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "suite": "com.trandangkhoa.nas_client.BackupTargetTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "suite": "com.trandangkhoa.nas_client.ExportNamesTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "suite": "com.trandangkhoa.nas_client.ImagePreviewReaderTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "suite": "com.trandangkhoa.nas_client.OfficePreviewTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "suite": "com.trandangkhoa.nas_client.PreviewCachePolicyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "suite": "com.trandangkhoa.nas_client.PreviewRangeReaderTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "suite": "com.trandangkhoa.nas_client.TransferQueueTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "suite": "com.trandangkhoa.nas_client.UserErrorsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0
+    }
+  ],
+  "jpeg_fixture": {
+    "original_bytes": 4194304,
+    "initial_HTTP_payload_bytes": 131072,
+    "embedded_thumbnail_pixels": [
+      160,
+      120
+    ],
+    "payload_reduction_percent": 96.875,
+    "note": "Synthetic valid JPEG fixture padded to 4 MiB; byte-budget proof, not a Tailscale speed benchmark."
+  },
+  "cache_review": "Owned orphan/temp cleanup; serialized pair commits; frozen mtime keys during LRU sorting; no source/NAS files deleted",
+  "backup_index_migration": {
+    "tests": 6,
+    "passed": true
+  },
+  "APK_application_code_delta": {
+    "arm64-v8a": {
+      "changed_vs_2_4_32": {
+        "lib/arm64-v8a/libapp.so": true,
+        "classes.dex": true
+      },
+      "new_preview_reader_string_in_dex": true
+    },
+    "x86_64": {
+      "changed_vs_2_4_32": {
+        "lib/x86_64/libapp.so": true,
+        "classes.dex": true
+      },
+      "new_preview_reader_string_in_dex": true
+    }
+  }
+}

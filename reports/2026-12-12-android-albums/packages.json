@@ -1,0 +1,55 @@
+{
+  "release": "2026.12.12.2",
+  "all_asset_hashes_verified": true,
+  "asset_count_including_checksum_file": 11,
+  "windows_binary_unchanged": true,
+  "Ready_zip_one_exe_and_one_ARM64_apk": true,
+  "Ready_inner_checksums_verified": true,
+  "legacy_aliases_equal_current_bytes": true,
+  "assets": {
+    "Cai-NAS.cmd": {
+      "bytes": 2540,
+      "sha256": "aa186ab08540fd882b4d3458f3979bac37f644ce739d0395c48223049e62e3a6"
+    },
+    "KhoaNAS-Android-x86_64.apk": {
+      "bytes": 48087517,
+      "sha256": "f4c4ad5ae696ffcf5912c2a6099cdb4a0b9dcbb86af2b7357f56eed784801046"
+    },
+    "KhoaNAS-Android.apk": {
+      "bytes": 44876137,
+      "sha256": "1828f1945336cded928839be7155a5051b3a9bcff72717442eebe921ac4ce342"
+    },
+    "KhoaNAS-Open.exe": {
+      "bytes": 87302371,
+      "sha256": "e304bb07e12538364f6d6a17bb17b2c70fd11c6bc5debeba6d4cee1a52dadd2f"
+    },
+    "KhoaNAS-Ready.zip": {
+      "bytes": 105799550,
+      "sha256": "6d018ce168099fcb3b0d05a30767310030b5e6c0f6ea73e102ba2c97e9196387"
+    },
+    "KhoaNAS-Router.tar.gz": {
+      "bytes": 62038,
+      "sha256": "55c3960ca1b1c9d803733a2c10da601eab1926e2803a9c64881b84b1c9026ad3"
+    },
+    "MyNas-Android-x86_64.apk": {
+      "bytes": 48087517,
+      "sha256": "f4c4ad5ae696ffcf5912c2a6099cdb4a0b9dcbb86af2b7357f56eed784801046"
+    },
+    "MyNas-Android.apk": {
+      "bytes": 44876137,
+      "sha256": "1828f1945336cded928839be7155a5051b3a9bcff72717442eebe921ac4ce342"
+    },
+    "MyNas-Ready.zip": {
+      "bytes": 105799550,
+      "sha256": "6d018ce168099fcb3b0d05a30767310030b5e6c0f6ea73e102ba2c97e9196387"
+    },
+    "MyNas.exe": {
+      "bytes": 87302371,
+      "sha256": "e304bb07e12538364f6d6a17bb17b2c70fd11c6bc5debeba6d4cee1a52dadd2f"
+    },
+    "SHA256SUMS.txt": {
+      "bytes": 845,
+      "sha256": "1456af690a31303690d4fe3e9efdef9b440ca7e4e5cdfa4b1303ed83d921f4c2"
+    }
+  }
+}

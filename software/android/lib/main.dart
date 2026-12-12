@@ -1115,17 +1115,14 @@ class _NasHomeState extends State<NasHome> with WidgetsBindingObserver {
       () async {
         final picked = await FilePicker.pickFiles();
         if (picked.isEmpty) return;
-        final result = await NasService.channel
-            .invokeMapMethod<String, dynamic>('uploadSelection', {
-              'items': [
-                for (final item in picked)
-                  if (item.path != null)
-                    {'source': item.path!, 'path': child(item.name)},
-              ],
-            });
-        final saved = (result?['saved'] as num? ?? 0).toInt();
+        final result = await service.uploadSelection([
+          for (final item in picked)
+            if (item.path != null)
+              {'source': item.path!, 'path': child(item.name)},
+        ]);
+        final saved = (result['saved'] as num? ?? 0).toInt();
         await reloadAfterChange(
-          'Đã tải $saved tệp lên NAS${result?['cancelled'] == true ? ' · đã dừng' : ''}.',
+          'Đã tải $saved tệp lên NAS${result['cancelled'] == true ? ' · đã dừng' : ''}.',
         );
       },
       transfer: true,

@@ -1,19 +1,21 @@
-# My Nas 2.4.32 — Android
+# My Nas 2.4.33 — Android
 
 ## Bản hiện tại
 
-Release 2026.12.11.2 gồm **My Nas 2.4.32+41**. Flutter 148/148, Kotlin 37/37, `flutter analyze lib test` sạch. Native AAR được dựng lại từ 96 tệp đầu vào native không đổi; quá trình dựng APK đối chiếu riêng 61 tệp đầu vào ứng dụng; APK ARM64/x86_64 xác minh signer và versionCode; APK ARM64 sạch cuối cài và smoke-test trên Samsung. APK x86_64 chưa thử trên thiết bị x86_64.
+Release 2026.12.12.2 gồm **My Nas 2.4.33+42**: thumbnail EXIF khi có sẵn, cache 2.048 mục/64 MiB, hai lượt đọc thumbnail có giới hạn và ưu tiên tải tệp lên. Ảnh gốc, tên và metadata được giữ nguyên. **157/157 Flutter**, **50/50 Kotlin/JVM**, `flutter analyze lib test` sạch; sáu kiểm thử migration chỉ mục đạt. AAR/engine Tailscale và các thư viện native trong APK giữ nguyên.
 
-Tải ảnh từ nhiều nguồn NAS qua DocumentsUI/SAF giữ basename, bytes ảnh và EXIF/GPS gốc. Nếu nội dung khác trùng tên, bản mới lưu trong `MyNas-versions/<mã-nội-dung>/<basename-gốc>` để giữ cả phiên bản lẫn tên gốc. Sidecar metadata ghi SHA-256 và thông tin nguồn. SAF provider có thể áp dụng mtime lúc lưu thay vì mtime nguồn.
+APK ARM64 đã cài đè lên Samsung SM-A155F Android 16, hash bản cài khớp, chữ ký nâng cấp khớp 2.4.32, thời điểm cài gốc được giữ và lệnh khởi chạy thành công. Chưa đo tốc độ Album trên Samsung vì một tác vụ điều khiển khác đang sử dụng điện thoại; APK x86_64 chưa thử trên thiết bị x86_64.
 
 | APK | Version code | Bytes | SHA-256 |
 |---|---:|---:|---|
-| MyNas-v2.4.32-arm64-v8a.apk | 2041 | 44,876,137 | `e002867df00115001065ddf2176ee7aa1b720b42db09d6c31c9535daeff50ab7` |
-| MyNas-v2.4.32-x86_64.apk | 4041 | 48,087,517 | `5e6b5920b6a802444f3485a637068d71b5813a37a33b29aa7b147babe9fb7bd3` |
+| [MyNas-v2.4.33-arm64-v8a.apk](MyNas-v2.4.33-arm64-v8a.apk) | 2042 | 44,876,137 | `1828f1945336cded928839be7155a5051b3a9bcff72717442eebe921ac4ce342` |
+| [MyNas-v2.4.33-x86_64.apk](MyNas-v2.4.33-x86_64.apk) | 4042 | 48,087,517 | `f4c4ad5ae696ffcf5912c2a6099cdb4a0b9dcbb86af2b7357f56eed784801046` |
 
-[Ghi chú release](../../distribution/RELEASE-NOTES.md) · [QA Samsung](../../reports/2026-12-11-samsung-metadata/README.md).
+[Ghi chú release](../../distribution/RELEASE-NOTES.md) · [Báo cáo Album và phạm vi số đo](../../reports/2026-12-12-android-albums/README.md) · [Manifest kiểm chứng](verification-2.4.33.json).
 
-## Lịch sử phiên bản Android
+### Bản trước 2.4.32+41
+
+Giữ tải ảnh từ nhiều nguồn NAS qua DocumentsUI/SAF với basename, bytes và EXIF/GPS gốc; va chạm nội dung khác trùng tên lưu phiên bản riêng. [QA trước](../../reports/2026-12-11-samsung-metadata/README.md) · [Manifest trước](verification-2.4.32.json).
 
 ## Lịch sử phiên bản Android
 

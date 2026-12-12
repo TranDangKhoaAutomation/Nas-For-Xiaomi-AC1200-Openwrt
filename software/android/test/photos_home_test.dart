@@ -55,55 +55,74 @@ void main() {
         }),
       )
       .toList();
-  testWidgets('NAS source gallery uses the native cached thumbnail file', (
-    tester,
-  ) async {
-    final temporary = Directory.systemTemp.createTempSync(
-      'mynas-source-preview-',
-    );
-    addTearDown(() => temporary.deleteSync(recursive: true));
-    final thumbnail = File('${temporary.path}/preview.png')
-      ..writeAsBytesSync(
-        base64Decode(
-          'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEklEQVR4nGNkYPjPwMDAxAAGAAsfAQMU4wsAAAAAAElFTkSuQmCC',
+  testWidgets(
+    'NAS source gallery prioritizes cached thumbnails and bounds image decoding',
+    (tester) async {
+      final temporary = Directory.systemTemp.createTempSync(
+        'mynas-source-preview-',
+      );
+      addTearDown(() => temporary.deleteSync(recursive: true));
+      final thumbnail = File('${temporary.path}/preview.png')
+        ..writeAsBytesSync(
+          base64Decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEklEQVR4nGNkYPjPwMDAxAAGAAsfAQMU4wsAAAAAAElFTkSuQmCC',
+          ),
+        );
+      final previewCalls = <String>[];
+      messenger.setMockMethodCallHandler(NasService.channel, (call) async {
+        previewCalls.add(call.method);
+        if (call.method == 'sourceStart') return 'fixture-source-token';
+        if (call.method == 'sourceMetadata') return '{}';
+        if (call.method == 'sourcePreview') {
+          return <String, dynamic>{
+            'thumbnail': thumbnail.path,
+            'durationMs': 0,
+          };
+        }
+        return null;
+      });
+      library.replaceNasMedia([
+        NasIndexedMedia(share: 'PHOTOS', path: 'a.jpg', entry: entries.first),
+      ]);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: NasSourceCollectionPage(
+            service: service,
+            sources: const [NasMediaSource(share: 'PHOTOS')],
+            library: library,
+            loading: false,
+            truncated: false,
+            refresh: () async {},
+          ),
         ),
       );
-    messenger.setMockMethodCallHandler(NasService.channel, (call) async {
-      if (call.method == 'sourceStart') return 'fixture-source-token';
-      if (call.method == 'sourceMetadata') return '{}';
-      if (call.method == 'sourcePreview') {
-        return <String, dynamic>{'thumbnail': thumbnail.path, 'durationMs': 0};
-      }
-      return null;
-    });
-    library.replaceNasMedia([
-      NasIndexedMedia(share: 'PHOTOS', path: 'a.jpg', entry: entries.first),
-    ]);
-    await tester.pumpWidget(
-      MaterialApp(
-        home: NasSourceCollectionPage(
-          service: service,
-          sources: const [NasMediaSource(share: 'PHOTOS')],
-          library: library,
-          loading: false,
-          truncated: false,
-          refresh: () async {},
+      await tester.pumpAndSettle();
+      final images = tester.widgetList<Image>(find.byType(Image));
+      expect(
+        images.any(
+          (image) =>
+              image.image is ResizeImage &&
+              (image.image as ResizeImage).width == 320 &&
+              (image.image as ResizeImage).imageProvider is FileImage &&
+              ((image.image as ResizeImage).imageProvider as FileImage)
+                      .file
+                      .path ==
+                  thumbnail.path,
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final images = tester.widgetList<Image>(find.byType(Image));
-    expect(
-      images.any(
-        (image) =>
-            image.image is FileImage &&
-            (image.image as FileImage).file.path == thumbnail.path,
-      ),
-      isTrue,
-    );
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox());
-  });
+        isTrue,
+      );
+      expect(
+        previewCalls.where((method) => method == 'sourcePreview').length,
+        1,
+      );
+      expect(
+        previewCalls.indexOf('sourceMetadata'),
+        greaterThan(previewCalls.indexOf('sourcePreview')),
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
   Future<void> open(
     WidgetTester tester, {
     List<String>? managed,

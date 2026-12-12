@@ -24,6 +24,7 @@ import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicBoolean
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
@@ -31,17 +32,17 @@ import android.media.MediaDataSource
 import android.os.Build
 import android.provider.DocumentsContract
 import android.provider.MediaStore
-import java.net.HttpURLConnection
-import java.net.URL
 import java.security.MessageDigest
-import java.io.ByteArrayOutputStream
+import java.io.Closeable
+import java.util.concurrent.ConcurrentHashMap
 
 class MainActivity : FlutterActivity() {
     private val workers = Executors.newCachedThreadPool()
     private val localPreviews = ThreadPoolExecutor(2, 2, 0L, TimeUnit.SECONDS, ArrayBlockingQueue<Runnable>(48))
-    private val previews = ThreadPoolExecutor(1, 1, 0L, TimeUnit.SECONDS, ArrayBlockingQueue<Runnable>(12))
+    private val previews = ThreadPoolExecutor(2, 2, 0L, TimeUnit.SECONDS, ArrayBlockingQueue<Runnable>(24))
     private val previewGeneration = AtomicInteger()
-    @Volatile private var previewReader: PreviewRangeReader? = null
+    private val previewCacheSweepStarted = AtomicBoolean(false)
+    private val previewReaders = ConcurrentHashMap.newKeySet<Closeable>()
     @Volatile private var mediaPlaying = false
     private val main = Handler(Looper.getMainLooper())
     private var channel: MethodChannel? = null
@@ -143,9 +144,7 @@ class MainActivity : FlutterActivity() {
                 mediaPlaying = args["active"] as? Boolean ?: false
                 if (mediaPlaying) {
                     browsingOrientation.clear()
-                    previewGeneration.incrementAndGet()
-                    val reader = previewReader
-                    workers.execute { reader?.close() }
+                    invalidatePreviews()
                 } else {
                     browsingOrientation.resume()
                 }
@@ -163,19 +162,26 @@ class MainActivity : FlutterActivity() {
                 return@setMethodCallHandler
             }
             if (call.method == "mediaPreview" || call.method == "sourcePreview") {
-                if (mediaPlaying) { result.success(cachedPreview(text("cacheKey"))); return@setMethodCallHandler }
                 val queued = System.nanoTime()
                 val generation = previewGeneration.get()
                 try {
-                    previews.execute {
-                        try {
-                            val value = if (!mediaPlaying && generation == previewGeneration.get() && System.nanoTime() - queued < 10_000_000_000L)
-                                preview(text("path"), text("kind"), text("cacheKey"), generation,
-                                    if (call.method == "sourcePreview") text("sessionId") else null) else emptyMap()
-                            main.post { result.success(value) }
-                        } catch (_: Exception) {
-                            main.post { result.success(emptyMap<String, Any>()) }
-                        }
+                    // Disk hits do not wait behind slow network/codec work.
+                    localPreviews.execute {
+                        val cached = cachedPreview(text("cacheKey"), freshOnly = true)
+                        if (cached.isNotEmpty() || mediaPlaying) {
+                            main.post { result.success(cached) }
+                        } else try {
+                            previews.execute {
+                                try {
+                                    val value = if (!mediaPlaying && generation == previewGeneration.get() && System.nanoTime() - queued < 15_000_000_000L)
+                                        preview(text("path"), text("kind"), text("cacheKey"), generation,
+                                            if (call.method == "sourcePreview") text("sessionId") else null) else emptyMap()
+                                    main.post { result.success(value) }
+                                } catch (_: Exception) {
+                                    main.post { result.success(emptyMap<String, Any>()) }
+                                }
+                            }
+                        } catch (_: Exception) { main.post { result.success(emptyMap<String, Any>()) } }
                     }
                 } catch (_: Exception) { result.success(emptyMap<String, Any>()) }
                 return@setMethodCallHandler
@@ -202,9 +208,7 @@ class MainActivity : FlutterActivity() {
                 return@setMethodCallHandler
             }
             if (call.method in setOf("connect", "mount", "disconnect", "cancelConnection", "networkLogout", "remove", "removeTree", "rename", "trash", "trashRestore", "trashPurge")) {
-                previewGeneration.incrementAndGet()
-                val reader = previewReader
-                workers.execute { reader?.close() }
+                invalidatePreviews()
             }
             workers.execute {
                 try {
@@ -315,14 +319,33 @@ class MainActivity : FlutterActivity() {
         super.onPause()
     }
 
-    private fun cachedPreview(cacheKey: String): Map<String, Any> {
+    private fun invalidatePreviews() {
+        previewGeneration.incrementAndGet()
+        val pending = previewReaders.toList()
+        workers.execute { pending.forEach { try { it.close() } catch (_: Exception) {} } }
+    }
+
+    private fun writePreviewFile(target: File, write: (File) -> Unit) {
+        val temporary = File.createTempFile(target.nameWithoutExtension + "-", ".tmp", target.parentFile)
+        try {
+            write(temporary)
+            check(temporary.renameTo(target)) { "Không lưu được ảnh xem trước" }
+        } finally { temporary.delete() }
+    }
+
+    private fun cachedPreview(cacheKey: String, freshOnly: Boolean = false): Map<String, Any> {
         val folder = File(cacheDir, "media-previews")
+        // Called only by localPreviews or the background method-call worker.
+        if (previewCacheSweepStarted.compareAndSet(false, true)) PreviewCachePolicy.trim(folder)
         val key = MessageDigest.getInstance("SHA-256").digest(cacheKey.toByteArray()).joinToString("") { "%02x".format(it) }
         val output = File(folder, "$key.jpg")
         val metadata = File(folder, "$key.json")
         if (!metadata.isFile) return emptyMap()
         return try {
             val saved = JSONObject(metadata.readText())
+            if (freshOnly && !((saved.optBoolean("hasThumbnail") && output.isFile) ||
+                    saved.optLong("retryAfter") > System.currentTimeMillis())) return emptyMap()
+            metadata.setLastModified(System.currentTimeMillis())
             mutableMapOf<String, Any>("durationMs" to saved.optLong("durationMs")).apply {
                 if (output.isFile) put("thumbnail", output.path)
             }
@@ -353,7 +376,8 @@ class MainActivity : FlutterActivity() {
         if (kind == "video") {
             val retriever = MediaMetadataRetriever()
             val reader = PreviewRangeReader(url)
-            previewReader = reader
+            previewReaders.add(reader)
+            if (generation != previewGeneration.get()) { reader.close(); previewReaders.remove(reader); return emptyMap() }
             val source = object : MediaDataSource() {
                 override fun getSize() = reader.size()
                 override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int) = reader.readAt(position, buffer, offset, size)
@@ -365,51 +389,47 @@ class MainActivity : FlutterActivity() {
                 bitmap = if (Build.VERSION.SDK_INT >= 27) retriever.getScaledFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 320, 240)
                     else retriever.getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
             } catch (_: Exception) { /* Keep duration even when this codec cannot produce a frame. */ }
-            finally { try { retriever.release() } finally { reader.close(); previewReader = null } }
+            finally { try { retriever.release() } finally { reader.close(); previewReaders.remove(reader) } }
         } else {
-            val connection = URL(url).openConnection() as HttpURLConnection
-            connection.connectTimeout = 3000; connection.readTimeout = 6000
-            connection.setRequestProperty("X-KhoaNAS-Preview", "1")
+            val reader = ImagePreviewReader(url, preferEmbedded = path.substringAfterLast('.').lowercase() in setOf("jpg", "jpeg"))
+            previewReaders.add(reader)
             try {
-                val maximum = 12 * 1024 * 1024
-                if (connection.contentLengthLong in 1..maximum.toLong()) {
-                    val data = connection.inputStream.use { input ->
-                        val bytes = ByteArrayOutputStream(); val buffer = ByteArray(16384)
-                        var count: Int
-                        while (true) {
-                            count = input.read(buffer)
-                            if (count < 0) break
-                            if (bytes.size() + count > maximum) throw IllegalStateException("image too large")
-                            bytes.write(buffer, 0, count)
-                        }
-                        bytes.toByteArray()
-                    }
-                    val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                    BitmapFactory.decodeByteArray(data, 0, data.size, options)
-                    if (options.outWidth > 0 && options.outHeight > 0) {
-                        options.inSampleSize = 1
-                        while (maxOf(options.outWidth, options.outHeight) / options.inSampleSize > 640) options.inSampleSize *= 2
-                        options.inJustDecodeBounds = false
-                        bitmap = BitmapFactory.decodeByteArray(data, 0, data.size, options)
-                    }
+                if (generation != previewGeneration.get()) return emptyMap()
+                val data = reader.read { embedded ->
+                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    BitmapFactory.decodeByteArray(embedded, 0, embedded.size, bounds)
+                    maxOf(bounds.outWidth, bounds.outHeight) >= 96 && minOf(bounds.outWidth, bounds.outHeight) >= 48
                 }
-            } finally { connection.disconnect() }
+                val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeByteArray(data, 0, data.size, options)
+                if (options.outWidth > 0 && options.outHeight > 0) {
+                    options.inSampleSize = 1
+                    while (maxOf(options.outWidth, options.outHeight) / options.inSampleSize > 640) options.inSampleSize *= 2
+                    options.inJustDecodeBounds = false
+                    bitmap = BitmapFactory.decodeByteArray(data, 0, data.size, options)
+                }
+            } finally { reader.close(); previewReaders.remove(reader) }
         }
+
         val result = mutableMapOf<String, Any>("durationMs" to duration)
         if (generation != previewGeneration.get()) { bitmap?.recycle(); return emptyMap() }
-        bitmap?.let { frame ->
-            try {
-                val scale = minOf(1f, 320f / maxOf(frame.width, frame.height))
-                val thumb = if (scale < 1f) Bitmap.createScaledBitmap(frame, maxOf(1,(frame.width*scale).toInt()), maxOf(1,(frame.height*scale).toInt()), true) else frame
-                output.outputStream().use { thumb.compress(Bitmap.CompressFormat.JPEG, 75, it) }
-                if (thumb !== frame) thumb.recycle()
-                result["thumbnail"] = output.path
-            } finally { frame.recycle() }
-        }
-        metadata.writeText(JSONObject().put("durationMs", duration).put("hasThumbnail", output.isFile)
-            .put("retryAfter", if (output.isFile) 0L else System.currentTimeMillis() + 60_000).toString())
-        folder.listFiles()?.filter { it.isFile && it.extension == "json" }?.sortedByDescending { it.lastModified() }?.drop(80)?.forEach {
-            File(folder, it.nameWithoutExtension + ".jpg").delete(); it.delete()
+        PreviewCachePolicy.withWrites {
+            bitmap?.let { frame ->
+                try {
+                    val scale = minOf(1f, 320f / maxOf(frame.width, frame.height))
+                    val thumb = if (scale < 1f) Bitmap.createScaledBitmap(frame, maxOf(1,(frame.width*scale).toInt()), maxOf(1,(frame.height*scale).toInt()), true) else frame
+                    writePreviewFile(output) { file ->
+                        file.outputStream().use { check(thumb.compress(Bitmap.CompressFormat.JPEG, 75, it)) }
+                    }
+                    if (thumb !== frame) thumb.recycle()
+                    result["thumbnail"] = output.path
+                } finally { frame.recycle() }
+            }
+            writePreviewFile(metadata) { file ->
+                file.writeText(JSONObject().put("durationMs", duration).put("hasThumbnail", output.isFile)
+                    .put("retryAfter", if (output.isFile) 0L else System.currentTimeMillis() + 60_000).toString())
+            }
+            PreviewCachePolicy.trim(folder)
         }
         return result
     }
@@ -477,6 +497,7 @@ class MainActivity : FlutterActivity() {
         PlaybackService.command = null
         playbackChannel = null
         stopService(Intent(this, PlaybackService::class.java))
+        invalidatePreviews()
         previews.shutdownNow()
         localPreviews.shutdownNow()
         pdfs.closeAll()

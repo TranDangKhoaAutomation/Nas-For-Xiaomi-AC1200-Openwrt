@@ -1,4 +1,6 @@
-# My Nas 2.4.32 — Android
+# My Nas 2.4.33 — Android
+
+**2.4.33:** Albums ưu tiên thumbnail JPEG nhúng, cache riêng trên điện thoại tới 2.048 mục/64 MiB và hai lượt tải ảnh có giới hạn. Ảnh đã cache hiện trước hàng đợi; metadata bổ sung chờ sau ảnh. Tải lên thủ công ưu tiên băng thông, sau đó tự tiếp tục thumbnail. [Thay đổi và kiểm thử](../../reports/2026-12-12-android-albums/README.md).
 
 **2.4.32:** chọn ổ và thư mục NAS để gom ảnh/video vào một thư viện; quét có giới hạn và tự tìm mục mới trong các nguồn đã chọn.
 
@@ -60,7 +62,7 @@ thiết bị Tailscale cũ có thể cần xóa riêng trong bảng quản trị
 
 Sao lưu liên tục dùng foreground service dataSync và phiên SMB riêng; Android WorkManager 2.11.1 giữ lịch dự phòng và tác vụ theo thay đổi nội dung. Không làm mất phiên xem tệp. Tệp tạm có thể gửi tiếp sau gián đoạn; hoàn tất mới đổi tên. Cấu hình sao lưu mã hóa AES-GCM bằng Android Keystore. Lịch có thể bị Android lùi; không chạy sau force-stop cho tới khi mở lại app. Sao lưu một chiều, không xóa ảnh điện thoại hoặc đồng bộ xóa. Chỉ mục đã hoàn tất không tự kiểm tra lại nếu người dùng xóa bản sao trên NAS.
 
-Media dùng HTTP 127.0.0.1 có token ngẫu nhiên, hỗ trợ Range/HEAD/seek; đổi share/ngắt kết nối thu hồi URL. Cache thumbnail giới hạn 80 mục; mã hóa không biến URL thành đường dẫn công khai. Video/HEIC phụ thuộc codec Android. Tệp tải lên không ghi đè tệp trùng tên; tải lên thủ công bị hủy có thể còn tệp chưa hoàn tất.
+Media dùng HTTP 127.0.0.1 có token ngẫu nhiên, hỗ trợ Range/HEAD/seek; đổi share/ngắt kết nối thu hồi URL. Cache thumbnail được dọn theo giới hạn 2.048 mục và 64 MiB; mã hóa không biến URL thành đường dẫn công khai. Video/HEIC phụ thuộc codec Android. Tệp tải lên không ghi đè tệp trùng tên; tải lên thủ công bị hủy có thể còn tệp chưa hoàn tất.
 
 Bấm tệp để xem trước; **Tải xuống** là thao tác riêng trong menu hoặc trang xem. Tệp chưa hỗ trợ (như DOC/XLS/PPT nhị phân cũ hoặc ZIP) hiện thông báo và nút tải, không tự tải. Văn bản hiển thị tối đa 256 KiB đầu, hỗ trợ UTF-8 và UTF-16 có BOM; HTML/XML được đọc như văn bản, không chạy nội dung web. PDF tối đa 32 MiB/2000 trang, dùng PdfRenderer của Android: app cần đọc PDF vào cache riêng để dựng trang, không yêu cầu chọn nơi lưu và xóa cache khi đóng. Âm thanh/video dùng codec có trên Android.
 Đăng nhập root chỉ dùng với router có module `nas.disks` trong repo này. Không mở SMB ra WAN.

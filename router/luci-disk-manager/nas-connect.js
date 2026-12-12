@@ -113,8 +113,8 @@ return view.extend({
                 } else if (host) {
                     guide.push(E('div', {'class':'nas-connect-actions'}, [E('a', {'class':'cbi-button cbi-button-action',
                         'href':'smb://' + host + '/' + encodeURIComponent(share.name)}, [_('Open NAS folder')]),
-                        E('a', {'class':'cbi-button','href':'https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/MyNas-Android.apk','target':'_blank','rel':'noopener noreferrer'}, [_('Download My Nas for Android') + ' · ARM64 · v2.4.32']),
-                        E('a', {'class':'cbi-button','href':'https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/MyNas-Android-x86_64.apk','target':'_blank','rel':'noopener noreferrer'}, [_('Download My Nas for Android') + ' · x86_64 · v2.4.32'])]),
+                        E('a', {'class':'cbi-button','href':'https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/MyNas-Android.apk','target':'_blank','rel':'noopener noreferrer'}, [_('Download My Nas for Android') + ' · ARM64 · v2.4.33']),
+                        E('a', {'class':'cbi-button','href':'https://github.com/TranDangKhoaAutomation/Nas-For-Xiaomi-AC1200-Openwrt/releases/latest/download/MyNas-Android-x86_64.apk','target':'_blank','rel':'noopener noreferrer'}, [_('Download My Nas for Android') + ' · x86_64 · v2.4.33'])]),
                     E('p', {}, [_('Install My Nas once, then use Open NAS folder. Remote access uses Tailscale inside the app, without a separate VPN app.')]),
                     steps([
                         _('In My Nas, choose Remote and sign in to Tailscale, or choose Home network when at home.'),

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import 'user_errors.dart';
+import 'preview_requests.dart';
 export 'user_errors.dart';
 
 class NasConnection {
@@ -39,6 +40,7 @@ class NasService {
   int _connectionEpoch = 0;
   final Map<String, Future<Map<String, dynamic>>> _previews = {};
   final Map<String, Future<Map<String, dynamic>>> _sourcePreviews = {};
+  final _previewRequests = PreviewRequestQueue();
   Future<void>? _startingNetwork;
   Future<Map<String, dynamic>>? _readingNetwork;
   bool get isConnected => connection != null;
@@ -191,16 +193,30 @@ class NasService {
     return value is Map ? Map<String, dynamic>.from(value) : const {};
   }
 
+  Future<Map<String, dynamic>> _previewOnce(
+    Map<String, Future<Map<String, dynamic>>> pending,
+    String key,
+    Future<Map<String, dynamic>> Function() load,
+  ) {
+    final existing = pending[key];
+    if (existing != null) return existing;
+    if (pending.length >= 512) return Future.value(<String, dynamic>{});
+    late final Future<Map<String, dynamic>> request;
+    request = Future.sync(load).whenComplete(() {
+      if (identical(pending[key], request)) pending.remove(key);
+    });
+    pending[key] = request;
+    return request;
+  }
+
   Future<Map<String, dynamic>> sourcePreview({
     required String sessionId,
     required String path,
     required NasEntry entry,
     required String cacheKey,
   }) {
-    if (_sourcePreviews.length > 160) {
-      _sourcePreviews.remove(_sourcePreviews.keys.first);
-    }
-    return _sourcePreviews.putIfAbsent(cacheKey, () async {
+    final requestKey = '$sessionId:$cacheKey';
+    return _previewOnce(_sourcePreviews, requestKey, () async {
       try {
         final result =
             await channel
@@ -212,13 +228,8 @@ class NasService {
                 })
                 .timeout(const Duration(seconds: 20)) ??
             <String, dynamic>{};
-        if (result['thumbnail'] is! String ||
-            (result['thumbnail'] as String).isEmpty) {
-          _sourcePreviews.remove(cacheKey);
-        }
         return result;
       } catch (_) {
-        _sourcePreviews.remove(cacheKey);
         return {};
       }
     });
@@ -257,6 +268,76 @@ class NasService {
   String _previewKey(String path, NasEntry entry) =>
       '${connection?.host}:${connection?.username}:${connection?.remote}:$_mountedShare:$path:${entry.size}:${entry.modified.millisecondsSinceEpoch}';
 
+  Future<Map<String, dynamic>> requestPreview(
+    String path,
+    NasEntry entry, {
+    required bool Function() isCurrent,
+  }) async {
+    final epoch = _connectionEpoch;
+    final key = _previewKey(path, entry);
+    bool current() =>
+        isCurrent() &&
+        epoch == _connectionEpoch &&
+        key == _previewKey(path, entry);
+    final cached = await cachedPreview(path, entry);
+    if (!current()) return {};
+    if (cached['thumbnail'] is String) return cached;
+    return _previewRequests.run(() => preview(path, entry), isCurrent: current);
+  }
+
+  Future<Map<String, dynamic>> requestSourcePreview({
+    required String sessionId,
+    required String path,
+    required NasEntry entry,
+    required String cacheKey,
+    required bool Function() isCurrent,
+  }) async {
+    final epoch = _connectionEpoch;
+    final connectionAtRequest = connection;
+    bool current() =>
+        isCurrent() &&
+        epoch == _connectionEpoch &&
+        identical(connectionAtRequest, connection);
+    Map<String, dynamic> cached = {};
+    try {
+      cached =
+          await channel
+              .invokeMapMethod<String, dynamic>('mediaCachedPreview', {
+                'cacheKey': cacheKey,
+              })
+              .timeout(const Duration(seconds: 2)) ??
+          {};
+    } catch (_) {
+      /* A missing cache entry queues a bounded NAS read. */
+    }
+    if (!current()) return {};
+    if (cached['thumbnail'] is String) return cached;
+    return _previewRequests.run(
+      () => sourcePreview(
+        sessionId: sessionId,
+        path: path,
+        entry: entry,
+        cacheKey: cacheKey,
+      ),
+      isCurrent: current,
+    );
+  }
+
+  Future<Map<String, dynamic>> requestPreviewMetadata(
+    Future<Map<String, dynamic>> Function() load, {
+    required bool Function() isCurrent,
+  }) {
+    final epoch = _connectionEpoch;
+    final connectionAtRequest = connection;
+    return _previewRequests.run(
+      load,
+      isCurrent: () =>
+          isCurrent() &&
+          epoch == _connectionEpoch &&
+          identical(connectionAtRequest, connection),
+    );
+  }
+
   Future<Map<String, dynamic>> cachedPreview(
     String path,
     NasEntry entry,
@@ -275,8 +356,7 @@ class NasService {
 
   Future<Map<String, dynamic>> preview(String path, NasEntry entry) {
     final key = _previewKey(path, entry);
-    if (_previews.length > 160) _previews.remove(_previews.keys.first);
-    return _previews.putIfAbsent(key, () async {
+    return _previewOnce(_previews, key, () async {
       try {
         final result = await channel
             .invokeMapMethod<String, dynamic>('mediaPreview', {
@@ -285,12 +365,8 @@ class NasService {
               'cacheKey': key,
             })
             .timeout(const Duration(seconds: 20));
-        if (result == null || result['thumbnail'] == null) {
-          _previews.remove(key);
-        }
         return result ?? {};
       } catch (_) {
-        _previews.remove(key);
         return {};
       }
     });
@@ -314,8 +390,32 @@ class NasService {
         }) ??
         {},
   );
-  Future<void> upload(String source, String path) =>
-      channel.invokeMethod<void>('upload', {'source': source, 'path': path});
+  Future<Map<String, dynamic>> uploadSelection(
+    List<Map<String, String>> items,
+  ) async {
+    _previewRequests.pause();
+    try {
+      return await channel.invokeMapMethod<String, dynamic>('uploadSelection', {
+            'items': items,
+          }) ??
+          {};
+    } finally {
+      _previewRequests.resume();
+    }
+  }
+
+  Future<void> upload(String source, String path) async {
+    _previewRequests.pause();
+    try {
+      await channel.invokeMethod<void>('upload', {
+        'source': source,
+        'path': path,
+      });
+    } finally {
+      _previewRequests.resume();
+    }
+  }
+
   Future<void> download(String path, String destination) =>
       channel.invokeMethod<void>('download', {
         'path': path,

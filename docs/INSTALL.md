@@ -2,7 +2,7 @@
 
 Hướng dẫn cập nhật **12/12/2026**. Các gói router, Windows và Android được phát hành riêng; không giải nén hoặc chạy một bộ cài cho sản phẩm khác.
 
-Release **2026.12.12.1** gồm Windows 1.6.11 và Android 2.4.32+41. Các tệp cài và tên tải tương thích đã được đối chiếu SHA-256; gói Ready chỉ chứa một EXE và APK ARM64.
+Release **2026.12.12.2** gồm Windows 1.6.11 và Android 2.4.33+42. Các tệp cài và tên tải tương thích đã được đối chiếu SHA-256; gói Ready chỉ chứa một EXE và APK ARM64.
 
 ## My Nas cho Windows
 
@@ -28,7 +28,7 @@ Không đưa mật khẩu SMB, khóa BitLocker hay thông tin đăng nhập Tail
 
 ## Android
 
-Android **2.4.32+41**: Flutter 148/148, Kotlin 37/37, `flutter analyze lib test` sạch; chữ ký nâng cấp giữ nguyên. ARM64 `MyNas-v2.4.32-arm64-v8a.apk`, 44.876.137 byte, SHA-256 `e002867df00115001065ddf2176ee7aa1b720b42db09d6c31c9535daeff50ab7`. x86_64 `MyNas-v2.4.32-x86_64.apk`, 48.087.517 byte, SHA-256 `5e6b5920b6a802444f3485a637068d71b5813a37a33b29aa7b147babe9fb7bd3`. APK ARM64 sạch đã cài và smoke-test trên Samsung. [Báo cáo QA](../reports/2026-12-11-samsung-metadata/README.md) · [release manifest](../distribution/release.json).
+Android **2.4.33+42**: tăng tốc thumbnail trong Album, mở lại ảnh qua cache lớn hơn và ưu tiên đường truyền khi tải tệp lên. Flutter 157/157, Kotlin 50/50, phân tích Flutter sạch. Samsung dùng APK ARM64; cài đè cùng chữ ký để giữ tài khoản, chỉ mục và thiết lập sao lưu. Không gỡ bản cũ trước khi cập nhật. [APK, dung lượng và SHA-256](../releases/android/README.md) · [Báo cáo QA và giới hạn số đo](../reports/2026-12-12-android-albums/README.md) · [Manifest phát hành](../distribution/release.json).
 
 ## Router
 

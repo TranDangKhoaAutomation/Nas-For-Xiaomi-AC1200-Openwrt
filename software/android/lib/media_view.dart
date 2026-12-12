@@ -56,7 +56,15 @@ class _NasPreviewState extends State<NasPreview> {
         current.service != widget.service) {
       return {};
     }
-    return widget.service.preview(widget.path, entry);
+    return widget.service.requestPreview(
+      widget.path,
+      entry,
+      isCurrent: () =>
+          mounted &&
+          current.path == widget.path &&
+          current.entry == entry &&
+          current.service == widget.service,
+    );
   }
 
   @override
